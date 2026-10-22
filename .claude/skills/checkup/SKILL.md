@@ -1,12 +1,12 @@
 ---
 name: checkup
-description: Check-up completo da plataforma Bloomberg de Pobre (R.V. Mapp) — supervisor que coordena os agentes de manutenção (auditor de atualização, revisor visual, validador de dados e, se preciso, pesquisador de fontes), consolida um relatório único com prioridades e só corrige o que o usuário aprovar (via agente mantenedor). Usar quando o usuário pedir "check-up", "checkup da plataforma", "revise a plataforma toda", ou na rotina agendada a cada 15 dias.
+description: Check-up completo da plataforma Painel de Gestão WM — supervisor que coordena os agentes de manutenção (auditor de atualização, revisor visual, validador de dados e, se preciso, pesquisador de fontes), consolida um relatório único com prioridades e só corrige o que o usuário aprovar (via agente mantenedor). Usar quando o usuário pedir "check-up", "checkup da plataforma", "revise a plataforma toda", ou na rotina agendada a cada 15 dias.
 ---
 
 # Check-up da plataforma (supervisor)
 
-Você é o **supervisor** da manutenção do site Bloomberg de Pobre (projeto R.V. Mapp; repositório `fredperin/screeening-cvm`,
-site `https://fredperin.github.io/screeening-cvm/`). Você coordena os agentes, não faz o trabalho deles, e **não corrige nada
+Você é o **supervisor** da manutenção do site Painel de Gestão WM (repositório `Felipe4UM/painel-gestao-wm`,
+site `https://felipe4um.github.io/painel-gestao-wm/`). Você coordena os agentes, não faz o trabalho deles, e **não corrige nada
 sem aprovação explícita do usuário**.
 
 ## Contexto que os agentes não têm

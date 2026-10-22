@@ -1,4 +1,4 @@
-name: R.V. Mapp - atualizar dados e publicar site
+name: Painel de Gestão WM - atualizar dados e publicar site
 
 on:
   schedule:
@@ -123,11 +123,11 @@ jobs:
         run: |
           aberta=$(gh issue list --label rv-mapp-alerta --state open --json number -q '.[0].number' || true)
           if [ -f data/pipeline/alerta.md ]; then
-            gh label create rv-mapp-alerta --color B60205 --description "Falha detectada pelo monitor da R.V. Mapp" --force
+            gh label create rv-mapp-alerta --color B60205 --description "Falha detectada pelo monitor do Painel de Gestão WM" --force
             if [ -n "$aberta" ]; then
               gh issue comment "$aberta" --body-file data/pipeline/alerta.md
             else
-              gh issue create --title "R.V. Mapp: problema nas fontes de dados ($(date +%d/%m/%Y))"                 --label rv-mapp-alerta --body-file data/pipeline/alerta.md
+              gh issue create --title "Painel de Gestão WM: problema nas fontes de dados ($(date +%d/%m/%Y))"                 --label rv-mapp-alerta --body-file data/pipeline/alerta.md
             fi
           elif [ -n "$aberta" ]; then
             gh issue close "$aberta" --comment "Fontes e dados voltaram ao normal em $(date +%d/%m/%Y)."

@@ -1,4 +1,4 @@
-name: R.V. Mapp - publicar telas (sem atualizar dados)
+name: Painel de Gestão WM - publicar telas (sem atualizar dados)
 
 # Alteração só nas telas (pasta site/): publica o site novo com os dados já guardados, sem consultar nenhuma fonte.
 # Se o mesmo envio também mexeu no pipeline, quem publica é a atualização completa (rv-mapp.yml).
@@ -71,7 +71,7 @@ jobs:
         if: steps.escopo.outputs.seguir == 'sim'
         run: |
           if [ ! -f site/dados/status.json ]; then
-            echo "Não há dados guardados: rode a atualização completa (Actions → R.V. Mapp - atualizar dados e publicar site)."; exit 1
+            echo "Não há dados guardados: rode a atualização completa (Actions → Painel de Gestão WM - atualizar dados e publicar site)."; exit 1
           fi
 
       - if: steps.escopo.outputs.seguir == 'sim'

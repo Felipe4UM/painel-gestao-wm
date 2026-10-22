@@ -1,5 +1,5 @@
 """
-Orquestrador da atualização diária da R.V. Mapp (roda no GitHub Actions).
+Orquestrador da atualização diária do Painel de Gestão WM (roda no GitHub Actions).
 
 - Todo dia: Banco Central/Focus, agenda, Tesouro, curva DI da B3, cotações e proventos,
   notícias e planilhas de Macro e Juros.

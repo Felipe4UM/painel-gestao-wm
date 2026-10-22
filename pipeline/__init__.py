@@ -1,5 +1,5 @@
 """
-Pipeline da plataforma R.V. Mapp: baixa CVM, B3, Banco Central e Tesouro e
+Pipeline da plataforma Painel de Gestão WM: baixa CVM, B3, Banco Central e Tesouro e
 gera os arquivos estáticos que o site (pasta site/) lê.
 
 Saídas:

@@ -2,10 +2,11 @@
 
 /* ============ utilidades ============ */
 const COR = {
-  ambar: "#f0b429", verde: "#3fb950", vermelho: "#f85149", azul: "#388bfd", ciano: "#39c5cf",
-  roxo: "#a371f7", cinza: "#8b949e", texto: "#c9d1d9", borda: "#263040", grade: "#1b2430",
+  // Design by 4UM: verde #8CC63F, preto #1A1A1A, cinza #9D9D9D e a escala verde; vermelho só para valor negativo
+  ambar: "#8CC63F", verde: "#5E9021", vermelho: "#C0392B", azul: "#1A1A1A", ciano: "#4D4D4D",
+  roxo: "#9D9D9D", cinza: "#BDBDBD", eixo: "#6E6E6E", texto: "#333333", borda: "#D8D8D8", grade: "#EEEEEE",
 };
-const PALETA_DATAS = ["#f0b429", "#39c5cf", "#a371f7", "#3fb950", "#8b949e", "#db61a2"];
+const PALETA_DATAS = ["#8CC63F", "#1A1A1A", "#9D9D9D", "#5E9021", "#4D4D4D", "#C3E29B"];
 const cache = {};
 const graficos = [];
 const app = document.getElementById("app");
@@ -66,7 +67,7 @@ function eixoValor(tipo, posicao) {
   }[tipo];
   return {
     type: "value", position: posicao,
-    axisLabel: { color: COR.cinza, formatter: fmt, fontFamily: "JetBrains Mono" },
+    axisLabel: { color: COR.eixo, formatter: fmt, fontFamily: "Montserrat" },
     splitLine: { show: posicao === "left", lineStyle: { color: COR.grade } },
     axisLine: { show: true, lineStyle: { color: COR.borda } }, scale: tipo !== "reais",
   };
@@ -88,11 +89,11 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
   if (eixoDir) eixosY.push(eixoValor(eixoDir, "right"));
   g.setOption({
     backgroundColor: "transparent",
-    textStyle: { fontFamily: "JetBrains Mono" },
+    textStyle: { fontFamily: "Montserrat" },
     grid: { left: 64, right: eixoDir ? 64 : 24, top: 36, bottom: deslizante ? 70 : 48 },
-    legend: { top: 0, type: "scroll", textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8, itemGap: 14, pageTextStyle: { color: COR.cinza } },
+    legend: { top: 0, type: "scroll", textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8, itemGap: 14, pageTextStyle: { color: COR.eixo } },
     tooltip: {
-      trigger: "axis", backgroundColor: "#151c25", borderColor: COR.borda, textStyle: { color: COR.texto, fontSize: 12 },
+      trigger: "axis", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 }, extraCssText: "box-shadow: 0 6px 18px rgba(26,26,26,.12); border-radius: 6px;",
       valueFormatter: undefined,
       formatter: (itens) => {
         const cab = xTempo ? dataBR(new Date(itens[0].axisValue).toISOString().slice(0, 10)) : itens[0].axisValueLabel;
@@ -107,15 +108,15 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
       },
     },
     xAxis: xTempo
-      ? { type: "time", axisLabel: { color: COR.cinza }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { show: false } }
+      ? { type: "time", axisLabel: { color: COR.eixo }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { show: false } }
       : xNome
-        ? { type: "value", name: xNome, nameLocation: "middle", nameGap: 28, nameTextStyle: { color: COR.cinza }, axisLabel: { color: COR.cinza }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { show: false }, scale: true }
-        : { type: "category", data: rotulos, axisLabel: { color: COR.cinza, hideOverlap: true }, axisLine: { lineStyle: { color: COR.borda } } },
+        ? { type: "value", name: xNome, nameLocation: "middle", nameGap: 28, nameTextStyle: { color: COR.eixo }, axisLabel: { color: COR.eixo }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { show: false }, scale: true }
+        : { type: "category", data: rotulos, axisLabel: { color: COR.eixo, hideOverlap: true }, axisLine: { lineStyle: { color: COR.borda } } },
     yAxis: eixosY,
     dataZoom: xTempo
       ? (inicioTempo ? [{ type: "inside", startValue: inicioTempo },
-        ...(deslizante ? [{ type: "slider", startValue: inicioTempo, height: 16, bottom: 30, borderColor: COR.borda, textStyle: { color: COR.cinza },
-          fillerColor: "rgba(240,180,41,.15)", dataBackground: { lineStyle: { color: COR.cinza }, areaStyle: { color: "#1b2430" } } }] : [])] : [])
+        ...(deslizante ? [{ type: "slider", startValue: inicioTempo, height: 16, bottom: 30, borderColor: COR.borda, textStyle: { color: COR.eixo },
+          fillerColor: "rgba(140,198,63,.20)", dataBackground: { lineStyle: { color: COR.eixo }, areaStyle: { color: "#F4F4F4" } } }] : [])] : [])
       : rotulos && rotulos.length > janela && !xNome ? [{ type: "inside", start: Math.max(0, 100 - (janela / rotulos.length) * 100), end: 100 }] : [],
     series: series.map((s) => ({
       name: s.nome, type: s.tipo || "bar", data: s.valores, yAxisIndex: s.eixo === "dir" ? 1 : 0,
@@ -1188,7 +1189,7 @@ const GRUPOS_JUROS = { desenvolvidos: true, emergentes: true };  // Juros > Mund
 const NOMES_FOCUS = { selic: "Selic fim de ano (% a.a.)", ipca: "IPCA (%)", pib: "PIB (%)", cambio: "Câmbio fim de ano (R$/US$)" };
 const ESCOLHA_GRAFICO = {};  // opção escolhida em cada gráfico com botões (fica ao trocar de janela)
 const NUCLEOS = [["nucleo_ex0", "EX0", COR.azul], ["nucleo_ex2", "EX2", COR.cinza], ["nucleo_ex3", "EX3", COR.roxo],
-  ["nucleo_ms", "MS", COR.ciano], ["nucleo_dp", "DP", COR.verde], ["nucleo_p55", "P55", "#db61a2"]];
+  ["nucleo_ms", "MS", COR.ciano], ["nucleo_dp", "DP", COR.verde], ["nucleo_p55", "P55", "#C3E29B"]];
 
 async function paginaMacro(sub) {
   if (!SUBS_MACRO.some(([k]) => k === sub)) sub = SUBS_MACRO[0][0];
@@ -3352,7 +3353,7 @@ async function paginaBanco(id) {
 const r_mil = (v) => (v == null ? "—" : Math.abs(v) >= 1e4 ? num(v / 1e3, 0) : num(v, 0));
 const PRAZOS_IF = ["Vencido a Partir de 15 Dias", "A Vencer em até 90 Dias", "A Vencer Entre 91 a 360 Dias", "A Vencer Entre 361 a 1080 Dias",
   "A Vencer Entre 1081 a 1800 Dias", "A Vencer Entre 1801 a 5400 Dias", "A Vencer Acima de 5400 Dias"];
-const PALETA_GRAF = ["#388bfd", "#f0b429", "#3fb950", "#a371f7", "#39c5cf", "#f85149", "#8b949e", "#db61a2", "#d29922", "#56d364", "#79c0ff", "#ff7b72"];
+const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0392B", "#BDBDBD", "#C3E29B", "#74AF2D", "#6E6E6E", "#A6D468", "#E08E7F"];
 
 /* ============ Status dos dados ============ */
 const NOMES_ETAPAS = {
@@ -3370,7 +3371,7 @@ async function paginaStatus() {
   const quando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
   app.innerHTML = `
     <div class="cabecalho"><div><h1>Status dos dados</h1><div class="sub">Resultado da última atualização automática e das checagens do monitor de fontes</div></div>
-      <a class="botao" href="https://github.com/fredperin/screeening-cvm/actions" target="_blank" rel="noopener">Execuções no GitHub</a></div>
+      <a class="botao" href="https://github.com/Felipe4UM/painel-gestao-wm/actions" target="_blank" rel="noopener">Execuções no GitHub</a></div>
     <div class="painel" style="margin-bottom:10px"><h2>Observações em aberto</h2>${(() => {
       const ab = (obs && obs.abertas) || [];
       return ab.length ? `<table class="tabela"><tr><th>Fonte</th><th style="text-align:left">Problema</th><th>Desde</th></tr>

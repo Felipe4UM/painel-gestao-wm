@@ -1,5 +1,5 @@
 """
-Validador de anomalias da R.V. Mapp (sem IA, roda no GitHub Actions depois da atualização).
+Validador de anomalias do Painel de Gestão WM (sem IA, roda no GitHub Actions depois da atualização).
 
 Procura nos dados gerados sinais típicos de erro — não corrige nada, só lista para
 conferir. Grava site/dados/validacao.json. Problemas graves (que afetam muitas

@@ -9,7 +9,7 @@ Também confere, por amostra, se os links para documentos oficiais (CVM, SEC) re
 
 Saída: data/pipeline/teste_telas.json (lido pelo monitor, que põe os problemas nas Observações).
 Com --capturas PASTA, salva uma imagem de cada tela (usada pelo agente revisor visual); com --site URL, testa o site
-publicado em vez da pasta local (ex.: --site https://fredperin.github.io/screeening-cvm/).
+publicado em vez da pasta local (ex.: --site https://felipe4um.github.io/painel-gestao-wm/).
 Uso: py -m pipeline.teste_telas [--capturas PASTA] [--site URL]
 """
 

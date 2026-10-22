@@ -1,4 +1,4 @@
-Resumos aprofundados das empresas acompanhadas (R.V. Mapp).
+Resumos aprofundados das empresas acompanhadas (Painel de Gestão WM).
 
 Um arquivo por empresa: {TICKER}.md (ex.: WEGE3.md), escrito sob demanda.
 O site mostra a seção "Resumo aprofundado" na página da empresa quando o arquivo existe.

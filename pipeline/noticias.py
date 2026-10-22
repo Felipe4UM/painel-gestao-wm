@@ -198,7 +198,7 @@ def _anteriores(nome):
             itens += json.loads(arq.read_text(encoding="utf-8")).get("itens", [])
         except ValueError:
             pass
-    dono, _, repo = os.environ.get("GITHUB_REPOSITORY", "fredperin/screeening-cvm").partition("/")
+    dono, _, repo = os.environ.get("GITHUB_REPOSITORY", "Felipe4UM/painel-gestao-wm").partition("/")
     try:
         r = requests.get(f"https://{dono}.github.io/{repo}/dados/{nome}", headers=CABECALHO, timeout=30)
         if r.ok:

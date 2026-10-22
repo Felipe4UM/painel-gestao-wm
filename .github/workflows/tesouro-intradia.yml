@@ -1,4 +1,4 @@
-name: R.V. Mapp - Tesouro Direto ao longo do dia
+name: Painel de Gestão WM - Tesouro Direto ao longo do dia
 
 # Três atualizações por dia útil dos títulos públicos (preços do momento do Tesouro Direto) e das manchetes
 on:

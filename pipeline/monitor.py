@@ -1,5 +1,5 @@
 """
-Monitor de fontes da R.V. Mapp (sem IA, roda no GitHub Actions depois da atualização).
+Monitor de fontes do Painel de Gestão WM (sem IA, roda no GitHub Actions depois da atualização).
 
 Para cada fonte confere três coisas: respondeu, veio no formato esperado e o dado é
 recente. Grava site/dados/saude.json e, se algo estiver errado, data/pipeline/alerta.md
@@ -197,7 +197,7 @@ PASSO_MESES = {"M": 1, "T": 3, "A": 12}
 
 def _url_site():
     import os
-    dono, _, repo = os.environ.get("GITHUB_REPOSITORY", "fredperin/screeening-cvm").partition("/")
+    dono, _, repo = os.environ.get("GITHUB_REPOSITORY", "Felipe4UM/painel-gestao-wm").partition("/")
     return f"https://{dono}.github.io/{repo}"
 
 
@@ -514,7 +514,7 @@ def main():
     falhas = {n: r for n, r in resultados.items() if not r["ok"]}
     gravar_observacoes(falhas)
     if falhas:
-        linhas = [f"O monitor da R.V. Mapp encontrou {len(falhas)} problema(s) em {date.today():%d/%m/%Y}:", ""]
+        linhas = [f"O monitor do Painel de Gestão WM encontrou {len(falhas)} problema(s) em {date.today():%d/%m/%Y}:", ""]
         linhas += [f"- **{n}**: {r['detalhe']}" for n, r in falhas.items()]
         linhas += ["", "O site continua publicado com os últimos dados bons das fontes que funcionaram."]
         ARQ_ALERTA.write_text("\n".join(linhas), encoding="utf-8")

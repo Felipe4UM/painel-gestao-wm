@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bloomberg de Pobre</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <meta name="description" content="Bloomberg de Pobre — resultados das empresas da B3, macroeconomia e juros, em estilo terminal.">
+  <title>Painel de Gestão · 4UM</title>
+  <link rel="icon" type="image/png" href="assets/simbolo-4um.png">
+  <meta name="description" content="Painel de Gestão 4UM — resultados das empresas da B3, macroeconomia e juros.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/estilo.css?v=__VERSAO__">
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="#/on" aria-label="Bloomberg de Pobre — início"><img src="assets/logo.svg" alt="" width="30" height="30"><span class="marca-nome">Bloomberg de Pobre</span><span class="marca-cursor">&gt;</span></a>
+    <a class="marca" href="#/on" aria-label="Painel de Gestão 4UM — início"><img src="assets/logo-4um-branco.png" alt="4UM Investimentos" height="26"><span class="marca-divisor" aria-hidden="true"></span><span class="marca-nome">Painel de <b>Gestão</b></span></a>
     <div class="lados" id="lados" role="tablist" aria-label="Mercado">
       <a href="#/cons" data-lado="cons">Consolidado</a><a href="#/on" data-lado="on">Brasil</a><a href="#/off" data-lado="off">Mundo</a>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="comando">
-      <input id="comando" type="search" placeholder="> ticker ou empresa (ex: WEGE3)" autocomplete="off" spellcheck="false">
+      <input id="comando" type="search" placeholder="Buscar ticker ou empresa (ex.: WEGE3)" autocomplete="off" spellcheck="false">
       <div class="sugestoes" id="sugestoes"></div>
     </div>
   </header>
