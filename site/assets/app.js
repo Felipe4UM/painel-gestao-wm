@@ -435,12 +435,9 @@ ROTAS.off.empresas = () => paginaEmpresasMundo();
 ROTAS.off.empresa = (p) => paginaEmpresaMundo(p);
 const ROTAS_ANTIGAS = { agenda: "noticias" };  // endereços de antes da divisão Onshore/Offshore
 
+// A navegação fica só no menu lateral (o topo tem apenas a marca, que abre o menu, e a busca)
 function desenharNav(lado, secao) {
-  document.querySelectorAll("#lados a").forEach((a) => a.classList.toggle("ativo", a.dataset.lado === lado));
-  document.getElementById("nav").innerHTML = (lado === "cons" ? SECOES_CONS : SECOES).map(([k, nome]) =>
-    `<a href="#/${lado || "on"}${k ? `/${k}` : ""}" class="${lado && k === (secao === "noticias" ? "" : secao) ? "ativo" : ""}">${nome}</a>`).join("");
   document.body.dataset.lado = lado || "";
-  document.body.dataset.area = "gestao";
   desenharMenuLateral(lado, secao);
 }
 
@@ -491,7 +488,6 @@ async function rotear() {
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
   if (partes[0] === "produtos") {
     desenharNav("produtos", null);
-    document.body.dataset.area = "produtos";
     return executar(paginaProdutos);
   }
   if (!["on", "off", "cons"].includes(partes[0])) {
