@@ -443,12 +443,15 @@ function desenharNav(lado, secao) {
 }
 
 /* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
-const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES], ["off", "Mundo", SECOES]];
+// Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/empresas e #/off/empresas
+const SECOES_GESTAO = SECOES.filter(([k]) => k !== "empresas");
+const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES_GESTAO], ["off", "Mundo", SECOES_GESTAO]];
 
 function desenharMenuLateral(lado, secao) {
   const atual = secao === "noticias" ? "" : secao;
+  const emEmpresas = atual === "empresas";
   const grupos = LADOS_MENU.map(([l, nome, secoes]) => `<div class="lateral-grupo">
-      <a href="#/${l}" class="lateral-lado ${l === lado ? "ativo" : ""}">${nome}</a>
+      <a href="#/${l}" class="lateral-lado ${l === lado && !emEmpresas ? "ativo" : ""}">${nome}</a>
       ${secoes.map(([k, s]) => `<a href="#/${l}${k ? `/${k}` : ""}" class="lateral-item ${l === lado && k === atual ? "ativo" : ""}">${s}</a>`).join("")}
     </div>`).join("");
   document.getElementById("menu-lateral").innerHTML = `
@@ -460,6 +463,8 @@ function desenharMenuLateral(lado, secao) {
         ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
         ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
+      <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
+        ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, s]) => `<a href="#/${l}/empresas" class="lateral-item ${emEmpresas && l === lado ? "ativo" : ""}">${s}</a>`).join("")}</div>
     </nav>`;
 }
 
