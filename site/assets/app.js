@@ -3494,7 +3494,13 @@ function desenharComite(S, cm, off, di, panorama, tema) {
   limparGraficos();
   const corte = desde(JANELA_COMITE);
   const P = (k) => Pares(S[k]);
-  const nomeF = (k) => (S[k] ? `${S[k].fonte} ${S[k].codigo}` : k);
+  // séries exportadas do banco de dados da 4UM (fonte "X (banco 4UM)") aparecem como "Banco de dados da 4UM — X"
+  const nomeF = (k) => {
+    if (!S[k]) return k;
+    const doBanco = S[k].fonte.match(/^(.*) \(banco 4UM\)$/);
+    return doBanco ? `Banco de dados da 4UM — ${doBanco[1]} ${S[k].codigo}${cm.banco_4um_em ? `, exportado em ${dataHoraCompleta(cm.banco_4um_em)}` : ""}`
+      : `${S[k].fonte} ${S[k].codigo}`;
+  };
   const fonte = (...ks) => `Fonte: ${[...new Set(ks.map(nomeF))].join(" · ")}`;
   const linha = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "line", cor, ...extra });
   const barra = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "bar", cor, ...extra });
@@ -3596,8 +3602,8 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
   const banco = Boolean(S.ANB_PRE_252);
   const exportado = cm.banco_4um_em ? `, exportado em ${dataHoraCompleta(cm.banco_4um_em)}` : "";
   const ettj = (tipo, du) => `${banco ? "ANB" : "TD"}_${tipo}_${du}`;
-  const notaEttj = banco ? `Fonte: ANBIMA, ETTJ (banco de dados da 4UM${exportado}) · a mesma curva do Power BI` : td;
-  const notaDeb = `Fonte: ANBIMA, debêntures (banco de dados da 4UM${exportado}) · mediana dos papéis precificados no último dia útil do mês`;
+  const notaEttj = banco ? `Fonte: Banco de dados da 4UM — ANBIMA, ETTJ${exportado} · a mesma curva do Power BI` : td;
+  const notaDeb = `Fonte: Banco de dados da 4UM — ANBIMA, debêntures${exportado} · mediana dos papéis precificados no último dia útil do mês`;
   const semCurta = banco ? "" : " · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente";
   const vertReal = banco ? [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2520, "10 anos"]] : [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]];
   const vertImpl = banco ? [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]] : [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]];
@@ -3751,7 +3757,7 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           ["S&P 500", "SP500"], ["Ibovespa (R$)", ibov], ["Ibovespa (US$)", ibovUsd], ["Euro Stoxx 50", "YH_STOXX50"],
           ["Nasdaq Composite", "NASDAQCOM"], ["MSCI World", "YH_URTH"], ["MSCI Emerging", "YH_EEM"], ["MSCI World ex-US", "YH_IDEV"],
           ["MSCI China", "YH_MCHI"]].map(([nome, k]) => ({ nome, valor: (ref, i, ant) => sinal(triv(k, ref, i, ant)) }))),
-          nota: `Fonte: FRED (S&P 500, Nasdaq), ${ibov === "B3_IBOV" ? "B3 pelo banco de dados da 4UM (Ibovespa) e " : ""}Yahoo Finance, não oficial (${ibov === "B3_IBOV" ? "" : "Ibovespa, "}dólar, Euro Stoxx 50; MSCI pelos ETFs da iShares URTH, EEM, IDEV e MCHI) · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em US$ = pontos ÷ dólar · no Power BI: planilha Bloomberg` },
+          nota: `Fonte: FRED (S&P 500, Nasdaq), ${ibov === "B3_IBOV" ? "Banco de dados da 4UM — B3 (Ibovespa), " : ""}Yahoo Finance, não oficial (${ibov === "B3_IBOV" ? "" : "Ibovespa, "}dólar, Euro Stoxx 50; MSCI pelos ETFs da iShares URTH, EEM, IDEV e MCHI) · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em US$ = pontos ÷ dólar · no Power BI: planilha Bloomberg` },
         pendente("VIX Brasil (S&P/B3 Ibovespa VIX)", "Sem fonte aberta: o IVol-BR (NEFIN/USP) parou de ser atualizado em 2022 e o índice da B3 não tem série gratuita."),
         comFaixa("VIX — volatilidade implícita do S&P 500", "VIX", P("VIXCLS"), "numero", fonte("VIXCLS")),
         { t: "Lucro das empresas após impostos — variação em 12 meses (%)", nota: `${fonte("CP")} · no Power BI este gráfico usa por engano a série do CPI`,
@@ -4422,7 +4428,7 @@ const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0
 
 /* ============ Status dos dados ============ */
 const NOMES_ETAPAS = {
-  macro: "Macro (Banco Central, IBGE, FGV)", credito: "Crédito (Banco Central)", setor_externo: "Setor externo (Banco Central e Comex Stat)", mundo: "Mundo — mercados, commodities, China e Global (FRED, Banco Mundial, OCDE, FMI)", comite: "Comitê de Alocação (FRED, Banco Central, IBGE, Focus, Ipeadata)", empresas_mundo: "Mundo — empresas do S&P 500 (SEC EDGAR)", agenda: "Agenda (Banco Central, IBGE, FGV)", tesouro: "Tesouro Direto", curva_di: "Curva DI (B3)",
+  macro: "Macro (Banco Central, IBGE, FGV)", credito: "Crédito (Banco Central)", setor_externo: "Setor externo (Banco Central e Comex Stat)", mundo: "Mundo — mercados, commodities, China e Global (FRED, Banco Mundial, OCDE, FMI)", comite: "Comitê de Alocação (FRED, Banco Central, IBGE, Focus, Ipeadata, banco de dados da 4UM)", empresas_mundo: "Mundo — empresas do S&P 500 (SEC EDGAR)", agenda: "Agenda (Banco Central, IBGE, FGV)", tesouro: "Tesouro Direto", curva_di: "Curva DI (B3)",
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
