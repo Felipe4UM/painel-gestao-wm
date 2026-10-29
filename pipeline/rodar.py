@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, empresas_mundo, eventos, ficha, fiscal, fre_textos, macro, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, mercado, mundo, noticias, setor_externo, sp500,
                           offshore, planilhas, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -119,6 +119,8 @@ def main(tudo=False):
     _etapa("sp500", sp500.gerar, status)
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)
+    _etapa("fundos", fundos.gerar, status)  # Produtos: pesquisa de fundos da CVM
+    _etapa("estruturados", estruturados.gerar, status)  # Produtos: FII, FIDC, FIP e Fiagro (CVM)
     _etapa("planilhas", planilhas.gerar, status)
     _etapa("eventos", eventos.gerar, status)
     _etapa("ficha", ficha.gerar, status)

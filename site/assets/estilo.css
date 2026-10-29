@@ -205,6 +205,16 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
   font-family: var(--fonte); width: 100%; max-width: 360px;
 }
 .filtro:focus { outline: none; border-color: var(--verde-marca); }
+
+/* ---- Produtos: pesquisa de fundos ---- */
+.filtros-fundos { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.filtros-fundos #q { flex: 1 1 320px; max-width: 520px; }
+.filtros-fundos select.filtro { width: auto; max-width: 260px; }
+.marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto); cursor: pointer; }
+.marcar input { accent-color: var(--verde-700); }
+.tabela-fundos td a { font-weight: 600; }
+.tabela-campos td:first-child { text-align: left; color: var(--texto-fraco); width: 42%; }
+.tabela-campos td:last-child { text-align: left; color: var(--texto-forte); white-space: normal; }
 .nota { color: var(--texto-fraco); font-size: 11px; line-height: 1.6; }
 .rodape {
   color: #BDBDBD; background: var(--preto); font-size: 11px; padding: 22px 20px 32px; margin-top: 32px; line-height: 1.7;

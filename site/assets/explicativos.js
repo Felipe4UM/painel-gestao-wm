@@ -2,6 +2,20 @@
 /* Textos dos botões "ⓘ" de cada gráfico: o que o indicador mede, como é montado e de onde vem.
    Edite à vontade: cada chave é usada por um ou mais gráficos (atributo data-info do painel). */
 window.EXPLICATIVOS = {
+  fundo_cota: {
+    titulo: "Cota e rentabilidade de um fundo",
+    html: `<p>A <b>cota</b> é o valor de cada parte do fundo, calculado pelo administrador todo dia útil e informado à CVM no
+      <b>informe diário</b>. Como as taxas de administração e performance já são descontadas do patrimônio, a variação da cota
+      é a rentabilidade <b>líquida de taxas</b> (antes de imposto de renda e de taxas de entrada ou saída).</p>
+      <h4>Como é calculado no painel</h4>
+      <ul>
+        <li><b>Base 100:</b> a cota de cada mês dividida pela do primeiro mês da série, vezes 100.</li>
+        <li><b>Mês, ano, 12, 24 e 36 meses:</b> cota mais recente sobre a cota do último dia útil antes do período. Fundos mais novos que o período ficam sem o número.</li>
+        <li><b>Volatilidade:</b> desvio-padrão das variações diárias dos últimos 12 meses, anualizado (× √252).</li>
+        <li><b>Maior queda:</b> a maior perda desde um pico da cota, nos 36 meses da série.</li>
+      </ul>
+      <p class="sub">Fonte: CVM, informe diário (dados abertos).</p>`,
+  },
   ipca: {
     titulo: "IPCA — Índice Nacional de Preços ao Consumidor Amplo",
     html: `<p>É a <b>inflação oficial do Brasil</b>, usada pelo Conselho Monetário Nacional para a meta de inflação

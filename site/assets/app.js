@@ -308,7 +308,7 @@ function dataHoraCompleta(iso) {
 }
 // Etapa da atualização que gera cada arquivo (status.json registra se ela consultou a fonte com sucesso)
 const etapaDoArquivo = (a) => (a.startsWith("tesouro") ? "tesouro" : a.startsWith("proventos/") ? "mercado"
-  : a.startsWith("mundo_empresas") ? "empresas_mundo" : a.replace(/\.json$/, ""));
+  : a.startsWith("mundo_empresas") ? "empresas_mundo" : a.startsWith("fundos/") ? "fundos" : a.startsWith("estruturados/") ? "estruturados" : a.replace(/\.json$/, ""));
 
 // Bloco "Atualização" do ⓘ: dado mais recente do gráfico, quando chegou ao site e quando a fonte foi verificada.
 // Fora: demonstrativos e formulários (empresas e bancos), que mudam poucas vezes por ano.
@@ -456,7 +456,11 @@ function desenharMenuLateral(lado, secao) {
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
     <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
     <nav class="lateral-secao"><h3>Produtos</h3>
-      <a href="#/produtos" class="lateral-lado ${lado === "produtos" ? "ativo" : ""}">Produtos</a></nav>`;
+      <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos em geral</a>
+        ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
+      <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
+        ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
+    </nav>`;
 }
 
 function abrirMenu(abrir = true) {
@@ -471,11 +475,494 @@ document.getElementById("menu-lateral").addEventListener("click", (ev) => {
   if (ev.target.closest("a, [data-fechar-menu]")) abrirMenu(false);
 });
 
-/* ============ Produtos (em construção) ============ */
-async function paginaProdutos() {
-  app.innerHTML = `<div class="cabecalho"><div><h1>Produtos</h1>
-    <div class="sub">Acompanhamento dos produtos da carteira pelo time.</div></div></div>
-    <div class="painel"><p class="sub">Seção em construção.</p></div>`;
+/* ============ Produtos: pesquisa de fundos (CVM, dados abertos) — pipeline/fundos.py ============ */
+// Arquivos .json.gz: o navegador descompacta (DecompressionStream); se o servidor já entregar descompactado, lê direto
+async function dadosGz(caminho) {
+  ARQUIVOS_PAGINA.add(caminho);
+  if (!cache[caminho]) {
+    cache[caminho] = fetch(caminho, { cache: "no-cache" }).then(async (r) => {
+      if (!r.ok) throw new Error(`${caminho}: HTTP ${r.status}`);
+      const b = new Uint8Array(await r.arrayBuffer());
+      const texto = b[0] === 0x1f && b[1] === 0x8b
+        ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
+        : new TextDecoder().decode(b);
+      return JSON.parse(texto);
+    });
+  }
+  return cache[caminho];
+}
+
+// Fundos em geral por classe CVM (sem Cambial e FGTS); a classe ANBIMA subdivide cada seção
+const CLASSES_PRODUTOS = [["rf", "Renda Fixa"], ["multi", "Multimercado"], ["acoes", "Ações"]];
+const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["estruturados", "Fundos estruturados"]];
+const abasProdutos = (ativa) => `<div class="abas">${SECOES_PRODUTOS.map(([k, n]) =>
+  `<a href="#/produtos${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
+const SITUACAO_FUNDO = { N: "Em funcionamento", P: "Pré-operacional", L: "Em liquidação" };
+const FILTRO_FUNDOS = { q: "", anbima: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
+
+async function paginaProdutos(secao = "") {
+  const { meta, fundos: todos } = await dadosGz("dados/fundos/indice.json.gz");
+  const C = Object.fromEntries(meta.colunas.map((c, i) => [c, i]));
+  const nomeClasse = Object.fromEntries(CLASSES_PRODUTOS)[secao];
+  const validas = new Set(CLASSES_PRODUTOS.map(([, n]) => n));
+  const fundos = todos.filter((f) => (nomeClasse ? f[C.classe] === nomeClasse : validas.has(f[C.classe])));
+  if (FILTRO_FUNDOS.secao !== secao) { FILTRO_FUNDOS.secao = secao; FILTRO_FUNDOS.anbima = ""; FILTRO_FUNDOS.limite = 100; }
+  const opcoes = (col) => [...new Set(fundos.map((f) => f[C[col]]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const sel = (id, col, rotulo) => `<select class="filtro" id="${id}"><option value="">${rotulo}</option>
+    ${opcoes(col).map((o) => `<option ${FILTRO_FUNDOS[id] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  app.innerHTML = `<div class="cabecalho"><div><h1>${nomeClasse ? `Fundos de ${esc(nomeClasse)}` : "Produtos"}</h1>
+      <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas${nomeClasse ? "" : " de Renda Fixa, Multimercado e Ações"}
+      · informe diário até ${dataBR(meta.diario_ate)} · fonte: dados abertos da CVM (cadastro, informe diário, perfil mensal, carteira, lâmina, extrato e documentos)</div></div></div>
+    ${abasProdutos(secao)}
+    ${nomeClasse ? `<div class="seletor categorias-fundos" id="categorias" style="margin-bottom:12px"></div>` : ""}
+    <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
+      <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ ou gestor" value="${esc(FILTRO_FUNDOS.q)}">
+      ${nomeClasse ? "" : sel("anbima", "anbima", "Classe ANBIMA: todas")}${sel("publico", "publico", "Público-alvo: todos")}
+      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["m12", "Maior rentabilidade em 12 meses"], ["ano", "Maior rentabilidade no ano"],
+        ["cotistas", "Mais cotistas"], ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_FUNDOS.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_FUNDOS.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
+      <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_FUNDOS.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
+    </div></div>
+    <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
+      <th style="text-align:left">Fundo</th><th>CNPJ</th><th style="text-align:left">Gestor</th><th style="text-align:left">Classe ANBIMA</th>
+      <th>Patrimônio</th><th>No ano</th><th>12 meses</th><th>Cotistas</th></tr></thead><tbody id="corpo-fundos"></tbody></table></div>
+      <div id="mais-fundos" style="margin-top:10px"></div>
+      ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
+  const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])}`));
+  const desenhar = () => {
+    const F = FILTRO_FUNDOS, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
+    // filtros sem a classe ANBIMA: base das contagens dos botões de categoria
+    const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
+      && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
+    let lista = base.filter((f) => !F.anbima || (F.anbima === "Sem classe ANBIMA" ? !f[C.anbima] : f[C.anbima] === F.anbima));
+    const cats = document.getElementById("categorias");
+    if (cats) {
+      const n = {};
+      base.forEach((f) => { const k = f[C.anbima] || "Sem classe ANBIMA"; n[k] = (n[k] || 0) + 1; });
+      cats.innerHTML = [`<button data-anbima="" class="${!F.anbima ? "ativo" : ""}">Todas (${num(base.length, 0)})</button>`,
+        ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) =>
+          `<button data-anbima="${esc(k)}" class="${F.anbima === k ? "ativo" : ""}">${esc(k)} (${num(c, 0)})</button>`)].join("");
+    }
+    const k = { pl: C.pl, m12: C.m12, ano: C.ano, cotistas: C.cotistas }[F.ordem];
+    lista.sort(F.ordem === "nome" ? (a, b) => String(a[C.nome]).localeCompare(String(b[C.nome]), "pt-BR")
+      : (a, b) => (b[k] ?? -Infinity) - (a[k] ?? -Infinity));
+    document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
+    document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
+      <td style="text-align:left"><a href="#/produtos/fundo/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
+        ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
+      <td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td><td style="text-align:left">${esc(f[C.gestor] || "—")}</td>
+      <td style="text-align:left">${esc(f[C.anbima] || f[C.classe] || "—")}</td><td>${reais(f[C.pl])}</td>
+      <td class="${classeSinal(f[C.ano])}">${pct(f[C.ano])}</td><td class="${classeSinal(f[C.m12])}">${pct(f[C.m12])}</td>
+      <td>${num(f[C.cotistas], 0)}</td></tr>`).join("") || `<tr><td colspan="8" class="sub">Nenhum fundo com esses filtros.</td></tr>`;
+    document.getElementById("mais-fundos").innerHTML = lista.length > F.limite
+      ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
+  };
+  desenhar();
+  const filtros = app.querySelector(".filtros-fundos");
+  filtros.addEventListener("input", (ev) => {
+    const el = ev.target;
+    FILTRO_FUNDOS[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    FILTRO_FUNDOS.limite = 100;
+    desenhar();
+  });
+  document.getElementById("mais-fundos").addEventListener("click", (ev) => {
+    if (ev.target.id === "botao-mais") { FILTRO_FUNDOS.limite += 100; desenhar(); }
+  });
+  document.getElementById("categorias")?.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-anbima]"); if (!b) return;
+    FILTRO_FUNDOS.anbima = b.dataset.anbima;
+    FILTRO_FUNDOS.limite = 100;
+    desenhar();
+  });
+}
+
+/* ---------- Fundos estruturados (FII, FIDC, FIP, Fiagro) — pipeline/estruturados.py ---------- */
+const TIPOS_ESTRUTURADOS = [["fii", "FII"], ["fidc", "FIDC"], ["fip", "FIP"], ["fiagro", "Fiagro"]];
+const NOME_TIPO_EST = Object.fromEntries(TIPOS_ESTRUTURADOS);
+// colunas "a" e "b" da pesquisa: indicador próprio de cada tipo
+const COLUNAS_EST = {
+  fii: [["Rentab. 12m", (v) => pct(v)], ["Dividend yield 12m", (v) => pct(v)]],
+  fiagro: [["Rentab. 12m", (v) => pct(v)], ["Dividend yield 12m", (v) => pct(v)]],
+  fidc: [["Inadimplência", (v) => pct(v)], ["Subordinação", (v) => pct(v)]],
+  fip: [["Capital comprometido", (v) => reais(v)], ["% integralizado", (v) => pct(v)]],
+};
+const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
+const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS].map(([k, n]) =>
+  `<a href="#/produtos/estruturados${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+
+async function paginaEstruturados(tipo = "") {
+  const { meta, fundos: todos } = await dadosGz("dados/estruturados/indice.json.gz");
+  const C = Object.fromEntries(meta.colunas.map((c, i) => [c, i]));
+  const fundos = todos.filter((f) => !tipo || f[C.tipo] === tipo);
+  if (FILTRO_EST.tipo !== tipo) { FILTRO_EST.tipo = tipo; FILTRO_EST.categoria = ""; FILTRO_EST.limite = 100; }
+  const publicos = [...new Set(fundos.map((f) => f[C.publico]).filter(Boolean))].sort();
+  const cols = tipo ? COLUNAS_EST[tipo] : null;
+  app.innerHTML = `<div class="cabecalho"><div><h1>${tipo ? `Fundos estruturados · ${NOME_TIPO_EST[tipo]}` : "Fundos estruturados"}</h1>
+      <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas · fonte: dados abertos da CVM (cadastro, informes mensais
+      e quadrimestrais, documentos). Documentos do Fundos.NET em breve.</div></div></div>
+    ${abasProdutos("estruturados")}${abasEstruturados(tipo)}
+    <div class="seletor categorias-fundos" id="categorias" style="margin-bottom:12px"></div>
+    <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
+      <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ ou gestor" value="${esc(FILTRO_EST.q)}">
+      <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
+        `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
+      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
+        ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_EST.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
+      <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
+    </div></div>
+    <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
+      <th style="text-align:left">Fundo</th><th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
+      <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead><tbody id="corpo-fundos"></tbody></table></div>
+      <div id="mais-fundos" style="margin-top:10px"></div>
+      ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
+  const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])}`));
+  const desenhar = () => {
+    const F = FILTRO_EST, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
+    const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
+      && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
+    const chaveCat = (f) => (tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
+    const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
+    const n = {};
+    base.forEach((f) => { const k = chaveCat(f) || "Não informado"; n[k] = (n[k] || 0) + 1; });
+    document.getElementById("categorias").innerHTML = [`<button data-cat="" class="${!F.categoria ? "ativo" : ""}">Todas (${num(base.length, 0)})</button>`,
+      ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<button data-cat="${esc(k)}" class="${F.categoria === k ? "ativo" : ""}">${esc(k)} (${num(c, 0)})</button>`)].join("");
+    const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
+    lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR") : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
+    document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
+    document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
+      <td style="text-align:left"><a href="#/produtos/estruturado/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
+        ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
+      <td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td><td style="text-align:left">${esc(f[C.gestor] || "—")}</td>
+      ${tipo ? "" : `<td>${NOME_TIPO_EST[f[C.tipo]]}</td>`}<td style="text-align:left">${esc(f[C.categoria] || "—")}</td>
+      <td>${reais(f[C.pl])}</td><td>${num(f[C.cotistas], 0)}</td>
+      ${cols ? cols.map(([, fmt], j) => `<td>${fmt(f[j ? C.b : C.a])}</td>`).join("") : ""}</tr>`).join("")
+      || `<tr><td colspan="9" class="sub">Nenhum fundo com esses filtros.</td></tr>`;
+    document.getElementById("mais-fundos").innerHTML = lista.length > F.limite
+      ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
+  };
+  desenhar();
+  app.querySelector(".filtros-fundos").addEventListener("input", (ev) => {
+    const el = ev.target;
+    FILTRO_EST[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    FILTRO_EST.limite = 100;
+    desenhar();
+  });
+  document.getElementById("mais-fundos").addEventListener("click", (ev) => { if (ev.target.id === "botao-mais") { FILTRO_EST.limite += 100; desenhar(); } });
+  document.getElementById("categorias").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-cat]"); if (!b) return;
+    FILTRO_EST.categoria = b.dataset.cat; FILTRO_EST.limite = 100; desenhar();
+  });
+}
+
+// ---------- página de um fundo estruturado ----------
+const ABAS_EST = [["resumo", "Resumo"], ["carteira", "Carteira e cotas"], ["cadastro", "Cadastro"], ["documentos", "Documentos"]];
+let ABA_EST = "resumo";
+const tabelaPares = (linhas, cab) => (linhas && linhas.length ? `<table class="tabela"><tr>${cab.map((c, i) => `<th${i ? "" : ' style="text-align:left"'}>${c}</th>`).join("")}</tr>
+  ${linhas.map((l) => `<tr>${l.map((v, i) => `<td${i ? "" : ' style="text-align:left"'}>${v}</td>`).join("")}</tr>`).join("")}</table>` : '<p class="sub">Sem dados.</p>');
+
+async function paginaEstruturado(cnpj) {
+  cnpj = String(cnpj || "").replace(/\D/g, "").padStart(14, "0");
+  const grupo = await dadosGz(`dados/estruturados/f/${cnpj.slice(0, 3)}.json.gz`);
+  const f = grupo.fundos[cnpj];
+  if (!f) { app.innerHTML = `${abasProdutos("estruturados")}<p class="erro">Fundo ${cnpjBR(cnpj)} não encontrado entre os estruturados ativos da CVM.</p>`; return; }
+  const cl = f.classe, fu = f.fundo, m = f.m || {}, tipo = f.tipo, meses = grupo.meta.meses;
+  const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
+        <a href="#/produtos/estruturados/${tipo}">${NOME_TIPO_EST[tipo]}</a></div>
+      <h1>${esc(cl.Denominacao_Social)}</h1>
+      <div class="sub">${cnpjBR(cnpj)} · ${NOME_TIPO_EST[tipo]} · ${esc(f.categoria || "categoria não informada")} · gestor ${esc(fu.Gestor || "—")} ·
+        administrador ${esc(fu.Administrador || "—")}${f.ref ? ` · informe de ${mesAno(f.ref)}` : ""}</div></div>
+      <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
+        <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
+    <div class="abas" id="abas-est">${ABAS_EST.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_EST ? "ativo" : ""}">${n}</button>`).join("")}</div>
+    <div id="aba-est"></div>`;
+  const area = () => document.getElementById("aba-est");
+  const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
+  const resumo = {
+    fii: () => {
+      area().innerHTML = `<div class="grade-cartoes">${cartao("Patrimônio", reais(m.pl))}${cartao("Valor patrimonial da cota", num(m.vp, 2))}
+          ${cartao("Cotistas", num(m.cotistas, 0))}${cartao("Rentabilidade 12m", pct(m.rent12, 2), "efetiva, pelo informe mensal")}
+          ${cartao("Dividend yield 12m", pct(m.dy12, 2), "soma dos 12 meses")}${cartao("Segmento", esc(f.categoria || "—"))}</div>
+        <div class="grade">${g("g1", "Patrimônio e cotistas")}${g("g2", "Rentabilidade e dividend yield no mês")}${g("g3", "Valor patrimonial da cota")}</div>`;
+      if (!f.serie) return;
+      const s = f.serie;
+      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: 40,
+        series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: s.pl }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: s.cotistas }] });
+      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+        series: [{ nome: "Rentabilidade efetiva", tipo: "bar", cor: COR.ambar, valores: s.rent }, { nome: "Dividend yield", tipo: "line", cor: COR.azul, valores: s.dy }] });
+      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "preco", janela: 40, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: s.vp }] });
+    },
+    fiagro: () => resumo.fii(),
+    fidc: () => {
+      area().innerHTML = `<div class="grade-cartoes">${cartao("Patrimônio", reais(m.pl))}${cartao("Inadimplência", pct(m.inad, 2), "vencidos e não pagos / direitos creditórios")}
+          ${cartao("Subordinação", pct(m.sub, 2), "cotas não sênior / total")}${cartao("Rentab. sênior 12m", pct(m.rent12, 2))}
+          ${cartao("Setor predominante", esc(f.categoria || "—"))}</div>
+        <div class="grade">${g("g1", "Patrimônio e direitos creditórios")}${g("g2", "Inadimplência e subordinação")}${g("g3", "Rentabilidade da cota sênior no mês")}</div>`;
+      if (!f.serie) return;
+      const s = f.serie;
+      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", janela: 40,
+        series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: s.pl }, { nome: "Direitos creditórios", tipo: "line", cor: COR.ambar, valores: s.dc }] });
+      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+        series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: s.inad }, { nome: "Subordinação", tipo: "line", cor: COR.azul, valores: s.sub }] });
+      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "pct", janela: 40, series: [{ nome: "Cota sênior", tipo: "bar", cor: COR.ambar, valores: s.rent_sen }] });
+    },
+    fip: () => {
+      const q = f.serie_q || { datas: [] };
+      area().innerHTML = `<div class="grade-cartoes">${cartao("Patrimônio", reais(m.pl))}${cartao("Capital comprometido", reais(m.comprom))}
+          ${cartao("Integralizado", pct(m.integr_pct, 1), "do capital comprometido")}${cartao("Cotistas", num(m.cotistas, 0))}
+          ${cartao("Categoria", esc(f.categoria || "—"), "pela denominação do fundo")}</div>
+        <div class="grade">${g("g1", "Patrimônio e capital (informe quadrimestral)")}</div>`;
+      if (!q.datas.length) return;
+      grafico(document.getElementById("g1"), { rotulos: q.datas.map((d) => mesAno(d)), eixoEsq: "reais",
+        series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: q.pl }, { nome: "Capital comprometido", tipo: "line", cor: COR.azul, valores: q.comprom },
+          { nome: "Capital integralizado", tipo: "line", cor: COR.ambar, valores: q.integr }] });
+    },
+  };
+  const carteira = () => {
+    const comp = f.composicao ? tabelaPares(f.composicao.map(([k, v]) => [esc(k), reais(v)]), ["Ativo", "Valor"]) : "";
+    const cot = f.cotistas_tipo ? tabelaPares(Object.entries(f.cotistas_tipo).map(([k, v]) => Array.isArray(v)
+      ? [esc(k.replace(/_/g, " ").toLowerCase()), num(v[0], 0), v[1] == null ? "—" : `${num(v[1], 2)}%`] : [esc(k.replace(/_/g, " ").toLowerCase()), num(v, 0)]),
+      tipo === "fip" ? ["Tipo de cotista", "Cotistas", "% das cotas"] : ["Tipo de cotista", "Cotistas"]) : "";
+    const blocos = {
+      fii: `<div class="painel"><h2>Composição dos ativos</h2>${comp}</div><div class="painel"><h2>Cotistas por tipo</h2>${cot}</div>
+        <div class="painel"><h2>Ativo e passivo (informe mensal)</h2>${tabelaCampos(f.ativo_passivo)}</div>`,
+      fiagro: `<div class="painel"><h2>Composição dos ativos</h2>${comp}</div><div class="painel"><h2>Demais campos do informe mensal</h2>${tabelaCampos(f.geral)}</div>`,
+      fidc: `<div class="painel"><h2>Direitos creditórios por setor</h2>${tabelaPares((f.setores || []).map(([k, v]) => [esc(k), reais(v)]), ["Setor", "Valor"])}
+          ${(f.subsetores || []).length ? `<h2 style="margin-top:14px">Detalhe</h2>${tabelaPares(f.subsetores.map(([k, v]) => [esc(k), reais(v)]), ["Segmento", "Valor"])}` : ""}</div>
+        <div class="painel"><h2>Classes e séries de cotas</h2>${tabelaPares((f.classes || []).map(([n, q, v, r]) => [esc(n), num(q, 0), num(v, 4), r == null ? "—" : `${num(r, 2)}%`]),
+          ["Classe / série", "Quantidade", "Valor da cota", "Rentab. no mês"])}</div>
+        <div class="painel"><h2>Maiores cedentes (% dos direitos creditórios)</h2>${tabelaPares((f.cedentes || []).map(([c, p]) => [esc(cnpjBR(String(c).replace(/\D/g, "").padStart(14, "0"))), p == null ? "—" : `${num(p, 2)}%`]), ["Cedente", "%"])}</div>
+        <div class="painel"><h2>Liquidez dos ativos</h2>${tabelaCampos(f.liquidez)}</div>
+        <div class="painel"><h2>Risco dos devedores e operações (escala do Banco Central)</h2>${tabelaCampos(f.rating)}</div>
+        <div class="painel"><h2>Garantias e cotistas</h2>${tabelaCampos({ ...(f.garantias || {}), ...(f.cotistas || {}) })}</div>`,
+      fip: `<div class="painel"><h2>Classes de cotas</h2>${tabelaPares((f.classes || []).map(([c, n, q, v, p, e]) => [esc(c), num(n, 0), num(q, 0), num(v, 2), valorFundo("", p), valorFundo("", e)]),
+          ["Classe", "Cotistas", "Cotas integralizadas", "Valor da cota", "Direitos políticos especiais", "Direitos econômicos distintos"])}</div>
+        <div class="painel"><h2>Cotistas por tipo</h2>${cot}</div>`,
+    };
+    area().innerHTML = `<div class="grade">${blocos[tipo]}</div>`;
+  };
+  const desenhar = {
+    resumo: () => resumo[tipo](),
+    carteira,
+    cadastro: () => {
+      area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
+        ${f.geral && tipo !== "fiagro" ? `<div class="painel"><h2>Informe ${tipo === "fip" ? "quadrimestral" : "mensal"}: dados gerais</h2>${tabelaCampos(f.geral)}</div>` : ""}</div>`;
+    },
+    documentos: () => {
+      const docs = f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
+      area().innerHTML = `<div class="grade">
+        <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
+          ${docs.map(([r, c, t, l]) => `<tr><td>${dataBR(r)}</td><td>${dataBR(c)}</td><td style="text-align:left">${esc(t)}</td>
+            <td>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</table></div>` : '<p class="sub">Nenhum documento eventual na CVM neste ano e no anterior.</p>'}
+          <div class="sub" style="margin-top:8px">Documentos eventuais da CVM. Relatórios gerenciais e demais documentos do Fundos.NET entram na próxima etapa.</div></div>
+        <div class="painel"><h2>Entregas à CVM (últimos meses)</h2>${ent.docs.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Documento</th><th>Competência</th><th>Entregue em</th><th>Apresentação</th></tr>
+          ${ent.docs.map(([t, c, e, a]) => `<tr><td style="text-align:left">${esc(t)}</td><td>${dataBR(c)}</td><td>${esc(e ? `${dataBR(e.slice(0, 10))} ${e.slice(11)}` : "—")}</td><td>${esc(a)}</td></tr>`).join("")}</table></div>`
+          : '<p class="sub">Nenhuma entrega registrada no período.</p>'}</div></div>`;
+    },
+  };
+  desenhar[ABA_EST]();
+  document.getElementById("abas-est").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    ABA_EST = b.dataset.k;
+    document.querySelectorAll("#abas-est button").forEach((x) => x.classList.toggle("ativo", x === b));
+    limparGraficos(); desenhar[ABA_EST](); decorarPaineis();
+  });
+}
+
+// ---------- página de um fundo ----------
+const ABAS_FUNDO = [["resumo", "Resumo"], ["cadastro", "Cadastro"], ["risco", "Risco e cotistas"], ["carteira", "Carteira"],
+  ["condicoes", "Condições"], ["documentos", "Documentos"]];
+let ABA_FUNDO = "resumo";
+const ROTULOS_FUNDO = {
+  Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
+  Denominacao_Social: "Nome", Situacao: "Situação", Data_Inicio_Situacao: "Situação desde", Classificacao: "Classe CVM",
+  Indicador_Desempenho: "Benchmark", Classe_Cotas: "Classe de cotas (FIC)", Classificacao_Anbima: "Classe ANBIMA",
+  Tributacao_Longo_Prazo: "Tributação de longo prazo", Entidade_Investimento: "Entidade de investimento",
+  Permitido_Aplicacao_CemPorCento_Exterior: "Pode aplicar 100% no exterior", Classe_ESG: "ESG", Forma_Condominio: "Condomínio",
+  Exclusivo: "Exclusivo", Publico_Alvo: "Público-alvo", Patrimonio_Liquido: "Patrimônio no cadastro", Data_Patrimonio_Liquido: "Data do patrimônio",
+  CNPJ_Auditor: "CNPJ do auditor", Auditor: "Auditor", CNPJ_Custodiante: "CNPJ do custodiante", Custodiante: "Custodiante",
+  CNPJ_Controlador: "CNPJ do controlador", Controlador: "Controlador", CNPJ_Fundo: "CNPJ do fundo", Tipo_Fundo: "Tipo de fundo",
+  Data_Adaptacao_RCVM175: "Adaptação à RCVM 175", Data_Inicio_Exercicio_Social: "Início do exercício", Data_Fim_Exercicio_Social: "Fim do exercício",
+  Diretor: "Diretor responsável", CNPJ_Administrador: "CNPJ do administrador", Administrador: "Administrador", Tipo_Pessoa_Gestor: "Gestor (PF/PJ)",
+  CPF_CNPJ_Gestor: "CNPJ do gestor", Gestor: "Gestor",
+  // perfil mensal
+  PR_VAR_CARTEIRA: "VaR da carteira (% do PL)", MOD_VAR: "Modelo de VaR", PRAZO_CARTEIRA_TITULO: "Prazo médio dos títulos (dias úteis)",
+  PR_VARIACAO_DIARIA_COTA: "Variação diária da cota no cenário de estresse (%)", PR_VARIACAO_DIARIA_COTA_ESTRESSE: "Variação diária da cota no pior cenário (%)",
+  FPR: "Fator primitivo de risco", PR_ATIVO_CRED_PRIV: "Crédito privado (% do PL)", PR_COLATERAL_DERIV: "Margem em derivativos (% do PL)",
+  VL_CONTRATO_COMPRA_DOLAR: "Contratos de dólar comprados (R$)", VL_CONTRATO_VENDA_DOLAR: "Contratos de dólar vendidos (R$)",
+  VEDAC_TAXA_PERFM: "Vedação de taxa de performance",
+  // lâmina e extrato
+  NM_FANTASIA: "Nome fantasia", ENDER_ELETRONICO: "Site", PUBLICO_ALVO: "Público-alvo", RESTR_INVEST: "Restrições", OBJETIVO: "Objetivo",
+  POLIT_INVEST: "Política de investimento", PR_PL_ATIVO_EXTERIOR: "Limite no exterior (%)", PR_PL_ATIVO_CRED_PRIV: "Limite em crédito privado (%)",
+  PR_PL_ALAVANC: "Alavancagem máxima (%)", INVEST_INICIAL_MIN: "Aplicação inicial mínima", INVEST_ADIC: "Aplicação adicional mínima",
+  RESGATE_MIN: "Resgate mínimo", HORA_APLIC_RESGATE: "Horário para aplicação e resgate", VL_MIN_PERMAN: "Saldo mínimo", QT_DIA_CAREN: "Carência (dias)",
+  CONVERSAO_COTA_COMPRA: "Conversão na aplicação", QT_DIA_CONVERSAO_COTA_COMPRA: "Dias para conversão na aplicação",
+  CONVERSAO_COTA_CANC: "Conversão no resgate", QT_DIA_CONVERSAO_COTA_RESGATE: "Dias para conversão no resgate",
+  QT_DIA_PAGTO_RESGATE: "Dias para pagamento do resgate", TP_DIA_PAGTO_RESGATE: "Tipo de dia (resgate)", TAXA_ADM: "Taxa de administração (%)",
+  TAXA_ADM_MIN: "Taxa de administração mínima (%)", TAXA_ADM_MAX: "Taxa de administração máxima (%)", TAXA_ENTR: "Taxa de entrada (%)",
+  TAXA_SAIDA: "Taxa de saída (%)", TAXA_PERFM: "Taxa de performance", PR_PL_DESPESA: "Taxa total de despesas (% do PL)",
+  CLASSE_RISCO_ADMIN: "Classe de risco (1 a 5)", PR_RENTAB_FUNDO_5ANO: "Rentabilidade em 5 anos (%)", INDICE_REFER: "Índice de referência",
+  PR_VARIACAO_INDICE_REFER_5ANO: "Índice de referência em 5 anos (%)", QT_ANO_PERDA: "Anos com perda (em 5)", VL_PATRIM_LIQ: "Patrimônio",
+  DT_COMPTC: "Data de referência", CONDOM: "Condomínio", NEGOC_MERC: "Negociado em bolsa", TP_PRAZO: "Prazo", REG_ANBIMA: "Registro ANBIMA",
+  CLASSE_ANBIMA: "Classe ANBIMA", DISTRIB: "Distribuição", APLIC_MIN: "Aplicação mínima", ATUALIZ_DIARIA_COTA: "Cota diária",
+  COTA_EMISSAO: "Cota de emissão", COTA_PL: "Cota usada", QT_DIA_CONVERSAO_COTA: "Dias para conversão", TAXA_CUSTODIA_MAX: "Custódia máxima (%)",
+  EXISTE_TAXA_PERFM: "Tem taxa de performance", EXISTE_TAXA_INGRESSO: "Tem taxa de ingresso", EXISTE_TAXA_SAIDA: "Tem taxa de saída",
+  OPER_DERIV: "Opera derivativos", FINALIDADE_OPER_DERIV: "Finalidade dos derivativos", INVEST_EXTERIOR: "Investe no exterior",
+  APLIC_MAX_ATIVO_EXTERIOR: "Máximo no exterior (%)", ATIVO_CRED_PRIV: "Crédito privado",
+};
+const rotuloFundo = (k) => ROTULOS_FUNDO[k] || k.replace(/^(PR|VL|QT|NR|TP|DT)_/, "").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+const mesCvm = (am) => (am ? mesAno(`${am.slice(0, 4)}-${am.slice(4, 6)}-01`) : "");  // "202609" -> "set/26"
+const valorFundo = (k, v) => (v == null || v === "" ? "—" : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dataBR(v)
+  : k === "Patrimonio_Liquido" || k === "VL_PATRIM_LIQ" ? reais(Number(v))
+  : /^-?\d+\.\d+$/.test(v) ? num(Number(v), Math.abs(Number(v)) < 1 ? 4 : 2)
+  : /(^|_)CNPJ/.test(k) && /^\d{14}$/.test(String(v).replace(/\D/g, "")) ? cnpjBR(String(v).replace(/\D/g, ""))
+  : v === "S" ? "Sim" : v === "N" ? "Não" : esc(v));
+const tabelaCampos = (obj, fora = []) => {
+  const linhas = Object.entries(obj || {}).filter(([k, v]) => v != null && v !== "" && !fora.includes(k));
+  return linhas.length ? `<table class="tabela tabela-campos">${linhas.map(([k, v]) =>
+    `<tr><td>${esc(rotuloFundo(k))}</td><td>${valorFundo(k, v)}</td></tr>`).join("")}</table>` : `<p class="sub">Sem dados.</p>`;
+};
+const URL_CVMWEB = "https://cvmweb.cvm.gov.br/swb/default.asp?sg_sistema=fundosreg";
+const URL_SGF = "https://web.cvm.gov.br/app/fundosweb/#/consultaPublica";
+
+async function paginaFundo(cnpj) {
+  cnpj = String(cnpj || "").replace(/\D/g, "").padStart(14, "0");
+  const grupo = await dadosGz(`dados/fundos/f/${cnpj.slice(0, 3)}.json.gz`);
+  const f = grupo.fundos[cnpj];
+  if (!f) {
+    app.innerHTML = `${abasProdutos("")}<p class="erro">Fundo ${cnpjBR(cnpj)} não encontrado entre as classes FIF ativas da CVM.</p>`;
+    return;
+  }
+  const M = grupo.meta, cl = f.classe, fu = f.fundo, I = f.ind || {};
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Fundos em geral</div>
+      <h1>${esc(cl.Denominacao_Social)}</h1>
+      <div class="sub">${cnpjBR(cnpj)} · ${esc(cl.Classificacao_Anbima || cl.Classificacao || "")} · gestor ${esc(fu.Gestor || "—")} ·
+        administrador ${esc(fu.Administrador || "—")} · ${esc(cl.Situacao || "")}</div></div>
+      <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
+        <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
+    <div class="abas" id="abas-fundo">${ABAS_FUNDO.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_FUNDO ? "ativo" : ""}">${n}</button>`).join("")}</div>
+    <div id="aba-fundo"></div>`;
+  const area = () => document.getElementById("aba-fundo");
+  const desenhar = {
+    resumo: () => {
+      area().innerHTML = `<div class="grade-cartoes">
+          ${cartao("Cota", num(I.cota, 6), I.data ? `em ${dataBR(I.data)}` : "")}${cartao("Patrimônio", reais(I.pl), "")}
+          ${cartao("Cotistas", num(I.cotst, 0), "")}${cartao("No mês", `<span class="${classeSinal(I.mes)}">${pct(I.mes, 2)}</span>`, "")}
+          ${cartao("No ano", `<span class="${classeSinal(I.ano)}">${pct(I.ano, 2)}</span>`, "")}
+          ${cartao("12 meses", `<span class="${classeSinal(I.m12)}">${pct(I.m12, 2)}</span>`, "")}
+          ${cartao("24 meses", `<span class="${classeSinal(I.m24)}">${pct(I.m24, 2)}</span>`, "")}
+          ${cartao("36 meses", `<span class="${classeSinal(I.m36)}">${pct(I.m36, 2)}</span>`, "")}
+          ${cartao("Volatilidade 12m", pct(I.vol12, 2), "anualizada")}${cartao("Maior queda", pct(I.queda, 2), "desde o início da série")}
+          ${cartao("Captação líquida 12m", `<span class="${classeSinal(I.capt12)}">${reais(I.capt12)}</span>`, "")}</div>
+        ${f.serie ? `<div class="grade">
+          <div class="painel" data-info="fundo_cota"><h2>Cota (base 100)</h2><div class="grafico" id="g-cota"></div></div>
+          <div class="painel"><h2>Patrimônio e captação líquida no mês</h2><div class="grafico" id="g-pl"></div></div>
+          <div class="painel"><h2>Rentabilidade mensal</h2><div class="grafico" id="g-mensal"></div></div>
+          <div class="painel"><h2>Cotistas</h2><div class="grafico" id="g-cotistas"></div></div></div>` : `<div class="painel"><p class="sub">Sem informe diário nos últimos 36 meses.</p></div>`}
+        <div class="sub" style="margin-top:8px">Rentabilidade pela variação da cota (já líquida de taxas). Séries mensais com a cota do último dia útil
+          de cada mês; informe diário da CVM até ${dataBR(M.diario_ate)}.</div>`;
+      if (!f.serie) return;
+      const s = f.serie, rot = M.meses.map((m) => rotuloPeriodo(`${m}-01`, "mensal"));
+      const c0 = s.c.find((v) => v != null);
+      grafico(document.getElementById("g-cota"), { rotulos: rot, eixoEsq: "numero", janela: 40,
+        series: [{ nome: "Cota (base 100)", tipo: "line", cor: COR.ambar, valores: s.c.map((v) => (v == null ? null : (v / c0) * 100)) }] });
+      grafico(document.getElementById("g-pl"), { rotulos: rot, eixoEsq: "reais", eixoDir: "reais", janela: 40,
+        series: [{ nome: "Captação líquida", tipo: "bar", cor: COR.roxo, valores: s.l },
+          { nome: "Patrimônio", tipo: "line", eixo: "dir", cor: COR.azul, valores: s.p }] });
+      grafico(document.getElementById("g-mensal"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+        series: [{ nome: "Rentabilidade no mês", tipo: "bar", cor: COR.ambar,
+          valores: s.c.map((v, i) => (i && v != null && s.c[i - 1] ? v / s.c[i - 1] - 1 : null)) }] });
+      grafico(document.getElementById("g-cotistas"), { rotulos: rot, eixoEsq: "numero", janela: 40,
+        series: [{ nome: "Cotistas", tipo: "line", cor: COR.azul, valores: s.n }] });
+    },
+    cadastro: () => {
+      area().innerHTML = `<div class="grade">
+        <div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div>
+        <div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
+        ${f.subclasses.length ? `<div class="painel largo"><h2>Subclasses (${f.subclasses.length})</h2><div class="rolagem"><table class="tabela">
+          <tr><th style="text-align:left">Subclasse</th><th style="text-align:left">Nome</th><th>Situação</th><th>Público-alvo</th><th>Exclusivo</th><th>Previdenciário</th><th>Início</th></tr>
+          ${f.subclasses.map((x) => `<tr><td style="text-align:left">${esc(x.ID_Subclasse)}</td><td style="text-align:left">${esc(x.Denominacao_Social)}</td>
+            <td>${esc(x.Situacao)}</td><td>${esc(x.Publico_Alvo)}</td><td>${valorFundo("", x.Exclusivo)}</td><td>${valorFundo("", x.Previdenciario)}</td>
+            <td>${dataBR(x.Data_Inicio)}</td></tr>`).join("")}</table></div></div>` : ""}</div>
+        <div class="sub" style="margin-top:8px">Fonte: cadastro de fundos da CVM (registro de fundos, classes e subclasses), atualizado todo dia.</div>`;
+    },
+    risco: () => {
+      const p = f.perfil || {};
+      const cotistas = Object.keys(p).filter((k) => k.startsWith("NR_COTST_")).map((k) => {
+        const tipo = k.replace("NR_COTST_", "");
+        return [tipo, Number(p[k]), Number(p[`PR_PL_COTST_${tipo}`] || 0)];
+      }).sort((a, b) => b[2] - a[2]);
+      const emissores = [1, 2, 3].filter((i) => p[`CPF_CNPJ_EMISSOR_${i}`]).map((i) => [p[`CPF_CNPJ_EMISSOR_${i}`], p[`EMISSOR_LIGADO_${i}`], p[`PR_EMISSOR_${i}`]]);
+      const usados = new Set(Object.keys(p).filter((k) => /^(NR_COTST_|PR_PL_COTST_|CPF_CNPJ_EMISSOR_|EMISSOR_LIGADO_|PR_EMISSOR_|PF_PJ_EMISSOR_)/.test(k)));
+      const principais = ["PR_VAR_CARTEIRA", "MOD_VAR", "PR_VARIACAO_DIARIA_COTA", "PR_VARIACAO_DIARIA_COTA_ESTRESSE", "PR_ATIVO_CRED_PRIV",
+        "PRAZO_CARTEIRA_TITULO", "PR_COLATERAL_DERIV", "VL_CONTRATO_COMPRA_DOLAR", "VL_CONTRATO_VENDA_DOLAR"];
+      area().innerHTML = !f.perfil ? `<div class="painel"><p class="sub">Sem perfil mensal de ${mesCvm(M.perfil_mes)} para este fundo.</p></div>` : `<div class="grade">
+        <div class="painel"><h2>Risco (perfil mensal ${mesCvm(M.perfil_mes)})</h2>${tabelaCampos(Object.fromEntries(principais.filter((k) => p[k]).map((k) => [k, p[k]])))}</div>
+        <div class="painel"><h2>Cotistas por tipo</h2>${cotistas.length ? `<table class="tabela"><tr><th style="text-align:left">Tipo</th><th>Cotistas</th><th>% do PL</th></tr>
+          ${cotistas.map(([t, n, pc]) => `<tr><td style="text-align:left">${esc(t.replace(/_/g, " ").toLowerCase())}</td><td>${num(n, 0)}</td><td>${num(pc, 2)}%</td></tr>`).join("")}</table>` : '<p class="sub">Sem dados.</p>'}</div>
+        ${emissores.length ? `<div class="painel"><h2>Maiores emissores de crédito</h2><table class="tabela"><tr><th style="text-align:left">CNPJ/CPF</th><th>Ligado ao gestor</th><th>% do PL</th></tr>
+          ${emissores.map(([c, l, pc]) => `<tr><td style="text-align:left">${esc(c)}</td><td>${valorFundo("", l)}</td><td>${num(Number(pc), 2)}%</td></tr>`).join("")}</table></div>` : ""}
+        <div class="painel"><h2>Demais campos do perfil mensal</h2>${tabelaCampos(Object.fromEntries(Object.entries(p).filter(([k]) => !usados.has(k) && !principais.includes(k))))}</div></div>`;
+    },
+    carteira: () => {
+      const ct = f.carteira || {};
+      const total = (ct.tipos || []).reduce((a, t) => a + (t[1] > 0 ? t[1] : 0), 0);
+      const linhaFundo = ([c, n, v]) => `<tr><td style="text-align:left">${c ? `<a href="#/produtos/fundo/${c}">${esc(n || cnpjBR(c))}</a>` : esc(n)}</td>
+        <td class="sub">${cnpjBR(c)}</td><td>${reais(v)}</td></tr>`;
+      area().innerHTML = !f.carteira ? `<div class="painel"><p class="sub">Sem carteira (CDA) de ${mesCvm(M.carteira_mes)} para este fundo.</p></div>` : `<div class="grade">
+        <div class="painel"><h2>Composição por tipo de aplicação (${mesCvm(M.carteira_mes)})</h2>
+          ${ct.sigilo_ate ? `<div class="sub" style="margin-bottom:8px">Parte dos ativos está sob sigilo até ${dataBR(ct.sigilo_ate)}: entra só no total do tipo (marcado com 🔒).</div>` : ""}
+          <table class="tabela"><tr><th style="text-align:left">Tipo</th><th>Valor</th><th>% dos ativos</th></tr>
+          ${(ct.tipos || []).map(([t, v, s]) => `<tr><td style="text-align:left">${esc(t)}${s ? " 🔒" : ""}</td><td>${reais(v)}</td><td>${v > 0 && total ? pct(v / total) : "—"}</td></tr>`).join("")}</table></div>
+        <div class="painel"><h2>Maiores ativos abertos</h2>${(ct.ativos || []).length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>Vencimento</th><th>Valor</th></tr>
+          ${ct.ativos.map(([t, d, ve, v]) => `<tr><td style="text-align:left">${esc(d || "—")}</td><td style="text-align:left" class="sub">${esc(t)}</td><td>${dataBR(ve)}</td><td>${reais(v)}</td></tr>`).join("")}</table></div>`
+          : '<p class="sub">Nenhum ativo aberto (todos sob sigilo ou carteira vazia).</p>'}</div>
+        ${ct.investe_em ? `<div class="painel"><h2>Fundos em que investe</h2><table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Valor</th></tr>${ct.investe_em.map(linhaFundo).join("")}</table></div>` : ""}
+        ${ct.investidores ? `<div class="painel"><h2>Fundos que investem nele (${num(ct.investidores.n, 0)} · ${reais(ct.investidores.total)})</h2>
+          <table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Valor</th></tr>${ct.investidores.lista.map(linhaFundo).join("")}</table></div>` : ""}</div>
+        <div class="sub" style="margin-top:8px">Fonte: composição e diversificação das aplicações (CDA) da CVM, mensal.</div>`;
+    },
+    condicoes: () => {
+      const L = f.lamina;
+      const anos = L && L.anos ? [...L.anos].sort((a, b) => b[0] - a[0]) : [];
+      area().innerHTML = `<div class="grade">
+        ${L && L.dados ? `<div class="painel"><h2>Lâmina (${mesCvm(M.lamina_mes)})</h2>${tabelaCampos(L.dados)}</div>` : ""}
+        ${anos.length ? `<div class="painel"><h2>Rentabilidade por ano (lâmina)</h2><table class="tabela"><tr><th>Ano</th><th>Fundo</th><th>Benchmark</th><th>% do benchmark</th></tr>
+          ${anos.map(([a, r, b, pf]) => `<tr><td>${esc(a)}</td><td>${r == null ? "—" : `${num(Number(r), 2)}%`}</td><td>${b == null ? "—" : `${num(Number(b), 2)}%`}</td>
+            <td>${pf == null ? "—" : `${num(Number(pf), 2)}%`}</td></tr>`).join("")}</table></div>` : ""}
+        ${L && L.carteira ? `<div class="painel"><h2>Carteira na lâmina</h2><table class="tabela"><tr><th style="text-align:left">Tipo de ativo</th><th>% do PL</th></tr>
+          ${L.carteira.map(([t, v]) => `<tr><td style="text-align:left">${esc(t)}</td><td>${num(Number(v), 2)}%</td></tr>`).join("")}</table></div>` : ""}
+        <div class="painel"><h2>Extrato de informações${f.extrato && f.extrato.DT_COMPTC ? ` (${dataBR(f.extrato.DT_COMPTC)})` : ""}</h2>
+          ${f.extrato ? `<div class="sub" style="margin-bottom:8px">Documento anual; pode ser anterior à adaptação à RCVM 175 e estar desatualizado.</div>${tabelaCampos(f.extrato, ["DT_COMPTC"])}` : '<p class="sub">Sem extrato.</p>'}</div>
+        ${!L ? `<div class="painel"><h2>Lâmina</h2><p class="sub">Sem lâmina: só os fundos oferecidos ao público em geral entregam (masters e exclusivos não têm).</p></div>` : ""}</div>`;
+    },
+    documentos: () => {
+      const docs = f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
+      area().innerHTML = `<div class="grade">
+        <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
+          ${docs.map(([r, c, t, l]) => `<tr><td>${dataBR(r)}</td><td>${dataBR(c)}</td><td style="text-align:left">${esc(t)}</td>
+            <td>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</table></div>` : '<p class="sub">Nenhum documento eventual neste ano e no anterior.</p>'}
+          <div class="sub" style="margin-top:8px">Regulamento, anexos, demonstrações, assembleias, fatos relevantes e outros (documentos eventuais da CVM, ano corrente e anterior).</div></div>
+        <div class="painel"><h2>Entregas à CVM (últimos meses)</h2>
+          ${ent.reap_diario ? `<div class="sub" style="margin-bottom:8px">Informe diário reapresentado ${num(ent.reap_diario, 0)} vez(es) no período.</div>` : ""}
+          ${ent.docs.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Documento</th><th>Competência</th><th>Entregue em</th><th>Apresentação</th></tr>
+          ${ent.docs.map(([t, c, e, a]) => `<tr><td style="text-align:left">${esc(t)}</td><td>${dataBR(c)}</td><td>${esc(e ? `${dataBR(e.slice(0, 10))} ${e.slice(11)}` : "—")}</td><td>${esc(a)}</td></tr>`).join("")}</table></div>`
+          : '<p class="sub">Nenhuma entrega além do informe diário.</p>'}</div></div>`;
+    },
+  };
+  desenhar[ABA_FUNDO]();
+  document.getElementById("abas-fundo").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    ABA_FUNDO = b.dataset.k;
+    document.querySelectorAll("#abas-fundo button").forEach((x) => x.classList.toggle("ativo", x === b));
+    limparGraficos();
+    desenhar[ABA_FUNDO]();
+    decorarPaineis();
+  });
 }
 
 async function rotear() {
@@ -488,8 +975,12 @@ async function rotear() {
   const partes = location.hash.replace(/^#\/?/, "").split("/");
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
   if (partes[0] === "produtos") {
-    desenharNav("produtos", null);
-    return executar(paginaProdutos);
+    const [, secao = "", parametro] = partes;
+    desenharNav("produtos", secao);
+    if (secao === "fundo") return executar(paginaFundo, parametro);
+    if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
+    if (secao === "estruturado") return executar(paginaEstruturado, parametro);
+    return executar(paginaProdutos, CLASSES_PRODUTOS.some(([k]) => k === secao) ? secao : "");
   }
   if (!["on", "off", "cons"].includes(partes[0])) {
     partes[0] = ROTAS_ANTIGAS[partes[0]] || partes[0];
@@ -3402,7 +3893,7 @@ const NOMES_ETAPAS = {
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
-  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
+  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
 };
 
 async function paginaStatus() {
