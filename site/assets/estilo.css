@@ -53,8 +53,13 @@ button { font-family: var(--fonte); }
   display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
   padding: 12px 20px; border-bottom: 3px solid var(--verde-marca);
 }
-.marca { display: inline-flex; align-items: center; gap: 12px; color: #FFFFFF; margin-right: 6px; }
+.marca {
+  display: inline-flex; align-items: center; gap: 12px; color: #FFFFFF; margin-right: 6px;
+  background: transparent; border: 0; padding: 4px 6px 4px 0; cursor: pointer; font: inherit;
+}
 .marca:hover { text-decoration: none; color: #FFFFFF; }
+.marca-menu { font-size: 18px; line-height: 1; color: #BDBDBD; }
+.marca:hover .marca-menu, .marca[aria-expanded="true"] .marca-menu { color: var(--verde-marca); }
 .marca img { display: block; height: 26px; width: auto; }
 .marca-divisor { width: 1px; height: 22px; background: #4D4D4D; }
 .marca-nome { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #FFFFFF; white-space: nowrap; }
@@ -91,6 +96,31 @@ button { font-family: var(--fonte); }
 .sugestoes div { padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
 .sugestoes div:hover, .sugestoes div.sel { background: var(--verde-100); color: var(--preto); }
 .sugestoes small { color: var(--texto-fraco); }
+
+/* em Produtos, os botões e o menu da Gestão saem do topo (ficam no menu lateral) */
+body[data-area="produtos"] .lados, body[data-area="produtos"] .nav { display: none; }
+
+/* ---- menu lateral (abre ao clicar em Painel de Gestão): Gestão e Produtos ---- */
+.menu-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(26, 26, 26, .45); }
+.menu-fundo[hidden], .lateral[hidden] { display: none; }
+.lateral {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 45; width: 290px; max-width: 86vw; overflow-y: auto;
+  background: var(--preto); color: #FFFFFF; border-right: 3px solid var(--verde-marca); box-shadow: var(--sombra-alta);
+  padding: 16px 0 24px;
+}
+.lateral-topo { display: flex; justify-content: space-between; align-items: center; padding: 2px 20px 14px; border-bottom: 1px solid #333333; }
+.lateral-topo button { background: transparent; border: 1px solid #4D4D4D; color: #BDBDBD; border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+.lateral-topo button:hover { color: #FFFFFF; border-color: var(--verde-marca); }
+.lateral-secao { padding: 14px 0 6px; border-bottom: 1px solid #333333; }
+.lateral-secao h3 {
+  margin: 0 20px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--verde-marca);
+}
+.lateral-grupo { padding: 2px 0 8px; }
+.lateral a { display: block; color: #BDBDBD; border-left: 3px solid transparent; }
+.lateral a:hover { color: #FFFFFF; background: #262626; text-decoration: none; }
+.lateral a.ativo { color: #FFFFFF; border-left-color: var(--verde-marca); background: #222222; }
+.lateral-lado { padding: 7px 17px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.lateral-item { padding: 5px 17px 5px 33px; font-size: 12px; font-weight: 500; }
 
 /* ---- conteúdo ---- */
 main { padding: 20px; max-width: 1500px; margin: 0 auto; }

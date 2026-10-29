@@ -13,7 +13,7 @@
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="#/on" aria-label="Painel de Gestão 4UM — início"><img src="assets/logo-4um-branco.png" alt="4UM Investimentos" height="26"><span class="marca-divisor" aria-hidden="true"></span><span class="marca-nome">Painel de <b>Gestão</b></span></a>
+    <button class="marca" id="abrir-menu" type="button" aria-label="Abrir o menu do Painel de Gestão" aria-controls="menu-lateral" aria-expanded="false"><span class="marca-menu" aria-hidden="true">☰</span><img src="assets/logo-4um-branco.png" alt="4UM Investimentos" height="26"><span class="marca-divisor" aria-hidden="true"></span><span class="marca-nome">Painel de <b>Gestão</b></span></button>
     <div class="lados" id="lados" role="tablist" aria-label="Mercado">
       <a href="#/cons" data-lado="cons">Consolidado</a><a href="#/on" data-lado="on">Brasil</a><a href="#/off" data-lado="off">Mundo</a>
     </div>
@@ -23,6 +23,8 @@
       <div class="sugestoes" id="sugestoes"></div>
     </div>
   </header>
+  <div id="menu-fundo" class="menu-fundo" hidden></div>
+  <aside id="menu-lateral" class="lateral" aria-label="Menu do Painel de Gestão" hidden></aside>
   <div id="observacoes" class="observacoes" hidden></div>
   <main id="app"><p class="carregando">Carregando…</p></main>
   <footer class="rodape">

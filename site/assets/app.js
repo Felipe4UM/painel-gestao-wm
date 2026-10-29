@@ -381,7 +381,7 @@ app.addEventListener("click", (ev) => {
 document.getElementById("modal").addEventListener("click", (ev) => {
   if (ev.target.id === "modal" || ev.target.closest("[data-fechar]")) fecharModal();
 });
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { fecharModal(); fecharTelaCheia(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { fecharModal(); fecharTelaCheia(); abrirMenu(false); } });
 
 /* ============ busca / comando ============ */
 let INDICE = [];
@@ -440,6 +440,44 @@ function desenharNav(lado, secao) {
   document.getElementById("nav").innerHTML = (lado === "cons" ? SECOES_CONS : SECOES).map(([k, nome]) =>
     `<a href="#/${lado || "on"}${k ? `/${k}` : ""}" class="${lado && k === (secao === "noticias" ? "" : secao) ? "ativo" : ""}">${nome}</a>`).join("");
   document.body.dataset.lado = lado || "";
+  document.body.dataset.area = "gestao";
+  desenharMenuLateral(lado, secao);
+}
+
+/* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
+const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES], ["off", "Mundo", SECOES]];
+
+function desenharMenuLateral(lado, secao) {
+  const atual = secao === "noticias" ? "" : secao;
+  const grupos = LADOS_MENU.map(([l, nome, secoes]) => `<div class="lateral-grupo">
+      <a href="#/${l}" class="lateral-lado ${l === lado ? "ativo" : ""}">${nome}</a>
+      ${secoes.map(([k, s]) => `<a href="#/${l}${k ? `/${k}` : ""}" class="lateral-item ${l === lado && k === atual ? "ativo" : ""}">${s}</a>`).join("")}
+    </div>`).join("");
+  document.getElementById("menu-lateral").innerHTML = `
+    <div class="lateral-topo"><span class="marca-nome">Painel de <b>Gestão</b></span>
+      <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
+    <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
+    <nav class="lateral-secao"><h3>Produtos</h3>
+      <a href="#/produtos" class="lateral-lado ${lado === "produtos" ? "ativo" : ""}">Produtos</a></nav>`;
+}
+
+function abrirMenu(abrir = true) {
+  document.getElementById("menu-lateral").hidden = !abrir;
+  document.getElementById("menu-fundo").hidden = !abrir;
+  document.getElementById("abrir-menu").setAttribute("aria-expanded", String(abrir));
+  if (abrir) document.querySelector("#menu-lateral a.ativo, #menu-lateral a")?.focus();
+}
+document.getElementById("abrir-menu").addEventListener("click", () => abrirMenu(document.getElementById("menu-lateral").hidden));
+document.getElementById("menu-fundo").addEventListener("click", () => abrirMenu(false));
+document.getElementById("menu-lateral").addEventListener("click", (ev) => {
+  if (ev.target.closest("a, [data-fechar-menu]")) abrirMenu(false);
+});
+
+/* ============ Produtos (em construção) ============ */
+async function paginaProdutos() {
+  app.innerHTML = `<div class="cabecalho"><div><h1>Produtos</h1>
+    <div class="sub">Acompanhamento dos produtos da carteira pelo time.</div></div></div>
+    <div class="painel"><p class="sub">Seção em construção.</p></div>`;
 }
 
 async function rotear() {
@@ -448,8 +486,14 @@ async function rotear() {
   limparGraficos();
   fecharTelaCheia();
   fecharModal();
+  abrirMenu(false);
   const partes = location.hash.replace(/^#\/?/, "").split("/");
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
+  if (partes[0] === "produtos") {
+    desenharNav("produtos", null);
+    document.body.dataset.area = "produtos";
+    return executar(paginaProdutos);
+  }
   if (!["on", "off", "cons"].includes(partes[0])) {
     partes[0] = ROTAS_ANTIGAS[partes[0]] || partes[0];
     location.replace(`#/on/${partes.join("/")}`.replace(/\/+$/, ""));
