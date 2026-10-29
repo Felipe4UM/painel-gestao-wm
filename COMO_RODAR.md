@@ -132,5 +132,6 @@ main.py                 → ponto de entrada por linha de comando
 gerar_mapa.py           → ponto de entrada do mapa de contas
 app.py                  → Central de Downloads (interface web local, Streamlit)
 Iniciar_App.bat         → atalho de duplo-clique pra abrir o Painel de Gestão (pasta site/) no navegador
+servidor_local.py       → servidor do painel usado pelo Iniciar_App.bat (http://localhost:8765/)
 requirements.txt        → dependências (pandas, requests, openpyxl, streamlit)
 ```
