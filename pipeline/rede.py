@@ -28,7 +28,7 @@ RITMO = {  # segundos entre consultas ao mesmo servidor
     "api-comexstat.mdic.gov.br": 5, "www.tesourotransparente.gov.br": 2, "www.tesourodireto.com.br": 1,
     "dados.cvm.gov.br": 0.2, "www.rad.cvm.gov.br": 0.3,
     "data.sec.gov": 0.11, "www.sec.gov": 0.11,  # SEC: até 10 por segundo
-    "api.stlouisfed.org": 0.5,                  # FRED: até 120 por minuto
+    "api.stlouisfed.org": 0.5, "fred.stlouisfed.org": 0.5, "www.ipeadata.gov.br": 0.5,                  # FRED: até 120 por minuto
     "api.bls.gov": 1, "sdmx.oecd.org": 3, "www.imf.org": 1, "api.imf.org": 1, "api.worldbank.org": 0.3,
     "ec.europa.eu": 0.3, "data-api.ecb.europa.eu": 0.3, "markets.newyorkfed.org": 0.3, "home.treasury.gov": 0.5,
     "servicodados.ibge.gov.br": 0.3, "apisidra.ibge.gov.br": 0.3,

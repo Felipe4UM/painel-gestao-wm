@@ -3,7 +3,7 @@ app.py — Central de downloads: interface web local para gerar o documento
 padrão (DRE + Balanço + DFC) de qualquer empresa não financeira, sem precisar
 abrir terminal ou editor de código.
 
-Uso: clique duas vezes em "Iniciar_App.bat" (ou rode `py -m streamlit run app.py`).
+Uso: `py -m streamlit run app.py` (o Iniciar_App.bat abre o Painel de Gestão, não esta tela).
 """
 
 import contextlib

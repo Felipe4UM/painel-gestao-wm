@@ -1142,6 +1142,28 @@ window.EXPLICATIVOS = {
       provento a provento, o valor ÷ preço de fechamento na data-com.</p>
       <p class="sub">Fonte: B3 — proventos em dinheiro e preço de fechamento na data-com.</p>`,
   },
+  comite: {
+    titulo: "Comitê de Alocação — de onde vêm os gráficos",
+    html: `<p>Esta seção reproduz os gráficos do <b>Power BI do Comitê de Alocação WM</b> (Panorama Global e Panorama Local),
+      com as mesmas séries e as mesmas contas das medidas do Power BI.</p>
+      <h4>Fontes</h4>
+      <ul>
+        <li><b>Mesmas séries da base interna</b> (DB_Wealth, tabela do comitê), buscadas direto na origem: FRED (Fed de St. Louis, inclusive
+          o CPI do BLS), Banco Central (SGS e Focus), IBGE (SIDRA) e Ipeadata. O código de cada série aparece embaixo do gráfico.</li>
+        <li><b>O que no Power BI vem da planilha da Bloomberg</b> entra por fontes abertas equivalentes (indicadas em cada gráfico): spreads e
+          yields ICE BofA, curva do Tesouro americano, inflação esperada do Fed de Cleveland, Univ. de Michigan, Focus para PIB e Selic por reunião,
+          curva DI da B3, Fed de Atlanta (Fed Funds esperado pelo mercado), Shiller (lucro e P/L do S&P 500), Damodaran (prêmio de risco),
+          OCDE (confiança, no lugar da FGV e dos PMIs) e Tesouro Direto (estrutura a termo, no lugar da ETTJ da ANBIMA).
+          O que não tem fonte aberta (PMI de serviços, VIX Brasil, P/L de outros índices, IDEX, Pré-Copom, seguro-desemprego) fica marcado.</li>
+      </ul>
+      <h4>Contas</h4>
+      <ul>
+        <li><b>Média e ± 1 desvio</b>: calculados só no período mostrado (botões 3A, 5A, 10A, 20A), como o filtro de datas do Power BI.</li>
+        <li><b>Contribuições</b> (PIB, CPI, IPCA, IBC-Br): variação do componente × peso dele no total.</li>
+        <li>Onde a medida do Power BI tem erro evidente (peso de serviços no IBC-Br sem /100, gráfico de lucro das empresas usando o CPI),
+          o painel usa a conta correta e avisa na nota do gráfico.</li>
+      </ul>`,
+  },
   cotacao: {
     titulo: "Cotação semanal",
     html: `<p>Preço de fechamento semanal dos últimos 10 anos, sem ajuste por proventos. Fonte: Yahoo Finance (não oficial).</p>`,

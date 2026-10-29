@@ -427,12 +427,13 @@ const ROTAS = {
   off: Object.fromEntries(SECOES.map(([k]) => [k, (p) => paginaOffshore(k, p)])),
 };
 // Consolidado abre em Notícias e agenda; "noticias" fica como endereço antigo
-// Consolidado: Notícias e agenda + Gráficos (PIB, inflação, juros e desemprego); endereços antigos abrem os Gráficos
-const SECOES_CONS = [["", "Notícias e agenda"], ["graficos", "Gráficos"]];
+// Consolidado: Notícias e agenda + Gráficos (PIB, inflação, juros e desemprego) + Comitê de Alocação (réplica do Power BI do comitê);
+// endereços antigos abrem os Gráficos
+const SECOES_CONS = [["", "Notícias e agenda"], ["graficos", "Gráficos"], ["comite", "Comitê de Alocação"]];
 // Notícias e agenda ficam no Consolidado, com abas Todas, Brasil, Mundo (e Eleições, quando ativas)
 ROTAS.cons = { "": () => paginaNoticias("cons"),
   noticias: (p) => (p === "brasil" ? paginaNoticias("on") : p === "mundo" ? paginaNoticias("off") : p === "eleicoes" ? paginaEleicoes() : paginaNoticias("cons")),
-  graficos: paginaConsolidado,
+  graficos: paginaConsolidado, comite: (p) => paginaComite(p),
   atividade: paginaConsolidado, inflacao: paginaConsolidado, juros: paginaConsolidado };
 ROTAS.off.noticias = () => irPara("#/cons/noticias/mundo");
 ROTAS.off[""] = () => irPara("#/cons/noticias/mundo");
@@ -3437,6 +3438,482 @@ async function paginaConsolidado() {
     ...china(CH.desemprego, "China (urbano; série descontinuada)")] });
 }
 
+/* ============ Comitê de Alocação (réplica do Power BI do comitê de alocação WM) ============ */
+// Panorama Global e Panorama Local, com os mesmos temas e gráficos do Power BI "Comite_.pbix". Dados: dados/comite.json
+// (FRED, Banco Central, IBGE, Focus e Ipeadata, as mesmas fontes da base interna); o que no Power BI vem da planilha
+// da Bloomberg entra por fontes abertas equivalentes ou fica marcado como "sem fonte aberta".
+const PANORAMAS = [["global", "Panorama Global"], ["local", "Panorama Local"]];
+const TEMAS_COMITE = {
+  global: [["crescimento", "Crescimento"], ["inflacao", "Inflação"], ["juros", "Juros"], ["credito", "Crédito"], ["rv", "Renda variável"], ["fiscal", "Fiscal"]],
+  local: [["crescimento", "Crescimento"], ["inflacao", "Inflação"], ["juros", "Juros"], ["credito", "Crédito"], ["fiscal", "Fiscal"]],
+};
+let JANELA_COMITE = 10;
+
+// contas sobre pares [data, valor], as mesmas das medidas do Power BI
+const mesesAntes = (iso, n) => { const d = new Date(`${iso.slice(0, 10)}T12:00:00`); d.setDate(1); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 10); };
+const semNulos = (p) => p.filter(([, v]) => v != null && isFinite(v));
+// variação contra n meses antes (12 = ano contra ano; 1 = mês contra mês; 3 = trimestre contra trimestre), em %
+const varMeses = (p, n) => { const m = new Map(p); return semNulos(p.map(([d, v]) => { const a = m.get(mesesAntes(d, n)); return [d, a ? (v / a - 1) * 100 : null]; })); };
+const combinar = (f, ...ps) => { const ms = ps.map((p) => new Map(p)); return semNulos(ps[0].filter(([d]) => ms.every((m) => m.has(d))).map(([d]) => [d, f(...ms.map((m) => m.get(d)))])); };
+const escalar = (p, k) => p.map(([d, v]) => [d, v * k]);
+const mMovel = (p, n) => semNulos(p.map(([d], i) => [d, i < n - 1 ? null : p.slice(i - n + 1, i + 1).reduce((s, x) => s + x[1], 0) / n]));
+const somaMovel = (p, n) => semNulos(p.map(([d], i) => [d, i < n - 1 ? null : p.slice(i - n + 1, i + 1).reduce((s, x) => s + x[1], 0)]));
+const adiantar = (p, meses) => p.map(([d, v]) => [mesesAntes(d, -meses), v]);
+const acum12 = (p) => semNulos(p.map(([d], i) => [d, i < 11 ? null : (p.slice(i - 11, i + 1).reduce((s, x) => s * (1 + x[1] / 100), 1) - 1) * 100]));
+const mensalDeDiaria = (p) => { const m = new Map(); p.forEach(([d, v]) => m.set(`${d.slice(0, 7)}-01`, v)); return [...m.entries()]; };
+const valorEm = (p, iso) => { let v = null; for (const [d, x] of p) { if (d > iso) break; v = x; } return v; };
+const mediana = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+
+async function paginaComite(parametro = "") {
+  let [panorama, tema] = String(parametro || "").split("-");
+  if (!TEMAS_COMITE[panorama]) panorama = "global";
+  if (!TEMAS_COMITE[panorama].some(([k]) => k === tema)) tema = TEMAS_COMITE[panorama][0][0];
+  const [cm, off, di] = await Promise.all([dados("dados/comite.json"), dados("dados/offshore.json").catch(() => null), dados("dados/curva_di.json").catch(() => null)]);
+  const S = cm.series;
+  app.innerHTML = `
+    <div class="cabecalho"><div><h1>Comitê de Alocação</h1>
+      <div class="sub">Os gráficos do Power BI do comitê, com as mesmas séries da base interna buscadas direto nas fontes públicas
+        (FRED, Banco Central, IBGE, Focus) · atualizado em ${dataHoraCompleta(cm.gerado_em)}</div></div>
+      <div class="seletor" id="janela-comite">${[[3, "3A"], [5, "5A"], [10, "10A"], [20, "20A"]].map(([a, r]) =>
+        `<button data-a="${a}" class="${a === JANELA_COMITE ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+    <div class="abas">${PANORAMAS.map(([k, n]) => `<a href="#/cons/comite/${k}" class="${k === panorama ? "ativo" : ""}">${n}</a>`).join("")}</div>
+    <div class="abas">${TEMAS_COMITE[panorama].map(([k, n]) => `<a href="#/cons/comite/${panorama}-${k}" class="${k === tema ? "ativo" : ""}">${n}</a>`).join("")}</div>
+    <div class="grade" id="graficos-comite"></div>
+    <div class="nota secao">Mesmas contas das medidas do Power BI (variação em 12 meses, contribuições, média ± 1 desvio-padrão no período do gráfico).
+      Onde o Power BI usa a planilha da Bloomberg, o painel usa a fonte aberta indicada em cada gráfico.</div>`;
+  document.getElementById("janela-comite").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    JANELA_COMITE = Number(b.dataset.a);
+    document.querySelectorAll("#janela-comite button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenharComite(S, cm, off, di, panorama, tema);
+  });
+  desenharComite(S, cm, off, di, panorama, tema);
+}
+
+function desenharComite(S, cm, off, di, panorama, tema) {
+  limparGraficos();
+  const corte = desde(JANELA_COMITE);
+  const P = (k) => Pares(S[k]);
+  const nomeF = (k) => (S[k] ? `${S[k].fonte} ${S[k].codigo}` : k);
+  const fonte = (...ks) => `Fonte: ${[...new Set(ks.map(nomeF))].join(" · ")}`;
+  const linha = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "line", cor, ...extra });
+  const barra = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "bar", cor, ...extra });
+  const CORES = PALETA_GRAF;
+  const yoy = (k) => varMeses(P(k), 12), mom = (k) => varMeses(P(k), 1);
+  // média e ± 1 desvio-padrão da série no período do gráfico (o "ALLSELECTED" do Power BI)
+  const faixa = (p) => {
+    const v = p.filter(([d]) => !corte || d >= corte).map(([, x]) => x);
+    if (v.length < 3) return [];
+    const m = v.reduce((s, x) => s + x, 0) / v.length, dp = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length);
+    const ini = p.find(([d]) => !corte || d >= corte)[0], fim = p[p.length - 1][0];
+    return [linha("Média", [[ini, m], [fim, m]], COR.cinza, { tracejado: true }),
+      linha("+1 desvio", [[ini, m + dp], [fim, m + dp]], COR.verde, { tracejado: true }),
+      linha("−1 desvio", [[ini, m - dp], [fim, m - dp]], COR.vermelho, { tracejado: true })];
+  };
+  const media = (p, nome = "Média") => { const v = p.filter(([d]) => !corte || d >= corte); if (!v.length) return [];
+    const m = v.reduce((s, x) => s + x[1], 0) / v.length; return [linha(nome, [[v[0][0], m], [v[v.length - 1][0], m]], COR.cinza, { tracejado: true })]; };
+  const nivel = (valor, nome, p) => { const v = p.filter(([d]) => !corte || d >= corte); return v.length ? [linha(nome, [[v[0][0], valor], [v[v.length - 1][0], valor]], COR.cinza, { tracejado: true })] : []; };
+  // contribuição de um componente para a variação anual: variação do componente × peso dele no total
+  const contrib = (comp, total, pesoNum, pesoDen, n = 1, sinal = 1) => {
+    const real = somaMovel(P(comp), n), varA = varMeses(real, 12);
+    const peso = combinar((a, b) => a / b, P(pesoNum), P(pesoDen));
+    return combinar((v, w) => v * w * sinal, varA, peso);
+  };
+  const pendente = (t, motivo) => ({ t, pendente: motivo });
+  const G = graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mom, faixa, media, nivel, contrib, pendente, corte });
+  const lista = (G[panorama] || {})[tema] || [];
+  const area = document.getElementById("graficos-comite");
+  area.innerHTML = lista.map((g, i) => g.pendente
+    ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="comite"><h2>${esc(g.t)}</h2><p class="sub">${esc(g.pendente)}</p></div>`
+    : g.tabela ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="comite"><h2>${esc(g.t)}</h2><div class="rolagem">${g.tabela}</div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`
+      : `<div class="painel ${g.largo ? "largo" : ""}" data-info="comite"><h2>${esc(g.t)}</h2><div class="grafico${g.largo ? " alto" : ""}" id="gcm-${i}"></div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`).join("");
+  lista.forEach((g, i) => {
+    if (g.pendente || g.tabela) return;
+    const el = document.getElementById(`gcm-${i}`);
+    try {
+      if (g.categorias) { grafico(el, { rotulos: g.categorias, eixoEsq: g.eixo || "pctPronto", eixoDir: g.dir || null, janela: 60, series: g.series }); return; }
+      if (g.curva) { grafico(el, { xNome: "anos", eixoEsq: g.eixo || "pctPronto", series: g.series }); return; }
+      const series = g.series.map((s) => ({ ...s, valores: s.valores.filter(([d]) => !corte || d >= corte) })).filter((s) => s.valores.length);
+      if (!series.length) { el.outerHTML = `<p class="sub">Sem dados no período.</p>`; return; }
+      grafico(el, { xTempo: true, eixoEsq: g.eixo || "pctPronto", eixoDir: g.dir || null, series });
+    } catch (e) { console.error(g.t, e); el.outerHTML = `<p class="sub">Não foi possível montar este gráfico.</p>`; }
+  });
+}
+
+// Tabela de períodos (último mês, ano, 12/24/36/60 meses), como as tabelas "Yield" e "Retornos" do Power BI
+function tabelaPeriodos(colunas) {
+  const hoje = new Date();
+  const fimMes = (meses) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - meses, 0); return d.toISOString().slice(0, 10); };
+  const linhas = [[`${MESES[(hoje.getMonth() + 11) % 12]}/${String(hoje.getFullYear() - (hoje.getMonth() ? 0 : 1)).slice(2)}`, fimMes(0), fimMes(1)],
+    ["Ano", `${hoje.getFullYear() - 1}-12-31`], ["12 meses", fimMes(12)], ["24 meses", fimMes(24)], ["36 meses", fimMes(36)], ["60 meses", fimMes(60)]];
+  return `<table class="tabela"><tr><th style="text-align:left">Período</th>${colunas.map((c) => `<th>${c.nome}</th>`).join("")}</tr>
+    ${linhas.map(([rot, ref, anterior], i) => `<tr><td style="text-align:left">${rot}</td>${colunas.map((c) => `<td>${c.valor(ref, i, anterior)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+
+function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mom, faixa, media, nivel, contrib, pendente, corte }) {
+  const sinal = (v, casas = 2, suf = "%") => (v == null || !isFinite(v) ? "—" : `<span class="${classeSinal(v)}">${v > 0 ? "+" : ""}${num(v, casas)}${suf}</span>`);
+  const comboMensal = (t, k, extra = "") => ({ t, eixo: "pctPronto", dir: "pctPronto", nota: fonte(k) + extra, series: [
+    barra("Mensal", mom(k), COR.ambar), linha("Anual (12 meses)", yoy(k), COR.azul, { eixo: "dir" })] });
+  const comFaixa = (t, nome, p, eixo, nota) => ({ t, eixo, nota, series: [linha(nome, p, COR.azul), ...faixa(p)] });
+  const anual = (k) => P(k);  // séries já em %
+  const ultimoDe = (k) => ultimo(S[k]);
+  const curvaEua = ((off && off.treasuries) || {}).nominal || {};
+  const curvaDi = (di && di.curvas) || {};
+  // ---- Panorama Global ----
+  const pibEua = ["GDPC1", "GDP"];
+  const compsEua = [["Investimento", "GPDIC1", "GPDI", 1], ["Importação", "IMPGSC1", "IMPGS", -1], ["Exportação", "EXPGSC1", "EXPGS", 1],
+    ["Gasto do governo", "GCEC1", "GCE", 1], ["Consumo", "PCECC96", "PCEC", 1]];
+  const cpPib = combinar((a, b) => (a / b) * 100, P("CP"), P("GDP"));
+  const jobsPorDesemp = combinar((a, b) => a / b, P("JTUJOL"), P("LNU03000000"));
+  const payroll = semNulos(P("PAYEMS").map(([d, v], i, a) => [d, i ? v - a[i - 1][1] : null]));
+  const permit36 = (() => { const p = P("PERMIT"); return semNulos(p.map(([d], i) => i < 71 ? [d, null]
+    : [d, (mediana(p.slice(i - 35, i + 1).map((x) => x[1])) / mediana(p.slice(i - 71, i - 35).map((x) => x[1])) - 1) * 100])); })();
+  const pesosCpi = [["Serviços", "CUSR0000SAS", 0.60805], ["Indústria (bens ex-alimentos e energia)", "CUUR0000SACL1E", 0.19223],
+    ["Energia", "CUSR0000SA0E", 0.06315], ["Alimentos", "CUSR0000SAF1", 0.13657]];
+  const porPib = (k, escala = 1) => combinar((a, b) => (a * escala / b) * 100, P(k), P("GDP"));
+  const impostosEua = [["Impostos do resto do mundo", "W008RC1Q027SBEA"], ["Impostos sobre lucro das empresas", "B075RC1Q027SBEA"],
+    ["Impostos sobre a renda das pessoas", "A074RC1Q027SBEA"], ["Impostos sobre produção e importação", "W007RC1Q027SBEA"]];
+  const despesasEua = [["Subsídios", "B096RC1Q027SBEA"], ["Juros a pessoas e empresas", "B092RC1Q027SBEA"], ["Juros ao resto do mundo", "B093RC1Q027SBEA"]];
+  const spreadHyIg = combinar((a, b) => a - b, P("BAMLH0A0HYM2EY"), P("BAMLC0A0CMEY"));
+  const ratings = [["AAA", "BAMLC0A1CAAA"], ["AA", "BAMLC0A2CAA"], ["A", "BAMLC0A3CA"], ["BBB", "BAMLC0A4CBBB"], ["BB", "BAMLH0A1HYBB"], ["B", "BAMLH0A2HYB"]];
+  const triv = (k, ref, i, anterior) => { const p = P(k); if (!p.length) return null;
+    const a = valorEm(p, i === 0 ? anterior : ref), b = i === 0 ? valorEm(p, ref) : p[p.length - 1][1];
+    return a && b ? (b / a - 1) * 100 : null; };
+  const nivelEm = (k, ref) => valorEm(P(k), ref);
+  const dif = (a, b) => (a == null || b == null ? null : a - b);
+  // Δ da tabela de períodos: na 1ª linha, mês fechado contra o anterior; nas outras, hoje contra o fim do período
+  const delta = (f, k) => (ref, i, ant) => sinal(i === 0 ? dif(f(k, ref), f(k, ant)) : dif(ultimoDe(k).valor, f(k, ref)), 2, " p.p.");
+  // valor no fim do período só se a série tiver ponto até 15 dias antes (séries com buracos não repetem valor velho)
+  const recente = (k, ref) => { const p = P(k).filter(([d]) => d <= ref); const u = p[p.length - 1];
+    return u && (new Date(ref) - new Date(u[0])) / 864e5 <= 15 ? u[1] : null; };
+  const comUltimo = (nome, k, casas = 2) => `${nome} (${num(ultimoDe(k).valor, casas)})`;
+  const acumPeriodo = (p) => { const v = p.filter(([d]) => !corte || d >= corte); return v.length ? v.map(([d, x]) => [d, (x / v[0][1] - 1) * 100]) : []; };
+  const td = "Tesouro Direto (taxa de resgate da manhã, interpolada no vértice) · no Power BI: ETTJ da ANBIMA";
+  const fedMercado = cm.fed_mercado || {};
+  const janelasFed = ((fedMercado.hoje || {}).pontos || []).map((x) => x.inicio);
+  // ---- Panorama Local ----
+  const compsBr = [["Consumo", "PIB_CONSUMO_FAMILIAS_VE", 1], ["Exportação", "PIB_EXPORTACOES_VE", 1], ["Gasto do governo", "PIB_CONSUMO_GOVERNO_VE", 1],
+    ["Importação", "PIB_IMPORTACOES_VE", -1], ["Investimento", "PIB_FBCF_VE", 1]];
+  const ofertaBr = [["Agronegócio", "PIB_AGRO_VE"], ["Impostos", "PIB_IMPOSTOS_VE"], ["Indústria", "PIB_INDUSTRIA_VE"], ["Serviços", "PIB_SERVICOS_VE"]];
+  const pibBr4t = varMeses(somaMovel(P("PIB_VE"), 4), 12);
+  const ibc = [["Agronegócio", "SGS_29602", 0.061], ["Impostos", "SGS_29610", 0.14], ["Indústria", "SGS_29604", 0.202], ["Serviços", "SGS_29606", 0.597]];
+  const somar = (...ks) => ks.map(P).reduce((acc, p) => (acc ? combinar((a, b) => a + b, acc, p) : p), null);
+  const pof = somar("PNADC12_ESPCC12", "PNADC12_ESPUBCC12", "PNADC12_TRDOMCC12");
+  const poinf = somar("PNADC12_ESPSC12", "PNADC12_ESPUBSC12", "PNADC12_TRDOMCS12");
+  const grupos = [["Alimentação e bebidas", "ALIMENTACAO"], ["Habitação", "HABITACAO"], ["Artigos de residência", "ARTIGOS_RESIDENCIA"],
+    ["Vestuário", "VESTUARIO"], ["Transportes", "TRANSPORTES"], ["Saúde e cuidados pessoais", "SAUDE"], ["Despesas pessoais", "DESPESAS_PESSOAIS"],
+    ["Educação", "EDUCACAO"], ["Comunicação", "COMUNICACAO"]];
+  const contribIpca = (g, suf) => combinar((v, w) => v * w / 100, P(`IPCA_${g}_${suf}`), P(`IPCA_${g}_PESO`));
+  const ultimaIpca = (S.IPCA_IPCA_M || { datas: [] }).datas.slice(-1)[0];
+  const selicMensal = P("SGS_4189");
+  const ipca12 = P("IPCA_IPCA_12M");
+  const jurosReal = (exp) => combinar((s, e) => ((1 + s / 100) / (1 + e / 100) - 1) * 100, selicMensal, exp);
+  const massa = combinar((o, r) => o * r / 1000, P("PNADC_OCUPADOS"), P("PNADC_RENDIMENTO_MEDIO"));  // R$ milhões por mês
+  // CUT Brasil com as mesmas aproximações do Power BI: Y = PIB dessaz., L = ocupados × produção industrial, W = volume do varejo
+  const prodBr = combinar((y, o, h) => y / (o * h), P("PIB_VOLUME_SA"), P("PNADC_OCUPADOS"), P("PIM_PRODUCAO_INDUSTRIAL"));
+  const logAnual = (p, s = 1) => { const m = new Map(p); return semNulos(p.map(([d, v]) => { const a = m.get(mesesAntes(d, 12)); return [d, a ? (Math.log(v) - Math.log(a)) * 100 * s : null]; })); };
+  const logPt = logAnual(prodBr, -1), logW = logAnual(P("PMC_VOLUME_VAREJO"));
+  const nfsp = (k, s = -1) => escalar(P(`SGS_${k}`), s);
+  const indexadores = [["Câmbio", "4173"], ["IGP-DI", "4176"], ["IGP-M", "4175"], ["Outros", "4180"], ["Over/Selic", "4177"], ["Prefixado", "4178"],
+    ["TJLP", "4179"], ["TR", "4174"], ["IPCA", "12001"], ["INPC", "12002"]];
+  const focusProj = (base, chave) => { const ult = ultimoDe(base); if (!ult.data) return [];
+    const anos = Object.keys(S).filter((k) => k.startsWith(`FOCUS_${chave}_`)).map((k) => Number(k.slice(-4))).filter((a) => a >= Number(ult.data.slice(0, 4))).sort();
+    return [[ult.data, ult.valor], ...anos.map((a) => [`${a}-12-01`, ultimoDe(`FOCUS_${chave}_${a}`).valor]).filter(([, v]) => v != null)]; };
+  const copom = cm.copom || {};
+  // "R1/2027" -> ordem cronológica (ano, depois número da reunião)
+  const ordemReuniao = (r) => { const [n, a] = r.slice(1).split("/"); return Number(a) * 100 + Number(n); };
+  const reunioes = (copom.hoje || { reunioes: [] }).reunioes.map((r) => r.reuniao).sort((x, y) => ordemReuniao(x) - ordemReuniao(y));
+
+  return {
+    global: {
+      crescimento: [
+        { t: "Expectativa de PIB dos EUA — mediana do FOMC (% ao ano)", categorias: P("GDPC1MD").map(([d]) => d.slice(0, 4)), eixo: "pctPronto",
+          series: [barra("PIB real (projeção do FOMC)", P("GDPC1MD").map(([, v]) => v), COR.ambar)],
+          nota: `${fonte("GDPC1MD")} · no Power BI: consenso da Bloomberg (planilha), sem equivalente aberto` },
+        { t: "PIB realizado — trimestre contra o anterior, anualizado (%)", nota: fonte("A191RL1Q225SBEA"), series: [barra("PIB (QoQ anualizado)", P("A191RL1Q225SBEA"), COR.ambar)] },
+        { t: "Decomposição dos componentes do PIB (contribuição para a variação anual, p.p.)", largo: true, dir: "pctPronto",
+          nota: `${fonte("GDPC1", "GDP")} · contribuição = variação anual do componente real × peso nominal no PIB (importação entra com sinal negativo)`,
+          series: [...compsEua.map(([n, real, nom, s], i) => barra(n, contrib(real, null, nom, "GDP", 1, s), CORES[i + 1], { pilha: "c" })),
+            linha("PIB", varMeses(P("GDPC1"), 12), COR.azul, { eixo: "dir" })] },
+        comFaixa("Lucro das empresas após impostos (% do PIB)", "Lucro / PIB", cpPib, "pctPronto", fonte("CP", "GDP")),
+        { t: "Sentimento do consumidor (Univ. de Michigan)", eixo: "numero", nota: `${fonte("UMCSENT")} · no Power BI: planilha Bloomberg`,
+          series: [barra("Sentimento do consumidor", P("UMCSENT"), COR.ambar), ...nivel(76, "Nível de referência (76)", P("UMCSENT"))] },
+        { t: "Confiança empresarial nos EUA — OCDE (no lugar do PMI Composite)", eixo: "numero",
+          nota: `${fonte("OCDE_BCICP_USA")} · o PMI da S&P Global (planilha Bloomberg no Power BI) não tem fonte aberta; acima de 100 = acima da média de longo prazo`,
+          series: [barra("Confiança empresarial", P("OCDE_BCICP_USA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_USA"))] },
+        { t: "Pesquisas industriais regionais do Fed (no lugar dos PMIs de manufatura)", eixo: "numero",
+          nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão; o PMI da S&P Global e o ISM não têm fonte aberta`,
+          series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
+            linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] },
+        pendente("PMI de serviços (S&P Global e ISM)", "Sem fonte aberta: os dois índices são licenciados (no Power BI vêm da planilha da Bloomberg). A confiança empresarial da OCDE, acima, cobre a economia toda."),
+        { t: "Indicador de condições do mercado de trabalho (Fed de Kansas City)", eixo: "numero", nota: fonte("FRBKCLMCILA"),
+          series: [linha("Nível de atividade", P("FRBKCLMCILA"), COR.verde, { area: true })] },
+        { t: "Vagas abertas por desempregado", eixo: "numero", nota: fonte("JTUJOL", "LNU03000000"), series: [linha("Vagas / desempregado", jobsPorDesemp, COR.azul), ...media(jobsPorDesemp)] },
+        { t: "Taxa de desemprego (%)", nota: fonte("UNRATE"), series: [linha("Desemprego", P("UNRATE"), COR.azul), ...media(P("UNRATE"))] },
+        { t: "Vagas abertas (mil)", eixo: "numero", nota: fonte("JTUJOL"), series: [barra("Vagas abertas", P("JTUJOL"), COR.ambar), ...media(P("JTUJOL"))] },
+        { t: "Custo unitário do trabalho (adiantado 3 meses) x CPI núcleo (% em 12 meses)", dir: "pctPronto", nota: fonte("ULCBS", "CUSR0000SA0L1E"),
+          series: [linha("CUT (adiantado 3 meses)", adiantar(yoy("ULCBS"), 3), COR.ambar), linha("CPI núcleo", yoy("CUSR0000SA0L1E"), COR.azul, { eixo: "dir" })] },
+        { t: "Decomposição do custo unitário do trabalho (% em 12 meses)", nota: `${fonte("HCOMPBS", "OPHPBS", "ULCBS")} · produtividade com sinal invertido, como no Power BI`,
+          series: [barra("Salário", yoy("HCOMPBS"), COR.ambar, { pilha: "c" }), barra("Produtividade (−)", escalar(yoy("OPHPBS"), -1), COR.roxo, { pilha: "c" }),
+            linha("CUT", yoy("ULCBS"), COR.azul)] },
+        { t: "Payroll — vagas criadas no mês (mil)", eixo: "numero", nota: `${fonte("PAYEMS")} · o ISM Services New Orders do Power BI não tem fonte aberta`,
+          series: [barra("Payroll", payroll, COR.ambar)] },
+        { t: "Pedidos iniciais de seguro-desemprego (semanal)", eixo: "numero", nota: fonte("ICSA"), series: [barra("Pedidos", P("ICSA"), COR.ambar), ...media(P("ICSA"))] },
+        { t: "Regra de Sahm (p.p.)", eixo: "numero", nota: fonte("SAHMREALTIME"), series: [linha("Regra de Sahm", P("SAHMREALTIME"), COR.azul), ...nivel(0.5, "Gatilho (0,5)", P("SAHMREALTIME"))] },
+        { t: "Inadimplência do cartão de crédito (%)", nota: fonte("DRCCLACBS"), series: [linha("Inadimplência", P("DRCCLACBS"), COR.vermelho)] },
+        comFaixa("Vendas de casas usadas (anualizado)", "Casas usadas", P("EXHOSLUSM495S"), "numero",
+          `${fonte("EXHOSLUSM495S")} · o FRED guarda só os últimos 13 meses (licença da NAR); no Power BI: planilha Bloomberg`),
+        { t: "Preço das casas — variação em 12 meses (%)", nota: fonte("USSTHPI"), series: [linha("FHFA", yoy("USSTHPI"), COR.azul)] },
+        comFaixa("Vendas de casas novas (mil, anualizado)", "Casas novas", P("HSN1F"), "numero", `${fonte("HSN1F")} · no Power BI: planilha Bloomberg`),
+        { t: "Licenças de construção — mediana de 36 meses contra os 36 anteriores (%)", nota: fonte("PERMIT"), series: [linha("Licenças", permit36, COR.azul)] },
+      ],
+      inflacao: [
+        { t: "CPI cheio — mensal (%)", nota: fonte("CUSR0000SA0"), series: [barra("Mensal", mom("CUSR0000SA0"), COR.ambar)] },
+        { t: "CPI cheio — 12 meses (%)", nota: fonte("CUSR0000SA0"), series: [barra("12 meses", yoy("CUSR0000SA0"), COR.azul)] },
+        { t: "CPI núcleo — mensal (%)", nota: fonte("CUSR0000SA0L1E"), series: [barra("Mensal", mom("CUSR0000SA0L1E"), COR.ambar)] },
+        { t: "CPI núcleo — 12 meses (%)", nota: fonte("CUSR0000SA0L1E"), series: [barra("12 meses", yoy("CUSR0000SA0L1E"), COR.azul)] },
+        { t: "CPI por segmento — último mês e 12 meses (%)", categorias: ["CPI cheio", ...pesosCpi.map(([n]) => n)],
+          nota: fonte("CUSR0000SA0", "CUSR0000SAS"), series: [
+            barra("Mês", ["CUSR0000SA0", ...pesosCpi.map(([, k]) => k)].map((k) => ultimo({ datas: mom(k).map((x) => x[0]), valores: mom(k).map((x) => x[1]) }).valor), COR.ambar),
+            barra("12 meses", ["CUSR0000SA0", ...pesosCpi.map(([, k]) => k)].map((k) => ultimo({ datas: yoy(k).map((x) => x[0]), valores: yoy(k).map((x) => x[1]) }).valor), COR.azul)] },
+        { t: "Decomposição do CPI em 12 meses (contribuição, p.p.)", largo: true, dir: "pctPronto",
+          nota: `${fonte("CUSR0000SA0")} · pesos fixos do Power BI: serviços 60,8%, bens 19,2%, alimentos 13,7%, energia 6,3%`,
+          series: [...pesosCpi.map(([n, k, w], i) => barra(n, escalar(yoy(k), w), CORES[i + 1], { pilha: "c" })), linha("CPI", yoy("CUSR0000SA0"), COR.azul, { eixo: "dir" })] },
+        { t: "Inflação ao produtor (PPI) — 12 meses (%)", nota: fonte("PPIFIS", "PPIDGS", "PPIDSS"), series: [
+          linha("Serviços", yoy("PPIDSS"), COR.ambar), linha("Bens", yoy("PPIDGS"), COR.roxo), linha("Total", yoy("PPIFIS"), COR.azul)] },
+        comboMensal("CPI alimentação no domicílio (%)", "CUUR0000SAF11"),
+        comboMensal("CPI serviços (%)", "CUSR0000SAS"),
+        comboMensal("CPI cheio (%)", "CUSR0000SA0"),
+        comboMensal("CPI bens ex-alimentos e energia (%)", "CUUR0000SACL1E"),
+        comboMensal("CPI energia (%)", "CUSR0000SA0E"),
+        { t: "Inflação esperada nos EUA — 1, 2 e 5 anos (%)", nota: `${fonte("EXPINF1YR", "T5YIE")} · no Power BI: breakeven da Bloomberg; aqui, modelo do Fed de Cleveland e o breakeven de 5 anos (Treasury x TIPS)`,
+          series: [linha("1 ano (Cleveland)", P("EXPINF1YR"), COR.ambar), linha("2 anos (Cleveland)", P("EXPINF2YR"), COR.roxo),
+            linha("5 anos (Cleveland)", P("EXPINF5YR"), COR.azul), linha("5 anos (breakeven)", mensalDeDiaria(P("T5YIE")), COR.verde, { tracejado: true })] },
+        comFaixa("Dólar real amplo (índice do Fed)", "Dólar real", P("RTWEXBGS"), "numero", fonte("RTWEXBGS")),
+      ],
+      juros: [
+        comFaixa("Incerteza da política monetária (Fed de Kansas City)", "Incerteza", P("KCPRU"), "numero", fonte("KCPRU")),
+        { t: "Fed Funds — mediana das projeções do FOMC (% ao ano)", categorias: P("FEDTARMD").map(([d]) => d.slice(0, 4)),
+          series: [barra("Fed Funds (mediana)", P("FEDTARMD").map(([, v]) => v), COR.ambar)],
+          nota: `${fonte("FEDTARMD")} · visão do próprio Fed, ao lado da expectativa do mercado` },
+        { t: "Fed Funds esperado pelo mercado — média por trimestre (%)", categorias: janelasFed.map((d) => mesAno(d)),
+          nota: `Fonte: Fed de Atlanta, Market Probability Tracker (opções de SOFR da CME) · faixa atual: ${esc(((fedMercado.hoje || {}).faixa_atual || "").replace(/bps/g, " bps"))} · no Power BI: WIRP da Bloomberg (por reunião do FOMC); aqui as janelas são trimestrais`,
+          series: Object.entries(fedMercado).map(([rot, c], i) => barra(`${rot} (${dataBR(c.data)})`, janelasFed.map((d) => (c.pontos.find((x) => x.inicio === d) || {}).taxa ?? null), i ? COR.roxo : COR.ambar)) },
+        { t: "Yield dos Treasuries — 10 e 2 anos", tabela: tabelaPeriodos([
+          { nome: "Yield 10 anos", valor: (ref) => pctPronto(nivelEm("DGS10", ref), 2) },
+          { nome: "Δ 10 anos", valor: delta(nivelEm, "DGS10") },
+          { nome: "Yield 2 anos", valor: (ref) => pctPronto(nivelEm("DGS2", ref), 2) },
+          { nome: "Δ 2 anos", valor: delta(nivelEm, "DGS2") }]),
+          nota: `${fonte("DGS10", "DGS2")} · fim de cada período; Δ = hoje menos o período (na 1ª linha, mês contra o mês anterior)` },
+        { t: "Curva de juros dos EUA (Treasuries)", curva: true, series: curvasPorData(curvaEua), nota: "Fonte: Tesouro americano (treasury.gov) · no Power BI: planilha Bloomberg" },
+        comFaixa("Treasury 10 anos (%)", "10 anos", P("DGS10"), "pctPronto", fonte("DGS10")),
+        comFaixa("Treasury 2 anos (%)", "2 anos", P("DGS2"), "pctPronto", fonte("DGS2")),
+        comFaixa("Inclinação: 10 anos − 2 anos (p.p.)", "Spread 10a − 2a", combinar((a, b) => a - b, P("DGS10"), P("DGS2")), "pctPronto", fonte("DGS10", "DGS2")),
+      ],
+      credito: [
+        { t: "Retornos e yields — crédito corporativo dos EUA", largo: true, tabela: tabelaPeriodos([
+          { nome: "Retorno IG", valor: (ref, i, ant) => sinal(triv("BAMLCC0A0CMTRIV", ref, i, ant)) },
+          { nome: "Retorno HY", valor: (ref, i, ant) => sinal(triv("BAMLHYH0A0HYM2TRIV", ref, i, ant)) },
+          { nome: "Yield IG", valor: (ref) => pctPronto(nivelEm("BAMLC0A0CMEY", ref), 2) },
+          { nome: "Yield HY", valor: (ref) => pctPronto(nivelEm("BAMLH0A0HYM2EY", ref), 2) },
+          { nome: "Spread IG", valor: (ref) => (nivelEm("BAMLC0A0CM", ref) == null ? "—" : `${num(nivelEm("BAMLC0A0CM", ref) * 100, 0)} bps`) },
+          { nome: "Spread HY", valor: (ref) => (nivelEm("BAMLH0A0HYM2", ref) == null ? "—" : `${num(nivelEm("BAMLH0A0HYM2", ref) * 100, 0)} bps`) }]),
+          nota: `${fonte("BAMLCC0A0CMTRIV", "BAMLC0A0CMEY", "BAMLC0A0CM")} · retorno: do fim do período até hoje (1ª linha: o mês fechado); yield e spread no fim do período · no Power BI: planilha Bloomberg` },
+        { t: "Yield to worst — high yield, grau de investimento e emergentes (%)", nota: `${fonte("BAMLH0A0HYM2EY", "BAMLC0A0CMEY", "BAMLEMCBPIEY")} · effective yield ICE BofA; no Power BI: planilha Bloomberg`,
+          series: [linha("High yield", P("BAMLH0A0HYM2EY"), COR.vermelho), linha("Grau de investimento", P("BAMLC0A0CMEY"), COR.azul), linha("Emergentes", P("BAMLEMCBPIEY"), COR.ambar)] },
+        comFaixa("Spread high yield − grau de investimento (p.p.)", "HY − IG", spreadHyIg, "pctPronto", `${fonte("BAMLH0A0HYM2EY", "BAMLC0A0CMEY")} · diferença dos yields`),
+        { t: "Spreads de crédito nos EUA (p.p.) e medianas do período", largo: true, nota: `${fonte("BAMLC0A0CM", "BAMLH0A0HYM2", "BAMLEMCBPIOAS")} · OAS ICE BofA; no Power BI: planilha Bloomberg`,
+          series: [["High yield", "BAMLH0A0HYM2", COR.vermelho], ["Grau de investimento", "BAMLC0A0CM", COR.azul], ["Emergentes", "BAMLEMCBPIOAS", COR.ambar]].flatMap(([n, k, c]) => {
+            const p = P(k), v = p.filter(([d]) => d >= desde(JANELA_COMITE)), m = mediana(v.map((x) => x[1]));
+            return [linha(n, p, c), ...(v.length ? [linha(`Mediana ${n}`, [[v[0][0], m], [v[v.length - 1][0], m]], c, { tracejado: true })] : [])]; }) },
+        { t: "Spreads de crédito corporativo por rating nos EUA (p.p.)", largo: true, nota: fonte("BAMLC0A1CAAA", "BAMLH0A2HYB"),
+          series: ratings.map(([n, k], i) => linha(`${n} (${num(ultimoDe(k).valor, 2)})`, P(k), CORES[i])) },
+      ],
+      rv: [
+        { t: "Retornos dos índices de ações (%)", tabela: tabelaPeriodos([
+          { nome: "S&P 500", valor: (ref, i, ant) => sinal(triv("SP500", ref, i, ant)) },
+          { nome: "Nasdaq Composite", valor: (ref, i, ant) => sinal(triv("NASDAQCOM", ref, i, ant)) }]),
+          nota: `${fonte("SP500", "NASDAQCOM")} · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em R$ e US$, Euro Stoxx 50 e MSCI (World, Emerging, World ex-US, China) vêm da planilha da Bloomberg no Power BI e não têm fonte aberta com histórico` },
+        pendente("VIX Brasil (S&P/B3 Ibovespa VIX)", "Sem fonte aberta: o IVol-BR (NEFIN/USP) parou de ser atualizado em 2022 e o índice da B3 não tem série gratuita."),
+        comFaixa("VIX — volatilidade implícita do S&P 500", "VIX", P("VIXCLS"), "numero", fonte("VIXCLS")),
+        { t: "Lucro das empresas após impostos — variação em 12 meses (%)", nota: `${fonte("CP")} · no Power BI este gráfico usa por engano a série do CPI`,
+          series: [linha("Lucro das empresas", yoy("CP"), COR.azul)] },
+        { t: "Lucro por ação do S&P 500 — variação acumulada no período (%)", nota: `${fonte("SHILLER_EPS")} · lucro de 12 meses, mensal; sai com uns 4 meses de atraso · no Power BI: planilha Bloomberg`,
+          series: [linha("Lucro por ação", acumPeriodo(P("SHILLER_EPS")), COR.azul)] },
+        comFaixa("Preço/lucro do S&P 500 (vezes)", "P/L", P("SHILLER_PL"), "numero",
+          `${fonte("SHILLER_PL")} · preço sobre o lucro de 12 meses · P/L de Euro Stoxx 50, MSCI China, World ex-US e Ibovespa (planilha Bloomberg no Power BI) não têm fonte aberta com histórico`),
+        comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("DAMODARAN_ERP"), "pctPronto",
+          `${fonte("DAMODARAN_ERP")} · prêmio implícito (fluxo de caixa dos últimos 12 meses) sobre o Treasury de 10 anos · no Power BI: processo interno (ETL)`),
+      ],
+      fiscal: [
+        { t: "Receita e despesa do governo federal (US$ bi constantes)", eixo: "numero", nota: `${fonte("FGRECPT", "FGEXPND", "GDPDEF")} · deflacionadas pelo deflator do PIB`,
+          series: [linha("Receita", combinar((r, d) => r / d * 100, P("FGRECPT"), P("GDPDEF")), COR.verde),
+            linha("Despesa", combinar((r, d) => r / d * 100, P("FGEXPND"), P("GDPDEF")), COR.vermelho)] },
+        { t: "Resultado do governo federal (US$ bi constantes e % do PIB)", eixo: "numero", dir: "pctPronto", nota: fonte("FGRECPT", "FGEXPND", "GDP"),
+          series: [barra("Resultado (real)", combinar((r, e, d) => (r - e) / d * 100, P("FGRECPT"), P("FGEXPND"), P("GDPDEF")), COR.ambar),
+            linha("% do PIB", combinar((r, e, g) => (r - e) / g * 100, P("FGRECPT"), P("FGEXPND"), P("GDP")), COR.azul, { eixo: "dir" })] },
+        { t: "Déficit federal (% do PIB, ano fiscal)", nota: fonte("FYFSGDA188S"), series: [barra("Resultado", P("FYFSGDA188S"), COR.ambar)] },
+        { t: "Receitas de impostos do governo federal (% do PIB)", largo: true, nota: fonte(...impostosEua.map(([, k]) => k), "GDP"),
+          series: [...impostosEua.map(([n, k], i) => barra(n, porPib(k), CORES[i + 1], { pilha: "r" })), linha("Receita total", porPib("FGRECPT"), COR.azul)] },
+        ...impostosEua.map(([n, k]) => ({ t: `${n} (% do PIB)`, nota: fonte(k, "GDP"), series: [linha(n, porPib(k), COR.azul)] })),
+        { t: "Despesas do governo federal: subsídios e juros (% do PIB)", largo: true, nota: fonte(...despesasEua.map(([, k]) => k), "GDP"),
+          series: [...despesasEua.map(([n, k], i) => barra(n, porPib(k), CORES[i + 1], { pilha: "d" })), linha("Despesa total", porPib("FGEXPND"), COR.azul)] },
+        ...despesasEua.map(([n, k]) => ({ t: `${n} (% do PIB)`, nota: fonte(k, "GDP"), series: [linha(n, porPib(k), COR.azul)] })),
+        { t: "Endividamento nos EUA (% do PIB)", largo: true, nota: fonte("BCNSDODNS", "CMDEBT", "FGSDODNS", "GDP"),
+          series: [linha("Empresas", porPib("BCNSDODNS", 1 / 1000), COR.ambar), linha("Famílias", porPib("CMDEBT", 1 / 1000), COR.roxo),
+            linha("Governo federal", porPib("FGSDODNS", 1 / 1000), COR.azul)] },
+      ],
+    },
+    local: {
+      crescimento: [
+        { t: "Expectativa de PIB — mediana do Focus (%)", eixo: "pctPronto", nota: `${fonte("FOCUS_PIB_2027")} · no Power BI: planilha Bloomberg`,
+          series: Object.keys(S).filter((k) => k.startsWith("FOCUS_PIB_") && Number(k.slice(-4)) >= new Date().getFullYear()).sort()
+            .map((k, i) => linha(`PIB ${k.slice(-4)}`, P(k), CORES[i])) },
+        { t: "PIB realizado — trimestre contra o anterior, dessazonalizado (%)", nota: fonte("TX_TRIM_PIB"), series: [barra("QoQ", P("TX_TRIM_PIB"), COR.ambar)] },
+        { t: "PIB realizado — acumulado em 4 trimestres (%)", nota: fonte("TX_ACUM_4T_PIB"), series: [barra("4 trimestres", P("TX_ACUM_4T_PIB"), COR.azul)] },
+        { t: "Decomposição do PIB pela demanda (contribuição, p.p., 4 trimestres)", largo: true, dir: "pctPronto",
+          nota: `${fonte("PIB_VE")} · variação em 4 trimestres de cada componente × peso dele no PIB (valores encadeados); importação com sinal negativo`,
+          series: [...compsBr.map(([n, k, s], i) => barra(n, contrib(k, null, k, "PIB_VE", 4, s), CORES[i + 1], { pilha: "c" })), linha("PIB", pibBr4t, COR.azul, { eixo: "dir" })] },
+        { t: "Decomposição do PIB pela oferta (contribuição, p.p., 4 trimestres)", largo: true, dir: "pctPronto", nota: fonte("PIB_VE"),
+          series: [...ofertaBr.map(([n, k], i) => barra(n, contrib(k, null, k, "PIB_VE", 4), CORES[i + 1], { pilha: "o" })), linha("PIB", pibBr4t, COR.azul, { eixo: "dir" })] },
+        { t: "IBC-Br — índice dessazonalizado", eixo: "numero", nota: fonte("SGS_24364", "SGS_29608"),
+          series: [linha("IBC-Br", P("SGS_24364"), COR.azul), linha("IBC-Br ex-agropecuária", P("SGS_29608"), COR.ambar)] },
+        { t: "IBC-Br — variação mensal (%)", nota: fonte("SGS_24364", "SGS_29608"),
+          series: [barra("IBC-Br", mom("SGS_24364"), COR.azul), barra("IBC-Br ex-agropecuária", mom("SGS_29608"), COR.ambar)] },
+        { t: "Decomposição do IBC-Br — contribuição mensal (p.p.)", largo: true, dir: "pctPronto",
+          nota: `${fonte("SGS_29602", "SGS_29604", "SGS_29606", "SGS_29610")} · pesos do Power BI: agro 6,1%, impostos 14%, indústria 20,2%, serviços 59,7% (no Power BI o peso de serviços está sem a divisão por 100)`,
+          series: [...ibc.map(([n, k, w], i) => barra(n, escalar(mom(k), w), CORES[i + 1], { pilha: "i" })), linha("IBC-Br", mom("SGS_24364"), COR.azul, { eixo: "dir" })] },
+        { t: "IBC-Br agronegócio e impostos — variação mensal (%)", nota: fonte("SGS_29602", "SGS_29610"),
+          series: [barra("Agronegócio", mom("SGS_29602"), COR.ambar), barra("Impostos", mom("SGS_29610"), COR.roxo)] },
+        { t: "IBC-Br serviços e indústria — variação mensal (%)", nota: fonte("SGS_29606", "SGS_29604"),
+          series: [barra("Serviços", mom("SGS_29606"), COR.ambar), barra("Indústria", mom("SGS_29604"), COR.azul)] },
+        ...[["Produção de veículos leves", "SGS_1374"], ["Produção de motocicletas", "SGS_1377"], ["Tráfego de veículos pesados (ABCR)", "SGS_28553"]].map(([n, k]) => ({
+          t: n, eixo: "numero", nota: fonte(k), series: [barra(n, P(k), COR.ambar), linha("Média móvel 3 meses", mMovel(P(k), 3), COR.azul)] })),
+        S.CAGED12_SALDONAJU12
+          ? { t: "Novo Caged — saldo dessazonalizado", eixo: "numero", nota: fonte("CAGED12_SALDONAJU12"), series: [barra("Saldo", P("CAGED12_SALDONAJU12"), COR.ambar),
+            linha("Média 6 meses", mMovel(P("CAGED12_SALDONAJU12"), 6), COR.azul), linha("Média 3 meses", mMovel(P("CAGED12_SALDONAJU12"), 3), COR.roxo)] }
+          : { t: "Novo Caged — saldo mensal de empregos formais (sem ajuste sazonal)", eixo: "numero",
+            nota: `${fonte("SGS_28763")} · saldo = variação do estoque; o Ipeadata (saldo dessazonalizado, usado no Power BI) não respondeu na última atualização`,
+            series: (() => { const sal = semNulos(P("SGS_28763").map(([d, v], i, a) => [d, i ? v - a[i - 1][1] : null]));
+              return [barra("Saldo", sal, COR.ambar), linha("Média 6 meses", mMovel(sal, 6), COR.azul), linha("Média 3 meses", mMovel(sal, 3), COR.roxo)]; })() },
+        { t: "Taxa de desemprego (PNAD Contínua, %)", nota: fonte("PNADC_TDESOC"), series: [linha("Desemprego", P("PNADC_TDESOC"), COR.azul)] },
+        { t: "Taxa de participação na força de trabalho (%)", nota: fonte("PNADC_TPART"), series: [linha("Participação", P("PNADC_TPART"), COR.azul)] },
+        { t: "Índice de pressão da informalidade (informais / formais)", eixo: "numero", nota: fonte("PNADC12_ESP12"), series: [linha("Informais / formais", combinar((a, b) => a / b, poinf, pof), COR.azul)] },
+        { t: "População ocupada empregada — formal x informal (mil)", eixo: "numero", dir: "numero", nota: `${fonte("PNADC12_ESP12")} · formal = com carteira (privado, público e doméstico)`,
+          series: [linha("Formal", pof, COR.azul), linha("Informal", poinf, COR.ambar, { eixo: "dir" })] },
+        { t: "Participação de formais e informais nos empregados (%)", nota: fonte("PNADC12_ESP12"),
+          series: [linha("Formal", combinar((a, b) => a / b * 100, pof, P("PNADC12_ESP12")), COR.azul), linha("Informal", combinar((a, b) => a / b * 100, poinf, P("PNADC12_ESP12")), COR.ambar)] },
+        { t: "Empregados — variação em 12 meses (%)", nota: fonte("PNADC12_ESP12"), series: [linha("12 meses", yoy("PNADC12_ESP12"), COR.azul)] },
+        { t: "Empregados — variação mensal (trimestre móvel, %)", nota: fonte("PNADC12_ESP12"), series: [barra("Mensal", mom("PNADC12_ESP12"), COR.ambar)] },
+        { t: "Rendimento real médio (R$) e massa salarial (R$ bi/mês)", eixo: "reais", dir: "numero",
+          nota: `${fonte("PNADC_RENDIMENTO_MEDIO", "PNADC_OCUPADOS")} · massa = ocupados × rendimento médio (no Power BI a massa usa a produção industrial como "horas")`,
+          series: [linha("Rendimento médio", P("PNADC_RENDIMENTO_MEDIO"), COR.azul), linha("Massa salarial", escalar(massa, 1 / 1000), COR.ambar, { eixo: "dir" })] },
+        { t: "Custo unitário do trabalho (log, % em 12 meses)", largo: true,
+          nota: `${fonte("PIB_VOLUME_SA", "PNADC_OCUPADOS", "PIM_PRODUCAO_INDUSTRIAL", "PMC_VOLUME_VAREJO")} · mesmas aproximações do Power BI: produtividade = PIB / (ocupados × produção industrial), salário = volume do varejo`,
+          series: [barra("Produtividade (−)", logPt, COR.roxo, { pilha: "c" }), barra("Salário", logW, COR.ambar, { pilha: "c" }), linha("CUT", combinar((a, b) => a + b, logPt, logW), COR.azul)] },
+        { t: "Confiança do consumidor — Brasil (OCDE, no lugar da FGV)", eixo: "numero",
+          nota: `${fonte("OCDE_CCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg); acima de 100 = acima da média de longo prazo`,
+          series: [barra("Confiança do consumidor", P("OCDE_CCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_CCICP_BRA"))] },
+        { t: "Confiança empresarial — Brasil (OCDE, no lugar da FGV indústria, serviços e empresarial)", eixo: "numero",
+          nota: `${fonte("OCDE_BCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg)`,
+          series: [barra("Confiança empresarial", P("OCDE_BCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_BRA"))] },
+        pendente("Pedidos de seguro-desemprego", "Sem fonte aberta atualizada: o Ministério do Trabalho publica a série em planilha só a cada trimestre, com meses de atraso (no Power BI vem da planilha da Bloomberg)."),
+      ],
+      inflacao: [
+        { t: "IPCA — mensal (%)", nota: fonte("IPCA_IPCA_M"), series: [barra("Mensal", P("IPCA_IPCA_M"), COR.ambar)] },
+        { t: "IPCA — 12 meses (%)", nota: fonte("IPCA_IPCA_12M"), series: [barra("12 meses", P("IPCA_IPCA_12M"), COR.azul)] },
+        { t: `Contribuição de cada grupo para o IPCA — ${ultimaIpca ? mesAno(ultimaIpca) : ""} (p.p.)`, categorias: ["IPCA", ...grupos.map(([n]) => n)],
+          nota: `${fonte("IPCA_IPCA_M")} · variação do grupo × peso do grupo no mês`,
+          series: [barra("Mensal", [ultimoDe("IPCA_IPCA_M").valor, ...grupos.map(([, g]) => valorEm(contribIpca(g, "M"), ultimaIpca))], COR.ambar),
+            barra("12 meses", [ultimoDe("IPCA_IPCA_12M").valor, ...grupos.map(([, g]) => valorEm(contribIpca(g, "12M"), ultimaIpca))], COR.azul)] },
+        { t: "Núcleo do IPCA (médias aparadas com suavização) — mensal (%)", nota: fonte("SGS_4466"), series: [barra("Mensal", P("SGS_4466"), COR.ambar)] },
+        { t: "Núcleo do IPCA — acumulado em 12 meses (%)", nota: fonte("SGS_4466"), series: [barra("12 meses", acum12(P("SGS_4466")), COR.azul)] },
+        ...grupos.map(([n, g]) => ({ t: `${n} (%)`, dir: "pctPronto", nota: fonte(`IPCA_${g}_M`),
+          series: [barra("Mensal", P(`IPCA_${g}_M`), COR.ambar), linha("12 meses", P(`IPCA_${g}_12M`), COR.azul, { eixo: "dir" })] })),
+        { t: "Decomposição do IPCA em 12 meses (contribuição, p.p.)", largo: true, dir: "pctPronto", nota: `${fonte("IPCA_IPCA_12M")} · variação em 12 meses do grupo × peso do mês`,
+          series: [...grupos.map(([n, g], i) => barra(n, contribIpca(g, "12M"), CORES[i % CORES.length], { pilha: "c" })), linha("IPCA 12 meses", P("IPCA_IPCA_12M"), COR.azul, { eixo: "dir" })] },
+        { t: "Decomposição do IPCA mensal (contribuição, p.p.)", largo: true, dir: "pctPronto", nota: fonte("IPCA_IPCA_M"),
+          series: [...grupos.map(([n, g], i) => barra(n, contribIpca(g, "M"), CORES[i % CORES.length], { pilha: "c" })), linha("IPCA mensal", P("IPCA_IPCA_M"), COR.azul, { eixo: "dir" })] },
+        { t: "Inflação implícita (breakeven) — 5, 9 e 10 anos (%)", nota: `${td} · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente`,
+          series: [linha(comUltimo("5 anos", "TD_IMPLICITA_1260"), P("TD_IMPLICITA_1260"), COR.ambar), linha(comUltimo("9 anos", "TD_IMPLICITA_2268"), P("TD_IMPLICITA_2268"), COR.roxo),
+            linha(comUltimo("10 anos", "TD_IMPLICITA_2520"), P("TD_IMPLICITA_2520"), COR.azul)] },
+      ],
+      juros: [
+        { t: "Yield soberano do Brasil — prefixado 9 e 2 anos", tabela: tabelaPeriodos([
+          { nome: "Pré 9 anos", valor: (ref) => pctPronto(recente("TD_PRE_2268", ref), 2) },
+          { nome: "Δ 9 anos", valor: delta(recente, "TD_PRE_2268") },
+          { nome: "Pré 2 anos", valor: (ref) => pctPronto(recente("TD_PRE_504", ref), 2) },
+          { nome: "Δ 2 anos", valor: delta(recente, "TD_PRE_504") }]),
+          nota: `${td} · fechamento semanal mais próximo do fim de cada período · no Power BI: 10 anos (Bloomberg); aqui 9 anos, o vértice mais longo que o Tesouro Direto cobre sem buracos` },
+        { t: "Selic esperada por reunião do Copom — mediana do Focus (%)", categorias: reunioes,
+          nota: "Fonte: Banco Central (Focus, Selic por reunião) · no Power BI: planilha Bloomberg",
+          series: Object.entries(copom).map(([rot, c], i) => barra(`${rot} (${dataBR(c.data)})`, reunioes.map((r) => (c.reunioes.find((x) => x.reuniao === r) || {}).selic ?? null), i ? COR.roxo : COR.ambar)) },
+        { t: "Curva de juros (DI futuro)", curva: true, nota: "Fonte: B3 (taxas referenciais de swap DI x Pré), a mesma da seção Brasil · Juros · no Power BI: planilha Bloomberg",
+          series: Object.keys(curvaDi).map((r, i) => ({ nome: `${r} (${dataBR(curvaDi[r].data)})`, valores: (curvaDi[r].pre || []).filter((p) => p.anos <= 11).map((p) => [p.anos, p.taxa]),
+            tipo: "line", cor: PALETA_DATAS[i % PALETA_DATAS.length], tracejado: i > 0 })) },
+        { t: "Taxa de juros real no Brasil (%)", largo: true,
+          nota: `${fonte("SGS_4189", "FOCUS_IPCA_12M", "IPCA_IPCA_12M")} · ex-ante: Selic sobre o IPCA esperado; ex-post: sobre o IPCA em 12 meses${S.BM12_IPCAEXP612 ? "" : " · expectativa de 6 meses indisponível (Ipeadata)"}`,
+          series: [linha("Ex-ante (expectativa 12 meses)", jurosReal(P("FOCUS_IPCA_12M")), COR.azul),
+            ...(S.BM12_IPCAEXP612 ? [linha("Ex-ante (expectativa 6 meses)", jurosReal(P("BM12_IPCAEXP612")), COR.roxo)] : []),
+            linha("Ex-post (inflação efetiva)", jurosReal(ipca12), COR.ambar)] },
+        { t: "Taxas nominais (prefixadas) por vencimento (%)", largo: true, nota: td,
+          series: [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_PRE_${du}`), P(`TD_PRE_${du}`), CORES[i])) },
+        { t: "Taxas reais (IPCA+) por vencimento (%)", largo: true, nota: `${td} · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente`,
+          series: [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_IPCA_${du}`), P(`TD_IPCA_${du}`), CORES[i])) },
+        { t: "Inclinação da curva real (p.p.)", nota: `${td} · no Power BI: 2, 5 e 10 anos menos 1 ano; aqui 9 e 10 anos menos 5 anos (sem NTN-B curta)`,
+          series: [linha("9 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2268"), P("TD_IPCA_1260")), COR.ambar),
+            linha("10 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2520"), P("TD_IPCA_1260")), COR.azul)] },
+        { t: "Inclinação da curva prefixada (p.p.)", nota: `${td} · cada vértice menos o de 1 ano`,
+          series: [[504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(`${n} − 1 ano`, combinar((a, b) => a - b, P(`TD_PRE_${du}`), P("TD_PRE_252")), CORES[i])) },
+        { t: "Inflação implícita por vencimento (%)", nota: `${td} · 1 e 2 anos: sem NTN-B curta`,
+          series: [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_IMPLICITA_${du}`), P(`TD_IMPLICITA_${du}`), CORES[i])) },
+      ],
+      credito: [
+        pendente("Spread e duration das debêntures (IDEX-CDI e IDEX-Infra, JGP)", "Sem fonte aberta: a JGP não publica a série. As taxas diárias de debêntures da ANBIMA permitem um substituto, mas só com histórico daqui para frente (a ANBIMA guarda poucos dias)."),
+        { t: "Indicador de custo do crédito — ICC (% a.a.)", nota: fonte("SGS_25351", "SGS_25352", "SGS_25353"),
+          series: [linha("ICC PF", P("SGS_25353"), COR.ambar), linha("ICC PJ", P("SGS_25352"), COR.roxo), linha("ICC total", P("SGS_25351"), COR.azul)] },
+        { t: "Comprometimento de renda das famílias (%)", nota: fonte("SGS_29034"), series: [linha("Comprometimento", P("SGS_29034"), COR.azul)] },
+        { t: "Inadimplência da carteira com recursos livres (%)", nota: fonte("SGS_21085", "SGS_21086", "SGS_21112"),
+          series: [linha("PJ", P("SGS_21086"), COR.roxo), linha("Total", P("SGS_21085"), COR.azul), linha("PF", P("SGS_21112"), COR.ambar)] },
+        { t: "Prazo médio das concessões de crédito (meses)", eixo: "numero", nota: fonte("SGS_20853", "SGS_20854"),
+          series: [linha("PJ", P("SGS_20853"), COR.roxo), linha("PF", P("SGS_20854"), COR.ambar)] },
+        { t: "Concessões de crédito com recursos livres (R$ milhões)", eixo: "numero", nota: fonte("SGS_20662", "SGS_20635"),
+          series: [linha("PF", P("SGS_20662"), COR.ambar), linha("PJ", P("SGS_20635"), COR.roxo)] },
+        { t: "Spread médio das operações de crédito (p.p.)", nota: fonte("SGS_20785", "SGS_20784"),
+          series: [linha("PF", P("SGS_20785"), COR.ambar), linha("PJ", P("SGS_20784"), COR.roxo)] },
+        { t: "Financiamento das empresas por instrumento — variação em 12 meses (%)", nota: fonte("SGS_28847", "SGS_28851"),
+          series: [linha("Mercado de crédito", yoy("SGS_28847"), COR.azul), linha("Mercado de capitais", yoy("SGS_28851"), COR.ambar)] },
+        { t: "Financiamento do governo: mercado de crédito e de capitais — variação em 12 meses (%)", nota: fonte("SGS_28197", "SGS_28198"),
+          series: [linha("Mercado de crédito", yoy("SGS_28197"), COR.azul), linha("Mercado de capitais", yoy("SGS_28198"), COR.ambar)] },
+      ],
+      fiscal: [
+        { t: "Resultado nominal x juros nominais (% do PIB, 12 meses)", nota: `${fonte("SGS_5727", "SGS_5760")} · sinal trocado: positivo = superávit`,
+          series: [linha("Resultado nominal", nfsp("5727"), COR.azul), linha("Juros nominais", nfsp("5760"), COR.vermelho)] },
+        { t: "Resultado primário (nominal − juros, % do PIB, 12 meses)", nota: fonte("SGS_5727", "SGS_5760"),
+          series: [barra("Primário", combinar((a, b) => a - b, nfsp("5727"), nfsp("5760")), COR.ambar)] },
+        { t: "Decomposição do resultado nominal (% do PIB, 12 meses)", largo: true, dir: "pctPronto", nota: fonte("SGS_5718", "SGS_5719", "SGS_5720", "SGS_5723"),
+          series: [barra("Banco Central", nfsp("5719"), CORES[1], { pilha: "n" }), barra("Regionais", nfsp("5720"), CORES[2], { pilha: "n" }),
+            barra("Estatais", nfsp("5723"), CORES[3], { pilha: "n" }), barra("Governo Federal", nfsp("5718"), CORES[4], { pilha: "n" }),
+            linha("Resultado nominal", nfsp("5727"), COR.azul, { eixo: "dir" })] },
+        { t: "Decomposição dos juros nominais (% do PIB, 12 meses)", largo: true, dir: "pctPronto", nota: fonte("SGS_5751", "SGS_5752", "SGS_5753", "SGS_5756"),
+          series: [barra("Banco Central", nfsp("5752"), CORES[1], { pilha: "j" }), barra("Regionais", nfsp("5753"), CORES[2], { pilha: "j" }),
+            barra("Estatais", nfsp("5756"), CORES[3], { pilha: "j" }), barra("Governo Federal", nfsp("5751"), CORES[4], { pilha: "j" }),
+            linha("Juros nominais", nfsp("5760"), COR.azul, { eixo: "dir" })] },
+        { t: "Composição da dívida mobiliária federal por indexador (%)", largo: true, nota: fonte("SGS_4177", "SGS_12001"),
+          series: indexadores.map(([n, k], i) => linha(n, P(`SGS_${k}`), CORES[i % CORES.length], { area: true, pilha: "d" })) },
+        { t: "Dívida bruta e líquida (% do PIB) e projeção do Focus", nota: `${fonte("SGS_13762", "SGS_4513", "FOCUS_DBGG_2027")} · tracejado: mediana do Focus para o fim de cada ano`,
+          series: [linha("Dívida bruta", P("SGS_13762"), COR.azul), linha("Dívida líquida", P("SGS_4513"), COR.ambar),
+            linha("Dívida bruta (Focus)", focusProj("SGS_13762", "DBGG"), COR.azul, { tracejado: true }), linha("Dívida líquida (Focus)", focusProj("SGS_4513", "DLSP"), COR.ambar, { tracejado: true })] },
+        { t: `Composição da dívida por indexador — ${ultimoDe("SGS_4177").data ? mesAno(ultimoDe("SGS_4177").data) : ""} (%)`, categorias: indexadores.map(([n]) => n), nota: fonte("SGS_4177"),
+          series: [barra("Participação", indexadores.map(([, k]) => ultimoDe(`SGS_${k}`).valor), COR.ambar)] },
+        { t: "Prazo médio e duration da dívida pública federal (anos)", eixo: "numero", nota: fonte("SGS_10619", "SGS_10620"),
+          series: [linha("Duration", escalar(P("SGS_10620"), 1 / 12), COR.azul), linha("Prazo médio", escalar(P("SGS_10619"), 1 / 12), COR.ambar)] },
+        pendente("Questionário Pré-Copom: avaliação do fiscal", "Sem dado estruturado: o Banco Central publica os resultados só em PDF, uma vez por reunião (na base interna vem de um processo próprio)."),
+      ],
+    },
+  };
+}
+
 /* ============ Eleições 2026 (Onshore · Notícias e agenda) ============ */
 // A aba só existe em ano eleitoral (o pipeline marca "ativo" pelo calendário do TSE); depois das eleições some sozinha
 let ELEICOES_ATIVAS = null;
@@ -3915,7 +4392,7 @@ const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0
 
 /* ============ Status dos dados ============ */
 const NOMES_ETAPAS = {
-  macro: "Macro (Banco Central, IBGE, FGV)", credito: "Crédito (Banco Central)", setor_externo: "Setor externo (Banco Central e Comex Stat)", mundo: "Mundo — mercados, commodities, China e Global (FRED, Banco Mundial, OCDE, FMI)", empresas_mundo: "Mundo — empresas do S&P 500 (SEC EDGAR)", agenda: "Agenda (Banco Central, IBGE, FGV)", tesouro: "Tesouro Direto", curva_di: "Curva DI (B3)",
+  macro: "Macro (Banco Central, IBGE, FGV)", credito: "Crédito (Banco Central)", setor_externo: "Setor externo (Banco Central e Comex Stat)", mundo: "Mundo — mercados, commodities, China e Global (FRED, Banco Mundial, OCDE, FMI)", comite: "Comitê de Alocação (FRED, Banco Central, IBGE, Focus, Ipeadata)", empresas_mundo: "Mundo — empresas do S&P 500 (SEC EDGAR)", agenda: "Agenda (Banco Central, IBGE, FGV)", tesouro: "Tesouro Direto", curva_di: "Curva DI (B3)",
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",

@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, comite, credito, curva_di, eleicoes, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, mercado, mundo, noticias, setor_externo, sp500,
                           offshore, planilhas, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -115,6 +115,7 @@ def main(tudo=False):
     _etapa("noticias", noticias.gerar, status)
     _etapa("offshore", offshore.gerar, status)
     _etapa("mundo", mundo.gerar, status)
+    _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê)
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
     _etapa("eleicoes", eleicoes.gerar, status)
