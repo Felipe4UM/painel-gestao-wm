@@ -11,6 +11,11 @@ buscadas direto nas fontes públicas que alimentam a base interna (DB_Wealth, ta
 - No lugar da planilha da Bloomberg e dos processos internos (ETL): OCDE (confiança de consumidores e empresas),
   Fed de Atlanta (Fed Funds implícito nas opções de SOFR), Damodaran (prêmio de risco das ações), Shiller (lucro por
   ação e P/L do S&P 500) e Tesouro Direto (estrutura a termo prefixada, real e inflação implícita, por interpolação).
+- Yahoo Finance (não oficial): Ibovespa, dólar, Euro Stoxx 50 e os ETFs da iShares que replicam os índices MSCI,
+  para a tabela de retornos dos índices.
+- Banco de dados da 4UM (data/banco_4um/comite.json, exportado por pipeline.comite_4um com a VPN): ETTJ da ANBIMA,
+  debêntures (no lugar do IDEX), Caged e expectativa de IPCA do Ipeadata e Ibovespa da B3. Entram por cima das
+  séries abertas equivalentes; o site usa as do banco quando existem.
 
 O que no Power BI vem da planilha da Bloomberg entra por fontes abertas equivalentes (lista em SUBSTITUTOS_BBG,
 mostrada no site): o site não usa a planilha. Cada série que falhar fica com a versão anterior.
@@ -27,9 +32,10 @@ from urllib.parse import quote
 import pandas as pd
 import requests
 
-from pipeline import DIR_DADOS_SITE, sem_segredos
+from pipeline import DIR_DADOS_SITE, RAIZ, sem_segredos
 
 ARQ = DIR_DADOS_SITE / "comite.json"
+ARQ_BANCO_4UM = RAIZ / "data" / "banco_4um" / "comite.json"  # exportado com a VPN por pipeline.comite_4um
 INICIO = "2000-01-01"
 INICIO_DIARIO = "2010-01-01"  # séries diárias: 15 anos bastam para média e desvio (o arquivo fica leve)
 
@@ -175,6 +181,15 @@ URL_SHILLER = "https://shillerdata.com/"  # o endereço da planilha muda a cada 
 URL_ATLANTA = ("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
                "market-probability-tracker/mpt_histdata.xlsx")
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"}
+# Yahoo Finance (não oficial): fechamento diário dos últimos 6 anos (a tabela de retornos vai até 60 meses).
+# Os índices MSCI não estão no Yahoo: entram os ETFs da iShares que os replicam.
+URL_YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=6y&interval=1d"
+YAHOO = {
+    "YH_IBOV": ("^BVSP", "Ibovespa (pontos)"), "YH_USDBRL": ("BRL=X", "Dólar (R$ por US$)"),
+    "YH_STOXX50": ("^STOXX50E", "Euro Stoxx 50"), "YH_URTH": ("URTH", "MSCI World (ETF iShares URTH)"),
+    "YH_EEM": ("EEM", "MSCI Emerging Markets (ETF iShares EEM)"),
+    "YH_IDEV": ("IDEV", "MSCI World ex-USA (ETF iShares IDEV)"), "YH_MCHI": ("MCHI", "MSCI China (ETF iShares MCHI)"),
+}
 # Estrutura a termo pelo Tesouro Direto: vértices da ETTJ da ANBIMA usada na base interna (dias úteis -> anos)
 VERTICES = {252: 1, 504: 2, 1260: 5, 2268: 9, 2520: 10}
 SEM_REAL = {252, 504}
@@ -199,6 +214,7 @@ SUBSTITUTOS_BBG = {
     "Confiança FGV": "Confiança do consumidor e empresarial da OCDE para o Brasil (proxy; a FGV não tem API aberta)",
     "Breakeven e Yield soberano Brasil, ETTJ": "Taxas do Tesouro Direto interpoladas nos vértices de 1, 2, 5, 9 e 10 anos",
     "Equity Risk Premium (ETL)": "Prêmio de risco implícito do S&P 500 (Damodaran, ERP T12m)",
+    "Performance dos mercados": "S&P 500 e Nasdaq pelo FRED; Ibovespa, dólar, Euro Stoxx 50 e ETFs da iShares dos índices MSCI pelo Yahoo Finance",
     "Expectativa PIB Brasil": "Boletim Focus (mediana) para 2026, 2027 e 2028",
     "Estimativa de juros Brasil": "Focus: Selic esperada por reunião do Copom",
     "Curva de juros Brasil": "Curva DI da B3 e Tesouro Direto, já usadas na seção Brasil · Juros",
@@ -397,6 +413,22 @@ def _ler_atlanta(conteudo):
     return saida
 
 
+def _yahoo(ticker):
+    from urllib.parse import quote as citar
+    r = requests.get(URL_YAHOO.format(citar(ticker)), headers=NAVEGADOR, timeout=60)
+    r.raise_for_status()
+    return _ler_yahoo(r.json(), ticker)
+
+
+def _ler_yahoo(j, ticker):
+    res = (j.get("chart") or {}).get("result") or []
+    if not res:
+        raise ValueError(f"Yahoo {ticker}: vazio")
+    datas = pd.to_datetime(res[0]["timestamp"], unit="s").normalize()
+    s = pd.Series(res[0]["indicators"]["quote"][0]["close"], index=datas, dtype=float).dropna()
+    return s[~s.index.duplicated(keep="last")]
+
+
 def _ettj_tesouro():
     """Taxas prefixada e real (IPCA+) do Tesouro Direto interpoladas em 1, 2, 5, 9 e 10 anos, e a inflação implícita.
 
@@ -435,6 +467,21 @@ def _ettj_tesouro():
             if pre is not None and real is not None:
                 pontos[f"TD_IMPLICITA_{du}"][dia] = ((1 + pre / 100) / (1 + real / 100) - 1) * 100
     return {k: pd.Series(v).sort_index() for k, v in pontos.items() if v}
+
+
+def aplicar_banco_4um(j, pacote=None):
+    """Põe no comite.json as séries exportadas do banco da 4UM. Série com a mesma chave (Caged e expectativa de IPCA
+    do Ipeadata) fica com a versão de dado mais recente."""
+    if pacote is None:
+        if not ARQ_BANCO_4UM.exists():
+            return
+        pacote = json.loads(ARQ_BANCO_4UM.read_text(encoding="utf-8"))
+    series = j.setdefault("series", {})
+    for k, s in pacote.get("series", {}).items():
+        atual = series.get(k)
+        if not atual or not atual.get("datas") or (s.get("datas") and s["datas"][-1] >= atual["datas"][-1]):
+            series[k] = s
+    j["banco_4um_em"] = pacote.get("gerado_em")
 
 
 def _juntar(antigas, chave, func, nome, fonte, codigo, series, falhas):
@@ -490,6 +537,8 @@ def gerar():
         except Exception as e:
             series.update({k: v for k, v in antigas.items() if k.startswith(prefixo)})
             falhas.append(sem_segredos(f"{fonte}: {e}")[:200])
+    for chave, (ticker, nome) in YAHOO.items():
+        _juntar(antigas, chave, lambda t=ticker: _yahoo(t), nome, "Yahoo Finance (não oficial)", ticker, series, falhas)
     _juntar(antigas, "DAMODARAN_ERP", _damodaran, "Prêmio de risco implícito do S&P 500 (ERP T12m)", "Damodaran", "ERPbymonth.xlsx",
             series, falhas)
     fed_mercado = anterior.get("fed_mercado", {})
@@ -499,7 +548,12 @@ def gerar():
         falhas.append(sem_segredos(f"Fed de Atlanta: {e}")[:200])
     if not series:
         raise RuntimeError("nenhuma série do comitê respondeu: " + "; ".join(falhas[:3]))
-    ARQ.write_text(json.dumps({"gerado_em": datetime.now().isoformat(timespec="minutes"), "series": series, "copom": copom, "fed_mercado": fed_mercado,
+    saida = {"series": series}
+    aplicar_banco_4um(saida)
+    if saida.get("banco_4um_em"):
+        falhas = [f for f in falhas if not f.startswith("Ipeadata")]  # o banco da 4UM guarda as mesmas séries
+    ARQ.write_text(json.dumps({"gerado_em": datetime.now().isoformat(timespec="minutes"), "series": series, "banco_4um_em": saida.get("banco_4um_em"),
+                               "copom": copom, "fed_mercado": fed_mercado,
                                "substitutos_bloomberg": SUBSTITUTOS_BBG, "falhas": falhas},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"✅ comitê: {len(series)} séries; {len(falhas)} falhas")

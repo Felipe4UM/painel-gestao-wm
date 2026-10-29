@@ -3576,19 +3576,36 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
   const despesasEua = [["Subsídios", "B096RC1Q027SBEA"], ["Juros a pessoas e empresas", "B092RC1Q027SBEA"], ["Juros ao resto do mundo", "B093RC1Q027SBEA"]];
   const spreadHyIg = combinar((a, b) => a - b, P("BAMLH0A0HYM2EY"), P("BAMLC0A0CMEY"));
   const ratings = [["AAA", "BAMLC0A1CAAA"], ["AA", "BAMLC0A2CAA"], ["A", "BAMLC0A3CA"], ["BBB", "BAMLC0A4CBBB"], ["BB", "BAMLH0A1HYBB"], ["B", "BAMLH0A2HYB"]];
-  const triv = (k, ref, i, anterior) => { const p = P(k); if (!p.length) return null;
+  // retorno do fim do período até hoje (1ª linha: o mês fechado); k = chave da série ou pares [data, valor]
+  const triv = (k, ref, i, anterior) => { const p = Array.isArray(k) ? k : P(k); if (!p.length) return null;
     const a = valorEm(p, i === 0 ? anterior : ref), b = i === 0 ? valorEm(p, ref) : p[p.length - 1][1];
     return a && b ? (b / a - 1) * 100 : null; };
   const nivelEm = (k, ref) => valorEm(P(k), ref);
+  const ibov = S.B3_IBOV ? "B3_IBOV" : "YH_IBOV";  // Ibovespa oficial da B3 (banco da 4UM) quando exportado
+  const ibovUsd = combinar((i, d) => i / d, P(ibov), P("YH_USDBRL"));
   const dif = (a, b) => (a == null || b == null ? null : a - b);
   // Δ da tabela de períodos: na 1ª linha, mês fechado contra o anterior; nas outras, hoje contra o fim do período
   const delta = (f, k) => (ref, i, ant) => sinal(i === 0 ? dif(f(k, ref), f(k, ant)) : dif(ultimoDe(k).valor, f(k, ref)), 2, " p.p.");
-  // valor no fim do período só se a série tiver ponto até 15 dias antes (séries com buracos não repetem valor velho)
-  const recente = (k, ref) => { const p = P(k).filter(([d]) => d <= ref); const u = p[p.length - 1];
-    return u && (new Date(ref) - new Date(u[0])) / 864e5 <= 15 ? u[1] : null; };
+  // valor no fim do período só se a série tiver ponto até `dias` antes (séries com buracos não repetem valor velho)
+  const recente = (k, ref, dias = 15) => { const p = P(k).filter(([d]) => d <= ref); const u = p[p.length - 1];
+    return u && (new Date(ref) - new Date(u[0])) / 864e5 <= dias ? u[1] : null; };
   const comUltimo = (nome, k, casas = 2) => `${nome} (${num(ultimoDe(k).valor, casas)})`;
   const acumPeriodo = (p) => { const v = p.filter(([d]) => !corte || d >= corte); return v.length ? v.map(([d, x]) => [d, (x / v[0][1] - 1) * 100]) : []; };
   const td = "Tesouro Direto (taxa de resgate da manhã, interpolada no vértice) · no Power BI: ETTJ da ANBIMA";
+  // Estrutura a termo: ETTJ da ANBIMA pelo banco de dados da 4UM quando exportada (pipeline.comite_4um); senão, o Tesouro Direto
+  const banco = Boolean(S.ANB_PRE_252);
+  const exportado = cm.banco_4um_em ? `, exportado em ${dataHoraCompleta(cm.banco_4um_em)}` : "";
+  const ettj = (tipo, du) => `${banco ? "ANB" : "TD"}_${tipo}_${du}`;
+  const notaEttj = banco ? `Fonte: ANBIMA, ETTJ (banco de dados da 4UM${exportado}) · a mesma curva do Power BI` : td;
+  const notaDeb = `Fonte: ANBIMA, debêntures (banco de dados da 4UM${exportado}) · mediana dos papéis precificados no último dia útil do mês`;
+  const semCurta = banco ? "" : " · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente";
+  const vertReal = banco ? [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2520, "10 anos"]] : [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]];
+  const vertImpl = banco ? [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]] : [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]];
+  const vertBreakeven = banco ? [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"]] : [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]];
+  // prefixado longo da tabela de yield: 10 anos, ou 9 quando a curva não chega a 10 naquela data (Tesouro Direto: sempre 9)
+  // (no fim de ano a ETTJ prefixada às vezes não chega a 9 anos por algumas semanas: aceita o último valor de até um mês antes)
+  const longo = (ref) => (banco ? recente("ANB_PRE_2520", ref) ?? recente("ANB_PRE_2268", ref) ?? recente("ANB_PRE_2268", ref, 31)
+    : recente("TD_PRE_2268", ref));
   const fedMercado = cm.fed_mercado || {};
   const janelasFed = ((fedMercado.hoje || {}).pontos || []).map((x) => x.inicio);
   // ---- Panorama Local ----
@@ -3730,10 +3747,11 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: ratings.map(([n, k], i) => linha(`${n} (${num(ultimoDe(k).valor, 2)})`, P(k), CORES[i])) },
       ],
       rv: [
-        { t: "Retornos dos índices de ações (%)", tabela: tabelaPeriodos([
-          { nome: "S&P 500", valor: (ref, i, ant) => sinal(triv("SP500", ref, i, ant)) },
-          { nome: "Nasdaq Composite", valor: (ref, i, ant) => sinal(triv("NASDAQCOM", ref, i, ant)) }]),
-          nota: `${fonte("SP500", "NASDAQCOM")} · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em R$ e US$, Euro Stoxx 50 e MSCI (World, Emerging, World ex-US, China) vêm da planilha da Bloomberg no Power BI e não têm fonte aberta com histórico` },
+        { t: "Retornos dos índices de ações (%)", largo: true, tabela: tabelaPeriodos([
+          ["S&P 500", "SP500"], ["Ibovespa (R$)", ibov], ["Ibovespa (US$)", ibovUsd], ["Euro Stoxx 50", "YH_STOXX50"],
+          ["Nasdaq Composite", "NASDAQCOM"], ["MSCI World", "YH_URTH"], ["MSCI Emerging", "YH_EEM"], ["MSCI World ex-US", "YH_IDEV"],
+          ["MSCI China", "YH_MCHI"]].map(([nome, k]) => ({ nome, valor: (ref, i, ant) => sinal(triv(k, ref, i, ant)) }))),
+          nota: `Fonte: FRED (S&P 500, Nasdaq), ${ibov === "B3_IBOV" ? "B3 pelo banco de dados da 4UM (Ibovespa) e " : ""}Yahoo Finance, não oficial (${ibov === "B3_IBOV" ? "" : "Ibovespa, "}dólar, Euro Stoxx 50; MSCI pelos ETFs da iShares URTH, EEM, IDEV e MCHI) · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em US$ = pontos ÷ dólar · no Power BI: planilha Bloomberg` },
         pendente("VIX Brasil (S&P/B3 Ibovespa VIX)", "Sem fonte aberta: o IVol-BR (NEFIN/USP) parou de ser atualizado em 2022 e o índice da B3 não tem série gratuita."),
         comFaixa("VIX — volatilidade implícita do S&P 500", "VIX", P("VIXCLS"), "numero", fonte("VIXCLS")),
         { t: "Lucro das empresas após impostos — variação em 12 meses (%)", nota: `${fonte("CP")} · no Power BI este gráfico usa por engano a série do CPI`,
@@ -3834,17 +3852,17 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [...grupos.map(([n, g], i) => barra(n, contribIpca(g, "12M"), CORES[i % CORES.length], { pilha: "c" })), linha("IPCA 12 meses", P("IPCA_IPCA_12M"), COR.azul, { eixo: "dir" })] },
         { t: "Decomposição do IPCA mensal (contribuição, p.p.)", largo: true, dir: "pctPronto", nota: fonte("IPCA_IPCA_M"),
           series: [...grupos.map(([n, g], i) => barra(n, contribIpca(g, "M"), CORES[i % CORES.length], { pilha: "c" })), linha("IPCA mensal", P("IPCA_IPCA_M"), COR.azul, { eixo: "dir" })] },
-        { t: "Inflação implícita (breakeven) — 5, 9 e 10 anos (%)", nota: `${td} · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente`,
-          series: [linha(comUltimo("5 anos", "TD_IMPLICITA_1260"), P("TD_IMPLICITA_1260"), COR.ambar), linha(comUltimo("9 anos", "TD_IMPLICITA_2268"), P("TD_IMPLICITA_2268"), COR.roxo),
-            linha(comUltimo("10 anos", "TD_IMPLICITA_2520"), P("TD_IMPLICITA_2520"), COR.azul)] },
+        { t: `Inflação implícita (breakeven) — ${vertBreakeven.map(([, n]) => n).join(", ").replace(/, ([^,]+)$/, " e $1")} (%)`, nota: notaEttj + semCurta,
+          series: vertBreakeven.map(([du, n], i) => linha(comUltimo(n, ettj("IMPLICITA", du)), P(ettj("IMPLICITA", du)), CORES[i])) },
       ],
       juros: [
-        { t: "Yield soberano do Brasil — prefixado 9 e 2 anos", tabela: tabelaPeriodos([
-          { nome: "Pré 9 anos", valor: (ref) => pctPronto(recente("TD_PRE_2268", ref), 2) },
-          { nome: "Δ 9 anos", valor: delta(recente, "TD_PRE_2268") },
-          { nome: "Pré 2 anos", valor: (ref) => pctPronto(recente("TD_PRE_504", ref), 2) },
-          { nome: "Δ 2 anos", valor: delta(recente, "TD_PRE_504") }]),
-          nota: `${td} · fechamento semanal mais próximo do fim de cada período · no Power BI: 10 anos (Bloomberg); aqui 9 anos, o vértice mais longo que o Tesouro Direto cobre sem buracos` },
+        { t: `Yield soberano do Brasil — prefixado ${banco ? 10 : 9} e 2 anos`, tabela: tabelaPeriodos([
+          { nome: `Pré ${banco ? 10 : 9} anos`, valor: (ref) => pctPronto(longo(ref), 2) },
+          { nome: `Δ ${banco ? 10 : 9} anos`, valor: (ref, i, ant) => sinal(i === 0 ? dif(longo(ref), longo(ant)) : dif(longo(new Date().toISOString().slice(0, 10)), longo(ref)), 2, " p.p.") },
+          { nome: "Pré 2 anos", valor: (ref) => pctPronto(recente(ettj("PRE", 504), ref), 2) },
+          { nome: "Δ 2 anos", valor: delta(recente, ettj("PRE", 504)) }]),
+          nota: banco ? `${notaEttj} · fechamento semanal mais próximo do fim de cada período; quando a curva prefixada não chega a 10 anos, entra o vértice de 9 anos · no Power BI: Bloomberg`
+            : `${td} · fechamento semanal mais próximo do fim de cada período · no Power BI: 10 anos (Bloomberg); aqui 9 anos, o vértice mais longo que o Tesouro Direto cobre sem buracos` },
         { t: "Selic esperada por reunião do Copom — mediana do Focus (%)", categorias: reunioes,
           nota: "Fonte: Banco Central (Focus, Selic por reunião) · no Power BI: planilha Bloomberg",
           series: Object.entries(copom).map(([rot, c], i) => barra(`${rot} (${dataBR(c.data)})`, reunioes.map((r) => (c.reunioes.find((x) => x.reuniao === r) || {}).selic ?? null), i ? COR.roxo : COR.ambar)) },
@@ -3856,20 +3874,32 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [linha("Ex-ante (expectativa 12 meses)", jurosReal(P("FOCUS_IPCA_12M")), COR.azul),
             ...(S.BM12_IPCAEXP612 ? [linha("Ex-ante (expectativa 6 meses)", jurosReal(P("BM12_IPCAEXP612")), COR.roxo)] : []),
             linha("Ex-post (inflação efetiva)", jurosReal(ipca12), COR.ambar)] },
-        { t: "Taxas nominais (prefixadas) por vencimento (%)", largo: true, nota: td,
-          series: [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_PRE_${du}`), P(`TD_PRE_${du}`), CORES[i])) },
-        { t: "Taxas reais (IPCA+) por vencimento (%)", largo: true, nota: `${td} · 1 e 2 anos: o Tesouro Direto não tem NTN-B curta suficiente`,
-          series: [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_IPCA_${du}`), P(`TD_IPCA_${du}`), CORES[i])) },
-        { t: "Inclinação da curva real (p.p.)", nota: `${td} · no Power BI: 2, 5 e 10 anos menos 1 ano; aqui 9 e 10 anos menos 5 anos (sem NTN-B curta)`,
-          series: [linha("9 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2268"), P("TD_IPCA_1260")), COR.ambar),
-            linha("10 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2520"), P("TD_IPCA_1260")), COR.azul)] },
-        { t: "Inclinação da curva prefixada (p.p.)", nota: `${td} · cada vértice menos o de 1 ano`,
-          series: [[504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(`${n} − 1 ano`, combinar((a, b) => a - b, P(`TD_PRE_${du}`), P("TD_PRE_252")), CORES[i])) },
-        { t: "Inflação implícita por vencimento (%)", nota: `${td} · 1 e 2 anos: sem NTN-B curta`,
-          series: [[1260, "5 anos"], [2268, "9 anos"], [2520, "10 anos"]].map(([du, n], i) => linha(comUltimo(n, `TD_IMPLICITA_${du}`), P(`TD_IMPLICITA_${du}`), CORES[i])) },
+        { t: "Taxas nominais (prefixadas) por vencimento (%)", largo: true, nota: notaEttj,
+          series: [[252, "1 ano"], [504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(comUltimo(n, ettj("PRE", du)), P(ettj("PRE", du)), CORES[i])) },
+        { t: "Taxas reais (IPCA+) por vencimento (%)", largo: true, nota: notaEttj + semCurta,
+          series: vertReal.map(([du, n], i) => linha(comUltimo(n, ettj("IPCA", du)), P(ettj("IPCA", du)), CORES[i])) },
+        banco
+          ? { t: "Inclinação da curva real (p.p.)", nota: `${notaEttj} · cada vértice menos o de 1 ano`,
+            series: [[504, "2 anos"], [1260, "5 anos"], [2520, "10 anos"]].map(([du, n], i) => linha(`${n} − 1 ano`, combinar((a, b) => a - b, P(ettj("IPCA", du)), P(ettj("IPCA", 252))), CORES[i])) }
+          : { t: "Inclinação da curva real (p.p.)", nota: `${td} · no Power BI: 2, 5 e 10 anos menos 1 ano; aqui 9 e 10 anos menos 5 anos (sem NTN-B curta)`,
+            series: [linha("9 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2268"), P("TD_IPCA_1260")), COR.ambar),
+              linha("10 anos − 5 anos", combinar((a, b) => a - b, P("TD_IPCA_2520"), P("TD_IPCA_1260")), COR.azul)] },
+        { t: "Inclinação da curva prefixada (p.p.)", nota: `${notaEttj} · cada vértice menos o de 1 ano`,
+          series: [[504, "2 anos"], [1260, "5 anos"], [2268, "9 anos"]].map(([du, n], i) => linha(`${n} − 1 ano`, combinar((a, b) => a - b, P(ettj("PRE", du)), P(ettj("PRE", 252))), CORES[i])) },
+        { t: "Inflação implícita por vencimento (%)", nota: notaEttj + semCurta,
+          series: vertImpl.map(([du, n], i) => linha(comUltimo(n, ettj("IMPLICITA", du)), P(ettj("IMPLICITA", du)), CORES[i])) },
       ],
       credito: [
-        pendente("Spread e duration das debêntures (IDEX-CDI e IDEX-Infra, JGP)", "Sem fonte aberta: a JGP não publica a série. As taxas diárias de debêntures da ANBIMA permitem um substituto, mas só com histórico daqui para frente (a ANBIMA guarda poucos dias)."),
+        ...(S.DEB_CDI_SPREAD ? [
+          { t: "Spread das debêntures DI+ — mediana (% a.a. sobre o CDI)", nota: `${notaDeb} · no Power BI: IDEX-CDI (JGP), que pondera por valor de mercado e escolhe os papéis com critérios próprios: o nível da mediana fica abaixo do IDEX`,
+            series: [linha("Mediana", P("DEB_CDI_SPREAD"), COR.azul), linha("Mediana sem Raízen e Light", P("DEB_CDI_SPREAD_EX"), COR.ambar, { tracejado: true })] },
+          { t: "Duration das debêntures DI+ — mediana (anos)", eixo: "numero", nota: notaDeb, series: [barra("Duration", P("DEB_CDI_DURATION"), COR.ambar)] },
+          { t: "Spread das debêntures de infraestrutura — mediana (bps sobre a NTN-B)", eixo: "numero",
+            nota: `${notaDeb} · incentivadas (Lei 12.431), taxa indicativa menos a da NTN-B de referência; por serem isentas de IR, podem ficar abaixo da NTN-B · no Power BI: IDEX-Infra (JGP)`,
+            series: [linha("Mediana", P("DEB_INFRA_SPREAD"), COR.azul), linha("Mediana sem Raízen e Light", P("DEB_INFRA_SPREAD_EX"), COR.ambar, { tracejado: true }),
+              ...nivel(0, "NTN-B", P("DEB_INFRA_SPREAD"))] },
+          { t: "Duration das debêntures de infraestrutura — mediana (anos)", eixo: "numero", nota: notaDeb, series: [barra("Duration", P("DEB_INFRA_DURATION"), COR.ambar)] },
+        ] : [pendente("Spread e duration das debêntures (IDEX-CDI e IDEX-Infra, JGP)", "Vem do banco de dados da 4UM (debêntures da ANBIMA), que ainda não foi exportado para o painel.")]),
         { t: "Indicador de custo do crédito — ICC (% a.a.)", nota: fonte("SGS_25351", "SGS_25352", "SGS_25353"),
           series: [linha("ICC PF", P("SGS_25353"), COR.ambar), linha("ICC PJ", P("SGS_25352"), COR.roxo), linha("ICC total", P("SGS_25351"), COR.azul)] },
         { t: "Comprometimento de renda das famílias (%)", nota: fonte("SGS_29034"), series: [linha("Comprometimento", P("SGS_29034"), COR.azul)] },

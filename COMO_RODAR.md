@@ -120,6 +120,20 @@ sem os valores.
 - **`PermissionError` ao salvar o Excel** → o arquivo já está aberto no
   Excel. Feche-o e rode de novo.
 
+## Comitê de Alocação: dados do banco da 4UM
+
+Parte dos gráficos do Comitê de Alocação (ETTJ da ANBIMA, debêntures, Caged e expectativa de IPCA do Ipeadata,
+Ibovespa da B3) vem do banco de dados da 4UM, que só responde dentro da rede da empresa. A atualização diária
+do GitHub não alcança o banco: com a VPN ligada, rode na raiz do projeto
+
+```bash
+"%LOCALAPPDATA%\4um-wealth\venv\Scripts\python.exe" -m pipeline.comite_4um
+```
+
+Ele usa o login do plugin 4um-wealth, grava `data/banco_4um/comite.json` e já atualiza o painel local. Para o
+site publicado receber os dados, faça commit e push desse arquivo. Sem o arquivo, o painel volta para as fontes
+abertas (Tesouro Direto no lugar da ETTJ, Yahoo no lugar do Ibovespa da B3).
+
 ## Estrutura do projeto (referência rápida)
 
 ```
