@@ -464,6 +464,7 @@ function desenharMenuLateral(lado, secao) {
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
     <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
     <nav class="lateral-secao"><h3>Produtos</h3>
+      <div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado ${lado === "produtos" && secao === "monitoramento" ? "ativo" : ""}">Monitoramento</a></div>
       <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos em geral</a>
         ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
@@ -601,6 +602,13 @@ const COLUNAS_EST = {
 const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
 const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS].map(([k, n]) =>
   `<a href="#/produtos/estruturados${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+
+// Produtos › Monitoramento: seção reservada, a ser desenvolvida
+async function paginaMonitoramento() {
+  app.innerHTML = `<div class="cabecalho"><div><h1>Monitoramento</h1>
+    <div class="sub">Acompanhamento dos produtos da carteira pelo time.</div></div></div>
+    <div class="painel"><p class="sub">Seção em construção.</p></div>`;
+}
 
 async function paginaEstruturados(tipo = "") {
   const { meta, fundos: todos } = await dadosGz("dados/estruturados/indice.json.gz");
@@ -988,6 +996,7 @@ async function rotear() {
     const [, secao = "", parametro] = partes;
     desenharNav("produtos", secao);
     if (secao === "fundo") return executar(paginaFundo, parametro);
+    if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     return executar(paginaProdutos, CLASSES_PRODUTOS.some(([k]) => k === secao) ? secao : "");
