@@ -386,9 +386,10 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { fechar
 /* ============ busca / comando ============ */
 let INDICE = [];
 async function iniciarBusca() {
-  INDICE = await dados("dados/empresas.json").catch(() => []);
+  INDICE = await dados("dados/empresas.json").catch(() => []);  // também usado pelas páginas de Empresas
   const entrada = document.getElementById("comando");
   const caixa = document.getElementById("sugestoes");
+  if (!entrada || !caixa) return;  // a busca saiu do topo; volta sozinha se o campo for recolocado no index.html
   let sel = 0, achados = [];
   const normal = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   function mostrar() {
