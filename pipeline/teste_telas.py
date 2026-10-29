@@ -33,7 +33,7 @@ PORTA = 8799
 
 # (rota, botões de abas internas a percorrer: seletor CSS dos botões)
 ROTAS = [
-    ("#/on", None), ("#/on/noticias", None),
+    ("#/cons/noticias/brasil", None),
     *[(f"#/on/macro/{s}", None) for s in ("atividade", "inflacao", "expectativas", "monetaria", "cambio", "externo")],
     ("#/on/macro/credito", "#sub-credito button"),
     ("#/on/macro/fiscal", "#sub-fiscal button"),
@@ -41,11 +41,13 @@ ROTAS = [
     *[(f"#/on/empresas/{a}", None) for a in ("noticias", "fatos", "tabela", "financeiras")],
     ("#/on/empresa/VALE3", "#abas-empresa button"), ("#/on/empresa/WEGE3", "#abas-empresa button"),
     ("#/on/banco/c0080099", "#abas-banco button"), ("#/on/downloads", None),
-    ("#/off", None), ("#/off/noticias", None),
+    ("#/cons/noticias/mundo", None),
     ("#/off/macro/global", "#ind-global button"), ("#/off/macro/eua", "#sub-pais button"), ("#/off/macro/euro", "#sub-pais button"),
     ("#/off/macro/china", "#sub-pais button"), ("#/off/macro/mercados", "#sub-mercados button"),
     ("#/off/juros", "#sub-juros-off button"), ("#/off/empresas", "#sub-sp button"), ("#/off/empresa/AAPL", "#abas-empresa-mundo button"), ("#/off/empresa/MSFT", "#abas-empresa-mundo button"),
     ("#/cons", None), ("#/cons/graficos", None),
+    ("#/produtos", None), ("#/produtos/rf", None), ("#/produtos/estruturados", None),
+    ("#/produtos/fundo/15831948000166", "#abas-fundo button"),
     ("#/status", None),
 ]
 

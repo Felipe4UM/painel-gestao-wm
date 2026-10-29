@@ -422,16 +422,21 @@ async function iniciarBusca() {
 // Brasil e Mundo abrem em Notícias e agenda (a antiga página Início repetia o que vem nas seções); "noticias" fica como endereço
 const SECOES = [["", "Notícias e agenda"], ["macro", "Macro"], ["juros", "Juros"], ["empresas", "Empresas"], ["downloads", "Downloads"]];
 const ROTAS = {
-  on: { banco: (p) => paginaBanco(p), "": () => paginaNoticias("on"), noticias: (p) => (p === "eleicoes" ? paginaEleicoes() : paginaNoticias("on")), macro: paginaMacro, juros: paginaJuros, empresas: paginaEmpresas, empresa: paginaEmpresa, downloads: paginaDownloads },
+  on: { banco: (p) => paginaBanco(p), "": () => irPara("#/cons/noticias/brasil"),
+    noticias: (p) => irPara(p === "eleicoes" ? "#/cons/noticias/eleicoes" : "#/cons/noticias/brasil"), macro: paginaMacro, juros: paginaJuros, empresas: paginaEmpresas, empresa: paginaEmpresa, downloads: paginaDownloads },
   off: Object.fromEntries(SECOES.map(([k]) => [k, (p) => paginaOffshore(k, p)])),
 };
 // Consolidado abre em Notícias e agenda; "noticias" fica como endereço antigo
 // Consolidado: Notícias e agenda + Gráficos (PIB, inflação, juros e desemprego); endereços antigos abrem os Gráficos
 const SECOES_CONS = [["", "Notícias e agenda"], ["graficos", "Gráficos"]];
-ROTAS.cons = { "": () => paginaNoticias("cons"), noticias: () => paginaNoticias("cons"), graficos: paginaConsolidado,
+// Notícias e agenda ficam no Consolidado, com abas Todas, Brasil, Mundo (e Eleições, quando ativas)
+ROTAS.cons = { "": () => paginaNoticias("cons"),
+  noticias: (p) => (p === "brasil" ? paginaNoticias("on") : p === "mundo" ? paginaNoticias("off") : p === "eleicoes" ? paginaEleicoes() : paginaNoticias("cons")),
+  graficos: paginaConsolidado,
   atividade: paginaConsolidado, inflacao: paginaConsolidado, juros: paginaConsolidado };
-ROTAS.off.noticias = () => paginaNoticias("off");
-ROTAS.off[""] = () => paginaNoticias("off");
+ROTAS.off.noticias = () => irPara("#/cons/noticias/mundo");
+ROTAS.off[""] = () => irPara("#/cons/noticias/mundo");
+async function irPara(endereco) { location.replace(endereco); }  // endereço antigo -> novo (o hashchange abre a página)
 ROTAS.off.empresas = () => paginaEmpresasMundo();
 ROTAS.off.empresa = (p) => paginaEmpresaMundo(p);
 const ROTAS_ANTIGAS = { agenda: "noticias" };  // endereços de antes da divisão Onshore/Offshore
@@ -444,14 +449,14 @@ function desenharNav(lado, secao) {
 
 /* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
 // Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/empresas e #/off/empresas
-const SECOES_GESTAO = SECOES.filter(([k]) => k !== "empresas");
+const SECOES_GESTAO = SECOES.filter(([k]) => k !== "empresas" && k !== "");  // notícias: Consolidado; empresas: Produtos
 const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES_GESTAO], ["off", "Mundo", SECOES_GESTAO]];
 
 function desenharMenuLateral(lado, secao) {
   const atual = secao === "noticias" ? "" : secao;
   const emEmpresas = atual === "empresas";
   const grupos = LADOS_MENU.map(([l, nome, secoes]) => `<div class="lateral-grupo">
-      <a href="#/${l}" class="lateral-lado ${l === lado && !emEmpresas ? "ativo" : ""}">${nome}</a>
+      <a href="#/${l}${l === "cons" ? "" : "/macro"}" class="lateral-lado ${l === lado && !emEmpresas ? "ativo" : ""}">${nome}</a>
       ${secoes.map(([k, s]) => `<a href="#/${l}${k ? `/${k}` : ""}" class="lateral-item ${l === lado && k === atual ? "ativo" : ""}">${s}</a>`).join("")}
     </div>`).join("");
   document.getElementById("menu-lateral").innerHTML = `
@@ -1036,7 +1041,7 @@ async function paginaInicio() {
   app.innerHTML = `
     <div class="cabecalho"><div><h1>Brasil · painel</h1><div class="sub">Agenda, indicadores e notícias do Brasil</div></div></div>
     <div class="painel secao-topo"><h2>Agenda — próximos 14 dias</h2>${tabelaAgenda(agenda, 14)}
-      <div class="nota"><a href="#/on/noticias">Ver agenda completa</a></div></div>
+      <div class="nota"><a href="#/cons/noticias/brasil">Ver agenda completa</a></div></div>
     <div class="grade-cartoes">
       ${cartao("Selic meta", pctPronto(selic.valor), dataBR(selic.data))}
       ${cartao("IPCA 12 meses", pctPronto(ipca.valor), ipca.data ? ipca.data.slice(0, 7) : "")}
@@ -1050,7 +1055,7 @@ async function paginaInicio() {
       <div class="painel" data-info="selic"><h2>Selic meta e IPCA 12m</h2><div class="grafico" id="g-juros"></div></div>
     </div>
     <div class="painel secao"><h2>Notícias de mercado</h2>${listaNoticias(mercado, 40)}
-      <div class="nota">Manchetes de Valor Econômico, Folha, Estadão, Brazil Journal e InfoMoney, com link para o jornal. <a href="#/on/noticias">Ver todas</a></div></div>`;
+      <div class="nota">Manchetes de Valor Econômico, Folha, Estadão, Brazil Journal e InfoMoney, com link para o jornal. <a href="#/cons/noticias/brasil">Ver todas</a></div></div>`;
 
   if (di && di.curvas.hoje) {
     const serieCurva = (c) => c.pre.filter((p) => p.anos <= 10).map((p) => [p.anos, p.taxa]);
@@ -2473,7 +2478,7 @@ async function paginaNoticias(lado = "on") {
           Horários convertidos para Brasília.</div></div>`;
   app.innerHTML = `
     <div class="cabecalho"><div><h1>${titulo}</h1><div class="sub">Notícias de mercado (${jornais}) e oficiais (${oficiais}) · só a manchete, com link para a fonte</div></div></div>
-    ${lado === "on" ? abasNoticiasOn("", await eleicoesAtivas()) : ""}
+    ${abasNoticias({ cons: "", on: "brasil", off: "mundo" }[lado], await eleicoesAtivas())}
     <div class="grade grade-empilhada">${painelAgenda}${painelNoticias}</div>`;
   const passa = (n) => {
     if (lado === "cons" && origem !== "tudo" && n.origem !== origem) return false;
@@ -3430,15 +3435,15 @@ async function eleicoesAtivas() {
   if (ELEICOES_ATIVAS === null) ELEICOES_ATIVAS = await dados("dados/eleicoes.json").then((e) => (e.ativo ? e : false)).catch(() => false);
   return ELEICOES_ATIVAS;
 }
-const abasNoticiasOn = (ativa, el) => (el ? `<div class="abas">${[["", "Notícias e agenda"], ["eleicoes", `Eleições ${el.ano}`]]
-  .map(([k, n]) => `<a href="#/on/noticias${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>` : "");
+const abasNoticias = (ativa, el) => `<div class="abas">${[["", "Todas"], ["brasil", "Brasil"], ["mundo", "Mundo"], ...(el ? [["eleicoes", `Eleições ${el.ano}`]] : [])]
+  .map(([k, n]) => `<a href="#/cons/noticias${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
 
 async function paginaEleicoes() {
   const el = await eleicoesAtivas();
-  if (!el) { location.replace("#/on/noticias"); return; }
+  if (!el) { location.replace("#/cons/noticias/brasil"); return; }
   const [t1, t2] = el.turnos;
   if (!t1.candidatos.length) {  // ano eleitoral, antes da votação: só as datas
-    app.innerHTML = `<div class="cabecalho"><div><h1>Eleições ${el.ano} · Presidente</h1></div></div>${abasNoticiasOn("eleicoes", el)}
+    app.innerHTML = `<div class="cabecalho"><div><h1>Eleições ${el.ano} · Presidente</h1></div></div>${abasNoticias("eleicoes", el)}
       <div class="painel" data-info="eleicoes"><h2>Aguardando a votação</h2><p>1º turno em <b>${dataBR(t1.data)}</b>${t2 ? ` · 2º turno (se houver) em <b>${dataBR(t2.data)}</b>` : ""}.
         Os resultados oficiais do TSE aparecem aqui assim que a apuração começar.</p><div class="nota">Fonte: TSE — Divulgação de Resultados.</div></div>`;
     return;
@@ -3456,7 +3461,7 @@ async function paginaEleicoes() {
   app.innerHTML = `
     <div class="cabecalho"><div><h1>Eleições ${el.ano} · Presidente</h1><div class="sub">Resultado oficial do TSE · 1º turno em ${dataBR(t1.data)}${t2 ? ` · 2º turno em ${dataBR(t2.data)}` : ""}
       · atualizado pelo TSE em ${esc(atual.atualizado_tse || "—")} · esta aba fica até ${dataBR(el.ate)}</div></div></div>
-    ${abasNoticiasOn("eleicoes", el)}
+    ${abasNoticias("eleicoes", el)}
     <div class="grade-cartoes">
       ${cartao(t2apurado ? "2º turno apurado" : "1º turno apurado", `${num(atual.apurado_pct, 2)}%`, `${atual.turno}º turno · ${dataBR(atual.data)}`)}
       ${cartao("Comparecimento", `${num(atual.comparecimento_pct, 2)}%`, `${atual.eleitores.toLocaleString("pt-BR")} eleitores`)}
