@@ -12,6 +12,7 @@ hays_temp.json
 # Python
 __pycache__/
 *.pyc
+.venv/
 
 # Streamlit
 .streamlit/secrets.toml
