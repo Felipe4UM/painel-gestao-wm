@@ -3435,8 +3435,15 @@ async function eleicoesAtivas() {
   if (ELEICOES_ATIVAS === null) ELEICOES_ATIVAS = await dados("dados/eleicoes.json").then((e) => (e.ativo ? e : false)).catch(() => false);
   return ELEICOES_ATIVAS;
 }
-const abasNoticias = (ativa, el) => `<div class="abas">${[["", "Todas"], ["brasil", "Brasil"], ["mundo", "Mundo"], ...(el ? [["eleicoes", `Eleições ${el.ano}`]] : [])]
-  .map(([k, n]) => `<a href="#/cons/noticias${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+// Abas do Consolidado (Todas, Brasil, Mundo); dentro de Brasil, as abas de antes: Notícias e agenda e Eleições (quando ativas)
+const abasNoticias = (ativa, el) => {
+  const lado = ativa === "eleicoes" ? "brasil" : ativa;
+  const topo = `<div class="abas">${[["", "Todas"], ["brasil", "Brasil"], ["mundo", "Mundo"]]
+    .map(([k, n]) => `<a href="#/cons/noticias${k ? `/${k}` : ""}" class="${k === lado ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+  const brasil = lado === "brasil" && el ? `<div class="abas">${[["brasil", "Notícias e agenda"], ["eleicoes", `Eleições ${el.ano}`]]
+    .map(([k, n]) => `<a href="#/cons/noticias/${k}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>` : "";
+  return topo + brasil;
+};
 
 async function paginaEleicoes() {
   const el = await eleicoesAtivas();
