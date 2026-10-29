@@ -168,6 +168,21 @@ SERIES_FRED = {
 
 
 def _fred(serie, chave, ini="2000-01-01"):
+    """FRED com o banco de dados da 4UM por cima nas datas que ele cobre (pipeline.banco_4um)."""
+    from pipeline.banco_4um import serie as do_banco, sobrepor
+    try:
+        publica = _fred_api(serie, chave, ini) if chave else None
+    except Exception:
+        if do_banco("fred", serie) is None:
+            raise
+        publica = None
+    s = sobrepor("fred", serie, publica)
+    if s is None or s.empty:
+        raise RuntimeError(f"FRED {serie}: sem chave da API e fora do banco da 4UM")
+    return s[s.index >= pd.Timestamp(ini)]
+
+
+def _fred_api(serie, chave, ini="2000-01-01"):
     # a mensagem de erro do requests traz o endereço com a chave: nunca deixar chegar ao offshore.json (público)
     try:
         r = _get(URL_FRED, params={"series_id": serie, "api_key": chave, "file_type": "json", "observation_start": ini}).json()
@@ -183,9 +198,7 @@ def _fred(serie, chave, ini="2000-01-01"):
 
 
 def fred():
-    chave = os.environ.get("FRED_API_KEY")
-    if not chave:
-        raise RuntimeError("FRED_API_KEY não configurada")
+    chave = os.environ.get("FRED_API_KEY")  # sem chave, só as séries que o banco da 4UM tem
     s = {k: _fred(cod, chave) for k, cod in SERIES_FRED.items()}
     var = lambda x, n: (x / x.shift(n) - 1) * 100  # noqa: E731
     return {

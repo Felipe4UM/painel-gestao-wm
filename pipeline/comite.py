@@ -479,6 +479,21 @@ def aplicar_banco_4um(j, pacote=None):
     series = j.setdefault("series", {})
     for k, s in pacote.get("series", {}).items():
         atual = series.get(k)
+        if s.get("origem"):  # SGS/FRED/BLS: os pontos estão em data/banco_4um/series.json
+            from pipeline.banco_4um import serie as do_banco
+            b = do_banco(s["origem"], s["codigo"])
+            if b is None:
+                continue
+            s = {k2: v2 for k2, v2 in s.items() if k2 != "origem"}
+            s.update(datas=[d.strftime("%Y-%m-%d") for d in b.index], valores=[float(v) for v in b.values])
+        if s.get("fonte", "").endswith("(banco 4UM)") and s["fonte"].split(" (")[0] in ("FRED", "BLS", "Banco Central, SGS"):
+            # o banco vale nas datas que ele cobre; o CSV público completa antes (histórico) e depois (dado mais novo)
+            pub = list(zip(atual.get("datas", []), atual.get("valores", []))) if atual else []
+            ponta = [(d, v) for d, v in pub if d < s["datas"][0]] + list(zip(s["datas"], s["valores"])) \
+                + [(d, v) for d, v in pub if d > s["datas"][-1]]
+            series[k] = {**(atual or {}), **s, "nome": (atual or s)["nome"],
+                         "datas": [d for d, _ in ponta], "valores": [v for _, v in ponta]}
+            continue
         if not atual or not atual.get("datas") or (s.get("datas") and s["datas"][-1] >= atual["datas"][-1]):
             series[k] = s
     j["banco_4um_em"] = pacote.get("gerado_em")

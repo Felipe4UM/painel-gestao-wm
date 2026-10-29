@@ -3498,10 +3498,11 @@ function desenharComite(S, cm, off, di, panorama, tema) {
   const nomeF = (k) => {
     if (!S[k]) return k;
     const doBanco = S[k].fonte.match(/^(.*) \(banco 4UM\)$/);
-    return doBanco ? `Banco de dados da 4UM — ${doBanco[1]} ${S[k].codigo}${cm.banco_4um_em ? `, exportado em ${dataHoraCompleta(cm.banco_4um_em)}` : ""}`
-      : `${S[k].fonte} ${S[k].codigo}`;
+    return doBanco ? `Banco de dados da 4UM — ${doBanco[1]} ${S[k].codigo}` : `${S[k].fonte} ${S[k].codigo}`;
   };
-  const fonte = (...ks) => `Fonte: ${[...new Set(ks.map(nomeF))].join(" · ")}`;
+  const doBanco = (k) => / \(banco 4UM\)$/.test(S[k]?.fonte || "");
+  const fonte = (...ks) => `Fonte: ${[...new Set(ks.map(nomeF))].join(" · ")}`
+    + (cm.banco_4um_em && ks.some(doBanco) ? ` (banco exportado em ${dataHoraCompleta(cm.banco_4um_em)})` : "");
   const linha = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "line", cor, ...extra });
   const barra = (nome, valores, cor, extra = {}) => ({ nome, valores, tipo: "bar", cor, ...extra });
   const CORES = PALETA_GRAF;
@@ -3668,7 +3669,10 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão; o PMI da S&P Global e o ISM não têm fonte aberta`,
           series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
             linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] },
-        pendente("PMI de serviços (S&P Global e ISM)", "Sem fonte aberta: os dois índices são licenciados (no Power BI vêm da planilha da Bloomberg). A confiança empresarial da OCDE, acima, cobre a economia toda."),
+        S.US_ISM_SERV_NO
+          ? { t: "ISM Services — novos pedidos", eixo: "numero", nota: `${fonte("US_ISM_SERV_NO")} · acima de 50 = expansão · o PMI de serviços da S&P Global não está no banco`,
+            series: [barra("Novos pedidos", P("US_ISM_SERV_NO"), COR.ambar), ...nivel(50, "Neutro (50)", P("US_ISM_SERV_NO"))] }
+          : pendente("PMI de serviços (S&P Global e ISM)", "Sem fonte aberta: os dois índices são licenciados (no Power BI vêm da planilha da Bloomberg). A confiança empresarial da OCDE, acima, cobre a economia toda."),
         { t: "Indicador de condições do mercado de trabalho (Fed de Kansas City)", eixo: "numero", nota: fonte("FRBKCLMCILA"),
           series: [linha("Nível de atividade", P("FRBKCLMCILA"), COR.verde, { area: true })] },
         { t: "Vagas abertas por desempregado", eixo: "numero", nota: fonte("JTUJOL", "LNU03000000"), series: [linha("Vagas / desempregado", jobsPorDesemp, COR.azul), ...media(jobsPorDesemp)] },
@@ -3679,7 +3683,7 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         { t: "Decomposição do custo unitário do trabalho (% em 12 meses)", nota: `${fonte("HCOMPBS", "OPHPBS", "ULCBS")} · produtividade com sinal invertido, como no Power BI`,
           series: [barra("Salário", yoy("HCOMPBS"), COR.ambar, { pilha: "c" }), barra("Produtividade (−)", escalar(yoy("OPHPBS"), -1), COR.roxo, { pilha: "c" }),
             linha("CUT", yoy("ULCBS"), COR.azul)] },
-        { t: "Payroll — vagas criadas no mês (mil)", eixo: "numero", nota: `${fonte("PAYEMS")} · o ISM Services New Orders do Power BI não tem fonte aberta`,
+        { t: "Payroll — vagas criadas no mês (mil)", eixo: "numero", nota: fonte("PAYEMS"),
           series: [barra("Payroll", payroll, COR.ambar)] },
         { t: "Pedidos iniciais de seguro-desemprego (semanal)", eixo: "numero", nota: fonte("ICSA"), series: [barra("Pedidos", P("ICSA"), COR.ambar), ...media(P("ICSA"))] },
         { t: "Regra de Sahm (p.p.)", eixo: "numero", nota: fonte("SAHMREALTIME"), series: [linha("Regra de Sahm", P("SAHMREALTIME"), COR.azul), ...nivel(0.5, "Gatilho (0,5)", P("SAHMREALTIME"))] },
@@ -3758,7 +3762,8 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           ["Nasdaq Composite", "NASDAQCOM"], ["MSCI World", "YH_URTH"], ["MSCI Emerging", "YH_EEM"], ["MSCI World ex-US", "YH_IDEV"],
           ["MSCI China", "YH_MCHI"]].map(([nome, k]) => ({ nome, valor: (ref, i, ant) => sinal(triv(k, ref, i, ant)) }))),
           nota: `Fonte: FRED (S&P 500, Nasdaq), ${ibov === "B3_IBOV" ? "Banco de dados da 4UM — B3 (Ibovespa), " : ""}Yahoo Finance, não oficial (${ibov === "B3_IBOV" ? "" : "Ibovespa, "}dólar, Euro Stoxx 50; MSCI pelos ETFs da iShares URTH, EEM, IDEV e MCHI) · do fim do período até hoje (1ª linha: o mês fechado), sem dividendos · Ibovespa em US$ = pontos ÷ dólar · no Power BI: planilha Bloomberg` },
-        pendente("VIX Brasil (S&P/B3 Ibovespa VIX)", "Sem fonte aberta: o IVol-BR (NEFIN/USP) parou de ser atualizado em 2022 e o índice da B3 não tem série gratuita."),
+        S.VIX_BRA ? comFaixa("VIX Brasil (S&P/B3 Ibovespa VIX)", "VIX Brasil", P("VIX_BRA"), "numero", fonte("VIX_BRA"))
+          : pendente("VIX Brasil (S&P/B3 Ibovespa VIX)", "Sem fonte aberta: o IVol-BR (NEFIN/USP) parou de ser atualizado em 2022 e o índice da B3 não tem série gratuita."),
         comFaixa("VIX — volatilidade implícita do S&P 500", "VIX", P("VIXCLS"), "numero", fonte("VIXCLS")),
         { t: "Lucro das empresas após impostos — variação em 12 meses (%)", nota: `${fonte("CP")} · no Power BI este gráfico usa por engano a série do CPI`,
           series: [linha("Lucro das empresas", yoy("CP"), COR.azul)] },
@@ -3766,8 +3771,10 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [linha("Lucro por ação", acumPeriodo(P("SHILLER_EPS")), COR.azul)] },
         comFaixa("Preço/lucro do S&P 500 (vezes)", "P/L", P("SHILLER_PL"), "numero",
           `${fonte("SHILLER_PL")} · preço sobre o lucro de 12 meses · P/L de Euro Stoxx 50, MSCI China, World ex-US e Ibovespa (planilha Bloomberg no Power BI) não têm fonte aberta com histórico`),
-        comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("DAMODARAN_ERP"), "pctPronto",
-          `${fonte("DAMODARAN_ERP")} · prêmio implícito (fluxo de caixa dos últimos 12 meses) sobre o Treasury de 10 anos · no Power BI: processo interno (ETL)`),
+        S.ERP_4UM
+          ? comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("ERP_4UM"), "pctPronto", `${fonte("ERP_4UM")} · a mesma série do Power BI`)
+          : comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("DAMODARAN_ERP"), "pctPronto",
+            `${fonte("DAMODARAN_ERP")} · prêmio implícito (fluxo de caixa dos últimos 12 meses) sobre o Treasury de 10 anos · no Power BI: processo interno (ETL)`),
       ],
       fiscal: [
         { t: "Receita e despesa do governo federal (US$ bi constantes)", eixo: "numero", nota: `${fonte("FGRECPT", "FGEXPND", "GDPDEF")} · deflacionadas pelo deflator do PIB`,
@@ -3896,7 +3903,16 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: vertImpl.map(([du, n], i) => linha(comUltimo(n, ettj("IMPLICITA", du)), P(ettj("IMPLICITA", du)), CORES[i])) },
       ],
       credito: [
-        ...(S.DEB_CDI_SPREAD ? [
+        // IDEX-CDI e IDEX-Infra (JGP) do DB_Wealth, os mesmos do Power BI; senão, a mediana das debêntures da ANBIMA
+        ...(S.IDEX_CDI_SPREAD ? [
+          { t: "IDEX-CDI — mediana do spread (% a.a. sobre o CDI)", nota: `${fonte("IDEX_CDI_SPREAD")} · mediana mensal do spread diário do índice · a mesma série do Power BI`,
+            series: [linha("IDEX-CDI", P("IDEX_CDI_SPREAD"), COR.azul), linha("Sem Raízen e Light", P("IDEX_CDI_SPREAD_EX"), COR.ambar, { tracejado: true })] },
+          { t: "IDEX-CDI — mediana da duration (anos)", eixo: "numero", nota: fonte("IDEX_CDI_DURATION"), series: [barra("Duration", P("IDEX_CDI_DURATION"), COR.ambar)] },
+          { t: "IDEX-Infra — mediana do spread (bps sobre a NTN-B)", eixo: "numero", nota: `${fonte("IDEX_INFRA_SPREAD")} · mediana mensal do spread diário do índice · a mesma série do Power BI`,
+            series: [linha("IDEX-Infra", P("IDEX_INFRA_SPREAD"), COR.azul), linha("Sem Raízen e Light", P("IDEX_INFRA_SPREAD_EX"), COR.ambar, { tracejado: true }),
+              ...nivel(0, "NTN-B", P("IDEX_INFRA_SPREAD"))] },
+          { t: "IDEX-Infra — mediana da duration (anos)", eixo: "numero", nota: fonte("IDEX_INFRA_DURATION"), series: [barra("Duration", P("IDEX_INFRA_DURATION"), COR.ambar)] },
+        ] : S.DEB_CDI_SPREAD ? [
           { t: "Spread das debêntures DI+ — mediana (% a.a. sobre o CDI)", nota: `${notaDeb} · no Power BI: IDEX-CDI (JGP), que pondera por valor de mercado e escolhe os papéis com critérios próprios: o nível da mediana fica abaixo do IDEX`,
             series: [linha("Mediana", P("DEB_CDI_SPREAD"), COR.azul), linha("Mediana sem Raízen e Light", P("DEB_CDI_SPREAD_EX"), COR.ambar, { tracejado: true })] },
           { t: "Duration das debêntures DI+ — mediana (anos)", eixo: "numero", nota: notaDeb, series: [barra("Duration", P("DEB_CDI_DURATION"), COR.ambar)] },
@@ -3944,7 +3960,11 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [barra("Participação", indexadores.map(([, k]) => ultimoDe(`SGS_${k}`).valor), COR.ambar)] },
         { t: "Prazo médio e duration da dívida pública federal (anos)", eixo: "numero", nota: fonte("SGS_10619", "SGS_10620"),
           series: [linha("Duration", escalar(P("SGS_10620"), 1 / 12), COR.azul), linha("Prazo médio", escalar(P("SGS_10619"), 1 / 12), COR.ambar)] },
-        pendente("Questionário Pré-Copom: avaliação do fiscal", "Sem dado estruturado: o Banco Central publica os resultados só em PDF, uma vez por reunião (na base interna vem de um processo próprio)."),
+        S.QPC_PIOROU
+          ? { t: "Questionário Pré-Copom: avaliação do fiscal (% das respostas)", nota: `${fonte("QPC_PIOROU")} · percepção do fiscal desde a reunião anterior · ${ultimoDe("QPC_N").valor ?? "—"} respostas na última pesquisa`,
+            series: [barra("Melhorou", P("QPC_MELHOROU"), COR.verde, { pilha: "q" }), barra("Sem mudança", P("QPC_SEM_MELHORA"), COR.cinza, { pilha: "q" }),
+              barra("Piorou", P("QPC_PIOROU"), COR.vermelho, { pilha: "q" })] }
+          : pendente("Questionário Pré-Copom: avaliação do fiscal", "Sem dado estruturado: o Banco Central publica os resultados só em PDF, uma vez por reunião (na base interna vem de um processo próprio)."),
       ],
     },
   };

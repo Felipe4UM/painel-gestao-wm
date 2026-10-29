@@ -13,6 +13,13 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
 - Ipeadata guardado no banco (4UM_MERCADO.ipea.raw_indices_ipea): Novo Caged dessazonalizado e expectativa de
   IPCA de 6 meses (o site do Ipeadata costuma não responder).
 - Ibovespa oficial da B3 (4UM_MERCADO.dbo.vw_indices_diarios_all), no lugar do Yahoo Finance.
+- Séries do Banco Central (SGS), FRED e BLS guardadas no banco (4UM_MERCADO: bcb, fred e bls.raw_indices_*), em
+  data/banco_4um/series.json: os downloads do painel inteiro usam o banco nas datas que ele cobre (pipeline.banco_4um),
+  e o comitê marca essas séries como "banco 4UM" na fonte.
+
+- DB_Wealth (processos internos do Power BI do comitê): medianas mensais do IDEX-CDI e do IDEX-Infra (etl.fato_idex),
+  Questionário Pré-Copom (etl.QPC), ISM Services New Orders (etl.us_ism), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
+  de risco das ações (etl.erp). O login do plugin não lê esse banco: a conexão usa o login do Windows de quem roda.
 
 A conexão usa o plugin 4um-wealth (credenciais e driver já configurados por /4um-wealth:configurar).
 Uso (na raiz do repositório, com a VPN ligada):
@@ -31,6 +38,7 @@ import pandas as pd
 from pipeline import DIR_DADOS_SITE, RAIZ
 
 ARQ = RAIZ / "data" / "banco_4um" / "comite.json"
+ARQ_SERIES = RAIZ / "data" / "banco_4um" / "series.json"
 PLUGIN = Path(os.environ.get("LOCALAPPDATA", "")) / "4um-wealth" / "plugin-src"
 VERTICES = (252, 504, 1260, 2268, 2520)
 FORA_IDEX = r"RAIZEN|RAÍZEN|LIGHT"  # o Power BI mostra a mediana com e sem esses emissores
@@ -128,14 +136,107 @@ def ibovespa(db):
     return {"B3_IBOV": _serie(s, "Ibovespa (pontos)", "B3 (banco 4UM)", "IBOVESPA", 2)}
 
 
+def _wealth(sql):
+    """DB_Wealth com o login do Windows de quem roda (o usuário do plugin não tem acesso a esse banco)."""
+    import warnings
+    import pyodbc
+    servidor = os.environ.get("DB_SERVER", "tprb22018")
+    with pyodbc.connect(f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={servidor};DATABASE=DB_Wealth;"
+                        "Trusted_Connection=yes;", timeout=30) as cn, warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # pandas avisa que prefere SQLAlchemy
+        df = pd.read_sql(sql, cn)
+    df["data"] = pd.to_datetime(df["data"])
+    return df
+
+
+def db_wealth(_db=None):
+    df = _wealth("SELECT data, indice, valor FROM etl.fato_idex WHERE indice LIKE 'idex[_]%[_]mediana%' "
+                 "UNION ALL SELECT data, indice, valor FROM etl.QPC "
+                 "UNION ALL SELECT data, indice, valor FROM etl.us_ism "
+                 "UNION ALL SELECT data, indice, valor FROM etl.vix_bra "
+                 "UNION ALL SELECT data, indice, valor FROM etl.erp")
+    fonte_idex = "IDEX da JGP, processo interno do Power BI (banco 4UM)"
+    mapa = {  # índice no banco -> chave, nome, fonte, escala, casas
+        "idex_cdi_mediana_spread": ("IDEX_CDI_SPREAD", "IDEX-CDI — mediana do spread (% a.a. sobre o CDI)", fonte_idex, 100, 3),
+        "idex_cdi_mediana_spread_ex_raizen_light": ("IDEX_CDI_SPREAD_EX", "IDEX-CDI sem Raízen e Light — mediana do spread", fonte_idex, 100, 3),
+        "idex_cdi_mediana_duration": ("IDEX_CDI_DURATION", "IDEX-CDI — mediana da duration (anos)", fonte_idex, 1, 2),
+        "idex_infra_mediana_spread": ("IDEX_INFRA_SPREAD", "IDEX-Infra — mediana do spread (bps sobre a NTN-B)", fonte_idex, 1, 1),
+        "idex_infra_mediana_spread_ex_raizen_light": ("IDEX_INFRA_SPREAD_EX", "IDEX-Infra sem Raízen e Light — mediana do spread", fonte_idex, 1, 1),
+        "idex_infra_mediana_duration": ("IDEX_INFRA_DURATION", "IDEX-Infra — mediana da duration (anos)", fonte_idex, 1, 2),
+        "QPC_melhorou": ("QPC_MELHOROU", "Pré-Copom: melhorou (% das respostas)", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 1),
+        "QPC_sem_melhora": ("QPC_SEM_MELHORA", "Pré-Copom: sem mudança (% das respostas)", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 1),
+        "QPC_Piorou": ("QPC_PIOROU", "Pré-Copom: piorou (% das respostas)", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 1),
+        "QPC_N_Resposta": ("QPC_N", "Pré-Copom: número de respostas", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 0),
+        "US_ISM": ("US_ISM_SERV_NO", "ISM Services — novos pedidos", "ISM, processo interno do Power BI (banco 4UM)", 1, 1),
+        "VIX_BRA": ("VIX_BRA", "S&P/B3 Ibovespa VIX", "S&P/B3, processo interno do Power BI (banco 4UM)", 1, 2),
+        "ERP": ("ERP_4UM", "Prêmio de risco das ações — S&P 500 (%)", "Processo interno do Power BI (banco 4UM)", 100, 2),
+    }
+    saida = {}
+    for ind, g in df.groupby("indice"):
+        if ind not in mapa:
+            continue
+        chave, nome, fonte, escala, casas = mapa[ind]
+        serie = g.drop_duplicates("data", keep="last").set_index("data")["valor"].astype(float) * escala
+        saida[chave] = _serie(serie, nome, fonte, ind, casas)
+    return saida
+
+
+def series_publicas(db):
+    """Todas as séries do Banco Central (SGS), FRED e BLS guardadas no banco, para data/banco_4um/series.json:
+    os downloads do painel inteiro passam por pipeline.banco_4um.sobrepor()."""
+    pacote = {"gerado_em": datetime.now().isoformat(timespec="minutes")}
+    for origem, tabela in (("sgs", "bcb.raw_indices_bcb"), ("fred", "fred.raw_indices_fred"), ("bls", "bls.raw_indices_bls")):
+        df = db.executar_query(f"SELECT indice, data, valor FROM {tabela} WHERE valor IS NOT NULL AND data >= '2000-01-01'", database="4UM_MERCADO")
+        df["data"] = pd.to_datetime(df["data"])
+        pacote[origem] = {}
+        for cod, g in df.groupby("indice"):
+            g = g.drop_duplicates("data", keep="last").sort_values("data")
+            pacote[origem][str(cod)] = {"datas": g["data"].dt.strftime("%Y-%m-%d").tolist(),
+                                        "valores": [float(f"{float(v):.8g}") for v in g["valor"]]}
+    ARQ_SERIES.write_text(json.dumps(pacote, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return pacote
+
+
+FONTE_BANCO = {"sgs": "Banco Central, SGS (banco 4UM)", "fred": "FRED (banco 4UM)", "bls": "BLS (banco 4UM)"}
+
+
+def do_comite(publicas):
+    """Séries do comitê que o banco tem: SGS pelo código, FRED pelo código e, fora do FRED, o CPI pelo código do BLS
+    (a chave do comitê). Ficam marcadas para mesclar com a fonte pública em pipeline.comite.aplicar_banco_4um."""
+    site = DIR_DADOS_SITE / "comite.json"
+    if not site.exists():
+        return {}
+    saida = {}
+    for k, v in json.loads(site.read_text(encoding="utf-8")).get("series", {}).items():
+        fonte, cod = v.get("fonte", ""), str(v.get("codigo") or k)
+        if "SGS" in fonte:
+            candidatos = [("sgs", cod)]
+        elif "FRED" in fonte:
+            candidatos = [("fred", cod), ("bls", k)]
+        else:
+            continue
+        for origem, c in candidatos:
+            b = publicas.get(origem, {}).get(c)
+            if b:
+                saida[k] = {"nome": v.get("nome", c), "fonte": FONTE_BANCO[origem], "codigo": c, "origem": origem}
+                break
+    return saida
+
+
 def gerar():
     db = _banco()
     series, falhas = {}, []
-    for nome, func in (("ETTJ", ettj), ("Debêntures", debentures), ("Ipeadata", ipea), ("Ibovespa", ibovespa)):
+    for nome, func in (("ETTJ", ettj), ("Debêntures", debentures), ("Ipeadata", ipea), ("Ibovespa", ibovespa), ("DB_Wealth", db_wealth)):
         try:
             series.update(func(db))
         except Exception as e:  # uma parte fora não derruba as outras
             falhas.append(f"{nome}: {e}"[:200])
+    try:
+        publicas = series_publicas(db)
+        series.update(do_comite(publicas))
+        print(f"   séries públicas do banco: " + ", ".join(f"{o.upper()} {len(publicas[o])}" for o in FONTE_BANCO))
+    except Exception as e:
+        falhas.append(f"SGS/FRED/BLS: {e}"[:200])
     if not series:
         raise RuntimeError("nada lido do banco da 4UM: " + "; ".join(falhas))
     ARQ.parent.mkdir(parents=True, exist_ok=True)

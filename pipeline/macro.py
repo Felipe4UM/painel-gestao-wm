@@ -85,6 +85,20 @@ def _get(url, params=None, tentativas=4):
 
 
 def baixar_sgs(codigo, inicio=INICIO, janela=10):
+    """Série do SGS com o banco de dados da 4UM por cima nas datas que ele cobre (pipeline.banco_4um). Se o Banco
+    Central não responder, fica a série do banco (quando exportada)."""
+    from pipeline.banco_4um import serie as do_banco, sobrepor
+    try:
+        publica = _baixar_sgs_publica(codigo, inicio, janela)
+    except Exception:
+        if do_banco("sgs", codigo) is None:
+            raise
+        publica = None
+    s = sobrepor("sgs", codigo, publica)
+    return s[s.index >= pd.Timestamp(inicio, 1, 1)]
+
+
+def _baixar_sgs_publica(codigo, inicio=INICIO, janela=10):
     """Série desde `inicio`, com cópia local (data/raw/sgs): nos dias comuns baixa só os últimos
     REVISAO_SGS_ANOS anos e junta ao histórico guardado (as revisões do BC caem dentro dessa janela);
     a cada COMPLETA_SGS_DIAS dias, sem cópia ou se o pedaço novo não se encaixar, baixa a série inteira."""

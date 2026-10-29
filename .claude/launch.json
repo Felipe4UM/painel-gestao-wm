@@ -10,7 +10,7 @@
     {
       "name": "rv-mapp",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "site"],
+      "runtimeArgs": ["servidor_local.py"],
       "port": 8765
     }
   ]
