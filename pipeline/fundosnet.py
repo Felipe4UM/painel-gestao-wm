@@ -325,7 +325,55 @@ def _mensal_fii(arq):
             "rent": _n(v.get("RentPatrimonialMes")), "dy": _n(v.get("DividendYieldMes")), "taxa_adm": _n(v.get("DespesasTxAdministracao")),
             "cotistas": sum(cot.values()) if cot else None, "cotistas_tipo": cot,
             "composicao": sorted([[k, _n(v[k])] for k in ATIVOS_FII if _n(v.get(k))], key=lambda x: -x[1]),
+            "passivo": {k: _n(v[k]) for k in PASSIVO_FII if _n(v.get(k))}, "total_passivo": _n(v.get("TotalPassivo")),
+            "receber": {k: _n(v[k]) for k in ("Alugueis", "VendaImoveis", "OutrosValores", "ValoresReceber") if _n(v.get(k))},
+            "amortizacao": _n(v.get("AmortizAcoesCotas")), "taxa_custodia": _n(v.get("DespesasAgCustodiante")),
+            "imoveis_vl": sum(_n(v.get(k)) or 0 for k in ("ImoveisRendaAcabados", "ImoveisRendaConstrucao", "ImoveisVendaAcabados", "ImoveisVendaConstrucao", "Terrenos", "OutrosDireitosReais")) or None,
+            "participacoes_vl": sum(_n(v.get(k)) or 0 for k in ("AcoesSociedadesAtivFII", "CotasSociedadesAtivFII")) or None,
+            "fiis_vl": _n(v.get("FII")), "credito_vl": sum(_n(v.get(k)) or 0 for k in ("CRI", "CRI_CRA", "LCI", "LCI_LCA", "LIG", "Debentures", "NotasPromissorias", "NotasComerciais")) or None,
+            "caixa_vl": sum(_n(v.get(k)) or 0 for k in ("Disponibilidades", "FundosRendaFixa", "TitulosPublicos", "TitulosPrivados")) or None,
             "segmento": v.get("SegmentoAtuacao"), "classificacao": v.get("Classificacao") or v.get("Mandato"), "gestao": v.get("TipoGestao")}
+
+
+PASSIVO_FII = ("RendimentosDistribuir", "TxAdministracaoPagar", "TxPerformancePagar", "ObrigacoesAquisicaoImov", "AdiantamentoVendaImov",
+               "AdiantamentoAlugueis", "ObrigacoesSecRecebiveis", "InstrumentosFinancDerivativos", "ProvisoesContigencias", "OutrosValoresPagar")
+
+
+def _trimestral_fii(arq):
+    """Informe trimestral estruturado de FII: imóveis (área, vacância, inadimplência, % das receitas, inquilinos por setor),
+    ativos financeiros (FIIs, SPEs e outros), liquidez e distribuição do resultado."""
+    r = _xml(arq)
+    imoveis = []
+    reais = r.find(".//InfoTipoAtivo/DireitosReaisImoveis")
+    for grupo in (reais.iter() if reais is not None else []):
+        for im in [x for x in grupo if x.tag == "Imovel"]:
+            inq = [[i.findtext("SetorAtuacao"), _n(i.findtext("PercentReceitaImovel")), _n(i.findtext("PercentReceitasFII"))] for i in im.iter("Inquilino")]
+            imoveis.append({"tipo": re.sub(r"^Lst", "", grupo.tag), "nome": im.findtext("Nome"), "endereco": im.findtext("Endereco"), "area": _n(im.findtext("Area")),
+                            "unidades": _n(im.findtext("NumUnidades")), "vacancia": _n(im.findtext("PercentVacancia")), "inadimplencia": _n(im.findtext("PercentInadimplencia")),
+                            "receitas_fii": _n(im.findtext("PercentReceitasFII")), "inquilinos": inq})
+    area = sum(i["area"] or 0 for i in imoveis)
+    pond = lambda campo, peso: (sum((i[campo] or 0) * (i[peso] or 0) for i in imoveis) / sum(i[peso] or 0 for i in imoveis)) if sum(i[peso] or 0 for i in imoveis) else None
+    setores = {}
+    for i in imoveis:
+        for s, _, p in i["inquilinos"]:
+            if s and p:
+                setores[s] = setores.get(s, 0) + p
+    financeiros = []
+    fin = r.find(".//InfoTipoAtivo/AtivosFinanceiros")
+    for e in (fin.iter() if fin is not None else []):
+        nome = e.findtext("Fundo") or e.findtext("Sociedade") or e.findtext("Emissor") or e.findtext("Nome")
+        if nome and e.findtext("Valor") is not None and e.find("Valor") in list(e):
+            financeiros.append([e.tag, nome, e.findtext("CNPJ"), _n(e.findtext("Quantidade")), _n(e.findtext("Valor"))])
+    bloco_liq = r.find(".//InfoTipoAtivo/AtivosNecessidadeLiquidez")
+    liq = {e.tag: _n(e.text) for e in (list(bloco_liq) if bloco_liq is not None else []) if _n(e.text)}
+    dist = r.find(".//DistrResultadoAcumulado")
+    resultado = {e.tag: _n(e.text) for e in (dist.iter() if dist is not None else []) if not list(e) and _n(e.text) is not None}
+    fim = r.findtext(".//DataEncerTrimestre") or ""
+    return {"competencia": f"{fim[5:7]}/{fim[:4]}" if re.match(r"\d{4}-\d{2}", fim) else r.findtext(".//Competencia"),
+            "imoveis": sorted(imoveis, key=lambda i: -(i["receitas_fii"] or 0)), "n_imoveis": len(imoveis), "area": area or None,
+            "vacancia": pond("vacancia", "area"), "inadimplencia": pond("inadimplencia", "receitas_fii"),
+            "setores_inquilinos": sorted(setores.items(), key=lambda x: -x[1]), "financeiros": sorted(financeiros, key=lambda x: -(x[4] or 0)),
+            "liquidez": liq, "resultado": resultado}
 
 
 def _proventos(arq):
@@ -449,7 +497,7 @@ def gerar():
             if not todos:   # fundo que entrega pelo CVMWeb (ex.: muitos FIPs)
                 todos, fonte = _docs_cvm(cnpj), "CVM"
             docs = _selecionar(todos)
-            saida, mensal, proventos = [], [], []
+            saida, mensal, proventos, trimestral = [], [], [], []
             for d in docs:
                 item = {"id": d["id"], "categoria": d.get("categoriaDocumento"), "tipo": _nome_tipo(d), "especie": (d.get("especieDocumento") or "").strip() or None,
                         "referencia": d.get("dataReferencia"), "entrega": d.get("dataEntrega"), "modalidade": d.get("descricaoModalidade"),
@@ -463,6 +511,11 @@ def gerar():
                             if not m.get("competencia") and re.fullmatch(r"(\d{2}/)?\d{2}/\d{4}", ref):
                                 m["competencia"] = ref[-7:]
                             mensal.append({**m, "id": d["id"]})
+                    elif arq.suffix == ".xml" and "Trimestral" in item["tipo"] and tipos[cnpj] in ("fii", "fiagro"):
+                        try:
+                            trimestral.append({**_trimestral_fii(arq), "id": d["id"]})
+                        except ET.ParseError:
+                            pass
                     elif arq.suffix == ".xml" and "Rendimentos" in item["tipo"]:
                         item["proventos"] = _proventos(arq)
                         proventos += item["proventos"]
@@ -490,12 +543,18 @@ def gerar():
                                        for m in mensal],
                          "cotistas": [sum((m.get("cotistas") or {}).values()) or None for m in mensal]}
             else:
-                serie = {"meses": [m.get("competencia") for m in mensal], **{k: [m.get(k) for m in mensal] for k in ("pl", "vp", "rent", "dy", "cotistas")}}
+                serie = {"meses": [m.get("competencia") for m in mensal],
+                         **{k: [m.get(k) for m in mensal] for k in ("pl", "ativo", "vp", "rent", "dy", "cotistas", "amortizacao", "taxa_adm", "total_passivo",
+                                                                    "imoveis_vl", "participacoes_vl", "fiis_vl", "credito_vl", "caixa_vl")},
+                         "rendimentos_distribuir": [(m.get("passivo") or {}).get("RendimentosDistribuir") for m in mensal]}
             _gravar_gz(DIR_SAIDA / f"{cnpj}.json.gz", {
                 "gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "tipo": tipos[cnpj], "fonte": fonte,
                 "total_documentos": len(todos), "ativos": sum(1 for d in todos if d.get("situacaoDocumento") == "A"),
                 "documentos": saida, "mensal_atual": mensal[-1] if mensal else None, "serie_mensal": serie if mensal else None,
-                "proventos": sorted({tuple(p) for p in proventos}, key=lambda p: (p[0] or "", p[1] or ""))})
+                "proventos": sorted({tuple(p) for p in proventos}, key=lambda p: (p[0] or "", p[1] or "")),
+                "trimestral_atual": max(trimestral, key=lambda t: comp(t)) if trimestral else None,
+                "serie_trimestral": {"trimestres": [t["competencia"] for t in sorted(trimestral, key=comp)],
+                                     **{k: [t.get(k) for t in sorted(trimestral, key=comp)] for k in ("vacancia", "inadimplencia", "area", "n_imoveis")}} if trimestral else None})
             print(f"  {cnpj} ({fonte}): {len(saida)} documentos, {len(mensal)} informes mensais", flush=True)
         except Exception as e:
             avisos[cnpj] = repr(e)[:300]

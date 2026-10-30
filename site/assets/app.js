@@ -1013,7 +1013,153 @@ const NOMES_SETOR_FIDC = { COMERC: "Comercial", SERV: "Serviços", AGRONEG: "Agr
 const NOMES_PRAZO = { 30: "até 30 dias", "31_60": "31 a 60", "61_90": "61 a 90", "91_120": "91 a 120", "121_150": "121 a 150", "151_180": "151 a 180",
   "181_360": "181 a 360", "361_720": "1 a 2 anos", "721_1080": "2 a 3 anos", 1080: "acima de 3 anos" };
 
-function desenharFnet(area, FN, tipo) {
+// ---------- Relatórios: FII (informes mensal e trimestral do Fundos.NET) ----------
+const NOMES_ATIVO_FII = { ImoveisRendaAcabados: "Imóveis para renda", ImoveisRendaConstrucao: "Imóveis em construção", ImoveisVendaAcabados: "Imóveis para venda",
+  ImoveisVendaConstrucao: "Imóveis para venda em construção", Terrenos: "Terrenos", OutrosDireitosReais: "Outros direitos reais",
+  AcoesSociedadesAtivFII: "Participações em SPE", CotasSociedadesAtivFII: "Cotas de sociedades", FII: "Cotas de FII", CRI: "CRI", LCI: "LCI", LIG: "LIG",
+  CEPAC: "CEPAC", FundosRendaFixa: "Fundos de renda fixa", TitulosPublicos: "Títulos públicos", TitulosPrivados: "Títulos privados", Acoes: "Ações",
+  Debentures: "Debêntures", FIA: "FIA", FIP: "FIP", FDIC: "FIDC", OutrasCotasFI: "Outros fundos", NotasPromissorias: "Notas promissórias",
+  NotasComerciais: "Notas comerciais", Disponibilidades: "Caixa" };
+const NOMES_PASSIVO_FII = { RendimentosDistribuir: "Rendimentos a distribuir", TxAdministracaoPagar: "Taxa de administração a pagar", TxPerformancePagar: "Taxa de performance a pagar",
+  ObrigacoesAquisicaoImov: "Obrigações por aquisição de imóveis", AdiantamentoVendaImov: "Adiantamento por venda de imóveis", AdiantamentoAlugueis: "Aluguéis adiantados",
+  ObrigacoesSecRecebiveis: "Obrigações por securitização de recebíveis", InstrumentosFinancDerivativos: "Derivativos", ProvisoesContigencias: "Provisões para contingências",
+  OutrosValoresPagar: "Outros valores a pagar" };
+const NOMES_COTISTA_FII = { PessoaFisica: "Pessoa física", PJNaoFinanceira: "PJ não financeira", BancoComercial: "Banco comercial", CorretoraDistribuidora: "Corretora/distribuidora",
+  OutrasPJFinanceiras: "Outras PJ financeiras", InvestidoresNaoResidentes: "Investidor não residente", EntidadeAbertaPrevCompl: "Previdência aberta",
+  EntidadeFechadaPrevCompl: "Previdência fechada", RegimeProprioPrevServPub: "RPPS", SociedadeSeguradora: "Seguradora", SociedadeCapitalizacao: "Capitalização",
+  FundosInvImobiliario: "FII", OutrosFundosInv: "Outros fundos", DistribuidoresFundo: "Distribuidores", OutrosTipos: "Outros" };
+const NOMES_RESULTADO_FII = { ResultadoFinanLiqAcumulado: "Resultado financeiro líquido acumulado", PercentResultFinanLiqAcumulado: "95% do resultado (mínimo a distribuir)",
+  ResultadoFinanceiroExcedeMinimo: "Resultado que excede o mínimo", RendimentosDeclarados: "Rendimentos declarados", RendimentosPagosAntec: "Rendimentos já pagos",
+  RendimentoPagar: "Rendimentos a pagar", ParcelaDistribuidaTriSeguinte: "Parcela distribuída no trimestre seguinte", LucroContabil: "Lucro contábil",
+  ResultadoLiquidoDeclarado: "Resultado declarado / resultado" };
+
+function htmlFii(FN, A, S, codPrincipal, provPrincipal, dy12) {
+  const T = FN.trimestral_atual, ST = FN.serie_trimestral;
+  const rent12 = S ? S.rent.slice(-12).filter((v) => v != null).reduce((a, r) => a * (1 + r), 1) - 1 : null;
+  const tab = (linhas, cab) => `<div class="rolagem">${tabelaPares(linhas, cab)}</div>`;
+  return `<div class="grade-cartoes">
+      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Valor patrimonial da cota", `R$ ${num(A.vp, 2)}`)}
+      ${cartao("Cotistas", num(A.cotistas, 0))}${cartao("Dividend yield 12 meses", pct(dy12, 2), `${pct(A.dy, 2)} no mês`)}
+      ${cartao("Rentabilidade patrimonial 12m", `<span class="${classeSinal(rent12)}">${pct(rent12, 2)}</span>`, `${pct(A.rent, 2)} no mês`)}
+      ${provPrincipal.length ? cartao(`Último rendimento (${esc(codPrincipal)})`, `R$ ${num(provPrincipal[provPrincipal.length - 1][2], 2)}`, `por cota · pago em ${dataBR(provPrincipal[provPrincipal.length - 1][3])}`) : ""}
+      ${T ? `${cartao("Vacância física", pct(T.vacancia, 1), `média ponderada pela área · ${esc(T.competencia)}`)}${cartao("Inadimplência", pct(T.inadimplencia, 1), "ponderada pelas receitas")}
+        ${cartao("Imóveis", num(T.n_imoveis, 0), `${num(T.area, 0)} m² de área`)}` : ""}</div>
+    <div class="grade">
+      <div class="grupo-fnet"><h3>Patrimônio e cotas</h3></div>
+      <div class="painel"><h2>Patrimônio e cotistas</h2><div class="grafico" id="fn-fii-pl"></div></div>
+      <div class="painel"><h2>Valor patrimonial da cota</h2><div class="grafico" id="fn-fii-vp"></div></div>
+      <div class="grupo-fnet"><h3>Rendimentos</h3></div>
+      ${provPrincipal.length ? `<div class="painel"><h2>Rendimento por cota (${esc(codPrincipal)})</h2><div class="grafico" id="fn-fii-prov"></div></div>` : ""}
+      <div class="painel"><h2>Dividend yield e rentabilidade patrimonial no mês</h2><div class="grafico" id="fn-fii-dy"></div></div>
+      <div class="grupo-fnet"><h3>Ativos e passivo</h3></div>
+      <div class="painel"><h2>Composição dos ativos</h2><div class="sub">SPE: participações em sociedades; crédito: CRI, LCI e outros títulos; caixa: disponibilidades e renda fixa.</div><div class="grafico" id="fn-fii-ativos"></div></div>
+      <div class="painel"><h2>Passivo e rendimentos a distribuir</h2><div class="grafico" id="fn-fii-passivo"></div></div>
+      ${ST ? `<div class="grupo-fnet"><h3>Imóveis (informe trimestral ${esc(T.competencia)})</h3></div>
+        <div class="painel"><h2>Vacância física e inadimplência por trimestre</h2><div class="grafico" id="fn-fii-vac"></div></div>
+        <div class="painel"><h2>Receita por setor dos inquilinos</h2><div class="grafico" id="fn-fii-setor"></div></div>
+        <div class="painel"><h2>Maiores imóveis (% das receitas do fundo)</h2><div class="grafico" id="fn-fii-imoveis"></div></div>
+        <div class="painel"><h2>Área e número de imóveis</h2><div class="grafico" id="fn-fii-area"></div></div>
+        <div class="painel largo"><h2>Imóveis (${num(T.n_imoveis, 0)})</h2><div class="rolagem rolagem-y" style="max-height:520px"><table class="tabela tabela-novidades">
+          <tr><th style="text-align:left">Imóvel</th><th style="text-align:left">Endereço</th><th>Área (m²)</th><th>Vacância</th><th>Inadimplência</th><th>% das receitas</th><th style="text-align:left">Inquilinos (setor)</th></tr>
+          ${T.imoveis.map((i) => `<tr><td style="text-align:left"><b>${esc(i.nome)}</b><div class="sub">${esc((i.tipo || "").replace(/^Imov/, "Imóveis ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase())}</div></td>
+            <td style="text-align:left" class="sub">${esc(i.endereco)}</td><td>${num(i.area, 0)}</td><td class="${i.vacancia > 0 ? "neg" : ""}">${pct(i.vacancia, 1)}</td>
+            <td class="${i.inadimplencia > 0 ? "neg" : ""}">${pct(i.inadimplencia, 1)}</td><td>${pct(i.receitas_fii, 2)}</td>
+            <td style="text-align:left" class="sub">${esc((i.inquilinos || []).map(([s, p]) => `${s} ${pct(p, 0)}`).join(" · "))}</td></tr>`).join("")}</table></div></div>
+        ${T.financeiros.length ? `<div class="painel"><h2>Ativos financeiros (FIIs, SPEs e outros)</h2><div class="rolagem rolagem-y" style="max-height:420px">${tabelaPares(T.financeiros.map(([t, n, c, q, v]) =>
+          [esc(n), esc(c ? cnpjBR(String(c).replace(/\D/g, "").padStart(14, "0")) : "—"), num(q, 0), reais(v)]), ["Ativo", "CNPJ", "Quantidade", "Valor"])}</div></div>` : ""}
+        <div class="painel"><h2>Distribuição do resultado (acumulado no semestre)</h2>${tab(Object.entries(T.resultado || {}).map(([k, v]) =>
+          [esc(NOMES_RESULTADO_FII[k] || k), k === "ResultadoLiquidoDeclarado" ? pct(v, 1) : reais(v)]), ["Item", "Valor"])}</div>` : ""}
+      <div class="grupo-fnet"><h3>Retrato do mês (${esc(A.competencia)})</h3></div>
+      <div class="painel"><h2>Ativos</h2>${tab((A.composicao || []).map(([k, v]) => [esc(NOMES_ATIVO_FII[k] || k), reais(v)]), ["Ativo", "Valor"])}</div>
+      <div class="painel"><h2>Passivo</h2>${tab([...Object.entries(A.passivo || {}).map(([k, v]) => [esc(NOMES_PASSIVO_FII[k] || k), reais(v)]),
+        ["<b>Total do passivo</b>", reais(A.total_passivo)], ["<b>Patrimônio líquido</b>", reais(A.pl)]], ["Item", "Valor"])}</div>
+      <div class="painel"><h2>Cotistas por tipo</h2>${tab(Object.entries(A.cotistas_tipo || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [esc(NOMES_COTISTA_FII[k] || k), num(v, 0)]), ["Tipo", "Cotistas"])}</div>
+      <div class="painel"><h2>Despesas e classificação</h2>${tab([["Taxa de administração no mês", pct(A.taxa_adm, 3)], ["Custódia no mês", pct(A.taxa_custodia, 4)],
+        ["Segmento", esc(A.segmento || "—")], ["Classificação", esc(A.classificacao || "—")], ["Gestão", esc(A.gestao || "—")]], ["Item", ""])}</div>`;
+}
+
+function graficosFii(FN, A, S, rotS, provPrincipal) {
+  const T = FN.trimestral_atual, ST = FN.serie_trimestral;
+  grafico(document.getElementById("fn-fii-pl"), { rotulos: rotS, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
+    series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: S.pl }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: S.cotistas }] });
+  grafico(document.getElementById("fn-fii-vp"), { rotulos: rotS, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota (R$)", tipo: "line", cor: COR.ambar, valores: S.vp }] });
+  if (provPrincipal.length) grafico(document.getElementById("fn-fii-prov"), { rotulos: provPrincipal.map((p) => mesAno(p[0])), eixoEsq: "preco", janela: 1000,
+    series: [{ nome: "Rendimento por cota (R$)", tipo: "bar", cor: COR.ambar, valores: provPrincipal.map((p) => p[2]) }] });
+  grafico(document.getElementById("fn-fii-dy"), { rotulos: rotS, eixoEsq: "pct", janela: 1000,
+    series: [{ nome: "Dividend yield", tipo: "bar", cor: COR.ambar, valores: S.dy }, { nome: "Rentab. patrimonial", tipo: "line", cor: COR.azul, valores: S.rent }] });
+  grafico(document.getElementById("fn-fii-ativos"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [["Imóveis", S.imoveis_vl, COR.ambar], ["SPE", S.participacoes_vl, "#5E9021"], ["FII", S.fiis_vl, COR.azul],
+      ["Crédito", S.credito_vl, COR.ciano], ["Caixa", S.caixa_vl, COR.cinza]]
+      .filter(([, v]) => v && v.some((x) => x)).map(([nome, valores, cor]) => ({ nome, tipo: "bar", pilha: "a", cor, valores })) });
+  grafico(document.getElementById("fn-fii-passivo"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [{ nome: "Passivo total", tipo: "bar", cor: COR.roxo, valores: S.total_passivo }, { nome: "Rendimentos a distribuir", tipo: "line", cor: COR.ambar, valores: S.rendimentos_distribuir }] });
+  if (!ST) return;
+  const rotT = ST.trimestres.map((t) => (t && /^\d{2}\/\d{4}$/.test(t) ? `${Math.ceil(Number(t.slice(0, 2)) / 3)}T${t.slice(5)}` : t));
+  grafico(document.getElementById("fn-fii-vac"), { rotulos: rotT, eixoEsq: "pct", janela: 1000,
+    series: [{ nome: "Vacância física", tipo: "line", cor: COR.vermelho, valores: ST.vacancia }, { nome: "Inadimplência", tipo: "line", cor: COR.azul, valores: ST.inadimplencia }] });
+  const set = (T.setores_inquilinos || []).slice(0, 12);
+  const g1 = grafico(document.getElementById("fn-fii-setor"), { rotulos: set.map(([s]) => s), eixoEsq: "pct",
+    series: [{ nome: "% das receitas do fundo", tipo: "bar", cor: COR.ambar, valores: set.map(([, v]) => v) }] });
+  g1.setOption({ xAxis: { axisLabel: { interval: 0, rotate: 30, fontSize: 10 } }, grid: { bottom: 90 } });
+  const top = (T.imoveis || []).slice(0, 12);
+  const g2 = grafico(document.getElementById("fn-fii-imoveis"), { rotulos: top.map((i) => i.nome), eixoEsq: "pct",
+    series: [{ nome: "% das receitas", tipo: "bar", cor: COR.azul, valores: top.map((i) => i.receitas_fii) }] });
+  g2.setOption({ xAxis: { axisLabel: { interval: 0, rotate: 30, fontSize: 10 } }, grid: { bottom: 90 } });
+  grafico(document.getElementById("fn-fii-area"), { rotulos: rotT, eixoEsq: "numero", eixoDir: "numero", janela: 1000,
+    series: [{ nome: "Área (m²)", tipo: "bar", cor: COR.ambar, valores: ST.area }, { nome: "Imóveis", tipo: "line", eixo: "dir", cor: COR.azul, valores: ST.n_imoveis }] });
+}
+
+// ---------- Relatórios: FIP (informe quadrimestral da CVM e documentos de governança) ----------
+function htmlFip(FN, f) {
+  const q = f.serie_q || { datas: [] }, m = f.m || {}, docs = FN.documentos || [];
+  const dfs = docs.filter((d) => /Demonstra/.test(d.tipo || ""));
+  const ags = docs.filter((d) => d.categoria === "Assembleia");
+  const ultDF = dfs.find((d) => d.resumo && d.resumo.parecer);
+  const ag12 = ags.filter((d) => { const x = dataFnet(d.entrega); return x && (new Date() - new Date(x)) / 86400000 <= 365; }).length;
+  const classePrincipal = (f.classes || []).slice().sort((a, b) => (b[2] || 0) * (b[3] || 0) - (a[2] || 0) * (a[3] || 0))[0];
+  // valor da classe = cotas × valor da cota; quando passa muito do patrimônio, o administrador informou valor no campo de quantidade
+  const valorClasse = (qt, v) => { const x = (qt || 0) * (v || 0); return m.pl && x > 2 * m.pl ? null : x; };
+  return `<div class="grade-cartoes">
+      ${cartao("Patrimônio", reais(m.pl), f.ref ? `informe de ${mesAno(f.ref)}` : "")}${cartao("Capital comprometido", reais(m.comprom))}
+      ${cartao("Integralizado", pct(m.integr_pct, 1), "do capital comprometido")}${cartao("Cotistas", num(m.cotistas, 0))}
+      ${classePrincipal ? cartao(`Cota da classe ${esc(classePrincipal[0])}`, `R$ ${num(classePrincipal[3], 2)}`, `${num(classePrincipal[2], 0)} cotas integralizadas`) : ""}
+      ${cartao("Assembleias em 12 meses", num(ag12, 0), `${num(ags.length, 0)} no histórico`)}
+      ${ultDF ? cartao("Última demonstração", esc(ultDF.resumo.parecer), `${esc(ultDF.resumo.auditor || "auditor não identificado")} · ${dataBR(dataFnet(ultDF.entrega))}`) : ""}</div>
+    <div class="grade">
+      ${q.datas.length ? `<div class="grupo-fnet"><h3>Patrimônio e capital (informe ${q.datas.length > 8 ? "trimestral e quadrimestral" : "quadrimestral"} da CVM)</h3></div>
+        <div class="painel"><h2>Patrimônio, capital comprometido e integralizado</h2><div class="grafico" id="fn-fip-pl"></div></div>
+        <div class="painel"><h2>% do capital integralizado e cotistas</h2><div class="grafico" id="fn-fip-integr"></div></div>` : ""}
+      <div class="grupo-fnet"><h3>Cotas e cotistas</h3></div>
+      <div class="painel"><h2>Classes de cotas</h2><div class="rolagem">${tabelaPares((f.classes || []).map(([c, n, qt, v, p, e]) =>
+        [esc(c), num(n, 0), num(qt, 0), `R$ ${num(v, 2)}`, valorClasse(qt, v) == null ? '<span class="sub">inconsistente</span>' : reais(valorClasse(qt, v)), valorFundo("", p), valorFundo("", e)]),
+        ["Classe", "Cotistas", "Cotas integralizadas", "Valor da cota", "Valor da classe", "Direitos políticos especiais", "Direitos econômicos distintos"])}</div></div>
+      <div class="painel"><h2>Cotistas por tipo</h2><div class="rolagem">${tabelaPares(Object.entries(f.cotistas_tipo || {}).map(([k, v]) =>
+        [esc(k.replace(/_/g, " ").toLowerCase()), num(v[0], 0), v[1] == null ? "—" : `${num(v[1], 2)}%`]), ["Tipo de cotista", "Cotistas", "% das cotas"])}</div></div>
+      <div class="grupo-fnet"><h3>Governança</h3></div>
+      <div class="painel largo"><h2>Assembleias (${ags.length})</h2><div class="rolagem rolagem-y" style="max-height:460px"><table class="tabela tabela-novidades">
+        <tr><th>Data</th><th style="text-align:left">Documento</th><th style="text-align:left">Deliberações</th><th></th></tr>
+        ${ags.map((d) => `<tr><td>${dataBR(dataFnet(d.entrega))}</td><td style="text-align:left">${esc(d.tipo)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}</td>
+          <td style="text-align:left">${esc(((d.resumo || {}).trecho || "").slice(0, 400)) || '<span class="sub">—</span>'}</td><td><a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a></td></tr>`).join("")
+          || '<tr><td colspan="4" class="sub">Nenhuma assembleia.</td></tr>'}</table></div></div>
+      <div class="painel"><h2>Demonstrações financeiras (${dfs.length})</h2><div class="rolagem">${tabelaPares(dfs.map((d) => [dataBR(dataFnet(d.entrega)),
+        esc(d.especie || d.tipo), esc((d.resumo || {}).parecer || ((d.resumo || {}).aviso ? "sem texto legível" : "—")), esc((d.resumo || {}).auditor || "—"),
+        `<a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a>`]), ["Entregue", "Documento", "Parecer", "Auditor", ""])}</div></div>
+      <div class="painel"><h2>Dados do informe quadrimestral</h2>${tabelaCampos(f.geral)}</div>`;
+}
+
+function graficosFip(f) {
+  const q = f.serie_q || { datas: [] };
+  if (!q.datas.length) return;
+  const rot = q.datas.map((d) => mesAno(d));
+  grafico(document.getElementById("fn-fip-pl"), { rotulos: rot, eixoEsq: "reais", janela: 1000,
+    series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: q.pl }, { nome: "Comprometido", tipo: "line", cor: COR.azul, valores: q.comprom },
+      { nome: "Integralizado", tipo: "line", cor: COR.ambar, valores: q.integr }] });
+  grafico(document.getElementById("fn-fip-integr"), { rotulos: rot, eixoEsq: "pct", eixoDir: "numero", janela: 1000,
+    series: [{ nome: "% integralizado", tipo: "line", cor: COR.ambar, valores: q.comprom.map((c, i) => (c && q.integr[i] != null ? q.integr[i] / c : null)) },
+      { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: q.cotistas }] });
+}
+
+function desenharFnet(area, FN, tipo, f = {}) {
   const A = FN.mensal_atual || {}, S = FN.serie_mensal, docs = FN.documentos || [];
   const porCat = (cat) => docs.filter((d) => categoriaFnet(d) === cat);
   const rotS = S ? S.meses.map((m) => (m && /^\d{2}\/\d{4}$/.test(m) ? rotuloPeriodo(`${m.slice(3)}-${m.slice(0, 2)}-01`, "mensal") : m)) : [];
@@ -1033,12 +1179,9 @@ function desenharFnet(area, FN, tipo) {
   const provPrincipal = provs.filter((p) => p[1] === codPrincipal && p[5] === "Rendimento").sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   const dy12 = fii && S ? S.dy.slice(-12).filter((v) => v != null).reduce((a, b) => a + b, 0) : null;
   const gerenciais = docs.filter((d) => /Gerencial/.test(d.tipo || ""));
+  const fip = tipo === "fip";
   area.innerHTML = `
-    ${fii ? `<div class="grade-cartoes">
-      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Valor patrimonial da cota", num(A.vp, 2))}
-      ${cartao("Cotistas", num(A.cotistas, 0))}${cartao("Dividend yield no mês", pct(A.dy, 2), "sobre o valor patrimonial")}
-      ${cartao("Dividend yield 12 meses", pct(dy12, 2), "soma dos 12 meses")}${cartao("Rentabilidade patrimonial no mês", `<span class="${classeSinal(A.rent)}">${pct(A.rent, 2)}</span>`)}
-      ${provPrincipal.length ? cartao(`Último rendimento (${esc(codPrincipal)})`, `R$ ${num(provPrincipal[provPrincipal.length - 1][2], 2)}`, `por cota · pago em ${dataBR(provPrincipal[provPrincipal.length - 1][3])}`) : ""}</div>` : ""}
+    ${fii ? htmlFii(FN, A, S, codPrincipal, provPrincipal, dy12) : fip ? htmlFip(FN, f) : ""}
     ${fidc ? `<div class="grade-cartoes">
       ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Direitos creditórios", reais(A.direitos_creditorios), `${reais(A.a_vencer)} a vencer`)}
       ${cartao("Inadimplência", pct(A.inadimplencia, 2), `${reais(A.vencidos)} vencidos e não pagos`)}
@@ -1047,7 +1190,7 @@ function desenharFnet(area, FN, tipo) {
       ${cartao("Compras no mês", reais((A.aquisicoes || {}).vl), `${num((A.aquisicoes || {}).qt, 0)} créditos`)}
       ${cartao("Risco A (SCR)", pct(A.scr_a, 1), "dos direitos creditórios nas notas AA e A")}
       ${cartao("Séries ativas", num(nSeries, 0), `${num(Object.values(A.cotistas || {}).reduce((a, b) => a + b, 0), 0)} cotistas`)}</div>` : ""}
-    <div class="grade">
+    ${fii || fip ? "" : '<div class="grade">'}
       ${S && fidc ? `
         <div class="grupo-fnet"><h3>Carteira e risco de crédito</h3></div>
         <div class="painel"><h2>Patrimônio e direitos creditórios</h2><div class="grafico" id="fn-pl"></div></div>
@@ -1082,12 +1225,7 @@ function desenharFnet(area, FN, tipo) {
         <div class="painel largo"><h2>Movimento das cotas no mês</h2><div class="rolagem rolagem-y" style="max-height:420px">${tabelaPares(Object.entries(A.movimento || {}).flatMap(([b, l]) => l.map(([cls, s, v, q, vc]) =>
           [esc({ CAPT_MES: "Captação", RESG_MES: "Resgate", RESG_SOLIC: "Resgate solicitado", AMORT: "Amortização" }[b] || b), esc(cls), esc(s), reais(v),
             vc ? `R$ ${num(vc, 4)}` : q ? num(q, 0) : "—"])), ["Movimento", "Classe", "Série", "Valor", "Por cota / cotas"])}</div></div>` : ""}
-      ${fii && S ? `<div class="painel"><h2>Patrimônio e cotistas</h2><div class="grafico" id="fn-fii-pl"></div></div>
-        <div class="painel"><h2>Dividend yield e rentabilidade patrimonial no mês</h2><div class="grafico" id="fn-fii-dy"></div></div>
-        <div class="painel"><h2>Valor patrimonial da cota</h2><div class="grafico" id="fn-fii-vp"></div></div>
-        ${provPrincipal.length ? `<div class="painel"><h2>Rendimento por cota (${esc(codPrincipal)})</h2><div class="grafico" id="fn-fii-prov"></div></div>` : ""}
-        <div class="painel"><h2>Composição dos ativos (${esc(A.competencia)})</h2><div class="grafico" id="fn-fii-comp"></div></div>
-        <div class="painel"><h2>Relatórios gerenciais (${gerenciais.length})</h2>${tabelaDocs(gerenciais, "Nenhum relatório gerencial.")}</div>` : ""}
+      ${fii ? `<div class="grupo-fnet"><h3>Relatórios e documentos</h3></div><div class="painel"><h2>Relatórios gerenciais (${gerenciais.length})</h2>${tabelaDocs(gerenciais, "Nenhum relatório gerencial.")}</div>` : ""}
       ${!fidc && !fii && A && Object.keys(A).length > 2 ? `<div class="painel"><h2>Informe mensal estruturado (Fundos.NET)</h2>${tabelaCampos(Object.fromEntries(Object.entries(A).filter(([k]) => k !== "id")))}</div>` : ""}
       ${trimestral ? `<div class="painel largo"><h2>Relatório trimestral do gestor (${esc(trimestral.referencia || "")})</h2>
         ${trimestral.resumo.lastro && Object.keys(trimestral.resumo.lastro).length ? `<p class="sub" style="margin-top:0">Verificação de lastro: ${[
@@ -1100,26 +1238,15 @@ function desenharFnet(area, FN, tipo) {
       <div class="painel"><h2>Ratings</h2>${tabelaDocs(porCat("relatorios").filter((d) => /Rating/.test(d.tipo)), "Nenhum relatório de rating no Fundos.NET.")}</div>
       <div class="painel"><h2>Ofertas e emissões</h2>${tabelaDocs(porCat("ofertas"), "Nenhuma oferta ou emissão.")}</div>
       <div class="painel"><h2>Fatos relevantes</h2>${tabelaDocs(porCat("fato"), "Nenhum fato relevante.")}</div>
-      <div class="painel"><h2>Assembleias</h2>${tabelaDocs(porCat("assembleia"), "Nenhuma assembleia.")}</div>
+      ${fip ? "" : `<div class="painel"><h2>Assembleias</h2>${tabelaDocs(porCat("assembleia"), "Nenhuma assembleia.")}</div>`}
       <div class="painel"><h2>Regulamento vigente</h2>${tabelaDocs(regs, "Sem regulamento no Fundos.NET.")}</div>
-      <div class="painel"><h2>Demonstrações financeiras</h2>${tabelaDocs(porCat("demonstracoes"), "Sem demonstrações financeiras.")}</div>
+      ${fip ? "" : `<div class="painel"><h2>Demonstrações financeiras</h2>${tabelaDocs(porCat("demonstracoes"), "Sem demonstrações financeiras.")}</div>`}
       <div class="painel largo"><h2>Todos os documentos ativos (${docs.length})</h2>${tabelaDocs(docs, "Nenhum documento.")}</div></div>
     <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : "Fundos.NET (CVM e B3)"},
       só documentos ativos; de regulamento e alteração do regulamento, só o mais recente.
       ${FN.ativos != null ? `${FN.ativos} ativos de ${FN.total_documentos} publicados.` : ""} Lido em ${dataHoraCompleta(FN.gerado_em)}.</div>`;
-  if (fii && S) {
-    grafico(document.getElementById("fn-fii-pl"), { rotulos: rotS, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
-      series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: S.pl }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: S.cotistas }] });
-    grafico(document.getElementById("fn-fii-dy"), { rotulos: rotS, eixoEsq: "pct", janela: 1000,
-      series: [{ nome: "Dividend yield", tipo: "bar", cor: COR.ambar, valores: S.dy }, { nome: "Rentabilidade patrimonial", tipo: "line", cor: COR.azul, valores: S.rent }] });
-    grafico(document.getElementById("fn-fii-vp"), { rotulos: rotS, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: S.vp }] });
-    if (provPrincipal.length) grafico(document.getElementById("fn-fii-prov"), { rotulos: provPrincipal.map((p) => mesAno(p[0])), eixoEsq: "preco", janela: 1000,
-      series: [{ nome: "Rendimento por cota (R$)", tipo: "bar", cor: COR.ambar, valores: provPrincipal.map((p) => p[2]) }] });
-    const comp = (A.composicao || []).slice(0, 10);
-    grafico(document.getElementById("fn-fii-comp"), { rotulos: comp.map(([k]) => k.replace(/([a-z])([A-Z])/g, "$1 $2")), eixoEsq: "reais",
-      series: [{ nome: "Valor", tipo: "bar", cor: COR.azul, valores: comp.map(([, v]) => v) }] });
-    return;
-  }
+  if (fii && S) { graficosFii(FN, A, S, rotS, provPrincipal); return; }
+  if (fip) { graficosFip(f); return; }
   if (!(S && fidc)) return;
   const pctDe = (a, b) => a.map((v, i) => (v != null && b[i] ? v / b[i] : null));
   // percentuais começam quando o fundo passa de R$ 50 mi: nos primeiros meses, com a carteira pequena, eles distorcem a escala
@@ -1291,7 +1418,7 @@ async function paginaEstruturado(cnpj) {
   };
   const desenhar = {
     resumo: () => resumo[tipo](),
-    fnet: () => desenharFnet(area(), FN, tipo),
+    fnet: () => desenharFnet(area(), FN, tipo, f),
     carteira,
     cadastro: () => {
       area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
