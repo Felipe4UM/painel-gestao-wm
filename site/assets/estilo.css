@@ -213,6 +213,13 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto); cursor: pointer; }
 .marcar input { accent-color: var(--verde-700); }
 .tabela-fundos td a { font-weight: 600; }
+/* novidades do Monitoramento: etiqueta por categoria */
+.tabela-novidades td { vertical-align: top; }
+.tabela-novidades .etiqueta { margin-left: 0; white-space: nowrap; }
+.etiqueta-fato { color: var(--vermelho); border-color: var(--vermelho); background: #FBECEA; }
+.etiqueta-assembleia { color: var(--preto); border-color: var(--preto); }
+.etiqueta-cadastro { color: var(--verde-700); border-color: var(--verde-700); background: var(--verde-100); }
+.etiqueta-regulamento, .etiqueta-demonstracoes, .etiqueta-relatorios { color: var(--texto); }
 .lista-alertas { margin: 0 0 8px 18px; padding: 0; line-height: 1.8; }
 .lista-alertas li::marker { color: var(--vermelho); }
 .monit-texto { max-width: 520px; border-radius: 8px; resize: vertical; font-family: var(--fonte); }
