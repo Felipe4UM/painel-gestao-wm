@@ -1281,4 +1281,62 @@ window.EXPLICATIVOS = {
       a <b>taxa de propriedade</b> é a parcela dos domicílios que é dona do imóvel em que mora. Vacância baixa sustenta a alta dos aluguéis.</p>
       <p class="sub">Trimestral, só nacional. Via FRED (RRVRUSQ156N e RHORUSQ156N).</p>`,
   },
+  re_br_fipezap: {
+    titulo: "Índice FipeZAP — preços anunciados",
+    html: `<p>Calculado pela <b>FIPE</b> a partir dos anúncios dos portais do Grupo OLX (ZAP, Viva Real e OLX). Mede o <b>preço pedido</b> por m²,
+      não o preço de fechamento: em mercado fraco, a distância entre os dois aumenta. Os valores mensais são médias móveis de 3 meses.</p>
+      <ul><li><b>Brasil:</b> índice composto das cidades acompanhadas, ponderado pela população.</li>
+      <li><b>Real:</b> variação nominal descontada do IPCA de 12 meses: (1 + nominal) ÷ (1 + IPCA) − 1 (cálculo do painel).</li></ul>`,
+  },
+  re_br_yield: {
+    titulo: "Rental yield (FipeZAP)",
+    html: `<p>Aluguel anual pedido dividido pelo preço de venda pedido, para o mesmo tipo de imóvel. A FIPE publica a taxa mensal; o painel mostra
+      em % ao ano (× 12). É um retorno <b>bruto e indicativo</b>: não desconta vacância, impostos, condomínio nem manutenção.</p>`,
+  },
+  re_br_abrainc: {
+    titulo: "Indicadores ABRAINC/FIPE",
+    html: `<p>Lançamentos, vendas, entregas, distratos e oferta de unidades novas das <b>incorporadoras associadas à ABRAINC</b>, calculados pela FIPE.
+      É uma amostra das grandes incorporadoras (cerca de 20), não o mercado inteiro, e só existe para o Brasil.</p>
+      <ul><li><b>MAP:</b> médio e alto padrão; <b>MCMV:</b> Minha Casa Minha Vida.</li>
+      <li>Fluxos (lançamentos, vendas, entregas, distratos) aparecem somados em 12 meses; a oferta é estoque no fim do mês.</li></ul>`,
+  },
+  re_br_vso: {
+    titulo: "VSO e meses de estoque (cálculo do painel)",
+    html: `<ul><li><b>VSO do mês:</b> unidades vendidas ÷ (oferta no fim do mês anterior + lançamentos do mês), como na definição usual do setor.</li>
+      <li><b>Meses de estoque:</b> oferta no fim do mês ÷ média mensal de vendas dos últimos 12 meses (a média evita a volatilidade do mês).</li></ul>
+      <p class="sub">Base: Indicadores ABRAINC/FIPE (amostra das associadas).</p>`,
+  },
+  re_br_sinapi: {
+    titulo: "SINAPI — custo da construção",
+    html: `<p>Custo médio do m² de projetos residenciais, calculado pelo <b>IBGE</b> com a <b>Caixa</b> a partir de preços de materiais e salários.
+      Publicado para o Brasil e por UF (não por cidade). "Preço ÷ custo" compara o preço anunciado do FipeZAP com o custo de construção (cálculo indicativo:
+      o custo não inclui terreno, incorporação nem impostos).</p>`,
+  },
+  re_br_renda: {
+    titulo: "Renda domiciliar per capita (PNAD Contínua)",
+    html: `<p>Rendimento médio mensal real domiciliar per capita, do <b>IBGE</b> (PNAD Contínua anual), por UF. Base do indicador
+      <b>preço ÷ renda</b>: preço de um imóvel de 70 m² ao preço anunciado da cidade dividido pela renda per capita anual da UF
+      (cálculo indicativo; cidade e UF são geografias diferentes).</p>`,
+  },
+  re_br_demografia: {
+    titulo: "População e domicílios (IBGE)",
+    html: `<p>População estimada pelo IBGE para 1º de julho, <b>de 2024 em diante</b>: só essas são comparáveis entre si. As estimativas anteriores usavam a base de
+      2010, e as novas incluem o ajuste de cobertura do Censo (no Brasil, 203 milhões contados no Censo 2022 contra 212 milhões estimados para 2024). Do Censo 2022
+      vêm a taxa de crescimento anual de 2010 a 2022 e os domicílios do Censo 2022 por espécie: ocupados, vagos e de uso
+      ocasional (veraneio, por exemplo). Vago no Censo é o imóvel sem morador na data da pesquisa, não a vacância de locação.</p>`,
+  },
+  re_br_itbi: {
+    titulo: "Transações efetivas — ITBI de São Paulo",
+    html: `<p>Guias do imposto de transmissão (ITBI) pagas na capital paulista, publicadas pela <b>Prefeitura de São Paulo</b>. São transações
+      efetivamente registradas, diferente dos preços anunciados do FipeZAP.</p>
+      <ul><li><b>Transações:</b> natureza "compra e venda" de imóveis residenciais (padrão de uso do IPTU), pelo mês de pagamento da guia.</li>
+      <li><b>Valor:</b> declarado pelo contribuinte; a mediana resiste a valores extremos.</li>
+      <li><b>R$/m²:</b> valor ÷ área construída do cadastro do IPTU (inclui áreas comuns; tende a ficar abaixo do R$/m² privativo dos anúncios).</li>
+      <li><b>Retomadas:</b> guias de "resolução da alienação fiduciária por inadimplemento", sinal de estresse no crédito imobiliário.</li></ul>`,
+  },
+  re_br_ranking: {
+    titulo: "Ranking das cidades",
+    html: `<p>As 56 cidades do Índice FipeZAP lado a lado, com o último dado de cada fonte. Preços e aluguéis são da cidade; SINAPI e renda, da UF;
+      população (estimativas de 2024 em diante) e domicílios (Censo 2022), do município. "—" indica que a fonte não publica o dado para a cidade: o painel não estima o que falta.</p>`,
+  },
 };

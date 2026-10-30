@@ -480,8 +480,14 @@ function desenharMenuLateral(lado, secao) {
         ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
         ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, s]) => `<a href="#/${l}/empresas" class="lateral-item ${emEmpresas && l === lado ? "ativo" : ""}">${s}</a>`).join("")}</div>
-      <div class="lateral-grupo"><a href="#/produtos/realestate/eua" class="lateral-lado ${lado === "produtos" && secao === "realestate" ? "ativo" : ""}">Real Estate</a>
-        ${[["eua", "País (EUA)"], ["regioes", "Regiões (MSAs)"], ["fontes", "Fontes"]].map(([k, n]) => `<a href="#/produtos/realestate/${k}" class="lateral-item ${lado === "produtos" && secao === "realestate" && (location.hash.split("/")[3] || "eua") === k ? "ativo" : ""}">${n}</a>`).join("")}</div>
+      ${(() => {  // Real Estate: Brasil e EUA, cada um com País, Regiões e Fontes
+        const h = location.hash.split("/"), emRe = lado === "produtos" && secao === "realestate";
+        const pais = h[3] === "br" ? "br" : "eua", sub = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
+        return [["br", "Real Estate · Brasil", "Regiões (cidades)"], ["eua", "Real Estate · EUA", "Regiões (MSAs)"]].map(([p, n, reg]) =>
+          `<div class="lateral-grupo"><a href="#/produtos/realestate/${p}" class="lateral-lado ${emRe && pais === p ? "ativo" : ""}">${n}</a>
+            ${[["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
+              class="lateral-item ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}</div>`).join("");
+      })()}
     </nav>`;
 }
 
@@ -1730,7 +1736,7 @@ async function reCarregar() {
 }
 
 // Página em blocos: título do bloco, cartões e, logo abaixo, os gráficos na mesma ordem dos cartões
-function reDesenhar({ titulo, sub, abas, aba, idAbas, topo = "", blocos, rodape = "" }) {
+function reDesenhar({ titulo, sub, abas, aba, idAbas, topo = "", blocos, rodape = "", trilha = "EUA" }) {
   const graficosPagina = [];
   const corpo = blocos.map((b) => {
     const ids = (b.graficos || []).map((g) => { graficosPagina.push(g); return `gre-${graficosPagina.length - 1}`; });
@@ -1740,7 +1746,7 @@ function reDesenhar({ titulo, sub, abas, aba, idAbas, topo = "", blocos, rodape 
       ${ids.length ? `<div class="grade">${b.graficos.map((g, i) => painelG(ids[i], g.t, g.info, "", g.largo ? "largo" : "")).join("")}</div>` : ""}
       ${b.html ? `<div class="grade">${b.html}</div>` : ""}`;
   }).join("");
-  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate</div><h1>${titulo}</h1>
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate › ${trilha}</div><h1>${titulo}</h1>
       <div class="sub">${sub}</div></div></div>
     <div class="seletor seletor-editoria" id="${idAbas}" style="margin:0 0 12px">${abas.map(([k, n]) => `<button data-k="${k}" class="${k === aba ? "ativo" : ""}">${n}</button>`).join("")}</div>
     ${topo}${corpo}${rodape}`;
@@ -1877,7 +1883,7 @@ async function paginaRealEstatePais() {
   };
   if (!A[RE_ABA_PAIS]) RE_ABA_PAIS = "precos";
   reDesenhar({ titulo: "Real Estate · Estados Unidos", idAbas: "re-abas", abas: ABAS_RE_PAIS, aba: RE_ABA_PAIS, blocos: A[RE_ABA_PAIS],
-    sub: "Mercado imobiliário residencial do país · FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB e Zillow · para comparar as regiões metropolitanas, veja <a href=\"#/produtos/realestate/regioes\">Regiões (MSAs)</a>",
+    sub: "Mercado imobiliário residencial do país · FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB e Zillow · para comparar as regiões metropolitanas, veja <a href=\"#/produtos/realestate/eua/regioes\">Regiões (MSAs)</a>",
     rodape: reRodape(D, ["FHFA", "Redfin", "Realtor", "FRED", "Census", "CFPB", "Zillow"]) });
   document.getElementById("re-abas").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
@@ -2006,7 +2012,7 @@ async function paginaRealEstateRegioes() {
     blocos = B[RE_ABA_REG];
   }
   const nomeMsa = RE_ABA_REG !== "ranking" ? ` — ${esc((D.msas.find((x) => x.cbsa === RE_GEO) || {}).nome || "")}` : "";
-  reDesenhar({ titulo: `Real Estate · Regiões${nomeMsa}`, idAbas: "re-abas", abas: ABAS_RE_REG, aba: RE_ABA_REG, topo, blocos,
+  reDesenhar({ titulo: `Real Estate · EUA · Regiões${nomeMsa}`, idAbas: "re-abas", abas: ABAS_RE_REG, aba: RE_ABA_REG, topo, blocos,
     sub: "As 50 maiores regiões metropolitanas (MSA) dos EUA, comparadas com o país · só indicadores publicados por MSA (FHFA, S&P CoreLogic Case-Shiller nas 20 do índice, Redfin, Realtor.com, Census, CFPB e Zillow) · juros, acessibilidade, originações e estoque de hipotecas estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a>",
     rodape: reRodape(D, ["FHFA H", "FHFA NMDB —", "NMDB performance", "Redfin", "Realtor", "Census —", "CFPB — M", "Zillow"]) });
   document.getElementById("re-abas").addEventListener("click", (ev) => {
@@ -2072,8 +2078,8 @@ const FONTES_RE = [
 async function paginaRealEstateFontes() {
   const D = await dadosGz("dados/realestate/eua.json.gz").catch(() => null);
   const grupos = [["Governo e agências federais", (f) => !/privada/.test(f.tipo)], ["Empresas privadas (dados de anúncios e MLS)", (f) => /privada/.test(f.tipo)]];
-  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate</div><h1>Real Estate · Fontes</h1>
-      <div class="sub">De onde vem cada dado de <a href="#/produtos/realestate/eua">País (EUA)</a> e <a href="#/produtos/realestate/regioes">Regiões (MSAs)</a>
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate › EUA</div><h1>Real Estate · EUA · Fontes</h1>
+      <div class="sub">De onde vem cada dado de <a href="#/produtos/realestate/eua">País (EUA)</a> e <a href="#/produtos/realestate/eua/regioes">Regiões (MSAs)</a>
       e quem está por trás de cada compilação · todas as fontes são públicas e gratuitas</div></div></div>
     ${grupos.map(([titulo, filtro]) => `<div class="re-bloco"><h3>${titulo}</h3></div>
       <div class="painel largo" style="margin-bottom:14px"><div class="rolagem"><table class="tabela">
@@ -2089,6 +2095,323 @@ async function paginaRealEstateFontes() {
       </table></div></div>`).join("")}
     <div class="nota secao">MSA = região metropolitana (Metropolitan Statistical Area), identificada pelo código CBSA do Office of Management and Budget.
       Nas 13 metrópoles divididas em divisões metropolitanas (MSAD), o FHFA e o Redfin publicam só a divisão principal.
+      ${D ? `Última coleta: ${dataBR(String(D.gerado_em || "").slice(0, 10))}.` : ""}</div>`;
+}
+
+/* ============ Produtos › Real Estate › Brasil — pipeline/real_estate_br.py ============ */
+// Mesmo formato dos EUA: País (todas as fontes), Regiões (as 56 cidades do FipeZAP, sempre contra o Brasil) e Fontes.
+// Ordem de leitura: Preços → Vendas e oferta (Transações nas cidades) → Construção e demografia → Aluguel.
+const ABAS_RE_BR_PAIS = [["precos", "Preços"], ["oferta", "Vendas e oferta"], ["construcao", "Construção e demografia"], ["aluguel", "Aluguel"]];
+const ABAS_RE_BR_REG = [["ranking", "Ranking das cidades"], ["precos", "Preços"], ["transacoes", "Transações (ITBI SP)"],
+  ["construcao", "Construção e demografia"], ["aluguel", "Aluguel"]];
+let RE_BR_ABA_PAIS = "precos", RE_BR_ABA_REG = "ranking", RE_BR_GEO = "3550308", RE_BR_ORDEM = { col: "venda12", desc: true };
+const SP_IBGE = "3550308";
+const reBrl = (v, casas = 1) => (v == null || !isFinite(v) ? "—" : Math.abs(v) < 1e4 ? `R$ ${num(v, 0)}` : reais(v, casas));
+const reAno = (s) => (ultimo(s).data ? ultimo(s).data.slice(0, 4) : "—");
+// variação real em 12 meses: (1 + nominal) ÷ (1 + IPCA 12m) − 1, mês a mês
+const reReal = (nom, ipca) => (nom == null || ipca == null ? null : ((1 + nom / 100) / (1 + ipca / 100) - 1) * 100);
+const reSerieReal = (nom, ipca) => (nom && ipca ? Pares(nom).map(([d, v]) => [d, reReal(v, reValorEm(ipca, d, 5))]).filter((p) => p[1] != null) : []);
+const reDesdeCenso = (s) => (s && s.valores.length > 1 ? (ultimo(s).valor / s.valores[0] - 1) * 100 : null);  // a série começa em 2024 (estimativas comparáveis)
+const reSoma12Ult = (s) => { const p = reSoma12(s); return p.length ? p[p.length - 1][1] : null; };
+const M2_REFERENCIA = 70;  // imóvel representativo do indicador preço ÷ renda
+
+async function reBrCarregar() {
+  const D = await dadosGz("dados/realestate/br.json.gz");
+  MOEDA = "R$";
+  const F = D.fontes || {};
+  const S = (fonte, chave, geo) => (((F[fonte] || {}).geo || {})[geo] || {})[chave] || null;
+  const N = (fonte, chave) => ((F[fonte] || {}).nacional || {})[chave] || null;
+  const U = (chave, uf) => ((((F.ibge || {}).uf || {})[uf]) || {})[chave] || null;
+  return { D, F, S, N, U };
+}
+
+function reBrRodape(D) {
+  return `<div class="nota secao">Coleta de ${dataBR(String(D.gerado_em || "").slice(0, 10))}. Cada cartão traz o período de referência do dado; preços do
+    FipeZAP são <b>anunciados</b> (médias móveis de 3 meses), não preços de transação, e ficam separados do ITBI. Cálculos do painel (VSO, meses de estoque,
+    valorização real, yield anual, preço ÷ renda) são indicados como cálculo.${(D.falhas || []).length ? ` Fontes com problema na última coleta (ficou a versão
+    anterior, se havia): ${D.falhas.map(esc).join(" · ")}` : ""}</div>`;
+}
+
+// ---------- Brasil · País ----------
+async function paginaReBrPais() {
+  const { D, S, N, U } = await reBrCarregar();
+  const fz = (k) => S("fipezap", k, "br"), ab = (k) => N("abrainc", k);
+  const ipca = N("ibge", "ipca_12m");
+  const venda = fz("venda_m2"), v12 = fz("venda_12m"), idxV = fz("venda_indice"), alug = fz("aluguel_m2"), a12 = fz("aluguel_12m"), idxA = fz("aluguel_indice");
+  const real12 = reReal(ultimo(v12).valor, reValorEm(ipca, ultimo(v12).data || "", 5)), realA12 = reReal(ultimo(a12).valor, reValorEm(ipca, ultimo(a12).data || "", 5));
+  const soma12 = (k) => reSoma12Ult(ab(k)), varSoma12 = (k) => reVarSoma12(ab(k));
+  const sin = U("sinapi_m2", "br"), sin12 = U("sinapi_12m", "br"), pop = S("ibge", "populacao", "br"), renda = U("renda_pc", "br");
+  const domP = ultimo(S("ibge", "dom_permanentes", "br")).valor, domV = ultimo(S("ibge", "dom_vagos", "br")).valor, domO = ultimo(S("ibge", "dom_ocasional", "br")).valor;
+  const A = {
+    precos: [{ titulo: "Preços (anunciados, FipeZAP)", cartoes: [
+      cartao("Preço de venda residencial", `${reBrl(ultimo(venda).valor)}/m²`, `${reRef(venda)} · Índice FipeZAP (56 cidades)`),
+      cartao("Venda no mês", reSinal(ultimo(fz("venda_mes")).valor, 2), reRef(fz("venda_mes"))),
+      cartao("Venda em 12 meses", reSinal(ultimo(v12).valor), `IPCA 12m: ${pctPronto(reValorEm(ipca, ultimo(v12).data || "", 5), 1)}`),
+      cartao("Venda real em 12 meses", reSinal(real12), "descontado o IPCA · cálculo"),
+      cartao("Acumulado 5 anos", reSinal(reVar(idxV, 60)), "nominal"), cartao("Acumulado 10 anos", reSinal(reVar(idxV, 120)), "nominal"),
+      cartao("Comercial: venda", `${reBrl(ultimo(fz("com_venda_m2")).valor)}/m²`, `12m: ${reSinal(ultimo(fz("com_venda_12m")).valor)} · salas e conjuntos`)], graficos: [
+      { t: "Valorização em 12 meses: nominal, real e IPCA", info: "re_br_fipezap", op: reT(15, { eixoEsq: "pctPronto", series: [
+        reL("Venda (nominal)", v12, COR.ambar), reL("Venda (real, descontado o IPCA)", reSerieReal(v12, ipca), COR.azul), reL("IPCA 12 meses", ipca, COR.cinza, { tracejado: true })] }) },
+      { t: "Preço anunciado de venda (R$/m²)", info: "re_br_fipezap", op: reT(18, { eixoEsq: "reais", series: [
+        reL("Residencial", venda, COR.ambar), reL("Comercial", fz("com_venda_m2"), COR.azul, { tracejado: true })] }) }] }],
+    oferta: [{ titulo: "Vendas e oferta (lançamentos das incorporadoras, ABRAINC/FIPE)",
+      aviso: "Dados das incorporadoras associadas à ABRAINC (amostra do mercado primário, nacional), não o mercado inteiro. MAP = médio e alto padrão; MCMV = Minha Casa Minha Vida.", cartoes: [
+      cartao("Lançamentos em 12 meses", qtd(soma12("lancadas_total")), `unidades · var.: ${reSinal(varSoma12("lancadas_total"))} · até ${reRef(ab("lancadas_total"))}`),
+      cartao("Vendas em 12 meses", qtd(soma12("vendidas_total")), `unidades · var.: ${reSinal(varSoma12("vendidas_total"))}`),
+      cartao("Oferta final", qtd(ultimo(ab("oferta_total")).valor), `unidades à venda · 12m: ${reSinal(reVar(ab("oferta_total"), 12))}`),
+      cartao("VSO do mês", pctPronto(ultimo(ab("vso_total")).valor, 1), `vendas ÷ (oferta inicial + lançamentos) · média 12m: ${pctPronto(reMedia(ab("vso_total"), 1), 1)} · cálculo`),
+      cartao("Meses de estoque", num(ultimo(ab("meses_estoque_total")).valor, 1), "oferta ÷ média de vendas de 12 meses · cálculo"),
+      cartao("Entregas em 12 meses", qtd(soma12("entregues_total")), `var.: ${reSinal(varSoma12("entregues_total"))}`),
+      cartao("Distratos em 12 meses", qtd(soma12("distratos_total")), `${soma12("vendidas_total") ? num(soma12("distratos_total") / soma12("vendidas_total") * 100, 1) : "—"}% das vendas`),
+      cartao("VGV vendido em 12 meses", reSoma12Ult(ab("vgv_real")) == null ? "—" : reais(reSoma12Ult(ab("vgv_real")) * 1e6), `R$ de ${reRef(ab("vgv_real"))} (corrigido pelo IPCA)`)], graficos: [
+      { t: "Lançamentos × vendas (unidades, soma de 12 meses)", info: "re_br_abrainc", op: reT(12, { eixoEsq: "qtd", series: [
+        reL("Lançamentos", reSoma12(ab("lancadas_total")), COR.ambar), reL("Vendas", reSoma12(ab("vendidas_total")), COR.azul)] }) },
+      { t: "Vendas por segmento (unidades, soma de 12 meses)", info: "re_br_abrainc", op: reT(12, { eixoEsq: "qtd", series: [
+        reL("MCMV", reSoma12(ab("vendidas_mcmv")), COR.ambar), reL("Médio e alto padrão", reSoma12(ab("vendidas_map")), COR.azul)] }) },
+      { t: "Oferta final por segmento (unidades)", info: "re_br_abrainc", op: reT(12, { eixoEsq: "qtd", series: [
+        reB("MCMV", ab("oferta_mcmv"), COR.ambar, { pilha: "o" }), reB("Médio e alto padrão", ab("oferta_map"), COR.azul, { pilha: "o" }),
+        reB("Outros", ab("oferta_outros"), COR.cinza, { pilha: "o" })] }) },
+      { t: "VSO e meses de estoque", info: "re_br_vso", op: reT(12, { eixoEsq: "pctPronto", eixoDir: "numero", series: [
+        reL("VSO do mês (%)", ab("vso_total"), COR.ambar), reL("Meses de estoque (eixo direito)", ab("meses_estoque_total"), COR.azul, { eixo: "dir" })] }) },
+      { t: "Entregas e distratos (unidades, soma de 12 meses)", info: "re_br_abrainc", largo: true, op: reT(12, { eixoEsq: "qtd", series: [
+        reL("Entregas", reSoma12(ab("entregues_total")), COR.ambar), reL("Distratos", reSoma12(ab("distratos_total")), COR.vermelho)] }) }] }],
+    construcao: [
+      { titulo: "Custo de construção (SINAPI)", cartoes: [
+        cartao("Custo médio do m²", `${reBrl(ultimo(sin).valor, 2)}/m²`, `${reRef(sin)} · IBGE/Caixa SINAPI`),
+        cartao("Custo em 12 meses", reSinal(ultimo(sin12).valor), `IPCA 12m: ${pctPronto(reValorEm(ipca, ultimo(sin12).data || "", 5), 1)}`),
+        cartao("Preço anunciado ÷ custo", ultimo(venda).valor && ultimo(sin).valor ? vezes(ultimo(venda).valor / ultimo(sin).valor) : "—", "FipeZAP R$/m² ÷ SINAPI R$/m² · cálculo")], graficos: [
+        { t: "Custo de construção × preço dos imóveis × IPCA (12 meses)", info: "re_br_sinapi", op: reT(12, { eixoEsq: "pctPronto", series: [
+          reL("SINAPI", sin12, COR.ambar), reL("FipeZAP venda", v12, COR.azul), reL("IPCA", ipca, COR.cinza, { tracejado: true })] }) },
+        { t: "Custo médio do m² por UF (SINAPI)", info: "re_br_sinapi", op: reUfBarras(U, "sinapi_m2", "Custo do m² (R$)") }] },
+      { titulo: "Demografia e domicílios (IBGE)", aviso: "Domicílios vagos do Censo são imóveis sem morador na data da pesquisa, não vacância de locação.", cartoes: [
+        cartao("População", qtd(ultimo(pop).valor), `estimativa ${reAno(pop)} · desde 2024: ${reSinal(reDesdeCenso(pop))} · Censo 2010–22: ${reSinal(ultimo(S("ibge", "pop_cresc_2010_2022", "br")).valor, 2)} a.a.`),
+        cartao("Renda domiciliar per capita", reBrl(ultimo(renda).valor), `por mês · ${reAno(renda)} · 1 ano: ${reSinal(reVar(renda, 12))} · PNAD (real)`),
+        cartao("Domicílios vagos", domP ? `${num(domV / domP * 100, 1)}%` : "—", `${qtd(domV)} de ${qtd(domP)} permanentes · Censo 2022`),
+        cartao("Uso ocasional", domP ? `${num(domO / domP * 100, 1)}%` : "—", `${qtd(domO)} domicílios · Censo 2022`)], graficos: [
+        { t: "Renda domiciliar per capita por UF (PNAD Contínua)", info: "re_br_renda", op: reUfBarras(U, "renda_pc", "Renda per capita (R$/mês)") }] }],
+    aluguel: [{ titulo: "Aluguel (anunciado, FipeZAP)", cartoes: [
+      cartao("Aluguel residencial", `${reBrl(ultimo(alug).valor, 2)}/m²`, `por mês · ${reRef(alug)}`),
+      cartao("Aluguel no mês", reSinal(ultimo(fz("aluguel_mes")).valor, 2), reRef(fz("aluguel_mes"))),
+      cartao("Aluguel em 12 meses", reSinal(ultimo(a12).valor), `real: ${reSinal(realA12)} · cálculo`),
+      cartao("Acumulado 5 anos", reSinal(reVar(idxA, 60)), "nominal"),
+      cartao("Rental yield", pctPronto(ultimo(fz("yield")).valor, 2), "% ao ano · aluguel anual ÷ preço de venda"),
+      cartao("Aluguel − venda (12 meses)", reSinal(ultimo(a12).valor != null && ultimo(v12).valor != null ? ultimo(a12).valor - ultimo(v12).valor : null, 1, " p.p."), "FipeZAP"),
+      cartao("Yield comercial", pctPronto(ultimo(fz("com_yield")).valor, 2), "% ao ano · salas e conjuntos")], graficos: [
+      { t: "Aluguel × venda × IPCA (12 meses)", info: "re_br_fipezap", op: reT(15, { eixoEsq: "pctPronto", series: [
+        reL("Aluguel", a12, COR.ambar), reL("Venda", v12, COR.azul), reL("IPCA", ipca, COR.cinza, { tracejado: true })] }) },
+      { t: "Rental yield (% ao ano)", info: "re_br_yield", op: reT(18, { eixoEsq: "pctPronto", series: [
+        reL("Residencial", fz("yield"), COR.ambar), reL("Comercial", fz("com_yield"), COR.azul, { tracejado: true })] }) },
+      { t: "Aluguel real em 12 meses (descontado o IPCA)", info: "re_br_fipezap", largo: true, op: reT(15, { eixoEsq: "pctPronto", series: [
+        reL("Aluguel real", reSerieReal(a12, ipca), COR.ambar), reL("Venda real", reSerieReal(v12, ipca), COR.azul)] }) }] }],
+  };
+  if (!A[RE_BR_ABA_PAIS]) RE_BR_ABA_PAIS = "precos";
+  reDesenhar({ trilha: "Brasil", titulo: "Real Estate · Brasil", idAbas: "re-abas", abas: ABAS_RE_BR_PAIS, aba: RE_BR_ABA_PAIS, blocos: A[RE_BR_ABA_PAIS],
+    sub: "Mercado imobiliário físico do país · FipeZAP, ABRAINC/FIPE, IBGE e Prefeitura de São Paulo · para comparar as cidades, veja <a href=\"#/produtos/realestate/br/regioes\">Regiões (cidades)</a>",
+    rodape: reBrRodape(D) });
+  document.getElementById("re-abas").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    RE_BR_ABA_PAIS = b.dataset.k; limparGraficos(); paginaReBrPais().then(() => decorarPaineis());
+  });
+}
+
+// barras por UF (último dado de cada uma), da maior para a menor
+function reUfBarras(U, chave, nome) {
+  const ufs = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
+  const pts = ufs.map((uf) => [uf, ultimo(U(chave, uf)).valor]).filter((p) => p[1] != null).sort((a, b) => b[1] - a[1]);
+  return { rotulos: pts.map((p) => p[0]), janela: 30, eixoEsq: "reais", series: [{ nome, valores: pts.map((p) => p[1]), tipo: "bar", cor: COR.ambar }] };
+}
+
+// ---------- Brasil · Regiões (cidades do FipeZAP) ----------
+async function paginaReBrRegioes() {
+  const { D, S, N, U } = await reBrCarregar();
+  if (!D.cidades.some((c) => c.ibge === RE_BR_GEO)) RE_BR_GEO = SP_IBGE;
+  const ipca = N("ibge", "ipca_12m");
+  const redesenhar = () => { limparGraficos(); paginaReBrRegioes().then(() => decorarPaineis()); };
+  const fz = (k, g) => S("fipezap", k, g);
+
+  function linha(g, nome, uf) {
+    const v12 = fz("venda_12m", g), venda = ultimo(fz("venda_m2", g)).valor, renda = ultimo(U("renda_pc", uf)).valor;
+    const domP = ultimo(S("ibge", "dom_permanentes", g)).valor, domV = ultimo(S("ibge", "dom_vagos", g)).valor;
+    return { ibge: g, nome, uf, venda, venda12: ultimo(v12).valor, real12: reReal(ultimo(v12).valor, reValorEm(ipca, ultimo(v12).data || "", 5)),
+      venda5a: reVar(fz("venda_indice", g), 60), aluguel: ultimo(fz("aluguel_m2", g)).valor, aluguel12: ultimo(fz("aluguel_12m", g)).valor,
+      yield: ultimo(fz("yield", g)).valor, pop: ultimo(S("ibge", "populacao", g)).valor, popCenso: reDesdeCenso(S("ibge", "populacao", g)),
+      vagos: domP ? domV / domP * 100 : null, sinapi: ultimo(U("sinapi_m2", uf)).valor,
+      precoRenda: venda && renda ? (venda * M2_REFERENCIA) / (renda * 12) : null };
+  }
+  const COLS = [["venda", "Venda R$/m²", (v) => reBrl(v)], ["venda12", "Venda 12m", (v) => reSinal(v)], ["real12", "Venda real 12m", (v) => reSinal(v)],
+    ["venda5a", "Venda 5 anos", (v) => reSinal(v)], ["aluguel", "Aluguel R$/m²", (v) => (v == null ? "—" : `R$ ${num(v, 2)}`)], ["aluguel12", "Aluguel 12m", (v) => reSinal(v)],
+    ["yield", "Yield a.a.", (v) => pctPronto(v, 2)], ["sinapi", "SINAPI da UF R$/m²", (v) => reBrl(v)], ["pop", "População", (v) => qtd(v)],
+    ["popCenso", "População desde 2024", (v) => reSinal(v)], ["vagos", "Domicílios vagos", (v) => pctPronto(v, 1)], ["precoRenda", "Preço ÷ renda (anos)", (v) => num(v, 1)]];
+  const GRUPOS = [["Preços", 4], ["Aluguel", 3], ["Construção", 1], ["Demografia", 3], ["Acessibilidade", 1]];
+
+  function tabelaRanking() {
+    const linhas = D.cidades.map((c) => linha(c.ibge, c.nome, c.uf)).sort((a, b) => {
+      const va = a[RE_BR_ORDEM.col], vb = b[RE_BR_ORDEM.col];
+      if (RE_BR_ORDEM.col === "nome") return RE_BR_ORDEM.desc ? vb.localeCompare(va) : va.localeCompare(vb);
+      return (va == null) - (vb == null) || (RE_BR_ORDEM.desc ? vb - va : va - vb);
+    });
+    const br = linha("br", "Brasil", "br");
+    return `<div class="painel largo" data-info="re_br_ranking"><h2>As 56 cidades do Índice FipeZAP</h2><div class="rolagem"><table class="tabela tabela-re">
+      <tr><th></th>${GRUPOS.map(([g, n]) => `<th colspan="${n}" style="text-align:center;border-bottom:2px solid var(--verde-marca)">${g}</th>`).join("")}</tr>
+      <tr><th style="text-align:left;cursor:pointer" data-col="nome">Cidade${RE_BR_ORDEM.col === "nome" ? (RE_BR_ORDEM.desc ? " ▼" : " ▲") : ""}</th>${COLS.map(([k, n]) =>
+        `<th style="cursor:pointer" data-col="${k}">${n}${RE_BR_ORDEM.col === k ? (RE_BR_ORDEM.desc ? " ▼" : " ▲") : ""}</th>`).join("")}</tr>
+      <tr class="sub"><td style="text-align:left"><b>Brasil (índice FipeZAP)</b></td>${COLS.map(([k, , f]) => `<td>${f(br[k])}</td>`).join("")}</tr>
+      ${linhas.map((l) => `<tr data-geo="${l.ibge}" style="cursor:pointer"><td style="text-align:left">${esc(l.nome)} <span class="sub">${l.uf}</span></td>
+        ${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
+    </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para abrir a cidade. Preços e aluguéis anunciados: FipeZAP
+      (o Brasil é o índice composto das cidades). Venda real: descontado o IPCA de 12 meses. SINAPI e renda: <b>da UF</b>, não da cidade. População: estimativa do IBGE;
+      crescimento entre as estimativas de 2024 e a mais recente; domicílios vagos: Censo 2022. Preço ÷ renda: imóvel de ${M2_REFERENCIA} m² ao preço anunciado ÷ renda domiciliar per capita anual da UF (cálculo, só indicativo).
+      "—" = a fonte não publica o dado para a cidade.</div></div>`;
+  }
+
+  let blocos, topo = "";
+  const c = D.cidades.find((x) => x.ibge === RE_BR_GEO), g = RE_BR_GEO, uf = c.uf;
+  const s = (k) => fz(k, g), br = (k) => fz(k, "br");
+  const BR = (nome, serie) => reL(`Brasil — ${nome}`, serie, COR.cinza, { tracejado: true });
+  if (RE_BR_ABA_REG === "ranking") {
+    blocos = [{ titulo: "Ranking das cidades", html: tabelaRanking() }];
+  } else {
+    topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
+        <label class="sub" for="re-geo">Cidade</label>
+        <select class="filtro" id="re-geo">${[...D.cidades].sort((x, y) => x.nome.localeCompare(y.nome)).map((x) =>
+          `<option value="${x.ibge}" ${x.ibge === g ? "selected" : ""}>${esc(x.nome)} (${x.uf})</option>`).join("")}</select></div></div>`;
+    const v12 = s("venda_12m"), a12 = s("aluguel_12m"), temAluguel = !!(s("aluguel_m2") && s("aluguel_m2").datas.length);
+    const itbi = (k) => S("itbi_sp", k, SP_IBGE), fzSP = (k) => fz(k, SP_IBGE);
+    const pop = S("ibge", "populacao", g), domP = ultimo(S("ibge", "dom_permanentes", g)).valor;
+    const domV = ultimo(S("ibge", "dom_vagos", g)).valor, domO = ultimo(S("ibge", "dom_ocasional", g)).valor;
+    const B = {
+      precos: [{ titulo: "Preços (anunciados, FipeZAP)", cartoes: [
+        cartao("Preço de venda", `${reBrl(ultimo(s("venda_m2")).valor)}/m²`, `Brasil: ${reBrl(ultimo(br("venda_m2")).valor)}/m² · ${reRef(s("venda_m2"))}`),
+        cartao("Venda em 12 meses", reSinal(ultimo(v12).valor), `Brasil: ${reSinal(ultimo(br("venda_12m")).valor)}`),
+        cartao("Venda real em 12 meses", reSinal(reReal(ultimo(v12).valor, reValorEm(ipca, ultimo(v12).data || "", 5))), "descontado o IPCA · cálculo"),
+        cartao("Acumulado 5 anos", reSinal(reVar(s("venda_indice"), 60)), `Brasil: ${reSinal(reVar(br("venda_indice"), 60))}`),
+        cartao("Preço ÷ renda", (() => { const r = ultimo(U("renda_pc", uf)).valor, v = ultimo(s("venda_m2")).valor; return r && v ? `${num(v * M2_REFERENCIA / (r * 12), 1)} anos` : "—"; })(),
+          `imóvel de ${M2_REFERENCIA} m² ÷ renda per capita anual de ${uf} · cálculo`)], graficos: [
+        { t: "Valorização em 12 meses (FipeZAP)", info: "re_br_fipezap", op: reT(15, { eixoEsq: "pctPronto", series: [
+          reL("Cidade", v12, COR.ambar), BR("venda 12m", br("venda_12m")), reL("IPCA", ipca, COR.azul, { tracejado: true })] }) },
+        { t: "Preço anunciado de venda (R$/m²)", info: "re_br_fipezap", op: reT(18, { eixoEsq: "reais", series: [
+          reL("Cidade", s("venda_m2"), COR.ambar), BR("venda R$/m²", br("venda_m2"))] }) }] }],
+      transacoes: [{ titulo: "Transações efetivas — São Paulo (ITBI)",
+        aviso: `${g === SP_IBGE ? "" : `A ${esc(c.nome)} não publica as guias de ITBI em dados abertos: esta aba mostra sempre a capital paulista. `}Compra e venda de imóveis
+          residenciais pela data de pagamento da guia de ITBI; valores declarados pelo contribuinte. R$/m² sobre a área construída do cadastro do IPTU
+          (não é a área privativa do anúncio).`, cartoes: [
+        cartao("Transações no mês", qtd(ultimo(itbi("itbi_qtd")).valor), `${reRef(itbi("itbi_qtd"))} · ${qtd(ultimo(itbi("itbi_qtd_vertical")).valor)} apartamentos`),
+        cartao("Transações em 12 meses", qtd(reSoma12Ult(itbi("itbi_qtd"))), `var.: ${reSinal(reVarSoma12(itbi("itbi_qtd")))}`),
+        cartao("Valor transacionado em 12 meses", reais(reSoma12Ult(itbi("itbi_valor"))), `var.: ${reSinal(reVarSoma12(itbi("itbi_valor")))}`),
+        cartao("Preço mediano", reBrl(ultimo(itbi("itbi_mediana")).valor), `12m: ${reSinal(reVar(itbi("itbi_mediana"), 12))}`),
+        cartao("R$/m² realizado (mediana)", `${reBrl(ultimo(itbi("itbi_m2")).valor)}/m²`, `anunciado (FipeZAP SP): ${reBrl(ultimo(fzSP("venda_m2")).valor)}/m²`),
+        cartao("Retomadas por inadimplência", qtd(reSoma12Ult(itbi("itbi_retomadas"))), `em 12 meses · alienação fiduciária · var.: ${reSinal(reVarSoma12(itbi("itbi_retomadas")))}`)], graficos: [
+        { t: "Transações de compra e venda residencial (ITBI)", info: "re_br_itbi", op: reT(5, { eixoEsq: "qtd", series: [
+          reB("Total no mês", itbi("itbi_qtd"), COR.ambar), reL("Apartamentos", itbi("itbi_qtd_vertical"), COR.azul)] }) },
+        { t: "Preço realizado (ITBI) × anunciado (FipeZAP) — R$/m²", info: "re_br_itbi", op: reT(5, { eixoEsq: "reais", series: [
+          reL("Realizado: mediana (área construída IPTU)", itbi("itbi_m2"), COR.ambar), reL("Anunciado: FipeZAP São Paulo", fzSP("venda_m2"), COR.azul)] }) },
+        { t: "Retomadas de imóvel por alienação fiduciária (ITBI)", info: "re_br_itbi", largo: true, op: reT(5, { eixoEsq: "qtd", series: [
+          reB("Retomadas no mês", itbi("itbi_retomadas"), COR.vermelho)] }) }] }],
+      construcao: [{ titulo: `Construção e demografia — ${esc(c.nome)}`, aviso: `SINAPI e renda são de ${uf} (não há série por cidade). Domicílios vagos do Censo são
+          imóveis sem morador na data da pesquisa, não vacância de locação.`, cartoes: [
+        cartao("População", qtd(ultimo(pop).valor), `estimativa ${reAno(pop)} · desde 2024: ${reSinal(reDesdeCenso(pop))} · Brasil: ${reSinal(reDesdeCenso(S("ibge", "populacao", "br")))}`),
+        cartao("Crescimento 2010–2022", reSinal(ultimo(S("ibge", "pop_cresc_2010_2022", g)).valor, 2, "% a.a."), `Brasil: ${reSinal(ultimo(S("ibge", "pop_cresc_2010_2022", "br")).valor, 2, "% a.a.")} · Censo`),
+        cartao("Domicílios vagos", domP ? `${num(domV / domP * 100, 1)}%` : "—", `${qtd(domV)} de ${qtd(domP)} permanentes · Censo 2022`),
+        cartao("Uso ocasional", domP ? `${num(domO / domP * 100, 1)}%` : "—", `${qtd(domO)} domicílios · Censo 2022`),
+        cartao(`Custo do m² em ${uf}`, `${reBrl(ultimo(U("sinapi_m2", uf)).valor, 2)}/m²`, `12m: ${reSinal(ultimo(U("sinapi_12m", uf)).valor)} · SINAPI`),
+        cartao(`Renda per capita em ${uf}`, reBrl(ultimo(U("renda_pc", uf)).valor), `por mês · ${reAno(U("renda_pc", uf))} · Brasil: ${reBrl(ultimo(U("renda_pc", "br")).valor)}`)], graficos: [
+        { t: "População estimada desde 2024 (IBGE)", info: "re_br_demografia", op: reT(5, { eixoEsq: "qtd", series: [reB("População", pop, COR.ambar)] }) },
+        { t: `Custo do m² (SINAPI): ${uf} × Brasil`, info: "re_br_sinapi", op: reT(12, { eixoEsq: "reais", series: [
+          reL(uf, U("sinapi_m2", uf), COR.ambar), BR("SINAPI", U("sinapi_m2", "br"))] }) }] }],
+      aluguel: [{ titulo: "Aluguel (anunciado, FipeZAP)", aviso: temAluguel ? "" : `O FipeZAP não publica aluguel para ${esc(c.nome)}.`,
+        cartoes: temAluguel ? [
+          cartao("Aluguel residencial", `R$ ${num(ultimo(s("aluguel_m2")).valor, 2)}/m²`, `por mês · Brasil: R$ ${num(ultimo(br("aluguel_m2")).valor, 2)}/m² · ${reRef(s("aluguel_m2"))}`),
+          cartao("Aluguel em 12 meses", reSinal(ultimo(a12).valor), `Brasil: ${reSinal(ultimo(br("aluguel_12m")).valor)}`),
+          cartao("Aluguel real em 12 meses", reSinal(reReal(ultimo(a12).valor, reValorEm(ipca, ultimo(a12).data || "", 5))), "descontado o IPCA · cálculo"),
+          cartao("Rental yield", pctPronto(ultimo(s("yield")).valor, 2), `% ao ano · Brasil: ${pctPronto(ultimo(br("yield")).valor, 2)}`),
+          cartao("Aluguel − venda (12 meses)", reSinal(ultimo(a12).valor != null && ultimo(v12).valor != null ? ultimo(a12).valor - ultimo(v12).valor : null, 1, " p.p."), "FipeZAP")] : [],
+        graficos: temAluguel ? [
+          { t: "Aluguel em 12 meses (FipeZAP)", info: "re_br_fipezap", op: reT(10, { eixoEsq: "pctPronto", series: [
+            reL("Cidade", a12, COR.ambar), BR("aluguel 12m", br("aluguel_12m")), reL("Venda na cidade", v12, COR.azul, { tracejado: true })] }) },
+          { t: "Rental yield (% ao ano)", info: "re_br_yield", op: reT(10, { eixoEsq: "pctPronto", series: [reL("Cidade", s("yield"), COR.ambar), BR("yield", br("yield"))] }) }] : [] }],
+    };
+    if (!B[RE_BR_ABA_REG]) RE_BR_ABA_REG = "precos";
+    blocos = B[RE_BR_ABA_REG];
+  }
+  const nome = RE_BR_ABA_REG !== "ranking" ? ` — ${esc(c.nome)} (${c.uf})` : "";
+  reDesenhar({ trilha: "Brasil", titulo: `Real Estate · Brasil · Regiões${nome}`, idAbas: "re-abas", abas: ABAS_RE_BR_REG, aba: RE_BR_ABA_REG, topo, blocos,
+    sub: "As 56 cidades do Índice FipeZAP, comparadas com o Brasil · lançamentos e vendas das incorporadoras (ABRAINC) só existem para o país: veja <a href=\"#/produtos/realestate/br\">País (Brasil)</a>",
+    rodape: reBrRodape(D) });
+  document.getElementById("re-abas").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    RE_BR_ABA_REG = b.dataset.k; redesenhar();
+  });
+  const sel = document.getElementById("re-geo");
+  if (sel) sel.addEventListener("change", (ev) => { RE_BR_GEO = ev.target.value; redesenhar(); });
+  app.querySelectorAll(".tabela-re").forEach((tab) => tab.addEventListener("click", (ev) => {
+    const th = ev.target.closest("th[data-col]");
+    if (th) { RE_BR_ORDEM = { col: th.dataset.col, desc: RE_BR_ORDEM.col === th.dataset.col ? !RE_BR_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
+    const tr = ev.target.closest("tr[data-geo]");
+    if (tr) { RE_BR_GEO = tr.dataset.geo; RE_BR_ABA_REG = "precos"; window.scrollTo(0, 0); redesenhar(); }
+  }));
+}
+
+// ---------- Brasil · Fontes ----------
+const FONTES_RE_BR = [
+  { fonte: "Índice FipeZAP", entidade: "FIPE (Fundação Instituto de Pesquisas Econômicas, ligada à FEA-USP), com dados do Grupo OLX (ZAP, Viva Real e OLX)", tipo: "Fundação de pesquisa, com dados de empresa privada",
+    quem: "Preços pedidos nos anúncios de imóveis residenciais e comerciais dos portais do Grupo OLX, por m², com estratificação por número de dormitórios. Preços mensais são médias móveis de 3 meses.",
+    usa: "Preço de venda e de aluguel (R$/m²), número-índice, variação no mês e em 12 meses, rental yield; residencial e comercial", geo: "Brasil (índice composto) e 56 cidades", freq: "Mensal",
+    onde: "País e Regiões › Preços e Aluguel", acesso: "Planilha oficial (downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx)", link: "https://www.fipe.org.br/pt-br/indices/fipezap/" },
+  { fonte: "Indicadores ABRAINC/FIPE", entidade: "ABRAINC (Associação Brasileira de Incorporadoras Imobiliárias), calculados pela FIPE", tipo: "Associação setorial, com cálculo da fundação de pesquisa",
+    quem: "Informações enviadas pelas incorporadoras associadas (cerca de 20 empresas): é uma amostra do mercado primário, não o total do país.",
+    usa: "Lançamentos, vendas, entregas, distratos e oferta (unidades), VGV de lançamentos e vendas; total, médio e alto padrão e MCMV", geo: "Brasil", freq: "Mensal (defasagem de alguns meses)",
+    onde: "País › Vendas e oferta", acesso: "Planilha oficial (downloads.fipe.org.br/indices/abrainc/series-historicas-abraincfipe.xlsx)", link: "https://www.fipe.org.br/pt-br/indices/abrainc/" },
+  { fonte: "IBGE — SINAPI", entidade: "IBGE, em convênio com a Caixa Econômica Federal", tipo: "Órgão federal de estatística",
+    quem: "Pesquisa mensal de preços de materiais e salários da construção civil; custo médio do m² de projetos residenciais.",
+    usa: "Custo médio do m² (R$) e variação em 12 meses", geo: "Brasil e UFs", freq: "Mensal", onde: "País e Regiões › Construção e demografia",
+    acesso: "API SIDRA, tabela 2296", link: "https://sidra.ibge.gov.br/tabela/2296" },
+  { fonte: "IBGE — IPCA", entidade: "IBGE", tipo: "Órgão federal de estatística", quem: "Índice oficial de inflação ao consumidor.",
+    usa: "Desconto da inflação (valorização real) e comparação com preços e custos", geo: "Brasil", freq: "Mensal", onde: "País e Regiões",
+    acesso: "API SIDRA, tabela 1737", link: "https://sidra.ibge.gov.br/tabela/1737" },
+  { fonte: "IBGE — Estimativas de população e Censo 2022", entidade: "IBGE", tipo: "Órgão federal de estatística",
+    quem: "Estimativas anuais da população residente por município e o Censo Demográfico 2022 (domicílios recenseados por espécie).",
+    usa: "População e crescimento; domicílios permanentes, ocupados, vagos e de uso ocasional", geo: "Brasil e municípios", freq: "Anual (estimativas); Censo 2022",
+    onde: "País e Regiões › Construção e demografia", acesso: "API SIDRA, tabelas 6579 e 4711", link: "https://sidra.ibge.gov.br/tabela/4711" },
+  { fonte: "IBGE — PNAD Contínua (renda)", entidade: "IBGE", tipo: "Órgão federal de estatística",
+    quem: "Pesquisa domiciliar amostral; rendimento médio mensal real domiciliar per capita.", usa: "Renda per capita; base do indicador preço ÷ renda",
+    geo: "Brasil e UFs", freq: "Anual", onde: "País e Regiões", acesso: "API SIDRA, tabela 7395", link: "https://sidra.ibge.gov.br/tabela/7395" },
+  { fonte: "Guias de ITBI pagas — São Paulo", entidade: "Prefeitura de São Paulo (Secretaria Municipal da Fazenda)", tipo: "Governo municipal",
+    quem: "Cada guia do imposto de transmissão paga no mês, com valor declarado, natureza da transação e dados do cadastro do IPTU (área, uso e padrão).",
+    usa: "Transações de compra e venda residencial (quantidade, valor, mediana, R$/m²) e retomadas por alienação fiduciária", geo: "Município de São Paulo", freq: "Mensal (arquivo anual atualizado ao longo do ano)",
+    onde: "Regiões › Transações", acesso: "Planilhas anuais na página de acesso à informação da Fazenda", link: "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501" },
+];
+const FONTES_RE_BR_FORA = [
+  ["CBIC — Indicadores Imobiliários", "Câmara Brasileira da Indústria da Construção", "O hub de dados é um painel montado no navegador, sem arquivo ou API para download automático. Lançamentos, vendas, oferta, VGV e VSO por cidade ficam para quando houver arquivo aberto.", "https://cbic.org.br/hubdedados/indicadores-imobiliarios/"],
+  ["Secovi-SP — Pesquisa do Mercado Imobiliário", "Sindicato da Habitação de São Paulo", "Divulgada em notícias e PDFs mensais, sem planilha estruturada; ler os números do texto seria frágil.", "https://secovi.com.br/pesquisa-mensal-do-mercado-imobiliario/"],
+  ["ITBI de outras capitais e registros de imóveis", "Prefeituras e cartórios", "Não há base aberta e padronizada equivalente à de São Paulo; cada município publica (ou não) em formato próprio.", ""],
+];
+
+async function paginaReBrFontes() {
+  const D = await dadosGz("dados/realestate/br.json.gz").catch(() => null);
+  const grupos = [["Governo e órgãos públicos", (f) => /Governo|Órgão/.test(f.tipo)], ["Fundações, associações e empresas", (f) => !/Governo|Órgão/.test(f.tipo)]];
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate › Brasil</div><h1>Real Estate · Brasil · Fontes</h1>
+      <div class="sub">De onde vem cada dado de <a href="#/produtos/realestate/br">País (Brasil)</a> e <a href="#/produtos/realestate/br/regioes">Regiões (cidades)</a>
+      e quem está por trás de cada compilação · todas as fontes são públicas e gratuitas; endereços testados na implementação</div></div></div>
+    ${grupos.map(([titulo, filtro]) => `<div class="re-bloco"><h3>${titulo}</h3></div>
+      <div class="painel largo" style="margin-bottom:14px"><div class="rolagem"><table class="tabela">
+        <tr><th style="text-align:left">Fonte</th><th style="text-align:left">Entidade / órgão</th><th style="text-align:left">Como os dados são compilados</th>
+          <th style="text-align:left">O que o painel usa</th><th style="text-align:left">Geografia</th><th style="text-align:left">Frequência</th><th style="text-align:left">Acesso</th><th style="text-align:left">Onde aparece</th></tr>
+        ${FONTES_RE_BR.filter(filtro).map((f) => `<tr>
+          <td style="text-align:left;white-space:normal"><a href="${f.link}" target="_blank" rel="noopener"><b>${esc(f.fonte)}</b></a></td>
+          <td style="text-align:left;white-space:normal">${esc(f.entidade)}<div class="sub">${esc(f.tipo)}</div></td>
+          <td style="text-align:left;white-space:normal;min-width:240px">${esc(f.quem)}</td>
+          <td style="text-align:left;white-space:normal;min-width:200px">${esc(f.usa)}</td>
+          <td style="text-align:left;white-space:normal">${esc(f.geo)}</td><td style="text-align:left;white-space:normal">${esc(f.freq)}</td>
+          <td style="text-align:left;white-space:normal">${esc(f.acesso)}</td><td style="text-align:left;white-space:normal">${esc(f.onde)}</td></tr>`).join("")}
+      </table></div></div>`).join("")}
+    <div class="re-bloco"><h3>Avaliadas e ainda não integradas</h3></div>
+    <div class="painel largo" style="margin-bottom:14px"><div class="rolagem"><table class="tabela">
+      <tr><th style="text-align:left">Fonte</th><th style="text-align:left">Entidade</th><th style="text-align:left">Por que ficou de fora</th></tr>
+      ${FONTES_RE_BR_FORA.map(([f, e, m, l]) => `<tr><td style="text-align:left;white-space:normal">${l ? `<a href="${l}" target="_blank" rel="noopener"><b>${esc(f)}</b></a>` : `<b>${esc(f)}</b>`}</td>
+        <td style="text-align:left;white-space:normal">${esc(e)}</td><td style="text-align:left;white-space:normal">${esc(m)}</td></tr>`).join("")}
+    </table></div></div>
+    <div class="nota secao">Municípios identificados pelo código do IBGE (correspondência com os nomes do FipeZAP em config/real_estate_br_cidades.csv).
+      Dados de cidade, UF e país não são misturados: quando só existe o dado da UF ou do país, o painel diz isso.
       ${D ? `Última coleta: ${dataBR(String(D.gerado_em || "").slice(0, 10))}.` : ""}</div>`;
 }
 
@@ -2108,7 +2431,11 @@ async function rotear() {
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
-    if (secao === "realestate") return executar({ regioes: paginaRealEstateRegioes, fontes: paginaRealEstateFontes }[parametro] || paginaRealEstatePais);
+    if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA
+      const sub = partes[3];
+      if (parametro === "br") return executar({ regioes: paginaReBrRegioes, fontes: paginaReBrFontes }[sub] || paginaReBrPais);
+      return executar({ regioes: paginaRealEstateRegioes, fontes: paginaRealEstateFontes }[parametro === "eua" ? sub : parametro] || paginaRealEstatePais);
+    }
     return executar(paginaProdutos, CLASSES_PRODUTOS.some(([k]) => k === secao) ? secao : "");
   }
   if (!["on", "off", "cons"].includes(partes[0])) {
@@ -5029,7 +5356,7 @@ const NOMES_ETAPAS = {
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
-  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", monitoramento: "Produtos — histórico dos fundos monitorados (CVM)", real_estate: "Produtos — Real Estate EUA (FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB, Zillow)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
+  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", monitoramento: "Produtos — histórico dos fundos monitorados (CVM)", real_estate: "Produtos — Real Estate EUA (FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB, Zillow)", real_estate_br: "Produtos — Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
 };
 
 async function paginaStatus() {
