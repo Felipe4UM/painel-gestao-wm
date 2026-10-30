@@ -226,6 +226,8 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .etiqueta-regulamento, .etiqueta-demonstracoes, .etiqueta-relatorios { color: var(--texto); }
 /* aba Relatórios do fundo: títulos que agrupam os gráficos */
 .grade > .grupo-fnet { grid-column: 1 / -1; margin: 10px 0 -4px; padding-bottom: 6px; border-bottom: 2px solid var(--verde-marca); }
+.re-bloco { margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--verde-marca); }
+.re-bloco h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-forte); }
 .grupo-fnet h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-forte); }
 .lista-alertas { margin: 0 0 8px 18px; padding: 0; line-height: 1.8; }
 .lista-alertas li::marker { color: var(--vermelho); }
