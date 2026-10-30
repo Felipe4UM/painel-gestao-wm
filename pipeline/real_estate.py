@@ -12,7 +12,8 @@ identificadas pelo código CBSA. Fontes:
 - Census — Building Permits Survey: unidades autorizadas. EUA pelo FRED (anualizado, dessaz.); MSA pelos arquivos
   mensais do Census (a série por CBSA começa em jan/2024);
 - Freddie Mac PMMS pelo FRED (MORTGAGE30US e MORTGAGE15US, semanal);
-- Census ACS 1-year (API): renda mediana dos domicílios (B19013), anual;
+- Census ACS 1-year (API, opcional: só com a chave CENSUS_API_KEY): renda mediana dos domicílios (B19013), anual;
+  sem a chave, a renda nacional vem do Census CPS (FRED) e a acessibilidade sai só para os EUA;
 - CFPB Consumer Credit Trends: originações de hipotecas (quantidade e US$), nacional, mensal;
 - FHFA National Mortgage Database: estoque de hipotecas (quantidade, saldo, juro médio, LTV), nacional, trimestral;
 - CFPB Mortgage Performance Trends: atraso de 30–89 e de 90+ dias, nacional e MSA, mensal;
@@ -317,10 +318,11 @@ URL_ACS = "https://api.census.gov/data/{}/acs/acs1"
 
 
 def acs(msas):
-    # a API do Census passou a exigir chave (gratuita: api.census.gov/data/key_signup.html) -> segredo CENSUS_API_KEY
+    # a API do Census passou a exigir chave (gratuita: api.census.gov/data/key_signup.html) -> segredo CENSUS_API_KEY.
+    # Opcional: sem a chave a fonte fica desligada (sem aviso de falha) e a renda vem do CPS, só nacional
     chave = os.environ.get("CENSUS_API_KEY")
     if not chave:
-        raise RuntimeError("CENSUS_API_KEY não configurada")
+        return None
     por_cod, _ = _codigo_por(msas)
     pts = {}
     falhas = []
@@ -516,6 +518,9 @@ def gerar():
         print(f"  {nome}…", flush=True)
         try:
             b = funcao(msas)
+            if b is None:  # fonte opcional desligada (ACS sem chave)
+                print("    desligada (sem chave)", flush=True)
+                continue
             falhas += b.pop("falhas", [])  # avisos parciais (MSA sem dado, série que faltou), já com o nome da fonte
             b["atualizado_em"] = date.today().isoformat()
             blocos[chave] = b

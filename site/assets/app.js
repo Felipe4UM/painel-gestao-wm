@@ -1747,7 +1747,7 @@ async function paginaRealEstate() {
     permits: cartao("Licenças de construção", permitsUs ? (ultimo(permits).valor == null ? "—" : `${num(ultimo(permits).valor, 0)} mil`) : qtd(permits12.length ? permits12[permits12.length - 1][1] : null),
       `${permitsUs ? "anualizado, dessaz." : "unidades em 12 meses"} · 12m: ${reSinal(varPermits12)} · ${reRef(permits)} · Census`),
     hipoteca: cartao("Hipoteca 30 anos", pctPronto(ultimo(hip).valor), `52 sem.: ${reBps(reDif(hip, 12))} · ${dataBR(ultimo(hip).data)} · Freddie Mac${nac}`),
-    renda: cartao("Renda mediana dos domicílios", reUsd(ultimo(renda).valor), `por ano · ${ultimo(renda).data ? ultimo(renda).data.slice(0, 4) : "—"} · ${S("acs", "renda") ? "Census ACS" : "Census CPS"}`),
+    renda: cartao("Renda mediana dos domicílios", reUsd(ultimo(renda).valor), renda ? `por ano · ${ultimo(renda).data.slice(0, 4)} · ${S("acs", "renda") ? "Census ACS" : "Census CPS"}` : "só para os EUA (Census CPS)"),
     acess: cartao("Acessibilidade", acess ? `${num(ultimo(acess).valor, 1)}%` : "—", `prestação ÷ renda · ${reUsd(ultimo(prest).valor)}/mês · ${reRef(acess)}`),
     origina: cartao("Originações de hipotecas", qtd(ultimo(N("cfpb_originacoes", "originacoes_qtd")).valor),
       `no mês, dessaz. · 12m: ${reSinal(reVar(N("cfpb_originacoes", "originacoes_qtd"), 12))} · ${reRef(N("cfpb_originacoes", "originacoes_qtd"))} · CFPB${nac}`),
@@ -1893,6 +1893,8 @@ async function paginaRealEstate() {
   const aviso = [];
   if (msa && msa.fhfa) aviso.push(`Nesta metrópole o FHFA e o Redfin publicam só a <b>divisão principal</b> (${esc(msa.fhfa)}), e não a MSA inteira; os demais indicadores são da MSA.`);
   if (RE_GEO !== "us") aviso.push(`Hipoteca (Freddie Mac), originações (CFPB) e estoque de hipotecas (FHFA NMDB) só existem para os EUA como um todo: aparecem marcados como <b>EUA (nacional)</b>.`);
+  if (RE_GEO !== "us" && !F.acs && ["visao", "financiamento", "comparar"].includes(RE_ABA))
+    aviso.push("Renda mediana e acessibilidade saem só para os EUA (renda do Census CPS): a renda por MSA viria do Census ACS, que não está ligado.");
   if (RE_GEO !== "us" && RE_ABA === "oferta") aviso.push("Licenças por MSA: arquivos mensais do Census por CBSA, publicados desde jan/2024 (valores do mês, sem ajuste sazonal).");
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate</div><h1>Real Estate · EUA — ${esc(nomeGeo(RE_GEO))}</h1>
       <div class="sub">Mercado imobiliário residencial dos EUA · fontes públicas: FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB e Zillow

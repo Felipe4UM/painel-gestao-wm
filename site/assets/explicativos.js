@@ -1206,8 +1206,9 @@ window.EXPLICATIVOS = {
     html: `<p>Quanto da renda de uma família mediana a prestação de uma casa mediana consome.</p>
       <ul><li><b>Prestação:</b> principal e juros de um financiamento de 30 anos com <b>20% de entrada</b>, sobre o preço mediano de venda do mês
         (Redfin), à taxa média do mês da hipoteca de 30 anos (Freddie Mac).</li>
-      <li><b>Renda:</b> renda mediana anual dos domicílios do <b>Census ACS</b> (1-year) da mesma geografia; nos meses depois do último ACS,
-        fica a renda do último ano publicado.</li>
+      <li><b>Renda:</b> renda mediana anual dos domicílios dos EUA pela pesquisa <b>CPS</b> do Census (via FRED, série MEHOINUSA646N); nos meses
+        depois do último ano publicado, fica a renda desse ano. Por isso a acessibilidade sai <b>só para os EUA</b>: a renda por MSA viria do
+        Census ACS, cuja API exige chave e não está ligada.</li>
       <li>Não inclui impostos sobre o imóvel, seguro, condomínio (HOA) nem seguro hipotecário (PMI).</li></ul>`,
   },
   re_originacoes: {
