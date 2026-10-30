@@ -1675,10 +1675,10 @@ async function paginaFundo(cnpj) {
 /* ============ Produtos › Real Estate — pipeline/real_estate.py ============ */
 // Duas partes: País (EUA, todas as fontes) e Regiões (MSAs, só o que existe por MSA). Mesma ordem de leitura em tudo:
 // Preços → Vendas e oferta → Construção → Crédito (inadimplência, nas regiões) → Aluguel.
-const ABAS_RE_PAIS = [["resumo", "Resumo"], ["precos", "Preços"], ["oferta", "Vendas e oferta"], ["construcao", "Construção"], ["credito", "Crédito"], ["aluguel", "Aluguel"]];
-const ABAS_RE_REG = [["ranking", "Ranking das MSAs"], ["resumo", "Resumo"], ["precos", "Preços"], ["oferta", "Vendas e oferta"],
+const ABAS_RE_PAIS = [["precos", "Preços"], ["oferta", "Vendas e oferta"], ["construcao", "Construção"], ["credito", "Crédito"], ["aluguel", "Aluguel"]];
+const ABAS_RE_REG = [["ranking", "Ranking das MSAs"], ["precos", "Preços"], ["oferta", "Vendas e oferta"],
   ["construcao", "Construção"], ["credito", "Crédito"], ["aluguel", "Aluguel"]];  // da 2ª em diante: a MSA escolhida contra os EUA
-let RE_ABA_PAIS = "resumo", RE_ABA_REG = "ranking", RE_GEO = "35620", RE_ORDEM = { col: "hpi12", desc: true };
+let RE_ABA_PAIS = "precos", RE_ABA_REG = "ranking", RE_GEO = "35620", RE_ORDEM = { col: "hpi12", desc: true };
 
 // séries: datas ISO + valores; comparações por data (mensal, trimestral ou semanal)
 const reAlvo = (iso, meses) => { const d = new Date(`${iso}T12:00:00`); d.setMonth(d.getMonth() - meses); return d.toISOString().slice(0, 10); };
@@ -1785,17 +1785,6 @@ async function paginaRealEstatePais() {
     zori: cartao("Aluguel (Zillow ZORI)", reUsd(ultimo(zori).valor), `por mês · 12m: ${reSinal(reVar(zori, 12))} · ${reRef(zori)}`),
   };
   const A = {
-    resumo: [
-      { titulo: "Preços", cartoes: [C.hpi12, C.cs, C.preco] },
-      { titulo: "Vendas e oferta", cartoes: [C.vendas, C.pend, C.meses, C.estoque] },
-      { titulo: "Construção", cartoes: [C.permits, C.starts] },
-      { titulo: "Crédito", cartoes: [C.hip, C.spread, C.acess, C.inad90] },
-      { titulo: "Aluguel", cartoes: [C.zori, C.vac] },
-      { titulo: "Preço, juros e acessibilidade", graficos: [
-        { t: "Valorização dos imóveis (FHFA, 12 meses) × hipoteca de 30 anos", info: "re_hpi", op: reT(15, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
-          reL("HPI em 12 meses", reSerieVar(hpi), COR.ambar), reL("Hipoteca 30 anos (eixo direito)", hip, COR.azul, { eixo: "dir" })] }) },
-        { t: "Acessibilidade: prestação ÷ renda mediana", info: "re_acessibilidade", op: reT(14, { eixoEsq: "pctPronto", series: [reL("% da renda", acess, COR.ambar)] }) }] },
-    ],
     precos: [{ titulo: "Preços", cartoes: [
       cartao("HPI em 3 meses", reSinal(reVar(hpi, 3)), reRef(hpi)), cartao("HPI em 6 meses", reSinal(reVar(hpi, 6)), "FHFA purchase-only"),
       cartao("HPI em 12 meses", reSinal(reVar(hpi, 12)), "dessazonalizado"), cartao("Acumulado 3 anos", reSinal(reVar(hpi, 36)), ""),
@@ -1886,7 +1875,7 @@ async function paginaRealEstatePais() {
         reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) },
       { t: "Rent growth mensal (ZORI)", info: "re_zori", largo: true, op: reT(5, { eixoEsq: "pctPronto", series: [reB("Variação no mês", reSerieVar(zori, 1), COR.ambar)] }) }] }],
   };
-  if (!A[RE_ABA_PAIS]) RE_ABA_PAIS = "resumo";
+  if (!A[RE_ABA_PAIS]) RE_ABA_PAIS = "precos";
   reDesenhar({ titulo: "Real Estate · Estados Unidos", idAbas: "re-abas", abas: ABAS_RE_PAIS, aba: RE_ABA_PAIS, blocos: A[RE_ABA_PAIS],
     sub: "Mercado imobiliário residencial do país · FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB e Zillow · para comparar as regiões metropolitanas, veja <a href=\"#/produtos/realestate/regioes\">Regiões (MSAs)</a>",
     rodape: reRodape(D, ["FHFA", "Redfin", "Realtor", "FRED", "Census", "CFPB", "Zillow"]) });
@@ -2013,11 +2002,7 @@ async function paginaRealEstateRegioes() {
         { t: "Aluguel × preço na MSA (12 meses)", info: "re_zori", op: reT(10, { eixoEsq: "pctPronto", series: [
           reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) }] }],
     };
-    // Resumo: os cartões principais de cada aba, na mesma ordem, e dois gráficos da MSA contra os EUA
-    const destaque = (k, idx) => { const b = B[k][0]; return { titulo: b.titulo, cartoes: idx.map((i) => b.cartoes[i < 0 ? b.cartoes.length + i : i]) }; };
-    B.resumo = [destaque("precos", [0, -1]), destaque("oferta", [0, 1, 2]), destaque("construcao", [0]), destaque("credito", [0, 2]), destaque("aluguel", [0, 1]),
-      { titulo: "MSA × EUA", graficos: [B.precos[0].graficos[0], B.aluguel[0].graficos[0]] }];
-    if (!B[RE_ABA_REG]) RE_ABA_REG = "resumo";
+    if (!B[RE_ABA_REG]) RE_ABA_REG = "precos";
     blocos = B[RE_ABA_REG];
   }
   const nomeMsa = RE_ABA_REG !== "ranking" ? ` — ${esc((D.msas.find((x) => x.cbsa === RE_GEO) || {}).nome || "")}` : "";
@@ -2034,7 +2019,7 @@ async function paginaRealEstateRegioes() {
     const th = ev.target.closest("th[data-col]");
     if (th) { RE_ORDEM = { col: th.dataset.col, desc: RE_ORDEM.col === th.dataset.col ? !RE_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
     const tr = ev.target.closest("tr[data-geo]");
-    if (tr) { RE_GEO = tr.dataset.geo; RE_ABA_REG = "resumo"; window.scrollTo(0, 0); redesenhar(); }
+    if (tr) { RE_GEO = tr.dataset.geo; RE_ABA_REG = "precos"; window.scrollTo(0, 0); redesenhar(); }
   }));
 }
 
