@@ -1762,10 +1762,19 @@ async function paginaRealEstatePais() {
   const renda = us("acs", "renda") || N("fred", "renda_cps");
   const inad90 = us("cfpb_inadimplencia", "inad_90"), inad30 = us("cfpb_inadimplencia", "inad_30_89"), zori = us("zillow", "zori");
   const origQ = N("cfpb_originacoes", "originacoes_qtd"), origV = N("cfpb_originacoes", "originacoes_vol");
+  const cs = us("fred", "cs"), cs20 = us("fred", "cs20"), pend = us("redfin", "pendentes"), starts = us("fred", "starts_total");
+  const spread = N("fred", "spread_30_10"), t10 = N("fred", "treasury10"), vac = N("fred", "vacancia_aluguel"), prop = N("fred", "propriedade");
+  const nm = (k) => us("nmdb_perf", k);
+  const milAnual = (x) => (ultimo(x).valor == null ? "—" : `${num(ultimo(x).valor, 0)} mil`);
   const C = {
     hpi12: cartao("Preços (FHFA HPI) em 12 meses", reSinal(reVar(hpi, 12)), `índice ${num(ultimo(hpi).valor, 1)} · ${reRef(hpi)} · dessaz.`),
     preco: cartao("Preço mediano de venda", reUsd(ultimo(preco).valor), `12m: ${reSinal(reVar(preco, 12))} · ${reRef(preco)} · Redfin`),
     vendas: cartao("Casas vendidas no mês", qtd(ultimo(vendas).valor), `12m: ${reSinal(reVar(vendas, 12))} · ${reRef(vendas)} · Redfin`),
+    pend: cartao("Vendas pendentes", qtd(ultimo(pend).valor), `contratos assinados · 12m: ${reSinal(reVar(pend, 12))} · ${reRef(pend)} · Redfin`),
+    cs: cartao("Case-Shiller Nacional em 12 meses", reSinal(reVar(cs, 12)), `índice ${num(ultimo(cs).valor, 1)} · ${reRef(cs)} · S&P CoreLogic`),
+    starts: cartao("Construções iniciadas", milAnual(starts), `housing starts, anualizado · 12m: ${reSinal(reVar(starts, 12))} · ${reRef(starts)} · Census`),
+    spread: cartao("Spread hipoteca × Treasury 10a", spread ? `${num(ultimo(spread).valor, 2)} p.p.` : "—", `média desde 2000: ${num(reMedia(spread), 2)} p.p. · ${dataBR(ultimo(spread).data)}`),
+    vac: cartao("Vacância de aluguel", pctPronto(ultimo(vac).valor, 1), `12m: ${reSinal(reDif(vac, 12), 1, " p.p.")} · ${reRefTri(vac)} · Census HVS`),
     meses: cartao("Months of supply", num(ultimo(meses).valor, 1), `meses · 12m: ${reSinal(reDif(meses, 12), 1, "")} · ${reRef(meses)} · Redfin`),
     estoque: cartao("Estoque ativo", qtd(ultimo(estoque).valor), `anúncios · 12m: ${reSinal(reVar(estoque, 12))} · ${reRef(estoque)} · Realtor.com`),
     permits: cartao("Licenças de construção", ultimo(permits).valor == null ? "—" : `${num(ultimo(permits).valor, 0)} mil`, `unidades, anualizado e dessaz. · 12m: ${reSinal(reVar(permits, 12))} · ${reRef(permits)} · Census`),
@@ -1776,11 +1785,11 @@ async function paginaRealEstatePais() {
   };
   const A = {
     resumo: [
-      { titulo: "Preços", cartoes: [C.hpi12, C.preco] },
-      { titulo: "Vendas e oferta", cartoes: [C.vendas, C.meses, C.estoque] },
-      { titulo: "Construção", cartoes: [C.permits] },
-      { titulo: "Crédito", cartoes: [C.hip, C.acess, C.inad90] },
-      { titulo: "Aluguel", cartoes: [C.zori] },
+      { titulo: "Preços", cartoes: [C.hpi12, C.cs, C.preco] },
+      { titulo: "Vendas e oferta", cartoes: [C.vendas, C.pend, C.meses, C.estoque] },
+      { titulo: "Construção", cartoes: [C.permits, C.starts] },
+      { titulo: "Crédito", cartoes: [C.hip, C.spread, C.acess, C.inad90] },
+      { titulo: "Aluguel", cartoes: [C.zori, C.vac] },
       { titulo: "Preço, juros e acessibilidade", graficos: [
         { t: "Valorização dos imóveis (FHFA, 12 meses) × hipoteca de 30 anos", info: "re_hpi", op: reT(15, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
           reL("HPI em 12 meses", reSerieVar(hpi), COR.ambar), reL("Hipoteca 30 anos (eixo direito)", hip, COR.azul, { eixo: "dir" })] }) },
@@ -1789,18 +1798,22 @@ async function paginaRealEstatePais() {
     precos: [{ titulo: "Preços", cartoes: [
       cartao("HPI em 3 meses", reSinal(reVar(hpi, 3)), reRef(hpi)), cartao("HPI em 6 meses", reSinal(reVar(hpi, 6)), "FHFA purchase-only"),
       cartao("HPI em 12 meses", reSinal(reVar(hpi, 12)), "dessazonalizado"), cartao("Acumulado 3 anos", reSinal(reVar(hpi, 36)), ""),
-      cartao("Acumulado 5 anos", reSinal(reVar(hpi, 60)), ""), cartao("Acumulado 10 anos", reSinal(reVar(hpi, 120)), ""), C.preco], graficos: [
+      cartao("Acumulado 5 anos", reSinal(reVar(hpi, 60)), ""), cartao("Acumulado 10 anos", reSinal(reVar(hpi, 120)), ""), C.cs,
+      cartao("Case-Shiller 20 cidades em 12 meses", reSinal(reVar(cs20, 12)), `${reRef(cs20)} · S&P CoreLogic`), C.preco], graficos: [
       { t: "Índice de preços FHFA (purchase-only, dessaz.)", info: "re_hpi", op: reT(20, { eixoEsq: "numero", series: [reL("HPI (1991 = 100)", hpi, COR.ambar)] }) },
-      { t: "Valorização em 12 meses (FHFA)", info: "re_hpi", op: reT(20, { eixoEsq: "pctPronto", series: [reL("HPI em 12 meses", reSerieVar(hpi), COR.ambar)] }) },
+      { t: "Valorização em 12 meses: FHFA × Case-Shiller", info: "re_case_shiller", op: reT(20, { eixoEsq: "pctPronto", series: [
+        reL("FHFA HPI", reSerieVar(hpi), COR.ambar), reL("Case-Shiller Nacional", reSerieVar(cs), COR.azul), reL("Case-Shiller 20 cidades", reSerieVar(cs20), COR.cinza, { tracejado: true })] }) },
       { t: "Preço mediano de venda (Redfin)", info: "re_preco", largo: true, op: reT(14, { eixoEsq: "reais", eixoDir: "pctPronto", series: [
         reB("Preço mediano (US$)", preco, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(preco), COR.azul, { eixo: "dir" })] }) }] }],
-    oferta: [{ titulo: "Vendas e oferta", cartoes: [C.vendas, C.meses, C.estoque,
+    oferta: [{ titulo: "Vendas e oferta", cartoes: [C.vendas, C.pend, C.meses, C.estoque,
       cartao("Estoque × média histórica", reSinal(ultimo(estoque).valor != null ? (ultimo(estoque).valor / reMedia(estoque) - 1) * 100 : null), `média desde ${estoque ? mesAno(estoque.datas[0]) : "—"} · Realtor.com`),
       cartao("Novos anúncios", qtd(ultimo(us("redfin", "novos_anuncios")).valor), `12m: ${reSinal(reVar(us("redfin", "novos_anuncios"), 12))} · Redfin`),
       cartao("Anúncios com redução de preço", pctPronto(ultimo(us("realtor", "reducao_preco")).valor, 1), `12m: ${reSinal(reDif(us("realtor", "reducao_preco"), 12), 1, " p.p.")} · Realtor.com`),
       cartao("Dias no mercado (mediana)", num(ultimo(us("redfin", "dias_mercado")).valor, 0), `venda ÷ preço pedido: ${pctPronto(ultimo(us("redfin", "venda_lista")).valor, 1)} · Redfin`)], graficos: [
       { t: "Casas vendidas (Redfin)", info: "re_vendas", op: reT(10, { eixoEsq: "qtd", eixoDir: "pctPronto", series: [
         reB("Vendidas no mês", vendas, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(vendas), COR.azul, { eixo: "dir" })] }) },
+      { t: "Vendas pendentes × concluídas (Redfin)", info: "re_pendentes", op: reT(10, { eixoEsq: "qtd", series: [
+        reL("Pendentes (contratos assinados no mês)", pend, COR.ambar), reL("Concluídas (fechamento)", vendas, COR.azul)] }) },
       { t: "Months of supply (Redfin)", info: "re_oferta", op: reT(10, { eixoEsq: "numero", series: [reL("Meses para vender o estoque", meses, COR.ambar), reFixa(meses, reMedia(meses), "Média da série")] }) },
       { t: "Estoque ativo e novos anúncios (Realtor.com)", info: "re_estoque", op: reT(10, { eixoEsq: "qtd", series: [
         reL("Anúncios ativos", estoque, COR.ambar), reFixa(estoque, reMedia(estoque), "Média da série"), reL("Novos anúncios no mês", us("realtor", "novos_anuncios_rdc"), COR.azul, { tracejado: true })] }) },
@@ -1810,18 +1823,27 @@ async function paginaRealEstatePais() {
     construcao: [{ titulo: "Construção", cartoes: [C.permits,
       cartao("Unifamiliar (1 unidade)", ultimo(us("fred", "permits_1")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_1")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_1"), 12))}`),
       cartao("2 a 4 unidades", ultimo(us("fred", "permits_2a4")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_2a4")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_2a4"), 12))}`),
-      cartao("Multifamily (5+ unidades)", ultimo(us("fred", "permits_5")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_5")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_5"), 12))}`)], graficos: [
+      cartao("Multifamily (5+ unidades)", ultimo(us("fred", "permits_5")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_5")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_5"), 12))}`),
+      C.starts, cartao("Iniciadas: unifamiliar", milAnual(us("fred", "starts_1")), `12m: ${reSinal(reVar(us("fred", "starts_1"), 12))}`),
+      cartao("Iniciadas: 5+ unidades", milAnual(us("fred", "starts_5")), `12m: ${reSinal(reVar(us("fred", "starts_5"), 12))}`)], graficos: [
       { t: "Licenças de construção por tipo — unidades, anualizado e dessaz. (mil)", info: "re_permits", largo: true, op: reT(20, { eixoEsq: "numero", series: [
         reL("1 unidade (unifamiliar)", us("fred", "permits_1"), COR.ambar), reL("5+ unidades (multifamily)", us("fred", "permits_5"), COR.azul),
-        reL("2 a 4 unidades", us("fred", "permits_2a4"), COR.cinza), reL("Total", permits, COR.verde, { tracejado: true })] }) }] }],
+        reL("2 a 4 unidades", us("fred", "permits_2a4"), COR.cinza), reL("Total", permits, COR.verde, { tracejado: true })] }) },
+      { t: "Licenças × construções iniciadas (mil, anualizado e dessaz.)", info: "re_starts", op: reT(20, { eixoEsq: "numero", series: [
+        reL("Licenças (total)", permits, COR.ambar), reL("Iniciadas (total)", starts, COR.azul)] }) },
+      { t: "Construções iniciadas por tipo (mil, anualizado e dessaz.)", info: "re_starts", op: reT(20, { eixoEsq: "numero", series: [
+        reL("Unifamiliar", us("fred", "starts_1"), COR.ambar), reL("5+ unidades (multifamily)", us("fred", "starts_5"), COR.azul)] }) }] }],
     credito: [
       { titulo: "Custo do financiamento e acessibilidade", cartoes: [C.hip,
         cartao("30 anos × média de 5 anos", reBps(ultimo(hip).valor != null && reMedia(hip, 5) != null ? ultimo(hip).valor - reMedia(hip, 5) : null), `média: ${pctPronto(reMedia(hip, 5))}`),
         cartao("30 anos × média de 10 anos", reBps(ultimo(hip).valor != null && reMedia(hip, 10) != null ? ultimo(hip).valor - reMedia(hip, 10) : null), `média: ${pctPronto(reMedia(hip, 10))}`),
-        cartao("Hipoteca 15 anos", pctPronto(ultimo(hip15).valor), "Freddie Mac"), C.acess,
+        cartao("Hipoteca 15 anos", pctPronto(ultimo(hip15).valor), "Freddie Mac"),
+        cartao("Treasury de 10 anos", pctPronto(ultimo(t10).valor), "média da semana da PMMS"), C.spread, C.acess,
         cartao("Renda mediana dos domicílios", reUsd(ultimo(renda).valor), `por ano · ${ultimo(renda).data ? ultimo(renda).data.slice(0, 4) : "—"} · ${us("acs", "renda") ? "Census ACS" : "Census CPS"}`)], graficos: [
         { t: "Taxa de hipoteca (Freddie Mac PMMS)", info: "re_hipoteca", op: reT(15, { eixoEsq: "pctPronto", series: [
           reL("30 anos", hip, COR.ambar), reL("15 anos", hip15, COR.azul), reFixa(hip, reMedia(hip, 5), "Média de 5 anos (30a)"), reFixa(hip, reMedia(hip, 10), "Média de 10 anos (30a)", COR.roxo)] }) },
+        { t: "Spread da hipoteca de 30 anos sobre o Treasury de 10 anos", info: "re_spread", op: reT(15, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
+          reB("Spread (p.p., eixo direito)", spread, COR.cinza, { eixo: "dir" }), reL("Hipoteca 30 anos", hip, COR.ambar), reL("Treasury 10 anos", t10, COR.azul)] }) },
         { t: "Acessibilidade: prestação ÷ renda mediana", info: "re_acessibilidade", op: reT(14, { eixoEsq: "pctPronto", eixoDir: "reais", series: [
           reL("% da renda", acess, COR.ambar), reL("Prestação mensal (eixo direito)", prest, COR.azul, { eixo: "dir", tracejado: true })] }) }] },
       { titulo: "Concessão e estoque de hipotecas", cartoes: [
@@ -1837,19 +1859,28 @@ async function paginaRealEstatePais() {
           reL("Juro médio (eixo direito)", N("nmdb", "nmdb_juro"), COR.azul, { eixo: "dir" }),
           reL("% abaixo de 3% (eixo direito)", N("nmdb", "nmdb_juro3"), COR.verde, { eixo: "dir", tracejado: true }),
           reL("% a 6% ou mais (eixo direito)", N("nmdb", "nmdb_juro6"), COR.vermelho, { eixo: "dir", tracejado: true })] }) }] },
-      { titulo: "Inadimplência", cartoes: [C.inad90,
+      { titulo: "Inadimplência", cartoes: [
+        cartao("Atraso 90+ (NMDB)", pctPronto(ultimo(nm("inad_90")).valor, 1), `30–89: ${pctPronto(ultimo(nm("inad_30_89")).valor, 1)} · ${reRefTri(nm("inad_90"))} · FHFA NMDB`),
+        cartao("Em execução (foreclosure)", pctPronto(ultimo(nm("execucao")).valor, 1), `12m: ${reBps(reDif(nm("execucao"), 12))} · FHFA NMDB`),
+        cartao("Em carência (forbearance)", pctPronto(ultimo(nm("carencia")).valor, 1), `${reRefTri(nm("carencia"))} · FHFA NMDB`), C.inad90,
         cartao("Atraso de 30 a 89 dias", pctPronto(ultimo(inad30).valor, 1), `12m: ${reBps(reDif(inad30, 12))} · ${reRef(inad30)}`),
         cartao("90+ × média histórica", reBps(ultimo(inad90).valor != null ? ultimo(inad90).valor - reMedia(inad90) : null), `média desde 2008: ${pctPronto(reMedia(inad90), 1)}`),
         cartao("30–89 × média histórica", reBps(ultimo(inad30).valor != null ? ultimo(inad30).valor - reMedia(inad30) : null), `média desde 2008: ${pctPronto(reMedia(inad30), 1)}`)], graficos: [
         { t: "Hipotecas em atraso (CFPB)", info: "re_inadimplencia", largo: true, op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("90 dias ou mais", inad90, COR.vermelho), reL("30 a 89 dias", inad30, COR.ambar),
-          reFixa(inad90, reMedia(inad90), "Média histórica 90+"), reFixa(inad30, reMedia(inad30), "Média histórica 30–89", COR.roxo)] }) }] },
+          reFixa(inad90, reMedia(inad90), "Média histórica 90+"), reFixa(inad30, reMedia(inad30), "Média histórica 30–89", COR.roxo)] }) },
+        { t: "Atraso, execução e carência (FHFA NMDB, trimestral)", info: "re_nmdb_perf", largo: true, op: reT(24, { eixoEsq: "pctPronto", series: [
+          reL("30 a 89 dias", nm("inad_30_89"), COR.ambar), reL("90 dias ou mais", nm("inad_90"), COR.vermelho),
+          reL("Em execução (foreclosure)", nm("execucao"), COR.azul), reL("Em carência (forbearance)", nm("carencia"), COR.cinza, { tracejado: true })] }) }] },
     ],
     aluguel: [{ titulo: "Aluguel", cartoes: [C.zori,
       cartao("Aluguel no mês", reSinal(reVar(zori, 1), 2), reRef(zori)), cartao("Aluguel em 12 meses", reSinal(reVar(zori, 12)), "rent growth"),
       cartao("Acumulado 3 anos", reSinal(reVar(zori, 36)), ""), cartao("Acumulado 5 anos", reSinal(reVar(zori, 60)), ""),
-      cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m")], graficos: [
+      cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m"),
+      C.vac, cartao("Taxa de propriedade", pctPronto(ultimo(prop).valor, 1), `domicílios donos do imóvel · ${reRefTri(prop)} · Census HVS`)], graficos: [
       { t: "Aluguel observado — Zillow ZORI (US$ por mês)", info: "re_zori", op: reT(12, { eixoEsq: "reais", series: [reL("ZORI", zori, COR.ambar)] }) },
+      { t: "Vacância de aluguel e taxa de propriedade (Census HVS)", info: "re_vacancia", op: reT(24, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
+        reL("Vacância de aluguel", vac, COR.ambar), reL("Taxa de propriedade (eixo direito)", prop, COR.azul, { eixo: "dir" })] }) },
       { t: "Rent growth × valorização dos imóveis (12 meses)", info: "re_zori", op: reT(12, { eixoEsq: "pctPronto", series: [
         reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) },
       { t: "Rent growth mensal (ZORI)", info: "re_zori", largo: true, op: reT(5, { eixoEsq: "pctPronto", series: [reB("Variação no mês", reSerieVar(zori, 1), COR.ambar)] }) }] }],
@@ -1876,7 +1907,7 @@ async function paginaRealEstateRegioes() {
       preco12: reVar(S("redfin", "preco_mediano", g), 12), vendas12: reVar(S("redfin", "vendas", g), 12), meses: ultimo(S("redfin", "meses_oferta", g)).valor,
       estoque12: reVar(S("realtor", "estoque", g), 12), permits: g === "us" ? null : (reSoma12(S("census_bps", "permits_total", g)).slice(-1)[0] || [])[1],
       permits12: g === "us" ? reVar(S("fred", "permits_total", "us"), 12) : reVarSoma12(S("census_bps", "permits_total", g)),
-      inad90: ultimo(S("cfpb_inadimplencia", "inad_90", g)).valor, zori: ultimo(S("zillow", "zori", g)).valor, zori12: reVar(S("zillow", "zori", g), 12) };
+      inad90: ultimo(S("nmdb_perf", "inad_90", g) || S("cfpb_inadimplencia", "inad_90", g)).valor, zori: ultimo(S("zillow", "zori", g)).valor, zori12: reVar(S("zillow", "zori", g), 12) };
   }
   // colunas na ordem dos blocos: preços → vendas e oferta → construção → inadimplência → aluguel
   const COLS = [["hpi12", "HPI 12m", (v) => reSinal(v)], ["hpi5a", "HPI 5 anos", (v) => reSinal(v)], ["preco", "Preço mediano", (v) => reUsd(v)],
@@ -1900,7 +1931,7 @@ async function paginaRealEstateRegioes() {
       ${linhas.map((l) => `<tr data-geo="${l.cbsa}" style="cursor:pointer"><td style="text-align:left">${esc(l.nome)}</td>${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
     </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para abrir a MSA. HPI: FHFA, trimestral (nas metrópoles divididas,
       a divisão principal). Preço, vendas e months of supply: Redfin. Estoque: Realtor.com. Licenças: Census, soma dos últimos 12 meses (EUA: só a variação
-      da série anualizada). Atraso 90+: CFPB. Aluguel: Zillow ZORI.</div></div>`;
+      da série anualizada). Atraso 90+: FHFA NMDB, trimestral (nas metrópoles divididas, a divisão principal). Aluguel: Zillow ZORI.</div></div>`;
   }
 
   let blocos, topo = "";
@@ -1912,6 +1943,7 @@ async function paginaRealEstateRegioes() {
     const hpi = hpiG(g), hpiUs = hpiG("us"), preco = s("redfin", "preco_mediano"), vendas = s("redfin", "vendas"), meses = s("redfin", "meses_oferta");
     const estoque = s("realtor", "estoque"), red = s("realtor", "reducao_preco"), bps = s("census_bps", "permits_total");
     const inad90 = s("cfpb_inadimplencia", "inad_90"), inad30 = s("cfpb_inadimplencia", "inad_30_89"), zori = s("zillow", "zori");
+    const csM = s("fred", "cs"), pend = s("redfin", "pendentes"), nm = (k, geo = g) => S("nmdb_perf", k, geo);
     const vsUs = (v, vu, suf = "%", casas = 1) => `EUA: ${reSinal(vu, casas, suf)}`;
     const EUA = (nome, serie) => reL(`EUA — ${nome}`, serie, COR.cinza, { tracejado: true });
     const p12 = reSoma12(bps), p1 = reSoma12(s("census_bps", "permits_1")), p5 = reSoma12(s("census_bps", "permits_5"));
@@ -1921,25 +1953,31 @@ async function paginaRealEstateRegioes() {
         <select class="filtro" id="re-geo">${[...D.msas].sort((x, y) => x.nome.localeCompare(y.nome)).map((x) =>
           `<option value="${x.cbsa}" ${x.cbsa === g ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div></div>
       ${m.fhfa ? `<div class="aviso">Nesta metrópole o FHFA e o Redfin publicam só a <b>divisão principal</b> (${esc(m.fhfa)}), e não a MSA inteira:
-        valem para HPI, preço mediano, vendas, months of supply e dias no mercado. Os demais indicadores são da MSA.</div>` : ""}`;
+        valem para HPI, preço mediano, vendas, vendas pendentes, months of supply, dias no mercado e a inadimplência do NMDB. Os demais indicadores são da MSA.</div>` : ""}`;
     blocos = [
       { titulo: "Preços", cartoes: [
         cartao("HPI em 12 meses", reSinal(reVar(hpi, 12)), `${vsUs(null, reVar(hpiUs, 12))} · ${reRefTri(hpi)} · FHFA`),
         cartao("HPI acumulado 5 anos", reSinal(reVar(hpi, 60)), vsUs(null, reVar(hpiUs, 60))),
         cartao("HPI acumulado 10 anos", reSinal(reVar(hpi, 120)), vsUs(null, reVar(hpiUs, 120))),
+        ...(csM ? [cartao("Case-Shiller em 12 meses", reSinal(reVar(csM, 12)), `Nacional: ${reSinal(reVar(u("fred", "cs"), 12))} · ${reRef(csM)} · S&P CoreLogic`)] : []),
         cartao("Preço mediano de venda", reUsd(ultimo(preco).valor), `12m: ${reSinal(reVar(preco, 12))} · EUA: ${reUsd(ultimo(u("redfin", "preco_mediano")).valor)} · ${reRef(preco)} · Redfin`)], graficos: [
         { t: "Valorização em 12 meses (FHFA, trimestral)", info: "re_hpi", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", reSerieVar(hpi), COR.ambar), EUA("HPI 12m", reSerieVar(hpiUs))] }) },
+        ...(csM ? [{ t: "Case-Shiller em 12 meses (mensal)", info: "re_case_shiller", op: reT(20, { eixoEsq: "pctPronto", series: [
+          reL("MSA", reSerieVar(csM), COR.ambar), EUA("Case-Shiller Nacional", reSerieVar(u("fred", "cs")))] }) }] : []),
         { t: "Preço mediano de venda (Redfin)", info: "re_preco", op: reT(14, { eixoEsq: "reais", series: [
           reL("MSA", preco, COR.ambar), EUA("preço mediano", u("redfin", "preco_mediano"))] }) }] },
       { titulo: "Vendas e oferta", cartoes: [
         cartao("Casas vendidas no mês", qtd(ultimo(vendas).valor), `12m: ${reSinal(reVar(vendas, 12))} · ${vsUs(null, reVar(u("redfin", "vendas"), 12))} · Redfin`),
+        cartao("Vendas pendentes", qtd(ultimo(pend).valor), `12m: ${reSinal(reVar(pend, 12))} · ${vsUs(null, reVar(u("redfin", "pendentes"), 12))} · Redfin`),
         cartao("Months of supply", num(ultimo(meses).valor, 1), `EUA: ${num(ultimo(u("redfin", "meses_oferta")).valor, 1)} · ${reRef(meses)} · Redfin`),
         cartao("Estoque ativo", qtd(ultimo(estoque).valor), `12m: ${reSinal(reVar(estoque, 12))} · × média: ${reSinal(ultimo(estoque).valor != null ? (ultimo(estoque).valor / reMedia(estoque) - 1) * 100 : null)} · Realtor.com`),
         cartao("Anúncios com redução de preço", pctPronto(ultimo(red).valor, 1), `EUA: ${pctPronto(ultimo(u("realtor", "reducao_preco")).valor, 1)} · Realtor.com`),
         cartao("Dias no mercado (mediana)", num(ultimo(s("redfin", "dias_mercado")).valor, 0), `EUA: ${num(ultimo(u("redfin", "dias_mercado")).valor, 0)} · Redfin`)], graficos: [
         { t: "Casas vendidas (Redfin)", info: "re_vendas", op: reT(10, { eixoEsq: "qtd", eixoDir: "pctPronto", series: [
           reB("Vendidas no mês", vendas, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(vendas), COR.azul, { eixo: "dir" })] }) },
+        { t: "Vendas pendentes × concluídas (Redfin)", info: "re_pendentes", op: reT(10, { eixoEsq: "qtd", series: [
+          reL("Pendentes", pend, COR.ambar), reL("Concluídas", vendas, COR.azul)] }) },
         { t: "Months of supply (Redfin)", info: "re_oferta", op: reT(10, { eixoEsq: "numero", series: [reL("MSA", meses, COR.ambar), EUA("months of supply", u("redfin", "meses_oferta"))] }) },
         { t: "Estoque ativo (Realtor.com)", info: "re_estoque", op: reT(10, { eixoEsq: "qtd", series: [reL("Anúncios ativos", estoque, COR.ambar), reFixa(estoque, reMedia(estoque), "Média da série")] }) },
         { t: "Anúncios com redução de preço (Realtor.com)", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", red, COR.ambar), EUA("redução de preço", u("realtor", "reducao_preco"))] }) }] },
@@ -1951,10 +1989,17 @@ async function paginaRealEstateRegioes() {
           reB("1 unidade (unifamiliar)", s("census_bps", "permits_1"), COR.ambar, { pilha: "p" }), reB("2 a 4 unidades", s("census_bps", "permits_2a4"), COR.cinza, { pilha: "p" }),
           reB("5+ unidades (multifamily)", s("census_bps", "permits_5"), COR.azul, { pilha: "p" })] }) }] },
       { titulo: "Crédito — inadimplência", cartoes: [
-        cartao("Inadimplência 90+ dias", pctPronto(ultimo(inad90).valor, 1), `EUA: ${pctPronto(ultimo(u("cfpb_inadimplencia", "inad_90")).valor, 1)} · ${reRef(inad90)} · CFPB`),
+        cartao("Atraso 90+ (NMDB)", pctPronto(ultimo(nm("inad_90")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_90", "us")).valor, 1)} · ${reRefTri(nm("inad_90"))} · FHFA NMDB`),
+        cartao("Atraso 30–89 (NMDB)", pctPronto(ultimo(nm("inad_30_89")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_30_89", "us")).valor, 1)}`),
+        cartao("Em execução (foreclosure)", pctPronto(ultimo(nm("execucao")).valor, 1), `EUA: ${pctPronto(ultimo(nm("execucao", "us")).valor, 1)} · FHFA NMDB`),
+        cartao("Inadimplência 90+ (CFPB)", pctPronto(ultimo(inad90).valor, 1), `EUA: ${pctPronto(ultimo(u("cfpb_inadimplencia", "inad_90")).valor, 1)} · ${reRef(inad90)} · CFPB`),
         cartao("Atraso de 30 a 89 dias", pctPronto(ultimo(inad30).valor, 1), `EUA: ${pctPronto(ultimo(u("cfpb_inadimplencia", "inad_30_89")).valor, 1)}`),
         cartao("90+ × média histórica", reBps(ultimo(inad90).valor != null ? ultimo(inad90).valor - reMedia(inad90) : null), `média desde 2008: ${pctPronto(reMedia(inad90), 1)}`)], graficos: [
-        { t: "Hipotecas em atraso de 90 dias ou mais (CFPB)", info: "re_inadimplencia", op: reT(20, { eixoEsq: "pctPronto", series: [
+        { t: "Atraso de 90 dias ou mais (FHFA NMDB, trimestral)", info: "re_nmdb_perf", op: reT(24, { eixoEsq: "pctPronto", series: [
+          reL("MSA", nm("inad_90"), COR.vermelho), EUA("90+", nm("inad_90", "us"))] }) },
+        { t: "Em execução — foreclosure (FHFA NMDB, trimestral)", info: "re_nmdb_perf", op: reT(24, { eixoEsq: "pctPronto", series: [
+          reL("MSA", nm("execucao"), COR.azul), EUA("execução", nm("execucao", "us"))] }) },
+        { t: "Hipotecas em atraso de 90 dias ou mais (CFPB, mensal)", info: "re_inadimplencia", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", inad90, COR.vermelho), EUA("90+", u("cfpb_inadimplencia", "inad_90"))] }) },
         { t: "Hipotecas em atraso de 30 a 89 dias (CFPB)", info: "re_inadimplencia", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", inad30, COR.ambar), EUA("30–89", u("cfpb_inadimplencia", "inad_30_89"))] }) }] },
@@ -1970,8 +2015,8 @@ async function paginaRealEstateRegioes() {
   }
   const nomeMsa = RE_ABA_REG === "msa" ? ` — ${esc((D.msas.find((x) => x.cbsa === RE_GEO) || {}).nome || "")}` : "";
   reDesenhar({ titulo: `Real Estate · Regiões${nomeMsa}`, idAbas: "re-abas", abas: ABAS_RE_REG, aba: RE_ABA_REG, topo, blocos,
-    sub: "As 50 maiores regiões metropolitanas (MSA) dos EUA, comparadas com o país · só indicadores publicados por MSA (FHFA, Redfin, Realtor.com, Census, CFPB e Zillow) · juros, acessibilidade, originações e estoque de hipotecas estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a>",
-    rodape: reRodape(D, ["FHFA H", "Redfin", "Realtor", "Census —", "CFPB — M", "Zillow"]) });
+    sub: "As 50 maiores regiões metropolitanas (MSA) dos EUA, comparadas com o país · só indicadores publicados por MSA (FHFA, S&P CoreLogic Case-Shiller nas 20 do índice, Redfin, Realtor.com, Census, CFPB e Zillow) · juros, acessibilidade, originações e estoque de hipotecas estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a>",
+    rodape: reRodape(D, ["FHFA H", "FHFA NMDB —", "NMDB performance", "Redfin", "Realtor", "Census —", "CFPB — M", "Zillow"]) });
   document.getElementById("re-abas").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     RE_ABA_REG = b.dataset.k; redesenhar();
@@ -1994,23 +2039,32 @@ const FONTES_RE = [
   { fonte: "FHFA National Mortgage Database (NMDB)", entidade: "FHFA, em parceria com o Consumer Financial Protection Bureau (CFPB)", tipo: "Agências federais",
     quem: "Amostra de 5% das hipotecas do país, a partir de registros de crédito de um birô; a FHFA publica as estatísticas já expandidas para o total.",
     usa: "Saldo e número de hipotecas, juro médio, LTV a mercado, distribuição por faixa de juro", geo: "EUA (usado só o nacional)", freq: "Trimestral", onde: "País › Crédito", link: "https://www.fhfa.gov/data/national-mortgage-database-aggregate-statistics" },
+  { fonte: "S&P CoreLogic Case-Shiller Home Price Indices", entidade: "S&P Dow Jones Indices, com dados da Cotality (antiga CoreLogic)", tipo: "Empresa privada (índice de mercado)",
+    quem: "Vendas repetidas do mesmo imóvel, a partir dos registros públicos de transações dos condados; distribuído gratuitamente pelo FRED.",
+    usa: "Índice nacional, composto de 20 cidades e as 20 metrópoles do composto (dessaz.)", geo: "EUA e 20 metrópoles", freq: "Mensal (defasagem de ~2 meses)", onde: "País e Regiões › Preços", link: "https://www.spglobal.com/spdji/en/index-family/indicators/sp-corelogic-case-shiller/" },
   { fonte: "Freddie Mac — Primary Mortgage Market Survey (PMMS)", entidade: "Federal Home Loan Mortgage Corporation (Freddie Mac)", tipo: "Empresa patrocinada pelo governo (GSE), sob tutela da FHFA desde 2008",
     quem: "Pesquisa semanal com credores sobre a taxa de hipoteca fixa oferecida a tomadores de bom crédito. Coletada aqui pelo FRED.",
     usa: "Hipoteca de 30 e 15 anos", geo: "EUA", freq: "Semanal", onde: "País › Crédito", link: "https://www.freddiemac.com/pmms" },
   { fonte: "US Census Bureau — Building Permits Survey", entidade: "U.S. Census Bureau (Departamento de Comércio)", tipo: "Órgão federal de estatística",
     quem: "Pesquisa com as prefeituras e órgãos que emitem licenças de construção residencial.",
-    usa: "Unidades autorizadas: total, 1 unidade, 2–4 e 5+ (EUA pelo FRED, anualizado e dessaz.; MSAs pelos arquivos mensais por CBSA)", geo: "EUA, estados, MSAs, condados", freq: "Mensal", onde: "País e Regiões › Construção", link: "https://www.census.gov/construction/bps/" },
+    usa: "Licenças: unidades autorizadas (total, 1 unidade, 2–4 e 5+; EUA pelo FRED, MSAs pelos arquivos por CBSA). Pela New Residential Construction, também as construções iniciadas (housing starts, só EUA)", geo: "EUA, estados, MSAs, condados", freq: "Mensal", onde: "País e Regiões › Construção", link: "https://www.census.gov/construction/bps/" },
   { fonte: "US Census Bureau — Current Population Survey (CPS)", entidade: "U.S. Census Bureau, com o Bureau of Labor Statistics (BLS)", tipo: "Órgãos federais de estatística",
     quem: "Suplemento anual da pesquisa domiciliar (CPS ASEC). Coletada aqui pelo FRED (série MEHOINUSA646N). O Census ACS, que daria a renda por MSA, não está ligado.",
     usa: "Renda mediana dos domicílios (base da acessibilidade)", geo: "EUA", freq: "Anual", onde: "País › Crédito", link: "https://fred.stlouisfed.org/series/MEHOINUSA646N" },
+  { fonte: "US Census Bureau — Housing Vacancy Survey (HVS)", entidade: "U.S. Census Bureau (Departamento de Comércio)", tipo: "Órgão federal de estatística",
+    quem: "Suplemento da pesquisa domiciliar CPS sobre ocupação dos imóveis. Coletada aqui pelo FRED.",
+    usa: "Vacância de aluguel e taxa de propriedade", geo: "EUA", freq: "Trimestral", onde: "País › Aluguel", link: "https://www.census.gov/housing/hvs/" },
+  { fonte: "US Treasury — taxa do Treasury de 10 anos", entidade: "Departamento do Tesouro dos EUA, publicada pelo Federal Reserve (H.15)", tipo: "Governo federal",
+    quem: "Rendimento de mercado dos títulos do Tesouro de 10 anos. Coletada aqui pelo FRED (DGS10), para o spread da hipoteca.",
+    usa: "Spread da hipoteca de 30 anos sobre o Treasury de 10 anos", geo: "EUA", freq: "Diária (média da semana)", onde: "País › Crédito", link: "https://fred.stlouisfed.org/series/DGS10" },
   { fonte: "FRED — Federal Reserve Economic Data", entidade: "Federal Reserve Bank of St. Louis", tipo: "Banco do sistema do Federal Reserve",
-    quem: "Não produz os dados: distribui pela API as séries oficiais de outros órgãos (aqui, Freddie Mac PMMS, licenças de construção do Census e renda do CPS).",
+    quem: "Não produz os dados: distribui pela API as séries oficiais de outros órgãos (aqui, Freddie Mac PMMS, Case-Shiller, licenças e construções iniciadas, vacância e renda do Census e o Treasury de 10 anos).",
     usa: "Canal de coleta da hipoteca, das licenças nacionais e da renda", geo: "—", freq: "—", onde: "País", link: "https://fred.stlouisfed.org/" },
   { fonte: "CFPB — Consumer Credit Trends", entidade: "Consumer Financial Protection Bureau (CFPB)", tipo: "Agência federal",
     quem: "Amostra nacional anonimizada de registros de crédito de um birô (Consumer Credit Panel).",
     usa: "Originações de hipotecas: quantidade e volume em US$, dessazonalizados", geo: "EUA", freq: "Mensal (últimos 6 meses ainda podem ser revistos)", onde: "País › Crédito", link: "https://www.consumerfinance.gov/data-research/consumer-credit-trends/mortgages/" },
   { fonte: "CFPB — Mortgage Performance Trends", entidade: "Consumer Financial Protection Bureau (CFPB)", tipo: "Agência federal",
-    quem: "Calculado a partir do National Mortgage Database (FHFA e CFPB).",
+    quem: "Calculado a partir do National Mortgage Database (FHFA e CFPB). A própria FHFA publica a performance trimestral do NMDB (mais recente, com execução e carência), usada como série principal de inadimplência.",
     usa: "Hipotecas em atraso de 30–89 dias e de 90+ dias", geo: "EUA, estados, MSAs, condados", freq: "Mensal, com defasagem de vários meses", onde: "País › Crédito e Regiões", link: "https://www.consumerfinance.gov/data-research/mortgage-performance-trends/" },
   { fonte: "Redfin Data Center", entidade: "Redfin (corretora imobiliária; desde 2025 parte da Rocket Companies)", tipo: "Empresa privada",
     quem: "Registros de vendas e anúncios dos MLS (bancos de dados de anúncios das corretoras) e registros públicos de transações.",

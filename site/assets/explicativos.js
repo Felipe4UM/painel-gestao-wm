@@ -1240,4 +1240,45 @@ window.EXPLICATIVOS = {
     html: `<p>As 50 maiores regiões metropolitanas dos EUA lado a lado, com o último dado de cada fonte. A linha <b>Estados Unidos</b> serve de referência.
       Cada indicador vem da fonte indicada no rodapé; nas metrópoles divididas, o HPI e os dados do Redfin são da divisão principal.</p>`,
   },
+  re_case_shiller: {
+    titulo: "S&P CoreLogic Case-Shiller",
+    html: `<p>Índice de preços de casas da <b>S&P Dow Jones Indices</b>, com dados da Cotality (antiga CoreLogic). Como o FHFA, usa
+      <b>vendas repetidas</b> do mesmo imóvel, mas a partir dos registros públicos de todas as transações (não só as hipotecas de Fannie Mae e
+      Freddie Mac) e com peso maior para os imóveis mais caros. Por isso costuma oscilar mais que o FHFA.</p>
+      <ul><li><b>Nacional</b> e <b>composto de 20 cidades</b>: no País.</li>
+      <li><b>As 20 metrópoles do composto</b>: nas Regiões, só para essas MSAs.</li></ul>
+      <p class="sub">Séries dessazonalizadas, mensais, com defasagem de cerca de 2 meses. Coletadas pelo FRED.</p>`,
+  },
+  re_pendentes: {
+    titulo: "Vendas pendentes (Redfin)",
+    html: `<p>Imóveis que entraram em contrato no mês e ainda não fecharam. Como o fechamento leva de 30 a 60 dias, as vendas pendentes
+      <b>antecipam</b> as vendas concluídas.</p><p class="sub">Fonte: Redfin Data Center, mensal, sem ajuste sazonal.</p>`,
+  },
+  re_starts: {
+    titulo: "Construções iniciadas (housing starts)",
+    html: `<p>Unidades residenciais cuja obra começou no mês, pela pesquisa <b>New Residential Construction</b> do Census, em taxa anual
+      dessazonalizada. A licença vem antes e o início da obra vem depois: a distância entre as duas linhas mostra licenças que ainda não viraram obra.</p>
+      <p class="sub">Fonte: US Census Bureau, via FRED (HOUST, HOUST1F, HOUST5F). Só nacional.</p>`,
+  },
+  re_spread: {
+    titulo: "Spread da hipoteca sobre o Treasury",
+    html: `<p>Diferença entre a hipoteca fixa de 30 anos (Freddie Mac PMMS) e o Treasury de 10 anos (média da semana da pesquisa).
+      O Treasury de 10 anos é a referência porque a hipoteca de 30 anos costuma ser quitada ou refinanciada em cerca de 10 anos.
+      Spread alto indica crédito imobiliário mais caro que o normal (risco de pré-pagamento, demanda fraca pelos títulos lastreados em hipotecas).</p>
+      <p class="sub">Fontes: Freddie Mac e Tesouro dos EUA (H.15 do Fed), via FRED.</p>`,
+  },
+  re_nmdb_perf: {
+    titulo: "Atraso, execução e carência (FHFA NMDB)",
+    html: `<p>Estatísticas trimestrais de performance das hipotecas publicadas pela <b>FHFA</b> a partir do National Mortgage Database:</p>
+      <ul><li><b>30 a 89 dias</b> e <b>90 dias ou mais</b> de atraso;</li>
+      <li><b>Em execução (foreclosure):</b> hipotecas em processo de retomada do imóvel;</li>
+      <li><b>Em carência (forbearance):</b> pagamentos suspensos por acordo (muito usado na pandemia).</li></ul>
+      <p>É mais recente que o CFPB e cobre as 100 maiores MSAs; nas metrópoles divididas, a divisão principal.</p>`,
+  },
+  re_vacancia: {
+    titulo: "Vacância de aluguel e taxa de propriedade",
+    html: `<p>Pela <b>Housing Vacancy Survey</b> do Census: a <b>vacância de aluguel</b> é a parcela dos imóveis para alugar que está vazia;
+      a <b>taxa de propriedade</b> é a parcela dos domicílios que é dona do imóvel em que mora. Vacância baixa sustenta a alta dos aluguéis.</p>
+      <p class="sub">Trimestral, só nacional. Via FRED (RRVRUSQ156N e RHORUSQ156N).</p>`,
+  },
 };

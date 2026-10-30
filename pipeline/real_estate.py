@@ -16,6 +16,9 @@ identificadas pelo código CBSA. Fontes:
   sem a chave, a renda nacional vem do Census CPS (FRED) e a acessibilidade sai só para os EUA;
 - CFPB Consumer Credit Trends: originações de hipotecas (quantidade e US$), nacional, mensal;
 - FHFA National Mortgage Database: estoque de hipotecas (quantidade, saldo, juro médio, LTV), nacional, trimestral;
+- FHFA NMDB, performance: atraso de 30–89 e 90+ dias, execução (foreclosure) e carência (forbearance), EUA e MSA, trimestral;
+- FRED também traz housing starts (Census), Treasury de 10 anos (spread da hipoteca), vacância de aluguel e taxa de
+  propriedade (Census HVS) e o S&P CoreLogic Case-Shiller (nacional, composto de 20 cidades e as 20 metrópoles);
 - CFPB Mortgage Performance Trends: atraso de 30–89 e de 90+ dias, nacional e MSA, mensal;
 - Zillow Research: ZORI (aluguel observado, suavizado), mensal.
 
@@ -163,7 +166,8 @@ def fhfa_hpi(msas):
 URL_REDFIN = "https://redfin-public-data.s3.us-west-2.amazonaws.com/redfin_data_center/housing_market/monthly/{}.csv"
 COLS_REDFIN = {"MEDIAN SALE PRICE NSA ($)": "preco_mediano", "HOMES SOLD": "vendas", "MONTHS OF SUPPLY": "meses_oferta",
                "NEW LISTINGS": "novos_anuncios", "MEDIAN DAYS ON MARKET (DAYS)": "dias_mercado",
-               "AVERAGE SALE TO LIST RATIO (%)": "venda_lista", "ACTIVE LISTINGS": "estoque_redfin"}
+               "AVERAGE SALE TO LIST RATIO (%)": "venda_lista", "ACTIVE LISTINGS": "estoque_redfin",
+               "PENDING SALES": "pendentes"}
 
 
 def _ler_redfin(arquivo):
@@ -242,7 +246,16 @@ def realtor(msas):
 URL_FRED = "https://api.stlouisfed.org/fred/series/observations"
 SERIES_FRED = {"hipoteca30": "MORTGAGE30US", "hipoteca15": "MORTGAGE15US",
                "permits_total": "PERMIT", "permits_1": "PERMIT1", "permits_5": "PERMIT5", "permits_2a4": "PERMIT24",
-               "renda_cps": "MEHOINUSA646N"}  # renda mediana nacional (Census CPS): reserva da acessibilidade se o ACS faltar
+               "renda_cps": "MEHOINUSA646N",  # renda mediana nacional (Census CPS): reserva da acessibilidade se o ACS faltar
+               "starts_total": "HOUST", "starts_1": "HOUST1F", "starts_5": "HOUST5F",  # housing starts (Census), anualizado e dessaz.
+               "treasury10": "DGS10",  # Treasury de 10 anos (diário): base do spread da hipoteca
+               "vacancia_aluguel": "RRVRUSQ156N", "propriedade": "RHORUSQ156N",  # Census HVS, trimestral
+               "cs": "CSUSHPISA", "cs20": "SPCS20RSA"}  # S&P CoreLogic Case-Shiller: nacional e composto de 20 cidades (dessaz.)
+# Case-Shiller das 20 metrópoles do composto (dessaz.), pelo código CBSA da lista de MSAs
+CASE_SHILLER_MSA = {"12060": "ATXRSA", "14460": "BOXRSA", "16740": "CRXRSA", "16980": "CHXRSA", "17410": "CEXRSA", "19100": "DAXRSA",
+                    "19740": "DNXRSA", "19820": "DEXRSA", "29820": "LVXRSA", "31080": "LXXRSA", "33100": "MIXRSA", "33460": "MNXRSA",
+                    "35620": "NYXRSA", "38060": "PHXRSA", "38900": "POXRSA", "41740": "SDXRSA", "41860": "SFXRSA", "42660": "SEXRSA",
+                    "45300": "TPXRSA", "47900": "WDXRSA"}
 
 
 def _fred(serie, chave):
@@ -272,8 +285,26 @@ def fred(msas):
     for k in ("hipoteca15", "renda_cps"):
         if k in s:
             nac[k] = _serie(s[k].rename(lambda d: d.replace(month=7)) if k == "renda_cps" else s[k], 2)
-    us = {k: _serie(v, 0) for k, v in s.items() if k.startswith("permits")}
-    return {"nacional": nac, "geo": {"us": us}, "falhas": falhas}
+    if "treasury10" in s:
+        # spread da hipoteca de 30 anos sobre o Treasury de 10 anos: média do Treasury na semana de cada PMMS
+        t10 = s["treasury10"]
+        sem = pd.Series({d: t10[(t10.index > d - pd.Timedelta(days=7)) & (t10.index <= d)].mean() for d in s["hipoteca30"].index})
+        nac["treasury10"] = _serie(sem, 2)
+        nac["spread_30_10"] = _serie(s["hipoteca30"] - sem, 2)
+    for k in ("vacancia_aluguel", "propriedade"):
+        if k in s:
+            nac[k] = _serie(s[k], 1)
+    us = {k: _serie(v, 0) for k, v in s.items() if k.startswith(("permits", "starts"))}
+    for k in ("cs", "cs20"):
+        if k in s:
+            us[k] = _serie(s[k], 2)
+    geo = {"us": us}
+    for cbsa, cod in CASE_SHILLER_MSA.items():
+        try:
+            geo[cbsa] = {"cs": _serie(_fred(cod, chave), 2)}
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"FRED {cod}: {e}"[:200])
+    return {"nacional": nac, "geo": geo, "falhas": falhas}
 
 
 # ---------------- Census — Building Permits Survey por CBSA ----------------
@@ -383,6 +414,35 @@ def nmdb(msas):
     if not nac["nmdb_saldo"]["datas"]:
         raise RuntimeError("NMDB: saldo nacional não encontrado")
     return {"nacional": nac, "falhas": []}
+
+
+# ---------------- FHFA NMDB: performance das hipotecas por MSA ----------------
+# Mais recente que o CFPB e também por MSA (100 maiores; nas metrópoles divididas, a divisão principal, como no HPI)
+URL_NMDB_PERF = "https://www.fhfa.gov/document/d/nmdb/nmdb-mortgage-performance-statistics-{}-quarterly.zip"
+SERIES_NMDB_PERF = {"P3089DL": "inad_30_89", "P90DL": "inad_90", "PFORECL": "execucao", "PFORB": "carencia"}
+
+
+def nmdb_performance(msas):
+    por_cod, por_nome = _codigo_por(msas)
+    for m in msas:
+        por_cod.setdefault(m["fhfa"], m["cbsa"])
+    geo = {}
+    for arquivo in ("national-census-areas", "metros"):
+        with zipfile.ZipFile(io.BytesIO(_get(URL_NMDB_PERF.format(arquivo)).content)) as z:
+            df = pd.read_csv(z.open([n for n in z.namelist() if n.endswith(".csv")][0]), dtype={"GEOID": str}, low_memory=False)
+        df = df[(df.MARKET == "All Mortgages") & (df.SUPPRESSED.fillna(0) == 0) & df.GEOLEVEL.isin(["National", "Metro"])]
+        for (geolevel, geoid, nome), x in df.groupby(["GEOLEVEL", "GEOID", "GEONAME"]):
+            cod = "us" if geolevel == "National" else por_cod.get(str(geoid)) or por_nome.get(_chave_nome(nome))
+            if not cod:
+                continue
+            for sid, chave in SERIES_NMDB_PERF.items():
+                y = x[x.SERIESID == sid]
+                if len(y):
+                    geo.setdefault(cod, {})[chave] = _serie(pd.Series(pd.to_numeric(y.VALUE1, errors="coerce").values,
+                        index=[pd.Timestamp(year=int(a), month=int(q) * 3, day=1) for a, q in zip(y.YEAR, y.QUARTER)]), 2)
+    if "us" not in geo:
+        raise RuntimeError("NMDB (performance): linha nacional não encontrada")
+    return {"geo": geo, "falhas": _faltando(geo, msas, "NMDB performance")}
 
 
 # ---------------- CFPB: inadimplência (Mortgage Performance Trends) ----------------
@@ -499,7 +559,8 @@ FONTES = {
     "realtor": ("Realtor.com Research", realtor), "fred": ("FRED (Freddie Mac PMMS e Census)", fred),
     "census_bps": ("Census — Building Permits Survey", census_permits), "acs": ("Census ACS", acs),
     "cfpb_originacoes": ("CFPB — Consumer Credit Trends", cfpb_originacoes), "nmdb": ("FHFA — National Mortgage Database", nmdb),
-    "cfpb_inadimplencia": ("CFPB — Mortgage Performance Trends", cfpb_inadimplencia), "zillow": ("Zillow Research (ZORI)", zillow),
+    "cfpb_inadimplencia": ("CFPB — Mortgage Performance Trends", cfpb_inadimplencia),
+    "nmdb_perf": ("FHFA NMDB — performance das hipotecas", nmdb_performance), "zillow": ("Zillow Research (ZORI)", zillow),
 }
 
 
