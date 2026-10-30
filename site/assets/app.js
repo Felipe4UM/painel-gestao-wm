@@ -603,11 +603,204 @@ const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas
 const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS].map(([k, n]) =>
   `<a href="#/produtos/estruturados${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
 
-// Produtos › Monitoramento: seção reservada, a ser desenvolvida
+/* ---------- Produtos › Monitoramento: fundos acompanhados pelo time ----------
+   A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
+const CHAVE_MONITORAMENTO = "monitoramento_fundos";
+const ABAS_MONITORAMENTO = [["acompanhamento", "Acompanhamento"], ["lista", "Fundos sob acompanhamento"], ["adicionar", "Adicionar fundos"]];
+let ABA_MONITORAMENTO = "acompanhamento";
+
+function lerMonitorados() {
+  try { const l = JSON.parse(localStorage.getItem(CHAVE_MONITORAMENTO) || "[]"); return Array.isArray(l) ? l.filter((x) => x && /^\d{14}$/.test(x.cnpj)) : []; }
+  catch (e) { return []; }
+}
+function gravarMonitorados(lista) {
+  try { localStorage.setItem(CHAVE_MONITORAMENTO, JSON.stringify(lista)); return true; } catch (e) { return false; }
+}
+// CNPJs de um texto livre (com ou sem pontuação, separados por vírgula, espaço, ponto e vírgula ou linha)
+const cnpjsDoTexto = (t) => [...new Set((String(t).match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}|\d{14}/g) || []).map((c) => c.replace(/\D/g, "")))];
+
 async function paginaMonitoramento() {
+  const [geral, est] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null), dadosGz("dados/estruturados/indice.json.gz").catch(() => null)]);
+  const base = {};   // cnpj -> {grupo: "geral" | "est", linha, C}
+  for (const [grupo, ind] of [["geral", geral], ["est", est]]) {
+    if (!ind) continue;
+    const C = Object.fromEntries(ind.meta.colunas.map((c, i) => [c, i]));
+    ind.fundos.forEach((l) => { base[l[C.cnpj]] = { grupo, linha: l, C }; });
+  }
+  const nome = (c) => (base[c] ? base[c].linha[base[c].C.nome] : null);
+  const linkFundo = (c) => `#/produtos/${base[c] && base[c].grupo === "est" ? "estruturado" : "fundo"}/${c}`;
   app.innerHTML = `<div class="cabecalho"><div><h1>Monitoramento</h1>
-    <div class="sub">Acompanhamento dos produtos da carteira pelo time.</div></div></div>
-    <div class="painel"><p class="sub">Seção em construção.</p></div>`;
+      <div class="sub">Acompanhamento dos produtos da carteira pelo time. A lista fica salva neste navegador; use Exportar e Importar para levá-la a outra pessoa ou computador.</div></div></div>
+    <div class="abas" id="abas-monit">${ABAS_MONITORAMENTO.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_MONITORAMENTO ? "ativo" : ""}">${n}</button>`).join("")}</div>
+    <div id="aba-monit"></div>`;
+  const area = () => document.getElementById("aba-monit");
+
+  const desenhar = {
+    acompanhamento: async () => {
+      const lista = lerMonitorados();
+      if (!lista.length) {
+        area().innerHTML = `<div class="painel"><p class="sub">Nenhum fundo em acompanhamento. Adicione os CNPJs na aba <b>Adicionar fundos</b>.</p></div>`;
+        return;
+      }
+      area().innerHTML = `<p class="carregando">Carregando os fundos…</p>`;
+      // detalhe de cada fundo (arquivos agrupados pelos 3 primeiros dígitos do CNPJ)
+      const det = {}, metaGeral = {};
+      await Promise.all([...new Set(lista.map((x) => `${base[x.cnpj] && base[x.cnpj].grupo === "est" ? "estruturados" : "fundos"}/f/${x.cnpj.slice(0, 3)}`))]
+        .map((p) => dadosGz(`dados/${p}.json.gz`).then((g) => { Object.assign(det, g.fundos); if (p.startsWith("fundos")) Object.assign(metaGeral, g.meta); }).catch(() => null)));
+      const gerais = lista.filter((x) => base[x.cnpj] && base[x.cnpj].grupo === "geral");
+      const estr = lista.filter((x) => base[x.cnpj] && base[x.cnpj].grupo === "est");
+      const fora = lista.filter((x) => !base[x.cnpj]);
+      const sinal = (v, casas = 2) => `<span class="${classeSinal(v)}">${pct(v, casas)}</span>`;
+
+      // ---- resumo: rentabilidade de 12 meses comparável (cota; FII/Fiagro pelo informe; FIDC pela cota sênior; FIP não tem) ----
+      const r12 = (c) => { const f = det[c] || {}; return base[c].grupo === "geral" ? (f.ind || {}).m12 : (f.m || {}).rent12; };
+      const plDe = (c) => { const f = det[c] || {}; return base[c].grupo === "geral" ? (f.ind || {}).pl : (f.m || {}).pl; };
+      const conhecidos = [...gerais, ...estr].map((x) => x.cnpj);
+      const com12 = conhecidos.filter((c) => r12(c) != null).sort((a, b) => r12(b) - r12(a));
+      const plTotal = conhecidos.reduce((s, c) => s + (plDe(c) || 0), 0);
+      const curto = (c) => {
+        let s = String(nome(c) || cnpjBR(c)).replace(/\s*-?\s*RESP(ONSABILIDADE)?\.?\s+LIMITADA\.?/i, "").trim();
+        const corte = s.search(/\s-?\s?(FUNDO|FIF|FIC|FII|FIDC|FIP|FIAGRO|FIA)\b/);
+        if (corte > 3) s = s.slice(0, corte);
+        else s = s.replace(/^FUNDO DE INVESTIMENTO( EM| DE)?( COTAS DE FUNDOS DE INVESTIMENTO)?( EM)?( DIREITOS CREDIT[ÓO]RIOS| PARTICIPA[ÇC][ÕO]ES| A[ÇC][ÕO]ES)?\s*(DO |DA |DE )?/i, "");
+        return s.length > 34 ? `${s.slice(0, 32)}…` : s;
+      };
+      // ---- alertas: regras simples sobre os dados mais recentes da CVM ----
+      const alertas = [];
+      const atraso = (d, ref) => (d && ref ? (new Date(ref) - new Date(d)) / 86400000 : 0);
+      gerais.forEach(({ cnpj: c }) => {
+        const I = (det[c] || {}).ind || {};
+        if (I.mes != null && I.mes <= -0.05) alertas.push([c, `Queda de ${pct(I.mes, 1)} no mês`]);
+        if (I.queda != null && I.queda <= -0.2) alertas.push([c, `Maior queda de ${pct(I.queda, 1)} na série`]);
+        if (I.capt12 != null && I.pl && I.capt12 < -0.2 * I.pl) alertas.push([c, `Resgates líquidos de ${reais(-I.capt12)} em 12 meses (${pct(-I.capt12 / I.pl, 0)} do patrimônio)`]);
+        if (atraso(I.data, metaGeral.diario_ate) > 7) alertas.push([c, `Informe diário parado desde ${dataBR(I.data)}`]);
+      });
+      const ultMes = estr.map(({ cnpj: c }) => (det[c] || {}).ref).filter(Boolean).sort().pop();
+      estr.forEach(({ cnpj: c }) => {
+        const f = det[c] || {}, m = f.m || {};
+        if (f.tipo === "fidc" && m.inad != null && m.inad >= 0.05) alertas.push([c, `Inadimplência de ${pct(m.inad, 1)} dos direitos creditórios`]);
+        if ((f.tipo === "fii" || f.tipo === "fiagro") && m.rent12 != null && m.rent12 < 0) alertas.push([c, `Rentabilidade negativa em 12 meses (${pct(m.rent12, 1)})`]);
+        if (f.ref && ultMes && atraso(f.ref, ultMes) > 40) alertas.push([c, `Último informe é de ${mesAno(f.ref)}`]);
+      });
+      const resumo = `<div class="grade-cartoes">
+          ${cartao("Fundos acompanhados", num(conhecidos.length, 0), `${gerais.length} em geral · ${estr.length} estruturados`)}
+          ${cartao("Patrimônio somado", reais(plTotal), "dos fundos acompanhados")}
+          ${com12.length ? cartao("Melhor em 12 meses", `<span class="${classeSinal(r12(com12[0]))}">${pct(r12(com12[0]), 1)}</span>`, esc(curto(com12[0]))) : ""}
+          ${com12.length > 1 ? cartao("Pior em 12 meses", `<span class="${classeSinal(r12(com12[com12.length - 1]))}">${pct(r12(com12[com12.length - 1]), 1)}</span>`, esc(curto(com12[com12.length - 1]))) : ""}
+          ${cartao("Alertas", `<span class="${alertas.length ? "neg" : "pos"}">${alertas.length}</span>`, alertas.length ? "veja a lista abaixo" : "nenhum ponto de atenção")}</div>`;
+      const painelAlertas = `<div class="painel largo"><h2>Pontos de atenção</h2>
+          ${alertas.length ? `<ul class="lista-alertas">${alertas.map(([c, t]) => `<li><a href="${linkFundo(c)}">${esc(curto(c))}</a> — ${t}</li>`).join("")}</ul>`
+            : '<p class="sub">Nenhum alerta nos dados mais recentes.</p>'}
+          <div class="sub">Regras: queda de 5% ou mais no mês; maior queda de 20% ou mais; resgates líquidos acima de 20% do patrimônio em 12 meses; informe parado;
+            FIDC com inadimplência de 5% ou mais; FII e Fiagro com rentabilidade negativa em 12 meses.</div></div>`;
+      const graficos = `${gerais.some(({ cnpj: c }) => (det[c] || {}).serie) ? `<div class="painel"><h2>Cota (base 100) · fundos em geral</h2><div class="grafico" id="g-monit-cota"></div></div>` : ""}
+        ${com12.length ? `<div class="painel"><h2>Rentabilidade em 12 meses</h2><div class="grafico" id="g-monit-12m"></div></div>` : ""}`;
+      const celNome = (c) => `<td style="text-align:left"><a href="${linkFundo(c)}">${esc(nome(c) || cnpjBR(c))}</a><div class="sub">${cnpjBR(c)}</div></td>`;
+      const tabGerais = gerais.length ? `<div class="painel largo"><h2>Fundos em geral (${gerais.length})</h2><div class="rolagem"><table class="tabela tabela-fundos">
+        <tr><th style="text-align:left">Fundo</th><th style="text-align:left">Classe ANBIMA</th><th>Patrimônio</th><th>No mês</th><th>No ano</th><th>12 meses</th>
+          <th>Volatilidade 12m</th><th>Maior queda</th><th>Captação líquida 12m</th><th>Cotistas</th><th>Cota em</th></tr>
+        ${gerais.map(({ cnpj: c }) => { const f = det[c] || {}, I = f.ind || {}, cl = f.classe || {};
+          return `<tr>${celNome(c)}<td style="text-align:left">${esc(cl.Classificacao_Anbima || cl.Classificacao || "—")}</td><td>${reais(I.pl)}</td>
+            <td>${sinal(I.mes)}</td><td>${sinal(I.ano)}</td><td>${sinal(I.m12)}</td><td>${pct(I.vol12, 2)}</td><td>${pct(I.queda, 2)}</td>
+            <td class="${classeSinal(I.capt12)}">${reais(I.capt12)}</td><td>${num(I.cotst, 0)}</td><td>${dataBR(I.data)}</td></tr>`; }).join("")}</table></div></div>` : "";
+      const tabEstr = estr.length ? `<div class="painel largo"><h2>Fundos estruturados (${estr.length})</h2><div class="rolagem"><table class="tabela tabela-fundos">
+        <tr><th style="text-align:left">Fundo</th><th>Tipo</th><th style="text-align:left">Categoria</th><th>Patrimônio</th><th>Cotistas</th><th style="text-align:left">Indicadores</th><th>Informe de</th></tr>
+        ${estr.map(({ cnpj: c }) => { const f = det[c] || {}, m = f.m || {}, t = f.tipo, cols = COLUNAS_EST[t] || [];
+          const ind = t === "fidc" ? [m.inad, m.sub] : t === "fip" ? [m.comprom, m.integr_pct] : [m.rent12, m.dy12];
+          return `<tr>${celNome(c)}<td>${NOME_TIPO_EST[t] || "—"}</td><td style="text-align:left">${esc(f.categoria || "—")}</td><td>${reais(m.pl)}</td><td>${num(m.cotistas, 0)}</td>
+            <td style="text-align:left">${cols.map(([n, fmt], i) => `${n}: <b>${fmt(ind[i])}</b>`).join(" · ")}</td><td>${f.ref ? mesAno(f.ref) : "—"}</td></tr>`; }).join("")}</table></div></div>` : "";
+      area().innerHTML = `${resumo}<div class="grade">${painelAlertas}${graficos}${tabGerais}${tabEstr}
+        ${fora.length ? `<div class="painel largo"><h2>Sem dados na base atual (${fora.length})</h2><p class="sub">${fora.map((x) => cnpjBR(x.cnpj)).join(" · ")} — não estão entre as classes ativas
+          pesquisadas (podem ter sido canceladas, estar fora das categorias da pesquisa ou ter outro CNPJ de classe).</p></div>` : ""}</div>
+        <div class="sub" style="margin-top:8px">Dados abertos da CVM. Fundos em geral: rentabilidade pela cota (líquida de taxas). FII e Fiagro: rentabilidade efetiva do informe mensal.
+          FIDC: cota sênior. FIP não informa rentabilidade. Clique no nome para abrir a página completa do fundo.</div>`;
+      const elCota = document.getElementById("g-monit-cota");
+      if (elCota) {
+        const meses = metaGeral.meses || [];
+        grafico(elCota, { rotulos: meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal")), eixoEsq: "numero", janela: 40,
+          series: gerais.filter(({ cnpj: c }) => (det[c] || {}).serie).map(({ cnpj: c }, i) => {
+            const s = det[c].serie.c, c0 = s.find((v) => v != null);
+            return { nome: curto(c), tipo: "line", cor: PALETA_GRAF[i % PALETA_GRAF.length], valores: s.map((v) => (v == null ? null : (v / c0) * 100)) };
+          }) });
+      }
+      const el12 = document.getElementById("g-monit-12m");
+      if (el12) {
+        const g = grafico(el12, { rotulos: com12.map((c) => { const s = curto(c); return s.length > 18 ? `${s.slice(0, 17)}…` : s; }), eixoEsq: "pct", series: [{ nome: "Rentabilidade em 12 meses", tipo: "bar", cor: COR.ambar, valores: com12.map(r12) }] });
+        g.setOption({ series: [{ data: com12.map((c) => ({ value: r12(c), itemStyle: { color: r12(c) < 0 ? COR.vermelho : COR.ambar } })) }],
+          xAxis: { axisLabel: { interval: 0, rotate: com12.length > 3 ? 30 : 0, fontSize: 10 } }, yAxis: [{ scale: false }],
+          grid: { bottom: com12.length > 3 ? 96 : 48 } });
+      }
+      decorarPaineis();
+    },
+    lista: () => {
+      const lista = lerMonitorados();
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Fundos sob acompanhamento (${lista.length})</h2>
+          <div class="seletor"><button id="monit-exportar" ${lista.length ? "" : "disabled"}>Exportar lista (CSV)</button>
+            <button id="monit-importar">Importar lista</button><input type="file" id="monit-arquivo" accept=".csv,.txt" hidden></div></div>
+        ${lista.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Tipo</th><th>Acompanhado desde</th><th></th></tr>
+          ${lista.map((x) => { const b = base[x.cnpj];
+            const tipo = !b ? "—" : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe];
+            return `<tr><td style="text-align:left">${b ? `<a href="${linkFundo(x.cnpj)}">${esc(nome(x.cnpj))}</a>` : '<span class="sub">sem dados na base atual</span>'}</td>
+              <td style="white-space:nowrap">${cnpjBR(x.cnpj)}</td><td>${esc(tipo || "—")}</td><td>${dataBR(x.desde)}</td>
+              <td><button class="botao-remover" data-cnpj="${x.cnpj}">Remover</button></td></tr>`; }).join("")}</table></div>`
+          : '<p class="sub">A lista está vazia. Adicione fundos na aba <b>Adicionar fundos</b> ou importe uma lista exportada.</p>'}
+        <div class="sub" id="monit-aviso" style="margin-top:8px"></div></div>`;
+      const aviso = (t) => { document.getElementById("monit-aviso").textContent = t; };
+      area().querySelectorAll(".botao-remover").forEach((b) => b.addEventListener("click", () => {
+        gravarMonitorados(lerMonitorados().filter((x) => x.cnpj !== b.dataset.cnpj));
+        desenhar.lista();
+      }));
+      document.getElementById("monit-exportar").addEventListener("click", () => {
+        const linhas = [["cnpj", "nome", "acompanhado_desde"], ...lerMonitorados().map((x) => [cnpjBR(x.cnpj), nome(x.cnpj) || "", x.desde || ""])];
+        const csv = "﻿" + linhas.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = `monitoramento_fundos_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      const arquivo = document.getElementById("monit-arquivo");
+      document.getElementById("monit-importar").addEventListener("click", () => arquivo.click());
+      arquivo.addEventListener("change", async () => {
+        const f = arquivo.files[0]; if (!f) return;
+        const texto = await f.text();
+        const atual = lerMonitorados(), ja = new Set(atual.map((x) => x.cnpj));
+        const datas = {};   // mantém a data "acompanhado desde" do arquivo exportado
+        texto.split(/\r?\n/).forEach((l) => { const c = cnpjsDoTexto(l)[0], d = (l.match(/\d{4}-\d{2}-\d{2}/) || [])[0]; if (c && d) datas[c] = d; });
+        const novos = cnpjsDoTexto(texto).filter((c) => !ja.has(c));
+        gravarMonitorados([...atual, ...novos.map((c) => ({ cnpj: c, desde: datas[c] || new Date().toISOString().slice(0, 10) }))]);
+        desenhar.lista();
+        aviso(`${novos.length} fundo(s) importado(s)${novos.length ? "" : " (todos já estavam na lista)"}.`);
+      });
+    },
+    adicionar: () => {
+      area().innerHTML = `<div class="painel"><h2>Adicionar fundos</h2>
+          <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos em geral e estruturados.</p>
+          <textarea id="monit-cnpjs" class="filtro monit-texto" rows="5" placeholder="15.831.948/0001-66&#10;16706958000132"></textarea>
+          <div class="seletor" style="margin-top:10px"><button id="monit-adicionar" class="ativo">Adicionar ao acompanhamento</button></div>
+          <div id="monit-resultado" style="margin-top:12px"></div></div>`;
+      document.getElementById("monit-adicionar").addEventListener("click", () => {
+        const cnpjs = cnpjsDoTexto(document.getElementById("monit-cnpjs").value);
+        const atual = lerMonitorados(), ja = new Set(atual.map((x) => x.cnpj));
+        const hoje = new Date().toISOString().slice(0, 10);
+        const novos = cnpjs.filter((c) => !ja.has(c) && base[c]), repetidos = cnpjs.filter((c) => ja.has(c)), desconhecidos = cnpjs.filter((c) => !ja.has(c) && !base[c]);
+        const salvo = gravarMonitorados([...atual, ...novos.map((c) => ({ cnpj: c, desde: hoje }))]);
+        document.getElementById("monit-resultado").innerHTML = !cnpjs.length ? '<p class="neg">Nenhum CNPJ encontrado no texto.</p>' : `
+          ${!salvo ? '<p class="neg">Este navegador não permitiu salvar a lista (modo anônimo ou bloqueio de dados do site).</p>' : ""}
+          ${novos.length ? `<p class="pos">Adicionados (${novos.length}):</p><ul>${novos.map((c) => `<li><a href="${linkFundo(c)}">${esc(nome(c))}</a> <span class="sub">${cnpjBR(c)}</span></li>`).join("")}</ul>` : ""}
+          ${repetidos.length ? `<p class="sub">Já estavam na lista: ${repetidos.map(cnpjBR).join(" · ")}</p>` : ""}
+          ${desconhecidos.length ? `<p class="neg">Não encontrados entre os fundos ativos da pesquisa (não adicionados): ${desconhecidos.map(cnpjBR).join(" · ")}</p>` : ""}`;
+        if (novos.length) document.getElementById("monit-cnpjs").value = "";
+      });
+    },
+  };
+  await desenhar[ABA_MONITORAMENTO]();
+  document.getElementById("abas-monit").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    ABA_MONITORAMENTO = b.dataset.k;
+    document.querySelectorAll("#abas-monit button").forEach((x) => x.classList.toggle("ativo", x === b));
+    await desenhar[ABA_MONITORAMENTO]();
+  });
 }
 
 async function paginaEstruturados(tipo = "") {

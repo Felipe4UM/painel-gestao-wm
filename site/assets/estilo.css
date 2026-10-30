@@ -213,6 +213,14 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto); cursor: pointer; }
 .marcar input { accent-color: var(--verde-700); }
 .tabela-fundos td a { font-weight: 600; }
+.lista-alertas { margin: 0 0 8px 18px; padding: 0; line-height: 1.8; }
+.lista-alertas li::marker { color: var(--vermelho); }
+.monit-texto { max-width: 520px; border-radius: 8px; resize: vertical; font-family: var(--fonte); }
+.botao-remover {
+  background: var(--painel); border: 1px solid var(--borda-forte); color: var(--texto-fraco); border-radius: 999px;
+  padding: 3px 10px; font-size: 11px; cursor: pointer;
+}
+.botao-remover:hover { color: var(--vermelho); border-color: var(--vermelho); }
 .tabela-campos td:first-child { text-align: left; color: var(--texto-fraco); width: 42%; }
 .tabela-campos td:last-child { text-align: left; color: var(--texto-forte); white-space: normal; }
 .nota { color: var(--texto-fraco); font-size: 11px; line-height: 1.6; }
