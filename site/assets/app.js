@@ -656,6 +656,7 @@ const cnpjsDoTexto = (t) => [...new Set((String(t).match(/\d{2}\.?\d{3}\.?\d{3}\
 
 // Tipo de documento da CVM -> categoria das novidades
 const CATEGORIAS_NOVIDADE = [["fato", "Fatos relevantes"], ["assembleia", "Assembleias"], ["regulamento", "Regulamento"], ["demonstracoes", "Demonstrações"],
+  ["informes", "Informes periódicos"], ["ofertas", "Ofertas e emissões"],
   ["relatorios", "Relatórios"], ["cadastro", "Cadastro"], ["entregas", "Reapresentações"], ["outros", "Outros"]];
 const NOME_CATEGORIA_NOVIDADE = Object.fromEntries(CATEGORIAS_NOVIDADE);
 // Nomes legíveis dos códigos de documento da CVM (o código original aparece ao lado)
@@ -716,6 +717,10 @@ async function paginaMonitoramento() {
       const det = {}, metaGeral = {};
       await Promise.all([...new Set(lista.map((x) => `${base[x.cnpj].grupo === "est" ? "estruturados" : "fundos"}/f/${x.cnpj.slice(0, 3)}`))]
         .map((p) => dadosGz(`dados/${p}.json.gz`).then((g) => { Object.assign(det, g.fundos); if (p.startsWith("fundos")) Object.assign(metaGeral, g.meta); }).catch(() => null)));
+      // estruturados: documentos do Fundos.NET (pipeline/fundosnet.py), mais completos que os eventuais da CVM
+      const fnet = {};
+      await Promise.all(lista.filter((x) => base[x.cnpj].grupo === "est").map((x) =>
+        dadosGz(`dados/monitoramento/fnet/${x.cnpj}.json.gz`).then((j) => { fnet[x.cnpj] = j; }).catch(() => null)));
       const hoje = new Date().toISOString().slice(0, 10);
       const diasAtras = (d) => (d ? (new Date(hoje) - new Date(d.slice(0, 10))) / 86400000 : Infinity);
 
@@ -723,7 +728,10 @@ async function paginaMonitoramento() {
       const novidades = [];
       lista.forEach(({ cnpj: c }) => {
         const f = det[c] || {};
-        (f.documentos || []).forEach(([receb, comp, tipo, link]) => novidades.push({ data: receb, c, cat: categoriaDocumento(tipo),
+        (fnet[c] ? fnet[c].documentos : []).forEach((d) => novidades.push({ data: dataFnet(d.entrega), c, cat: categoriaFnet(d), link: d.link, fonte: "Fundos.NET",
+          texto: `${esc(d.tipo || d.categoria)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}${d.referencia ? ` <span class="sub">· referência ${esc(d.referencia)}</span>` : ""}
+            ${resumoFnet(d) ? `<div class="sub">${esc(resumoFnet(d))}</div>` : ""}` }));
+        (fnet[c] ? [] : f.documentos || []).forEach(([receb, comp, tipo, link]) => novidades.push({ data: receb, c, cat: categoriaDocumento(tipo),
           texto: `${nomeDocumento(tipo)}${comp && comp !== receb ? ` <span class="sub">· competência ${dataBR(comp)}</span>` : ""}`, link }));
         (f.mudancas || []).forEach(([data, campo, antes, depois]) => novidades.push({ data, c, cat: "cadastro",
           texto: `${esc(campo)}: <span class="sub">${esc(antes ?? "—")}</span> → <b>${esc(depois ?? "—")}</b>` }));
@@ -755,12 +763,12 @@ async function paginaMonitoramento() {
       const gerais = lista.filter((x) => base[x.cnpj].grupo === "geral").length;
       area().innerHTML = `<div class="grade-cartoes">
           ${cartao("Fundos monitorados", num(lista.length, 0), `${gerais} em geral · ${lista.length - gerais} estruturados`)}
-          ${cartao("Novidades em 7 dias", num(em(7), 0), "documentos e mudanças na CVM")}
+          ${cartao("Informações em 7 dias", num(em(7), 0), "documentos novos e mudanças")}
           ${cartao("Fatos relevantes", num(em(30, "fato"), 0), "nos últimos 30 dias")}
           ${cartao("Assembleias", num(em(30, "assembleia"), 0), "convocações e atas em 30 dias")}
           ${cartao("Pontos de atenção", `<span class="${alertas.length ? "neg" : "pos"}">${alertas.length}</span>`, alertas.length ? "veja a lista abaixo" : "nenhum no momento")}</div>
         <div class="grade">
-          <div class="painel largo"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Novidades na CVM</h2>
+          <div class="painel largo"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Informações relevantes</h2>
               <div class="seletor" id="nov-dias">${[[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [400, "Tudo"]].map(([d, r]) =>
                 `<button data-d="${d}" class="${d === FILTRO_NOVIDADES.dias ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
             <div class="filtros-fundos" style="margin-bottom:10px">
@@ -768,8 +776,9 @@ async function paginaMonitoramento() {
               <select class="filtro" id="nov-fundo"><option value="">Todos os fundos</option>${lista.map(({ cnpj: c }) =>
                 `<option value="${c}" ${FILTRO_NOVIDADES.fundo === c ? "selected" : ""}>${esc(curto(c))}</option>`).join("")}</select></div>
             <div id="nov-lista"></div>
-            <div class="sub" style="margin-top:8px">Atualizado todo dia pelo pipeline com os dados abertos da CVM: documentos eventuais (fatos relevantes, assembleias,
-              regulamento, demonstrações, relatórios), reapresentações de documentos e mudanças de cadastro (gestor, administrador, situação, classe etc.).
+            <div class="sub" style="margin-top:8px">Atualizado todo dia pelo pipeline: documentos do Fundos.NET (fundos estruturados; só os ativos), documentos
+              eventuais da CVM (demais fundos), reapresentações e mudanças de cadastro (gestor, administrador, situação, classe etc.). Os documentos entregues nos últimos
+              7 dias aparecem como <span class="etiqueta etiqueta-novo">novo</span>.
               Última leitura da CVM: ${dataHoraCompleta((geral && geral.meta.gerado_em) || (est && est.meta.gerado_em))}.</div></div>
           <div class="painel largo"><h2>Pontos de atenção</h2>
             ${alertas.length ? `<ul class="lista-alertas">${alertas.map(([c, t]) => `<li><a href="${linkFundo(c)}">${esc(curto(c))}</a> — ${t}</li>`).join("")}</ul>`
@@ -798,7 +807,7 @@ async function paginaMonitoramento() {
         document.getElementById("nov-lista").innerHTML = itens.length ? `<div class="rolagem rolagem-y" style="max-height:520px"><table class="tabela tabela-novidades">
           <tr><th>Data</th><th style="text-align:left">Fundo</th><th style="text-align:left">Tipo</th><th style="text-align:left">Novidade</th><th></th></tr>
           ${itens.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="text-align:left"><a href="${linkFundo(x.c)}">${esc(curto(x.c))}</a></td>
-            <td style="text-align:left"><span class="etiqueta etiqueta-${x.cat}">${NOME_CATEGORIA_NOVIDADE[x.cat]}</span></td>
+            <td style="text-align:left"><span class="etiqueta etiqueta-${x.cat}">${NOME_CATEGORIA_NOVIDADE[x.cat]}</span>${diasAtras(x.data) <= 7 ? ' <span class="etiqueta etiqueta-novo">novo</span>' : ""}</td>
             <td style="text-align:left">${x.texto}</td><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
           : `<p class="sub">Nenhuma novidade no período para ${F.fundo ? "este fundo" : "os fundos monitorados"}.</p>`;
       };
@@ -972,6 +981,129 @@ async function paginaEstruturados(tipo = "") {
 }
 
 // ---------- página de um fundo estruturado ----------
+// ---------- Fundos.NET (fundos estruturados monitorados) — pipeline/fundosnet.py ----------
+// Categoria de cada documento do Fundos.NET nas Informações relevantes do Monitoramento
+function categoriaFnet(d) {
+  const c = d.categoria || "", t = d.tipo || "";
+  if (/Fato Relevante/.test(c)) return "fato";
+  if (/Assembleia/.test(c)) return "assembleia";
+  if (/Regulamento/.test(c) || /Regulamento/.test(t)) return "regulamento";
+  if (/Demonstra/.test(t)) return "demonstracoes";
+  if (/Rating|Relatório/.test(t) || /Relatórios/.test(c)) return "relatorios";
+  if (/Informes Peri/.test(c)) return "informes";
+  if (/Oferta|Emissão/.test(c + t)) return "ofertas";
+  return "outros";
+}
+const dataFnet = (s) => (s && /^\d{2}\/\d{2}\/\d{4}/.test(s) ? `${s.slice(6, 10)}-${s.slice(3, 5)}-${s.slice(0, 2)}` : null);   // "21/10/2026 17:37" -> ISO
+function resumoFnet(d) {
+  const r = d.resumo || {};
+  const partes = [];
+  if (r.acao || r.notas) partes.push([r.agencia, r.acao, (r.notas || []).join(", ")].filter(Boolean).join(" · "));
+  if ((r.remuneracao || []).length) partes.push(`remuneração ${r.remuneracao.join("; ")}`);
+  if ((r.series || []).length) partes.push(r.series.join("; "));
+  if (r.parecer) partes.push(`parecer ${r.parecer}${r.auditor ? ` (${r.auditor})` : ""}`);
+  if (r.taxa_administracao) partes.push(`taxa de administração ${r.taxa_administracao}`);
+  if (r.trecho) partes.push(r.trecho.slice(0, 220) + (r.trecho.length > 220 ? "…" : ""));
+  return partes.join(" · ");
+}
+const NOMES_SETOR_FIDC = { COMERC: "Comercial", SERV: "Serviços", AGRONEG: "Agronegócio", INDUST: "Industrial", IMOBIL: "Imobiliário",
+  FINANC_CRED_CORPOR: "Financeiro · crédito corporativo", FINANC_OUTRO: "Financeiro · outros", FINANC_CRED_PESSOA: "Financeiro · crédito pessoal",
+  FINANC_CRED_CONSIG: "Financeiro · consignado", FINANC_MIDMARKET: "Financeiro · middle market", FINANC_VEICULO: "Financeiro · veículos",
+  FACTOR: "Factoring", VAREJO: "Varejo", ARREND: "Arrendamento" };
+const NOMES_PRAZO = { 30: "até 30 dias", "31_60": "31 a 60", "61_90": "61 a 90", "91_120": "91 a 120", "121_150": "121 a 150", "151_180": "151 a 180",
+  "181_360": "181 a 360", "361_720": "1 a 2 anos", "721_1080": "2 a 3 anos", 1080: "acima de 3 anos" };
+
+function desenharFnet(area, FN, tipo) {
+  const A = FN.mensal_atual || {}, S = FN.serie_mensal, docs = FN.documentos || [];
+  const porCat = (cat) => docs.filter((d) => categoriaFnet(d) === cat);
+  const rotS = S ? S.meses.map((m) => (m && /^\d{2}\/\d{4}$/.test(m) ? rotuloPeriodo(`${m.slice(3)}-${m.slice(0, 2)}-01`, "mensal") : m)) : [];
+  const trimestral = docs.find((d) => d.tipo === "Informe Trimestral" && d.resumo);
+  const linhaDoc = (d) => `<tr><td>${dataBR(dataFnet(d.entrega))}</td><td style="text-align:left">${esc(d.tipo || d.categoria)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}</td>
+    <td style="text-align:left">${esc(resumoFnet(d)) || '<span class="sub">—</span>'}</td><td><a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a></td></tr>`;
+  const tabelaDocs = (lista, vazio) => (lista.length ? `<div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela tabela-novidades">
+    <tr><th>Entregue</th><th style="text-align:left">Documento</th><th style="text-align:left">Destaques</th><th></th></tr>${lista.map(linhaDoc).join("")}</table></div>` : `<p class="sub">${vazio}</p>`);
+  const fidc = tipo === "fidc" && A.competencia;
+  const maiorCed = fidc && (A.cedentes || []).length ? Math.max(...A.cedentes.map((c) => c[1] || 0)) : null;
+  const nSeries = fidc ? Object.values(A.series || {}).reduce((n, l) => n + l.length, 0) : 0;
+  const regs = docs.filter((d) => categoriaFnet(d) === "regulamento");
+  // FII e Fiagro: informe mensal estruturado (patrimônio, cota patrimonial, rentabilidade, dividend yield, cotistas, ativos) e proventos
+  const fii = (tipo === "fii" || tipo === "fiagro") && A.competencia && A.pl != null;
+  const provs = FN.proventos || [];
+  const codPrincipal = provs.length ? Object.entries(provs.reduce((c, p) => ({ ...c, [p[1]]: (c[p[1]] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0] : null;
+  const provPrincipal = provs.filter((p) => p[1] === codPrincipal && p[5] === "Rendimento").sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const dy12 = fii && S ? S.dy.slice(-12).filter((v) => v != null).reduce((a, b) => a + b, 0) : null;
+  const gerenciais = docs.filter((d) => /Gerencial/.test(d.tipo || ""));
+  area.innerHTML = `
+    ${fii ? `<div class="grade-cartoes">
+      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Valor patrimonial da cota", num(A.vp, 2))}
+      ${cartao("Cotistas", num(A.cotistas, 0))}${cartao("Dividend yield no mês", pct(A.dy, 2), "sobre o valor patrimonial")}
+      ${cartao("Dividend yield 12 meses", pct(dy12, 2), "soma dos 12 meses")}${cartao("Rentabilidade patrimonial no mês", `<span class="${classeSinal(A.rent)}">${pct(A.rent, 2)}</span>`)}
+      ${provPrincipal.length ? cartao(`Último rendimento (${esc(codPrincipal)})`, `R$ ${num(provPrincipal[provPrincipal.length - 1][2], 2)}`, `por cota · pago em ${dataBR(provPrincipal[provPrincipal.length - 1][3])}`) : ""}</div>` : ""}
+    ${fidc ? `<div class="grade-cartoes">
+      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Direitos creditórios", reais(A.direitos_creditorios))}
+      ${cartao("Inadimplência", pct(A.inadimplencia, 2), "vencidos e não pagos / direitos creditórios")}${cartao("Subordinação", pct(A.subordinacao, 1), "cotas não sênior / total")}
+      ${cartao("Maior cedente", maiorCed == null ? "—" : `${num(maiorCed, 1)}%`, "da carteira")}${cartao("Séries ativas", num(nSeries, 0), "sênior, mezanino e subordinada")}</div>` : ""}
+    <div class="grade">
+      ${S && fidc ? `<div class="painel"><h2>Patrimônio e direitos creditórios</h2><div class="grafico" id="fn-pl"></div></div>
+        <div class="painel"><h2>Inadimplência, subordinação e maior cedente</h2><div class="grafico" id="fn-risco"></div></div>
+        <div class="painel"><h2>Carteira por setor (${esc(A.competencia)})</h2><div class="grafico" id="fn-setor"></div></div>
+        <div class="painel"><h2>Vencimento dos direitos creditórios (${esc(A.competencia)})</h2><div class="grafico" id="fn-prazo"></div></div>
+        <div class="painel largo"><h2>Séries de cotas (${esc(A.competencia)})</h2><div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela">
+          <tr><th style="text-align:left">Classe</th><th style="text-align:left">Série</th><th>Quantidade</th><th>Valor da cota</th><th>Patrimônio da série</th><th>Rentab. no mês</th></tr>
+          ${Object.entries(A.series || {}).flatMap(([cls, l]) => l.map(([s, q, v, pl]) => `<tr><td style="text-align:left">${esc(cls)}</td><td style="text-align:left">${esc(s)}</td>
+            <td>${num(q, 0)}</td><td>${num(v, 4)}</td><td>${reais(pl)}</td><td>${(A.rentabilidade_mes || {})[cls] && A.rentabilidade_mes[cls][s] != null ? `${num(A.rentabilidade_mes[cls][s], 2)}%` : "—"}</td></tr>`)).join("")}</table></div></div>` : ""}
+      ${fii && S ? `<div class="painel"><h2>Patrimônio e cotistas</h2><div class="grafico" id="fn-fii-pl"></div></div>
+        <div class="painel"><h2>Dividend yield e rentabilidade patrimonial no mês</h2><div class="grafico" id="fn-fii-dy"></div></div>
+        <div class="painel"><h2>Valor patrimonial da cota</h2><div class="grafico" id="fn-fii-vp"></div></div>
+        ${provPrincipal.length ? `<div class="painel"><h2>Rendimento por cota (${esc(codPrincipal)})</h2><div class="grafico" id="fn-fii-prov"></div></div>` : ""}
+        <div class="painel"><h2>Composição dos ativos (${esc(A.competencia)})</h2><div class="grafico" id="fn-fii-comp"></div></div>
+        <div class="painel"><h2>Relatórios gerenciais (${gerenciais.length})</h2>${tabelaDocs(gerenciais, "Nenhum relatório gerencial.")}</div>` : ""}
+      ${!fidc && !fii && A && Object.keys(A).length > 2 ? `<div class="painel"><h2>Informe mensal estruturado (Fundos.NET)</h2>${tabelaCampos(Object.fromEntries(Object.entries(A).filter(([k]) => k !== "id")))}</div>` : ""}
+      ${trimestral ? `<div class="painel largo"><h2>Relatório trimestral do gestor (${esc(trimestral.referencia || "")})</h2>
+        ${trimestral.resumo.lastro && Object.keys(trimestral.resumo.lastro).length ? `<p class="sub" style="margin-top:0">Verificação de lastro: ${[
+          trimestral.resumo.lastro.adimplentes ? `${trimestral.resumo.lastro.adimplentes[3]}% da carteira adimplente (${num(Number(trimestral.resumo.lastro.adimplentes[0]), 0)} créditos)` : "",
+          trimestral.resumo.lastro.vencidos ? `${trimestral.resumo.lastro.vencidos[3]}% vencidos` : "",
+          trimestral.resumo.lastro.sem_lastro ? `${trimestral.resumo.lastro.sem_lastro[0]} crédito(s) sem evidência de lastro` : ""].filter(Boolean).join(" · ")}</p>` : ""}
+        ${(trimestral.resumo.respostas_gestor || []).length ? `<table class="tabela tabela-campos">${trimestral.resumo.respostas_gestor.map(([p, r]) =>
+          `<tr><td>${esc(p)}</td><td>${esc(r)}</td></tr>`).join("")}</table>` : '<p class="sub">Sem respostas do gestor no texto.</p>'}
+        <div class="sub" style="margin-top:6px"><a href="${esc(trimestral.link)}" target="_blank" rel="noopener">abrir o relatório</a></div></div>` : ""}
+      <div class="painel"><h2>Ratings</h2>${tabelaDocs(porCat("relatorios").filter((d) => /Rating/.test(d.tipo)), "Nenhum relatório de rating no Fundos.NET.")}</div>
+      <div class="painel"><h2>Ofertas e emissões</h2>${tabelaDocs(porCat("ofertas"), "Nenhuma oferta ou emissão.")}</div>
+      <div class="painel"><h2>Fatos relevantes</h2>${tabelaDocs(porCat("fato"), "Nenhum fato relevante.")}</div>
+      <div class="painel"><h2>Assembleias</h2>${tabelaDocs(porCat("assembleia"), "Nenhuma assembleia.")}</div>
+      <div class="painel"><h2>Regulamento vigente</h2>${tabelaDocs(regs, "Sem regulamento no Fundos.NET.")}</div>
+      <div class="painel"><h2>Demonstrações financeiras</h2>${tabelaDocs(porCat("demonstracoes"), "Sem demonstrações financeiras.")}</div>
+      <div class="painel largo"><h2>Todos os documentos ativos (${docs.length})</h2>${tabelaDocs(docs, "Nenhum documento.")}</div></div>
+    <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : "Fundos.NET (CVM e B3)"},
+      só documentos ativos; de regulamento e alteração do regulamento, só o mais recente.
+      ${FN.ativos != null ? `${FN.ativos} ativos de ${FN.total_documentos} publicados.` : ""} Lido em ${dataHoraCompleta(FN.gerado_em)}.</div>`;
+  if (fii && S) {
+    grafico(document.getElementById("fn-fii-pl"), { rotulos: rotS, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
+      series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: S.pl }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: S.cotistas }] });
+    grafico(document.getElementById("fn-fii-dy"), { rotulos: rotS, eixoEsq: "pct", janela: 1000,
+      series: [{ nome: "Dividend yield", tipo: "bar", cor: COR.ambar, valores: S.dy }, { nome: "Rentabilidade patrimonial", tipo: "line", cor: COR.azul, valores: S.rent }] });
+    grafico(document.getElementById("fn-fii-vp"), { rotulos: rotS, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: S.vp }] });
+    if (provPrincipal.length) grafico(document.getElementById("fn-fii-prov"), { rotulos: provPrincipal.map((p) => mesAno(p[0])), eixoEsq: "preco", janela: 1000,
+      series: [{ nome: "Rendimento por cota (R$)", tipo: "bar", cor: COR.ambar, valores: provPrincipal.map((p) => p[2]) }] });
+    const comp = (A.composicao || []).slice(0, 10);
+    grafico(document.getElementById("fn-fii-comp"), { rotulos: comp.map(([k]) => k.replace(/([a-z])([A-Z])/g, "$1 $2")), eixoEsq: "reais",
+      series: [{ nome: "Valor", tipo: "bar", cor: COR.azul, valores: comp.map(([, v]) => v) }] });
+    return;
+  }
+  if (!(S && fidc)) return;
+  grafico(document.getElementById("fn-pl"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: S.pl }, { nome: "Direitos creditórios", tipo: "line", cor: COR.ambar, valores: S.direitos_creditorios }] });
+  grafico(document.getElementById("fn-risco"), { rotulos: rotS, eixoEsq: "pct", janela: 1000,
+    series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: S.inadimplencia }, { nome: "Subordinação", tipo: "line", cor: COR.azul, valores: S.subordinacao },
+      { nome: "Maior cedente", tipo: "line", cor: COR.ambar, tracejado: true, valores: S.maior_cedente.map((v) => (v == null ? null : v / 100)) }] });
+  const setores = Object.entries(A.setores || {}).filter(([k]) => !/^SOM_/.test(k)).sort((a, b) => b[1] - a[1]);
+  grafico(document.getElementById("fn-setor"), { rotulos: setores.map(([k]) => NOMES_SETOR_FIDC[k] || k.replace(/_/g, " ").toLowerCase()), eixoEsq: "reais",
+    series: [{ nome: "Direitos creditórios", tipo: "bar", cor: COR.ambar, valores: setores.map(([, v]) => v) }] });
+  const prazos = Object.entries(A.prazos || {}).filter(([, v]) => v != null);
+  grafico(document.getElementById("fn-prazo"), { rotulos: prazos.map(([k]) => NOMES_PRAZO[k] || k), eixoEsq: "reais",
+    series: [{ nome: "A vencer", tipo: "bar", cor: COR.azul, valores: prazos.map(([, v]) => v) }] });
+}
+
 const ABAS_EST = [["resumo", "Resumo"], ["carteira", "Carteira e cotas"], ["cadastro", "Cadastro"], ["documentos", "Documentos"]];
 let ABA_EST = "resumo";
 const tabelaPares = (linhas, cab) => (linhas && linhas.length ? `<table class="tabela"><tr>${cab.map((c, i) => `<th${i ? "" : ' style="text-align:left"'}>${c}</th>`).join("")}</tr>
@@ -988,6 +1120,9 @@ async function paginaEstruturado(cnpj) {
   if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = hist.serie;
   if (hist && hist.serie_q && hist.serie_q.datas && hist.serie_q.datas.length) f.serie_q = hist.serie_q;
   if (hist && hist.documentos) f.documentos = hist.documentos;
+  const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
+  const abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
+  if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = "resumo";
   const meses = hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
@@ -998,7 +1133,7 @@ async function paginaEstruturado(cnpj) {
         administrador ${esc(fu.Administrador || "—")}${f.ref ? ` · informe de ${mesAno(f.ref)}` : ""}</div></div>
       <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
-    <div class="abas" id="abas-est">${ABAS_EST.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_EST ? "ativo" : ""}">${n}</button>`).join("")}</div>
+    <div class="abas" id="abas-est">${abasEst.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_EST ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-est"></div>`;
   const area = () => document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
@@ -1067,6 +1202,7 @@ async function paginaEstruturado(cnpj) {
   };
   const desenhar = {
     resumo: () => resumo[tipo](),
+    fnet: () => desenharFnet(area(), FN, tipo),
     carteira,
     cadastro: () => {
       area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>

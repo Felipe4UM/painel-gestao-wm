@@ -299,7 +299,8 @@ def _fidc(cnpjs):
         rsen = {}
         if len(X3) and _col(X3, "TAB_X_CLASSE_SERIE"):
             X3 = X3[X3["TAB_X_CLASSE_SERIE"].fillna("").str.upper().str.normalize("NFD").str.contains("SE.?NIOR")]
-            rsen = (_num(X3["TAB_X_VL_RENTAB_MES"]) / 100).groupby(X3["mes"]).first().to_dict()
+            r_ = _num(X3["TAB_X_VL_RENTAB_MES"]) / 100   # séries já resgatadas informam 0: mediana das que renderam no mês
+            rsen = r_[r_.fillna(0).ne(0)].groupby(X3["mes"]).median().to_dict()
         out[c] = {"meses": meses, "pl": _lista([_num(pd.Series([IV["TAB_IV_A_VL_PL"].get(m)])).iloc[0] if len(IV) else None for m in meses]),
                   "dc": _lista([dc.get(m) for m in meses]), "inad": _lista([venc.get(m) / dc[m] if dc.get(m) else None for m in meses]),
                   "sub": _lista([sub.get(m) for m in meses]), "rent_sen": _lista([rsen.get(m) for m in meses])}
@@ -335,6 +336,11 @@ def _tipos():
 
 
 def gerar():
+    from pipeline import fundosnet   # documentos do Fundos.NET dos estruturados: rápido, vem antes do histórico
+    try:
+        fundosnet.gerar()
+    except Exception as e:
+        print(f"  Fundos.NET: {e!r}"[:400], flush=True)
     lista = ler_lista()
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     (DIR_SAIDA / "lista.json").write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")

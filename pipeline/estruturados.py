@@ -181,7 +181,8 @@ def _fidc(cnpjs, meses):
         tot = cotas.groupby("cnpj")["v"].sum()
         nao_sen = cotas[~cotas["senior"]].groupby("cnpj")["v"].sum()
         rent = t["X_3"].assign(senior=t["X_3"]["TAB_X_CLASSE_SERIE"].map(_sem_acento).str.contains("SENIOR"), r=_numero(t["X_3"]["TAB_X_VL_RENTAB_MES"]))
-        rent_sen = rent[rent["senior"]].groupby("cnpj")["r"].first()
+        # séries sênior já resgatadas informam rentabilidade 0: vale a mediana das séries com rentabilidade no mês
+        rent_sen = rent[rent["senior"] & rent["r"].fillna(0).ne(0)].groupby("cnpj")["r"].median()
         cotst = _numero(t["X_1"]["TAB_X_NR_COTST"]).groupby(t["X_1"]["cnpj"]).sum() if "X_1" in t else pd.Series(dtype=float)
         for c in I.index:
             h = hist.setdefault(c, {})
