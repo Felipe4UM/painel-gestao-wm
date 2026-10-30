@@ -1676,7 +1676,8 @@ async function paginaFundo(cnpj) {
 // Duas partes: País (EUA, todas as fontes) e Regiões (MSAs, só o que existe por MSA). Mesma ordem de leitura em tudo:
 // Preços → Vendas e oferta → Construção → Crédito (inadimplência, nas regiões) → Aluguel.
 const ABAS_RE_PAIS = [["resumo", "Resumo"], ["precos", "Preços"], ["oferta", "Vendas e oferta"], ["construcao", "Construção"], ["credito", "Crédito"], ["aluguel", "Aluguel"]];
-const ABAS_RE_REG = [["ranking", "Ranking das MSAs"], ["msa", "Por MSA"]];
+const ABAS_RE_REG = [["ranking", "Ranking das MSAs"], ["resumo", "Resumo"], ["precos", "Preços"], ["oferta", "Vendas e oferta"],
+  ["construcao", "Construção"], ["credito", "Crédito"], ["aluguel", "Aluguel"]];  // da 2ª em diante: a MSA escolhida contra os EUA
 let RE_ABA_PAIS = "resumo", RE_ABA_REG = "ranking", RE_GEO = "35620", RE_ORDEM = { col: "hpi12", desc: true };
 
 // séries: datas ISO + valores; comparações por data (mensal, trimestral ou semanal)
@@ -1954,8 +1955,8 @@ async function paginaRealEstateRegioes() {
           `<option value="${x.cbsa}" ${x.cbsa === g ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div></div>
       ${m.fhfa ? `<div class="aviso">Nesta metrópole o FHFA e o Redfin publicam só a <b>divisão principal</b> (${esc(m.fhfa)}), e não a MSA inteira:
         valem para HPI, preço mediano, vendas, vendas pendentes, months of supply, dias no mercado e a inadimplência do NMDB. Os demais indicadores são da MSA.</div>` : ""}`;
-    blocos = [
-      { titulo: "Preços", cartoes: [
+    const B = {
+      precos: [{ titulo: "Preços", cartoes: [
         cartao("HPI em 12 meses", reSinal(reVar(hpi, 12)), `${vsUs(null, reVar(hpiUs, 12))} · ${reRefTri(hpi)} · FHFA`),
         cartao("HPI acumulado 5 anos", reSinal(reVar(hpi, 60)), vsUs(null, reVar(hpiUs, 60))),
         cartao("HPI acumulado 10 anos", reSinal(reVar(hpi, 120)), vsUs(null, reVar(hpiUs, 120))),
@@ -1966,8 +1967,8 @@ async function paginaRealEstateRegioes() {
         ...(csM ? [{ t: "Case-Shiller em 12 meses (mensal)", info: "re_case_shiller", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", reSerieVar(csM), COR.ambar), EUA("Case-Shiller Nacional", reSerieVar(u("fred", "cs")))] }) }] : []),
         { t: "Preço mediano de venda (Redfin)", info: "re_preco", op: reT(14, { eixoEsq: "reais", series: [
-          reL("MSA", preco, COR.ambar), EUA("preço mediano", u("redfin", "preco_mediano"))] }) }] },
-      { titulo: "Vendas e oferta", cartoes: [
+          reL("MSA", preco, COR.ambar), EUA("preço mediano", u("redfin", "preco_mediano"))] }) }] }],
+      oferta: [{ titulo: "Vendas e oferta", cartoes: [
         cartao("Casas vendidas no mês", qtd(ultimo(vendas).valor), `12m: ${reSinal(reVar(vendas, 12))} · ${vsUs(null, reVar(u("redfin", "vendas"), 12))} · Redfin`),
         cartao("Vendas pendentes", qtd(ultimo(pend).valor), `12m: ${reSinal(reVar(pend, 12))} · ${vsUs(null, reVar(u("redfin", "pendentes"), 12))} · Redfin`),
         cartao("Months of supply", num(ultimo(meses).valor, 1), `EUA: ${num(ultimo(u("redfin", "meses_oferta")).valor, 1)} · ${reRef(meses)} · Redfin`),
@@ -1980,15 +1981,15 @@ async function paginaRealEstateRegioes() {
           reL("Pendentes", pend, COR.ambar), reL("Concluídas", vendas, COR.azul)] }) },
         { t: "Months of supply (Redfin)", info: "re_oferta", op: reT(10, { eixoEsq: "numero", series: [reL("MSA", meses, COR.ambar), EUA("months of supply", u("redfin", "meses_oferta"))] }) },
         { t: "Estoque ativo (Realtor.com)", info: "re_estoque", op: reT(10, { eixoEsq: "qtd", series: [reL("Anúncios ativos", estoque, COR.ambar), reFixa(estoque, reMedia(estoque), "Média da série")] }) },
-        { t: "Anúncios com redução de preço (Realtor.com)", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", red, COR.ambar), EUA("redução de preço", u("realtor", "reducao_preco"))] }) }] },
-      { titulo: "Construção", aviso: "Licenças por MSA: arquivos mensais do Census por CBSA, publicados desde jan/2024 (unidades no mês, sem ajuste sazonal).", cartoes: [
+        { t: "Anúncios com redução de preço (Realtor.com)", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", red, COR.ambar), EUA("redução de preço", u("realtor", "reducao_preco"))] }) }] }],
+      construcao: [{ titulo: "Construção", aviso: "Licenças por MSA: arquivos mensais do Census por CBSA, publicados desde jan/2024 (unidades no mês, sem ajuste sazonal).", cartoes: [
         cartao("Licenças em 12 meses", qtd(somaUlt(p12)), `unidades · var.: ${reSinal(reVarSoma12(bps))} · até ${reRef(bps)} · Census`),
         cartao("Unifamiliar em 12 meses", qtd(somaUlt(p1)), `${somaUlt(p12) ? num(somaUlt(p1) / somaUlt(p12) * 100, 0) : "—"}% do total`),
         cartao("Multifamily (5+) em 12 meses", qtd(somaUlt(p5)), `${somaUlt(p12) ? num(somaUlt(p5) / somaUlt(p12) * 100, 0) : "—"}% do total`)], graficos: [
         { t: "Licenças de construção — unidades autorizadas no mês", info: "re_permits", largo: true, op: reT(3, { eixoEsq: "qtd", series: [
           reB("1 unidade (unifamiliar)", s("census_bps", "permits_1"), COR.ambar, { pilha: "p" }), reB("2 a 4 unidades", s("census_bps", "permits_2a4"), COR.cinza, { pilha: "p" }),
-          reB("5+ unidades (multifamily)", s("census_bps", "permits_5"), COR.azul, { pilha: "p" })] }) }] },
-      { titulo: "Crédito — inadimplência", cartoes: [
+          reB("5+ unidades (multifamily)", s("census_bps", "permits_5"), COR.azul, { pilha: "p" })] }) }] }],
+      credito: [{ titulo: "Crédito — inadimplência", cartoes: [
         cartao("Atraso 90+ (NMDB)", pctPronto(ultimo(nm("inad_90")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_90", "us")).valor, 1)} · ${reRefTri(nm("inad_90"))} · FHFA NMDB`),
         cartao("Atraso 30–89 (NMDB)", pctPronto(ultimo(nm("inad_30_89")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_30_89", "us")).valor, 1)}`),
         cartao("Em execução (foreclosure)", pctPronto(ultimo(nm("execucao")).valor, 1), `EUA: ${pctPronto(ultimo(nm("execucao", "us")).valor, 1)} · FHFA NMDB`),
@@ -2002,18 +2003,24 @@ async function paginaRealEstateRegioes() {
         { t: "Hipotecas em atraso de 90 dias ou mais (CFPB, mensal)", info: "re_inadimplencia", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", inad90, COR.vermelho), EUA("90+", u("cfpb_inadimplencia", "inad_90"))] }) },
         { t: "Hipotecas em atraso de 30 a 89 dias (CFPB)", info: "re_inadimplencia", op: reT(20, { eixoEsq: "pctPronto", series: [
-          reL("MSA", inad30, COR.ambar), EUA("30–89", u("cfpb_inadimplencia", "inad_30_89"))] }) }] },
-      { titulo: "Aluguel", cartoes: [
+          reL("MSA", inad30, COR.ambar), EUA("30–89", u("cfpb_inadimplencia", "inad_30_89"))] }) }] }],
+      aluguel: [{ titulo: "Aluguel", cartoes: [
         cartao("Aluguel (Zillow ZORI)", reUsd(ultimo(zori).valor), `por mês · EUA: ${reUsd(ultimo(u("zillow", "zori")).valor)} · ${reRef(zori)}`),
         cartao("Aluguel em 12 meses", reSinal(reVar(zori, 12)), vsUs(null, reVar(u("zillow", "zori"), 12))),
         cartao("Acumulado 5 anos", reSinal(reVar(zori, 60)), vsUs(null, reVar(u("zillow", "zori"), 60))),
         cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m")], graficos: [
         { t: "Rent growth em 12 meses (ZORI)", info: "re_zori", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", reSerieVar(zori), COR.ambar), EUA("aluguel 12m", reSerieVar(u("zillow", "zori")))] }) },
         { t: "Aluguel × preço na MSA (12 meses)", info: "re_zori", op: reT(10, { eixoEsq: "pctPronto", series: [
-          reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) }] },
-    ];
+          reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) }] }],
+    };
+    // Resumo: os cartões principais de cada aba, na mesma ordem, e dois gráficos da MSA contra os EUA
+    const destaque = (k, idx) => { const b = B[k][0]; return { titulo: b.titulo, cartoes: idx.map((i) => b.cartoes[i < 0 ? b.cartoes.length + i : i]) }; };
+    B.resumo = [destaque("precos", [0, -1]), destaque("oferta", [0, 1, 2]), destaque("construcao", [0]), destaque("credito", [0, 2]), destaque("aluguel", [0, 1]),
+      { titulo: "MSA × EUA", graficos: [B.precos[0].graficos[0], B.aluguel[0].graficos[0]] }];
+    if (!B[RE_ABA_REG]) RE_ABA_REG = "resumo";
+    blocos = B[RE_ABA_REG];
   }
-  const nomeMsa = RE_ABA_REG === "msa" ? ` — ${esc((D.msas.find((x) => x.cbsa === RE_GEO) || {}).nome || "")}` : "";
+  const nomeMsa = RE_ABA_REG !== "ranking" ? ` — ${esc((D.msas.find((x) => x.cbsa === RE_GEO) || {}).nome || "")}` : "";
   reDesenhar({ titulo: `Real Estate · Regiões${nomeMsa}`, idAbas: "re-abas", abas: ABAS_RE_REG, aba: RE_ABA_REG, topo, blocos,
     sub: "As 50 maiores regiões metropolitanas (MSA) dos EUA, comparadas com o país · só indicadores publicados por MSA (FHFA, S&P CoreLogic Case-Shiller nas 20 do índice, Redfin, Realtor.com, Census, CFPB e Zillow) · juros, acessibilidade, originações e estoque de hipotecas estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a>",
     rodape: reRodape(D, ["FHFA H", "FHFA NMDB —", "NMDB performance", "Redfin", "Realtor", "Census —", "CFPB — M", "Zillow"]) });
@@ -2027,7 +2034,7 @@ async function paginaRealEstateRegioes() {
     const th = ev.target.closest("th[data-col]");
     if (th) { RE_ORDEM = { col: th.dataset.col, desc: RE_ORDEM.col === th.dataset.col ? !RE_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
     const tr = ev.target.closest("tr[data-geo]");
-    if (tr) { RE_GEO = tr.dataset.geo; RE_ABA_REG = "msa"; window.scrollTo(0, 0); redesenhar(); }
+    if (tr) { RE_GEO = tr.dataset.geo; RE_ABA_REG = "resumo"; window.scrollTo(0, 0); redesenhar(); }
   }));
 }
 
