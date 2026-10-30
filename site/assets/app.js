@@ -617,6 +617,40 @@ function lerMonitorados() {
 function gravarMonitorados(lista) {
   try { localStorage.setItem(CHAVE_MONITORAMENTO, JSON.stringify(lista)); return true; } catch (e) { return false; }
 }
+// De onde vem a lista: com o servidor local (pipeline/servidor_local.py) é o config/monitoramento.csv do projeto, e cada
+// mudança é salva no git e dispara o histórico completo sozinha; no site publicado (sem servidor) a lista do projeto é
+// só leitura; sem nenhuma das duas, fica neste navegador.
+let MODO_MONIT = "local", ESTADO_MONIT = {};
+async function listaMonitorados() {
+  try {
+    const r = await fetch("/api/monitoramento", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
+      ESTADO_MONIT = await r.json(); MODO_MONIT = "servidor";
+      return ESTADO_MONIT.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde }));
+    }
+  } catch (e) { /* sem servidor local */ }
+  try {
+    const r = await fetch("dados/monitoramento/lista.json", { cache: "no-cache" });
+    if (r.ok) {
+      const j = await r.json();
+      if ((j.lista || []).length) { MODO_MONIT = "publicado"; return j.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde })); }
+    }
+  } catch (e) { /* sem lista publicada */ }
+  MODO_MONIT = "local";
+  return lerMonitorados();
+}
+async function alterarMonitorados({ adicionar = [], remover = [] }, base, datas = {}) {
+  if (MODO_MONIT === "servidor") {
+    const r = await fetch("/api/monitoramento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adicionar, remover }) });
+    return r.json();
+  }
+  if (MODO_MONIT === "publicado") return { erro: "No site publicado a lista do projeto é só para leitura.", novos: [], recusados: [], repetidos: [], removidos: [] };
+  const atual = lerMonitorados(), ja = new Set(atual.map((x) => x.cnpj)), hoje = new Date().toISOString().slice(0, 10);
+  const novos = adicionar.filter((c) => !ja.has(c) && base[c]), recusados = adicionar.filter((c) => !ja.has(c) && !base[c]), repetidos = adicionar.filter((c) => ja.has(c));
+  const removidos = atual.filter((x) => remover.includes(x.cnpj)).map((x) => x.cnpj);
+  const salvo = gravarMonitorados([...atual.filter((x) => !remover.includes(x.cnpj)), ...novos.map((c) => ({ cnpj: c, desde: datas[c] || hoje }))]);
+  return { novos, recusados, repetidos, removidos, erro: salvo ? null : "Este navegador não permitiu salvar a lista (modo anônimo ou bloqueio de dados do site)." };
+}
 // CNPJs de um texto livre (com ou sem pontuação, separados por vírgula, espaço, ponto e vírgula ou linha)
 const cnpjsDoTexto = (t) => [...new Set((String(t).match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}|\d{14}/g) || []).map((c) => c.replace(/\D/g, "")))];
 
@@ -666,7 +700,7 @@ async function paginaMonitoramento() {
     return s.length > 40 ? `${s.slice(0, 38)}…` : s;
   };
   app.innerHTML = `<div class="cabecalho"><div><h1>Monitoramento</h1>
-      <div class="sub">Monitoramento dos produtos da carteira pelo time. A lista fica salva neste navegador; use Exportar e Importar para levá-la a outra pessoa ou computador.</div></div></div>
+      <div class="sub">Monitoramento dos produtos da carteira pelo time.</div></div></div>
     <div class="abas" id="abas-monit">${ABAS_MONITORAMENTO.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_MONITORAMENTO ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-monit"></div>`;
   const area = () => document.getElementById("aba-monit");
@@ -674,8 +708,9 @@ async function paginaMonitoramento() {
 
   const desenhar = {
     monitoramento: async () => {
-      const lista = lerMonitorados().filter((x) => base[x.cnpj]);
-      if (!lerMonitorados().length) { area().innerHTML = vazio; return; }
+      const todos = await listaMonitorados();
+      const lista = todos.filter((x) => base[x.cnpj]);
+      if (!todos.length) { area().innerHTML = vazio; return; }
       area().innerHTML = `<p class="carregando">Carregando os fundos…</p>`;
       // detalhe de cada fundo (arquivos agrupados pelos 3 primeiros dígitos do CNPJ)
       const det = {}, metaGeral = {};
@@ -780,46 +815,46 @@ async function paginaMonitoramento() {
       });
       document.getElementById("nov-fundo").addEventListener("change", (ev) => { FILTRO_NOVIDADES.fundo = ev.target.value; FILTRO_NOVIDADES.cat = ""; desenharNovidades(); });
     },
-    lista: () => {
-      const lista = lerMonitorados();
-      area().innerHTML = `<div class="painel" style="margin-bottom:14px"><h2>Adicionar fundos</h2>
+    lista: async () => {
+      const lista = await listaMonitorados();
+      const editavel = MODO_MONIT !== "publicado";
+      const origem = {
+        servidor: "Lista do projeto (config/monitoramento.csv), a mesma para todo o time. Cada inclusão ou remoção é salva sozinha na branch e o histórico completo dos fundos novos é buscado em seguida.",
+        publicado: "Lista do projeto (config/monitoramento.csv), só para leitura no site publicado.",
+        local: "Lista salva neste navegador (o servidor local do projeto não está rodando). Use Exportar e Importar para levá-la a outra pessoa ou computador.",
+      }[MODO_MONIT];
+      area().innerHTML = `${editavel ? `<div class="painel" style="margin-bottom:14px"><h2>Adicionar fundos</h2>
           <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos em geral e estruturados.</p>
           <textarea id="monit-cnpjs" class="filtro monit-texto" rows="4" placeholder="Cole aqui os CNPJs"></textarea>
           <div class="seletor" style="margin-top:10px"><button id="monit-adicionar" class="ativo">Adicionar ao monitoramento</button></div>
-          <div id="monit-resultado" style="margin-top:10px"></div></div>
-        <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Fundos sob monitoramento (${lista.length})</h2>
+          <div id="monit-resultado" style="margin-top:10px"></div></div>` : ""}
+        <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><div><h2 style="margin:0">Fundos sob monitoramento (${lista.length})</h2>
+            <div class="sub">${origem}</div><div class="sub" id="monit-estado"></div></div>
           <div class="seletor"><button id="monit-exportar" ${lista.length ? "" : "disabled"}>Exportar lista (CSV)</button>
-            <button id="monit-importar">Importar lista</button><input type="file" id="monit-arquivo" accept=".csv,.txt" hidden></div></div>
+            ${editavel ? '<button id="monit-importar">Importar lista</button><input type="file" id="monit-arquivo" accept=".csv,.txt" hidden>' : ""}</div></div>
         ${lista.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Tipo</th><th>Monitorado desde</th><th></th></tr>
           ${lista.map((x) => { const b = base[x.cnpj];
             const tipo = !b ? "—" : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe];
             return `<tr><td style="text-align:left">${b ? `<a href="${linkFundo(x.cnpj)}">${esc(nome(x.cnpj))}</a>` : '<span class="sub">sem dados na base atual</span>'}</td>
               <td style="white-space:nowrap">${cnpjBR(x.cnpj)}</td><td>${esc(tipo || "—")}</td><td>${dataBR(x.desde)}</td>
-              <td><button class="botao-remover" data-cnpj="${x.cnpj}">Remover</button></td></tr>`; }).join("")}</table></div>`
-          : '<p class="sub">A lista está vazia. Adicione fundos na caixa acima ou importe uma lista exportada.</p>'}
+              <td>${editavel ? `<button class="botao-remover" data-cnpj="${x.cnpj}">Remover</button>` : ""}</td></tr>`; }).join("")}</table></div>`
+          : `<p class="sub">A lista está vazia.${editavel ? " Adicione fundos na caixa acima ou importe uma lista exportada." : ""}</p>`}
         <div class="sub" id="monit-aviso" style="margin-top:8px"></div></div>`;
       const aviso = (t) => { document.getElementById("monit-aviso").textContent = t; };
-      area().querySelectorAll(".botao-remover").forEach((b) => b.addEventListener("click", () => {
-        gravarMonitorados(lerMonitorados().filter((x) => x.cnpj !== b.dataset.cnpj));
-        desenhar.lista();
-      }));
-      document.getElementById("monit-adicionar").addEventListener("click", () => {
-        const cnpjs = cnpjsDoTexto(document.getElementById("monit-cnpjs").value);
-        const atual = lerMonitorados(), ja = new Set(atual.map((x) => x.cnpj));
-        const hoje = new Date().toISOString().slice(0, 10);
-        const novos = cnpjs.filter((c) => !ja.has(c) && base[c]), repetidos = cnpjs.filter((c) => ja.has(c)), desconhecidos = cnpjs.filter((c) => !ja.has(c) && !base[c]);
-        const salvo = gravarMonitorados([...atual, ...novos.map((c) => ({ cnpj: c, desde: hoje }))]);
-        const resultado = !cnpjs.length ? '<p class="neg">Nenhum CNPJ encontrado no texto.</p>' : `
-          ${!salvo ? '<p class="neg">Este navegador não permitiu salvar a lista (modo anônimo ou bloqueio de dados do site).</p>' : ""}
-          ${novos.length ? `<p class="pos">Adicionados (${novos.length}): ${novos.map((c) => esc(curto(c))).join(" · ")}</p>` : ""}
-          ${repetidos.length ? `<p class="sub">Já estavam na lista: ${repetidos.map(cnpjBR).join(" · ")}</p>` : ""}
-          ${desconhecidos.length ? `<p class="neg">Não encontrados entre os fundos ativos da pesquisa (não adicionados): ${desconhecidos.map(cnpjBR).join(" · ")}</p>` : ""}`;
-        desenhar.lista();
-        document.getElementById("monit-resultado").innerHTML = resultado;
-        if (!novos.length && cnpjs.length) document.getElementById("monit-cnpjs").value = cnpjs.map(cnpjBR).join("\n");
-      });
+      // servidor: mostra o que aconteceu no git e no histórico, e acompanha enquanto a busca do histórico roda
+      const estado = () => {
+        const el = document.getElementById("monit-estado");
+        if (!el || MODO_MONIT !== "servidor") return;
+        el.textContent = [ESTADO_MONIT.git, ESTADO_MONIT.historico].filter(Boolean).join(" · ");
+        if (ESTADO_MONIT.rodando) setTimeout(async () => {
+          if (!document.getElementById("monit-estado")) return;
+          try { ESTADO_MONIT = await (await fetch("/api/monitoramento", { cache: "no-store" })).json(); } catch (e) { return; }
+          estado();
+        }, 4000);
+      };
+      estado();
       document.getElementById("monit-exportar").addEventListener("click", () => {
-        const linhas = [["cnpj", "nome", "monitorado_desde"], ...lerMonitorados().map((x) => [cnpjBR(x.cnpj), nome(x.cnpj) || "", x.desde || ""])];
+        const linhas = [["cnpj", "nome", "monitorado_desde"], ...lista.map((x) => [cnpjBR(x.cnpj), nome(x.cnpj) || "", x.desde || ""])];
         const csv = "﻿" + linhas.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -827,18 +862,35 @@ async function paginaMonitoramento() {
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       });
+      if (!editavel) return;
+      area().querySelectorAll(".botao-remover").forEach((b) => b.addEventListener("click", async () => {
+        b.disabled = true;
+        await alterarMonitorados({ remover: [b.dataset.cnpj] }, base);
+        await desenhar.lista();
+      }));
+      document.getElementById("monit-adicionar").addEventListener("click", async (ev) => {
+        const cnpjs = cnpjsDoTexto(document.getElementById("monit-cnpjs").value);
+        if (!cnpjs.length) { document.getElementById("monit-resultado").innerHTML = '<p class="neg">Nenhum CNPJ encontrado no texto.</p>'; return; }
+        ev.target.disabled = true;
+        const r = await alterarMonitorados({ adicionar: cnpjs }, base);
+        const resultado = `${r.erro ? `<p class="neg">${esc(r.erro)}</p>` : ""}
+          ${(r.novos || []).length ? `<p class="pos">Adicionados (${r.novos.length}): ${r.novos.map((c) => esc(curto(c))).join(" · ")}</p>` : ""}
+          ${(r.repetidos || []).length ? `<p class="sub">Já estavam na lista: ${r.repetidos.map(cnpjBR).join(" · ")}</p>` : ""}
+          ${(r.recusados || []).length ? `<p class="neg">Não encontrados entre os fundos ativos da pesquisa (não adicionados): ${r.recusados.map(cnpjBR).join(" · ")}</p>` : ""}`;
+        await desenhar.lista();
+        document.getElementById("monit-resultado").innerHTML = resultado;
+        if (!(r.novos || []).length) document.getElementById("monit-cnpjs").value = cnpjs.map(cnpjBR).join("\n");
+      });
       const arquivo = document.getElementById("monit-arquivo");
       document.getElementById("monit-importar").addEventListener("click", () => arquivo.click());
       arquivo.addEventListener("change", async () => {
         const f = arquivo.files[0]; if (!f) return;
         const texto = await f.text();
-        const atual = lerMonitorados(), ja = new Set(atual.map((x) => x.cnpj));
-        const datas = {};   // mantém a data "monitorado desde" do arquivo exportado
+        const datas = {};   // mantém a data "monitorado desde" do arquivo exportado (na lista do navegador)
         texto.split(/\r?\n/).forEach((l) => { const c = cnpjsDoTexto(l)[0], d = (l.match(/\d{4}-\d{2}-\d{2}/) || [])[0]; if (c && d) datas[c] = d; });
-        const novos = cnpjsDoTexto(texto).filter((c) => !ja.has(c));
-        gravarMonitorados([...atual, ...novos.map((c) => ({ cnpj: c, desde: datas[c] || new Date().toISOString().slice(0, 10) }))]);
-        desenhar.lista();
-        aviso(`${novos.length} fundo(s) importado(s)${novos.length ? "" : " (todos já estavam na lista)"}.`);
+        const r = await alterarMonitorados({ adicionar: cnpjsDoTexto(texto) }, base, datas);
+        await desenhar.lista();
+        aviso(`${(r.novos || []).length} fundo(s) importado(s)${(r.novos || []).length ? "" : " (todos já estavam na lista ou não foram encontrados)"}.`);
       });
     },
   };
@@ -930,11 +982,18 @@ async function paginaEstruturado(cnpj) {
   const grupo = await dadosGz(`dados/estruturados/f/${cnpj.slice(0, 3)}.json.gz`);
   const f = grupo.fundos[cnpj];
   if (!f) { app.innerHTML = `${abasProdutos("estruturados")}<p class="erro">Fundo ${cnpjBR(cnpj)} não encontrado entre os estruturados ativos da CVM.</p>`; return; }
-  const cl = f.classe, fu = f.fundo, m = f.m || {}, tipo = f.tipo, meses = grupo.meta.meses;
+  const cl = f.classe, fu = f.fundo, m = f.m || {}, tipo = f.tipo;
+  // fundo monitorado: séries completas dos informes da CVM (pipeline/monitoramento.py)
+  const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null);
+  if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = hist.serie;
+  if (hist && hist.serie_q && hist.serie_q.datas && hist.serie_q.datas.length) f.serie_q = hist.serie_q;
+  if (hist && hist.documentos) f.documentos = hist.documentos;
+  const meses = hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
         <a href="#/produtos/estruturados/${tipo}">${NOME_TIPO_EST[tipo]}</a></div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
+      ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
       <div class="sub">${cnpjBR(cnpj)} · ${NOME_TIPO_EST[tipo]} · ${esc(f.categoria || "categoria não informada")} · gestor ${esc(fu.Gestor || "—")} ·
         administrador ${esc(fu.Administrador || "—")}${f.ref ? ` · informe de ${mesAno(f.ref)}` : ""}</div></div>
       <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
@@ -951,11 +1010,11 @@ async function paginaEstruturado(cnpj) {
         <div class="grade">${g("g1", "Patrimônio e cotistas")}${g("g2", "Rentabilidade e dividend yield no mês")}${g("g3", "Valor patrimonial da cota")}</div>`;
       if (!f.serie) return;
       const s = f.serie;
-      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: 40,
+      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: JAN,
         series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: s.pl }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: s.cotistas }] });
-      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: JAN,
         series: [{ nome: "Rentabilidade efetiva", tipo: "bar", cor: COR.ambar, valores: s.rent }, { nome: "Dividend yield", tipo: "line", cor: COR.azul, valores: s.dy }] });
-      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "preco", janela: 40, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: s.vp }] });
+      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "preco", janela: JAN, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: s.vp }] });
     },
     fiagro: () => resumo.fii(),
     fidc: () => {
@@ -965,11 +1024,11 @@ async function paginaEstruturado(cnpj) {
         <div class="grade">${g("g1", "Patrimônio e direitos creditórios")}${g("g2", "Inadimplência e subordinação")}${g("g3", "Rentabilidade da cota sênior no mês")}</div>`;
       if (!f.serie) return;
       const s = f.serie;
-      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", janela: 40,
+      grafico(document.getElementById("g1"), { rotulos: rot, eixoEsq: "reais", janela: JAN,
         series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: s.pl }, { nome: "Direitos creditórios", tipo: "line", cor: COR.ambar, valores: s.dc }] });
-      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+      grafico(document.getElementById("g2"), { rotulos: rot, eixoEsq: "pct", janela: JAN,
         series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: s.inad }, { nome: "Subordinação", tipo: "line", cor: COR.azul, valores: s.sub }] });
-      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "pct", janela: 40, series: [{ nome: "Cota sênior", tipo: "bar", cor: COR.ambar, valores: s.rent_sen }] });
+      grafico(document.getElementById("g3"), { rotulos: rot, eixoEsq: "pct", janela: JAN, series: [{ nome: "Cota sênior", tipo: "bar", cor: COR.ambar, valores: s.rent_sen }] });
     },
     fip: () => {
       const q = f.serie_q || { datas: [] };
@@ -1099,8 +1158,11 @@ async function paginaFundo(cnpj) {
     return;
   }
   const M = grupo.meta, cl = f.classe, fu = f.fundo, I = f.ind || {};
+  // fundo monitorado: histórico completo desde o início disponível na CVM (pipeline/monitoramento.py)
+  const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null), H = hist && hist.serie;
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Fundos em geral</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
+      ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
       <div class="sub">${cnpjBR(cnpj)} · ${esc(cl.Classificacao_Anbima || cl.Classificacao || "")} · gestor ${esc(fu.Gestor || "—")} ·
         administrador ${esc(fu.Administrador || "—")} · ${esc(cl.Situacao || "")}</div></div>
       <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
@@ -1118,26 +1180,28 @@ async function paginaFundo(cnpj) {
           ${cartao("24 meses", `<span class="${classeSinal(I.m24)}">${pct(I.m24, 2)}</span>`, "")}
           ${cartao("36 meses", `<span class="${classeSinal(I.m36)}">${pct(I.m36, 2)}</span>`, "")}
           ${cartao("Volatilidade 12m", pct(I.vol12, 2), "anualizada")}${cartao("Maior queda", pct(I.queda, 2), "desde o início da série")}
-          ${cartao("Captação líquida 12m", `<span class="${classeSinal(I.capt12)}">${reais(I.capt12)}</span>`, "")}</div>
-        ${f.serie ? `<div class="grade">
+          ${cartao("Captação líquida 12m", `<span class="${classeSinal(I.capt12)}">${reais(I.capt12)}</span>`, "")}
+          ${H ? `${cartao("Desde o início", `<span class="${classeSinal(H.ret_total)}">${pct(H.ret_total, 1)}</span>`, `desde ${dataBR(H.inicio)}${H.ret_anual != null ? ` · ${pct(H.ret_anual, 2)} ao ano` : ""}`)}
+            ${cartao("Maior queda histórica", pct(H.queda, 2), "desde o início")}` : ""}</div>
+        ${H || f.serie ? `<div class="grade">
           <div class="painel" data-info="fundo_cota"><h2>Cota (base 100)</h2><div class="grafico" id="g-cota"></div></div>
           <div class="painel"><h2>Patrimônio e captação líquida no mês</h2><div class="grafico" id="g-pl"></div></div>
           <div class="painel"><h2>Rentabilidade mensal</h2><div class="grafico" id="g-mensal"></div></div>
           <div class="painel"><h2>Cotistas</h2><div class="grafico" id="g-cotistas"></div></div></div>` : `<div class="painel"><p class="sub">Sem informe diário nos últimos 36 meses.</p></div>`}
         <div class="sub" style="margin-top:8px">Rentabilidade pela variação da cota (já líquida de taxas). Séries mensais com a cota do último dia útil
-          de cada mês; informe diário da CVM até ${dataBR(M.diario_ate)}.</div>`;
-      if (!f.serie) return;
-      const s = f.serie, rot = M.meses.map((m) => rotuloPeriodo(`${m}-01`, "mensal"));
+          de cada mês; informe diário da CVM até ${dataBR(M.diario_ate)}.${H ? ` Histórico completo desde ${dataBR(H.inicio)} (fundo monitorado).` : ""}</div>`;
+      if (!H && !f.serie) return;
+      const s = H || f.serie, rot = (H ? H.meses : M.meses).map((m) => rotuloPeriodo(`${m}-01`, "mensal")), JAN = H ? 1000 : 40;
       const c0 = s.c.find((v) => v != null);
-      grafico(document.getElementById("g-cota"), { rotulos: rot, eixoEsq: "numero", janela: 40,
+      grafico(document.getElementById("g-cota"), { rotulos: rot, eixoEsq: "numero", janela: JAN,
         series: [{ nome: "Cota (base 100)", tipo: "line", cor: COR.ambar, valores: s.c.map((v) => (v == null ? null : (v / c0) * 100)) }] });
-      grafico(document.getElementById("g-pl"), { rotulos: rot, eixoEsq: "reais", eixoDir: "reais", janela: 40,
+      grafico(document.getElementById("g-pl"), { rotulos: rot, eixoEsq: "reais", eixoDir: "reais", janela: JAN,
         series: [{ nome: "Captação líquida", tipo: "bar", cor: COR.roxo, valores: s.l },
           { nome: "Patrimônio", tipo: "line", eixo: "dir", cor: COR.azul, valores: s.p }] });
-      grafico(document.getElementById("g-mensal"), { rotulos: rot, eixoEsq: "pct", janela: 40,
+      grafico(document.getElementById("g-mensal"), { rotulos: rot, eixoEsq: "pct", janela: JAN,
         series: [{ nome: "Rentabilidade no mês", tipo: "bar", cor: COR.ambar,
           valores: s.c.map((v, i) => (i && v != null && s.c[i - 1] ? v / s.c[i - 1] - 1 : null)) }] });
-      grafico(document.getElementById("g-cotistas"), { rotulos: rot, eixoEsq: "numero", janela: 40,
+      grafico(document.getElementById("g-cotistas"), { rotulos: rot, eixoEsq: "numero", janela: JAN,
         series: [{ nome: "Cotistas", tipo: "line", cor: COR.azul, valores: s.n }] });
     },
     cadastro: () => {
@@ -1168,6 +1232,13 @@ async function paginaFundo(cnpj) {
         ${emissores.length ? `<div class="painel"><h2>Maiores emissores de crédito</h2><table class="tabela"><tr><th style="text-align:left">CNPJ/CPF</th><th>Ligado ao gestor</th><th>% do PL</th></tr>
           ${emissores.map(([c, l, pc]) => `<tr><td style="text-align:left">${esc(c)}</td><td>${valorFundo("", l)}</td><td>${num(Number(pc), 2)}%</td></tr>`).join("")}</table></div>` : ""}
         <div class="painel"><h2>Demais campos do perfil mensal</h2>${tabelaCampos(Object.fromEntries(Object.entries(p).filter(([k]) => !usados.has(k) && !principais.includes(k))))}</div></div>`;
+      const P = hist && hist.perfil_hist;
+      if (P && P.meses.length) {
+        area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><h2>VaR e cenário de estresse desde ${mesAno(`${P.meses[0]}-01`)}</h2>
+          <div class="grafico" id="g-perfil"></div></div>`);
+        grafico(document.getElementById("g-perfil"), { rotulos: P.meses.map((m) => rotuloPeriodo(`${m}-01`, "mensal")), eixoEsq: "pctPronto", janela: 1000,
+          series: [{ nome: "VaR (% do PL)", tipo: "line", cor: COR.ambar, valores: P.var }, { nome: "Variação da cota no estresse (%)", tipo: "line", cor: COR.vermelho, valores: P.estresse }] });
+      }
     },
     carteira: () => {
       const ct = f.carteira || {};
@@ -1186,10 +1257,21 @@ async function paginaFundo(cnpj) {
         ${ct.investidores ? `<div class="painel"><h2>Fundos que investem nele (${num(ct.investidores.n, 0)} · ${reais(ct.investidores.total)})</h2>
           <table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Valor</th></tr>${ct.investidores.lista.map(linhaFundo).join("")}</table></div>` : ""}</div>
         <div class="sub" style="margin-top:8px">Fonte: composição e diversificação das aplicações (CDA) da CVM, mensal.</div>`;
+      const CH = hist && hist.carteira_hist;
+      if (CH && CH.meses.length) {
+        area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><h2>Composição da carteira desde ${mesAno(`${CH.meses[0]}-01`)}</h2>
+          <div class="sub">Valor por tipo de aplicação em cada mês (inclui os ativos sob sigilo, que a CVM informa só no total do tipo).</div>
+          <div class="grafico alto" id="g-carteira-hist"></div></div>`);
+        grafico(document.getElementById("g-carteira-hist"), { rotulos: CH.meses.map((m) => rotuloPeriodo(`${m}-01`, "mensal")), eixoEsq: "reais", janela: 1000,
+          series: Object.entries(CH.tipos).map(([t, v], i) => ({ nome: t, tipo: "bar", pilha: "c", cor: PALETA_GRAF[i % PALETA_GRAF.length], valores: v })) });
+      }
     },
     condicoes: () => {
       const L = f.lamina;
-      const anos = L && L.anos ? [...L.anos].sort((a, b) => b[0] - a[0]) : [];
+      const anosL = L && L.anos ? [...L.anos].sort((a, b) => b[0] - a[0]) : [];
+      // fundo monitorado: rentabilidade anual de todas as lâminas desde 2014 (cada uma traz até 10 anos)
+      const anosH = hist && hist.lamina_anos ? hist.lamina_anos.map(([a, r, b]) => [a, r, b, null]) : [];
+      const anos = anosH.length > anosL.length ? anosH : anosL;
       area().innerHTML = `<div class="grade">
         ${L && L.dados ? `<div class="painel"><h2>Lâmina (${mesCvm(M.lamina_mes)})</h2>${tabelaCampos(L.dados)}</div>` : ""}
         ${anos.length ? `<div class="painel"><h2>Rentabilidade por ano (lâmina)</h2><table class="tabela"><tr><th>Ano</th><th>Fundo</th><th>Benchmark</th><th>% do benchmark</th></tr>
@@ -1202,12 +1284,13 @@ async function paginaFundo(cnpj) {
         ${!L ? `<div class="painel"><h2>Lâmina</h2><p class="sub">Sem lâmina: só os fundos oferecidos ao público em geral entregam (masters e exclusivos não têm).</p></div>` : ""}</div>`;
     },
     documentos: () => {
-      const docs = f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
+      const docs = (hist && hist.documentos) || f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
       area().innerHTML = `<div class="grade">
-        <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
+        <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem rolagem-y" style="max-height:640px"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
           ${docs.map(([r, c, t, l]) => `<tr><td>${dataBR(r)}</td><td>${dataBR(c)}</td><td style="text-align:left">${esc(t)}</td>
             <td>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</table></div>` : '<p class="sub">Nenhum documento eventual neste ano e no anterior.</p>'}
-          <div class="sub" style="margin-top:8px">Regulamento, anexos, demonstrações, assembleias, fatos relevantes e outros (documentos eventuais da CVM, ano corrente e anterior).</div></div>
+          <div class="sub" style="margin-top:8px">Regulamento, anexos, demonstrações, assembleias, fatos relevantes e outros (documentos eventuais da CVM,
+            ${hist && hist.documentos ? "todos desde 2005: fundo monitorado" : "ano corrente e anterior"}).</div></div>
         <div class="painel"><h2>Entregas à CVM (últimos meses)</h2>
           ${ent.reap_diario ? `<div class="sub" style="margin-bottom:8px">Informe diário reapresentado ${num(ent.reap_diario, 0)} vez(es) no período.</div>` : ""}
           ${ent.docs.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Documento</th><th>Competência</th><th>Entregue em</th><th>Apresentação</th></tr>
@@ -4162,7 +4245,7 @@ const NOMES_ETAPAS = {
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
-  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
+  offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", monitoramento: "Produtos — histórico dos fundos monitorados (CVM)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)",
 };
 
 async function paginaStatus() {

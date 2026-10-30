@@ -1,0 +1,176 @@
+"""
+Servidor local do site (substitui o `python -m http.server`): serve a pasta site/ e recebe as inclusões e remoções
+da lista de Monitoramento feitas na página.
+
+A cada mudança na lista:
+1. valida os CNPJs contra a base de fundos gerada pelo pipeline (fundos em geral e estruturados);
+2. grava config/monitoramento.csv e site/dados/monitoramento/lista.json;
+3. faz o commit e o push do config/monitoramento.csv na branch `frederico` (só nela: em outra branch não grava no git;
+   a branch muda pela variável MONITORAMENTO_BRANCH);
+4. dispara em segundo plano o histórico completo dos fundos (pipeline/monitoramento.py).
+
+Só atende o próprio computador (127.0.0.1): ninguém na rede consegue mudar a lista.
+Uso: py -m pipeline.servidor_local [porta]   (padrão 8765)
+"""
+
+import csv
+import gzip
+import http.server
+import json
+import subprocess
+import sys
+import threading
+from datetime import date
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+SITE = RAIZ / "site"
+ARQ_LISTA = RAIZ / "config" / "monitoramento.csv"
+ARQ_LISTA_SITE = SITE / "dados" / "monitoramento" / "lista.json"
+# Branch em que a lista é salva (hoje a frederico; quando o projeto migrar, basta definir MONITORAMENTO_BRANCH)
+BRANCH = __import__("os").environ.get("MONITORAMENTO_BRANCH", "frederico")
+PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
+
+_trava = threading.Lock()
+_estado = {"git": None, "historico": None}   # últimas mensagens para a página
+
+
+def ler_lista():
+    if not ARQ_LISTA.exists():
+        return []
+    with ARQ_LISTA.open(encoding="utf-8-sig", newline="") as f:
+        return [{"cnpj": r["cnpj"].strip(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip()}
+                for r in csv.DictReader(f, delimiter=";") if r.get("cnpj", "").strip().isdigit()]
+
+
+def gravar_lista(lista):
+    ARQ_LISTA.parent.mkdir(parents=True, exist_ok=True)
+    with ARQ_LISTA.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["cnpj", "nome", "desde"])
+        for x in sorted(lista, key=lambda x: (x["desde"], x["nome"])):
+            w.writerow([x["cnpj"], x["nome"], x["desde"]])
+    ARQ_LISTA_SITE.parent.mkdir(parents=True, exist_ok=True)
+    ARQ_LISTA_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
+
+
+def base_fundos():
+    """{cnpj: nome} das classes da pesquisa (fundos em geral e estruturados)."""
+    out = {}
+    for arq in (SITE / "dados" / "fundos" / "indice.json.gz", SITE / "dados" / "estruturados" / "indice.json.gz"):
+        if arq.exists():
+            d = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+            i_c, i_n = d["meta"]["colunas"].index("cnpj"), d["meta"]["colunas"].index("nome")
+            out.update({f[i_c]: f[i_n] for f in d["fundos"]})
+    return out
+
+
+def _git(*args):
+    return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def salvar_no_git(mensagem):
+    """Commit + push só do config/monitoramento.csv, e só na branch BRANCH."""
+    branch = _git("branch", "--show-current").stdout.strip()
+    if branch != BRANCH:
+        _estado["git"] = f"lista salva só neste computador: a branch atual é '{branch}', não '{BRANCH}'"
+        return
+    _git("add", str(ARQ_LISTA.relative_to(RAIZ)))
+    c = _git("commit", "-m", f"{mensagem}\n\nAtualizado pela página de Monitoramento (pipeline/servidor_local.py).",
+             "--", str(ARQ_LISTA.relative_to(RAIZ)))
+    if c.returncode != 0 and "nothing to commit" not in (c.stdout + c.stderr):
+        _estado["git"] = f"commit não feito: {(c.stderr or c.stdout).strip()[:200]}"
+        return
+    p = _git("push", "origin", BRANCH)
+    _estado["git"] = f"salvo na branch {BRANCH}" if p.returncode == 0 else f"commit feito, push falhou: {p.stderr.strip()[:200]}"
+
+
+_job = {"proc": None, "pendente": False}
+
+
+def disparar_historico():
+    """Roda pipeline/monitoramento.py em segundo plano; se já houver um rodando, roda de novo quando ele terminar."""
+    with _trava:
+        if _job["proc"] and _job["proc"].poll() is None:
+            _job["pendente"] = True
+            return
+        py = str(PYTHON) if PYTHON.exists() else sys.executable
+        log = (RAIZ / "data" / "pipeline" / "monitoramento.log").open("w", encoding="utf-8")
+        _job["proc"] = subprocess.Popen([py, "-m", "pipeline.monitoramento"], cwd=RAIZ, stdout=log, stderr=subprocess.STDOUT,
+                                        env={**__import__("os").environ, "PYTHONUTF8": "1"})
+        _estado["historico"] = "buscando o histórico completo dos fundos"
+
+    def esperar(proc):
+        proc.wait()
+        _estado["historico"] = "histórico atualizado" if proc.returncode == 0 else "a busca do histórico falhou (ver data/pipeline/monitoramento.log)"
+        if _job["pendente"]:
+            _job["pendente"] = False
+            disparar_historico()
+    threading.Thread(target=esperar, args=(_job["proc"],), daemon=True).start()
+
+
+class Servidor(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=str(SITE), **k)
+
+    def log_message(self, *a):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+    def _json(self, obj, status=200):
+        b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path.startswith("/api/monitoramento"):
+            rodando = bool(_job["proc"] and _job["proc"].poll() is None)
+            return self._json({"lista": ler_lista(), "git": _estado["git"], "historico": _estado["historico"], "rodando": rodando})
+        return super().do_GET()
+
+    def do_POST(self):
+        if not self.path.startswith("/api/monitoramento"):
+            return self._json({"erro": "endereço desconhecido"}, 404)
+        try:
+            corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
+        except ValueError:
+            return self._json({"erro": "pedido inválido"}, 400)
+        so_digitos = lambda xs: [("".join(ch for ch in str(x) if ch.isdigit())).zfill(14) for x in (xs or [])]
+        adicionar, remover = so_digitos(corpo.get("adicionar")), set(so_digitos(corpo.get("remover")))
+        with _trava:
+            lista = ler_lista()
+            ja = {x["cnpj"] for x in lista}
+            base = base_fundos() if adicionar else {}
+            novos = [c for c in dict.fromkeys(adicionar) if c not in ja and c in base]
+            recusados = [c for c in adicionar if c not in base and c not in ja]
+            repetidos = [c for c in adicionar if c in ja]
+            removidos = [x["cnpj"] for x in lista if x["cnpj"] in remover]
+            if novos or removidos:
+                hoje = date.today().isoformat()
+                lista = [x for x in lista if x["cnpj"] not in remover] + [{"cnpj": c, "nome": base[c], "desde": hoje} for c in novos]
+                gravar_lista(lista)
+        if novos or removidos:
+            partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else [])
+            threading.Thread(target=salvar_no_git, args=(f"Monitoramento: {' e '.join(partes)} fundo(s)",), daemon=True).start()
+            if novos:
+                disparar_historico()
+        return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
+
+
+def main():
+    porta = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+    if ARQ_LISTA.exists():
+        gravar_lista(ler_lista())   # mantém a cópia do site igual ao arquivo
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Servidor)
+    print(f"Site em http://localhost:{porta} (lista de monitoramento: {ARQ_LISTA})", flush=True)
+    s.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

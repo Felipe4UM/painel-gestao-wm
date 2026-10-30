@@ -4,13 +4,24 @@
     {
       "name": "streamlit-app",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-m", "streamlit", "run", "app.py", "--server.headless", "true"],
+      "runtimeArgs": [
+        "-m",
+        "streamlit",
+        "run",
+        "app.py",
+        "--server.headless",
+        "true"
+      ],
       "port": 8501
     },
     {
       "name": "rv-mapp",
-      "runtimeExecutable": "py",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "site"],
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-m",
+        "pipeline.servidor_local",
+        "8765"
+      ],
       "port": 8765
     }
   ]
