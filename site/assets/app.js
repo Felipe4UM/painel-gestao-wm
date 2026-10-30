@@ -1007,7 +1007,7 @@ function resumoFnet(d) {
   return partes.join(" · ");
 }
 const NOMES_SETOR_FIDC = { COMERC: "Comercial", SERV: "Serviços", AGRONEG: "Agronegócio", INDUST: "Industrial", IMOBIL: "Imobiliário",
-  FINANC_CRED_CORPOR: "Financeiro · crédito corporativo", FINANC_OUTRO: "Financeiro · outros", FINANC_CRED_PESSOA: "Financeiro · crédito pessoal",
+  FINANC_CRED_CORPOR: "Crédito corporativo", FINANC_OUTRO: "Financeiro (outros)", FINANC_CRED_PESSOA: "Financeiro · crédito pessoal",
   FINANC_CRED_CONSIG: "Financeiro · consignado", FINANC_MIDMARKET: "Financeiro · middle market", FINANC_VEICULO: "Financeiro · veículos",
   FACTOR: "Factoring", VAREJO: "Varejo", ARREND: "Arrendamento" };
 const NOMES_PRAZO = { 30: "até 30 dias", "31_60": "31 a 60", "61_90": "61 a 90", "91_120": "91 a 120", "121_150": "121 a 150", "151_180": "151 a 180",
@@ -1040,18 +1040,48 @@ function desenharFnet(area, FN, tipo) {
       ${cartao("Dividend yield 12 meses", pct(dy12, 2), "soma dos 12 meses")}${cartao("Rentabilidade patrimonial no mês", `<span class="${classeSinal(A.rent)}">${pct(A.rent, 2)}</span>`)}
       ${provPrincipal.length ? cartao(`Último rendimento (${esc(codPrincipal)})`, `R$ ${num(provPrincipal[provPrincipal.length - 1][2], 2)}`, `por cota · pago em ${dataBR(provPrincipal[provPrincipal.length - 1][3])}`) : ""}</div>` : ""}
     ${fidc ? `<div class="grade-cartoes">
-      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Direitos creditórios", reais(A.direitos_creditorios))}
-      ${cartao("Inadimplência", pct(A.inadimplencia, 2), "vencidos e não pagos / direitos creditórios")}${cartao("Subordinação", pct(A.subordinacao, 1), "cotas não sênior / total")}
-      ${cartao("Maior cedente", maiorCed == null ? "—" : `${num(maiorCed, 1)}%`, "da carteira")}${cartao("Séries ativas", num(nSeries, 0), "sênior, mezanino e subordinada")}</div>` : ""}
+      ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Direitos creditórios", reais(A.direitos_creditorios), `${reais(A.a_vencer)} a vencer`)}
+      ${cartao("Inadimplência", pct(A.inadimplencia, 2), `${reais(A.vencidos)} vencidos e não pagos`)}
+      ${cartao("Provisão para perdas", reais(A.provisao), A.direitos_creditorios ? `${pct((A.provisao || 0) / A.direitos_creditorios, 3)} dos direitos creditórios` : "")}
+      ${cartao("Subordinação", pct(A.subordinacao, 1), "cotas não sênior / total")}${cartao("Maior cedente", maiorCed == null ? "—" : `${num(maiorCed, 1)}%`, "da carteira")}
+      ${cartao("Compras no mês", reais((A.aquisicoes || {}).vl), `${num((A.aquisicoes || {}).qt, 0)} créditos`)}
+      ${cartao("Risco A (SCR)", pct(A.scr_a, 1), "dos direitos creditórios nas notas AA e A")}
+      ${cartao("Séries ativas", num(nSeries, 0), `${num(Object.values(A.cotistas || {}).reduce((a, b) => a + b, 0), 0)} cotistas`)}</div>` : ""}
     <div class="grade">
-      ${S && fidc ? `<div class="painel"><h2>Patrimônio e direitos creditórios</h2><div class="grafico" id="fn-pl"></div></div>
-        <div class="painel"><h2>Inadimplência, subordinação e maior cedente</h2><div class="grafico" id="fn-risco"></div></div>
-        <div class="painel"><h2>Carteira por setor (${esc(A.competencia)})</h2><div class="grafico" id="fn-setor"></div></div>
-        <div class="painel"><h2>Vencimento dos direitos creditórios (${esc(A.competencia)})</h2><div class="grafico" id="fn-prazo"></div></div>
-        <div class="painel largo"><h2>Séries de cotas (${esc(A.competencia)})</h2><div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela">
-          <tr><th style="text-align:left">Classe</th><th style="text-align:left">Série</th><th>Quantidade</th><th>Valor da cota</th><th>Patrimônio da série</th><th>Rentab. no mês</th></tr>
-          ${Object.entries(A.series || {}).flatMap(([cls, l]) => l.map(([s, q, v, pl]) => `<tr><td style="text-align:left">${esc(cls)}</td><td style="text-align:left">${esc(s)}</td>
-            <td>${num(q, 0)}</td><td>${num(v, 4)}</td><td>${reais(pl)}</td><td>${(A.rentabilidade_mes || {})[cls] && A.rentabilidade_mes[cls][s] != null ? `${num(A.rentabilidade_mes[cls][s], 2)}%` : "—"}</td></tr>`)).join("")}</table></div></div>` : ""}
+      ${S && fidc ? `
+        <div class="grupo-fnet"><h3>Carteira e risco de crédito</h3></div>
+        <div class="painel"><h2>Patrimônio e direitos creditórios</h2><div class="grafico" id="fn-pl"></div></div>
+        <div class="painel"><h2>Inadimplência e provisão (% dos direitos creditórios)</h2><div class="grafico" id="fn-inad"></div></div>
+        <div class="painel"><h2>Inadimplentes por faixa de atraso</h2><div class="grafico" id="fn-atraso"></div></div>
+        <div class="painel"><h2>Proteção e concentração</h2><div class="grafico" id="fn-protecao"></div></div>
+        <div class="grupo-fnet"><h3>Compra e venda de direitos creditórios</h3></div>
+        <div class="painel"><h2>Compras no mês e taxa de desconto média</h2><div class="grafico" id="fn-compras"></div>
+          <div class="sub">Taxa média informada pelo administrador; valores acima de 100% foram descartados como erro de preenchimento.</div></div>
+        <div class="painel"><h2>Recompras, substituições e vendas</h2><div class="grafico" id="fn-recompras"></div></div>
+        <div class="grupo-fnet"><h3>Cotas</h3></div>
+        <div class="painel"><h2>Captação, resgates e amortizações</h2><div class="grafico" id="fn-cotas"></div></div>
+        <div class="painel"><h2>Cotistas</h2><div class="grafico" id="fn-cotistas"></div></div>
+        <div class="grupo-fnet"><h3>Retrato do mês (${esc(A.competencia)})</h3></div>
+        <div class="painel"><h2>Carteira por setor</h2><div class="grafico" id="fn-setor"></div></div>
+        <div class="painel"><h2>Vencimento dos créditos a vencer</h2><div class="grafico" id="fn-prazo"></div></div>
+        <div class="painel"><h2>Risco dos devedores (escala do Banco Central, % da carteira)</h2><div class="grafico" id="fn-scr"></div></div>
+        <div class="painel"><h2>Ativo e passivo</h2><div class="rolagem">${tabelaPares([
+          ["Créditos sem aquisição dos riscos", A.ativo.direitos_creditorios_sem_risco], ["Créditos com aquisição dos riscos", A.ativo.direitos_creditorios_com_risco],
+          ["Cotas de fundos (FIF)", A.ativo.cotas_fif], ["Outros valores mobiliários", (A.ativo.valores_mobiliarios || 0) - (A.ativo.cotas_fif || 0) || null],
+          ["Operações compromissadas", A.ativo.compromissadas], ["Títulos públicos", A.ativo.titulos_publicos], ["CDB", A.ativo.cdb],
+          ["Outros ativos", A.ativo.outros_ativos], ["Disponibilidades", A.ativo.disponibilidades], ["Total do ativo", A.ativo.total],
+          ["Passivo", A.passivo], ["Patrimônio líquido", A.pl], ["Patrimônio médio do mês", A.pl_medio]]
+          .filter(([, v]) => v).map(([k, v]) => [esc(k), reais(v)]), ["Item", "Valor"])}</div></div>
+        <div class="painel largo"><h2>Situação dos direitos creditórios</h2><div class="rolagem">${tabelaSituacaoFidc(A)}</div></div>
+        <div class="painel"><h2>Cotistas por classe e tipo</h2>${tabelaPares(Object.entries(A.cotistas_tipo || {}).flatMap(([cls, t]) =>
+          Object.entries(t).map(([k, v]) => [esc(cls), esc(NOMES_COTISTA_FIDC[k] || k), num(v, 0)])), ["Classe", "Tipo de cotista", "Cotistas"])}</div>
+        <div class="painel largo"><h2>Séries de cotas</h2><div class="rolagem rolagem-y" style="max-height:460px"><table class="tabela">
+          <tr><th style="text-align:left">Classe</th><th style="text-align:left">Série</th><th>Quantidade</th><th>Valor da cota</th><th>Patrimônio da série</th>
+            <th>Rentab. no mês</th><th>Desempenho esperado</th><th>Desempenho realizado</th></tr>
+          ${linhasSeriesFidc(A)}</table></div></div>
+        <div class="painel largo"><h2>Movimento das cotas no mês</h2><div class="rolagem rolagem-y" style="max-height:420px">${tabelaPares(Object.entries(A.movimento || {}).flatMap(([b, l]) => l.map(([cls, s, v, q, vc]) =>
+          [esc({ CAPT_MES: "Captação", RESG_MES: "Resgate", RESG_SOLIC: "Resgate solicitado", AMORT: "Amortização" }[b] || b), esc(cls), esc(s), reais(v),
+            vc ? `R$ ${num(vc, 4)}` : q ? num(q, 0) : "—"])), ["Movimento", "Classe", "Série", "Valor", "Por cota / cotas"])}</div></div>` : ""}
       ${fii && S ? `<div class="painel"><h2>Patrimônio e cotistas</h2><div class="grafico" id="fn-fii-pl"></div></div>
         <div class="painel"><h2>Dividend yield e rentabilidade patrimonial no mês</h2><div class="grafico" id="fn-fii-dy"></div></div>
         <div class="painel"><h2>Valor patrimonial da cota</h2><div class="grafico" id="fn-fii-vp"></div></div>
@@ -1091,17 +1121,76 @@ function desenharFnet(area, FN, tipo) {
     return;
   }
   if (!(S && fidc)) return;
+  const pctDe = (a, b) => a.map((v, i) => (v != null && b[i] ? v / b[i] : null));
+  // percentuais começam quando o fundo passa de R$ 50 mi: nos primeiros meses, com a carteira pequena, eles distorcem a escala
+  const i0 = Math.max(0, S.pl.findIndex((v) => v != null && v >= 5e7));
+  const corta = (xs) => xs.slice(i0), rotP = rotS.slice(i0);
+  const t1 = document.querySelector("#fn-inad")?.closest(".painel")?.querySelector("h2"), t2 = document.querySelector("#fn-protecao")?.closest(".painel")?.querySelector("h2");
+  if (i0 > 0) [t1, t2].forEach((t) => t && t.insertAdjacentHTML("afterend", `<div class="sub">Desde ${rotS[i0]}, quando o patrimônio passou de R$ 50 mi.</div>`));
+  const somaF = (...fs) => S.meses.map((_, i) => { const xs = fs.map((f) => (S.atraso[f] || [])[i]).filter((v) => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) : null; });
   grafico(document.getElementById("fn-pl"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
     series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.roxo, valores: S.pl }, { nome: "Direitos creditórios", tipo: "line", cor: COR.ambar, valores: S.direitos_creditorios }] });
-  grafico(document.getElementById("fn-risco"), { rotulos: rotS, eixoEsq: "pct", janela: 1000,
-    series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: S.inadimplencia }, { nome: "Subordinação", tipo: "line", cor: COR.azul, valores: S.subordinacao },
-      { nome: "Maior cedente", tipo: "line", cor: COR.ambar, tracejado: true, valores: S.maior_cedente.map((v) => (v == null ? null : v / 100)) }] });
+  grafico(document.getElementById("fn-inad"), { rotulos: rotP, eixoEsq: "pct", janela: 1000,
+    series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: corta(S.inadimplencia) },
+      { nome: "Provisão", tipo: "line", cor: COR.azul, valores: corta(pctDe(S.provisao, S.direitos_creditorios)) }] });
+  grafico(document.getElementById("fn-atraso"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [["≤30d", ["30"], "#C3E29B"], ["31-60d", ["31_60"], COR.ambar], ["61-90d", ["61_90"], "#5E9021"], ["91-180d", ["91_120", "121_150", "151_180"], COR.ciano],
+      ["181-360d", ["181_360"], COR.azul], [">360d", ["361_720", "721_1080", "1080"], COR.vermelho]]
+      .map(([nome, fs, cor]) => ({ nome, tipo: "bar", pilha: "atraso", cor, valores: somaF(...fs) })) });
+  grafico(document.getElementById("fn-protecao"), { rotulos: rotP, eixoEsq: "pct", janela: 1000, limitesEsq: [0, 1],
+    series: [{ nome: "Subordinação", tipo: "line", cor: COR.azul, valores: corta(S.subordinacao) },
+      { nome: "Maior cedente", tipo: "line", cor: COR.ambar, valores: corta(S.maior_cedente.map((v) => (v == null ? null : v / 100))) },
+      { nome: "Notas AA/A", tipo: "line", cor: "#5E9021", tracejado: true, valores: corta(S.scr_a) }] });
+  grafico(document.getElementById("fn-compras"), { rotulos: rotS, eixoEsq: "reais", eixoDir: "pctPronto", janela: 1000,
+    series: [{ nome: "Compras", tipo: "bar", cor: COR.ambar, valores: S.compras_vl }, { nome: "Taxa média (%)", tipo: "line", eixo: "dir", cor: COR.azul, valores: S.taxa_media }] });
+  grafico(document.getElementById("fn-recompras"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [{ nome: "Recompras", tipo: "bar", pilha: "s", cor: COR.ambar, valores: S.recompras_vl },
+      { nome: "Substituições", tipo: "bar", pilha: "s", cor: COR.azul, valores: S.substituicoes_vl }, { nome: "Outras vendas", tipo: "bar", pilha: "s", cor: COR.ciano, valores: S.vendas_vl }] });
+  grafico(document.getElementById("fn-cotas"), { rotulos: rotS, eixoEsq: "reais", janela: 1000,
+    series: [{ nome: "Captação", tipo: "bar", cor: "#5E9021", valores: S.captacao }, { nome: "Amortizações", tipo: "bar", cor: COR.ciano, valores: S.amortizacoes.map((v) => (v == null ? null : -v)) },
+      { nome: "Resgates", tipo: "bar", cor: COR.vermelho, valores: S.resgates.map((v) => (v == null ? null : -v)) }] });
+  grafico(document.getElementById("fn-cotistas"), { rotulos: rotS, eixoEsq: "numero", janela: 1000, series: [{ nome: "Cotistas", tipo: "line", cor: COR.azul, valores: S.cotistas }] });
   const setores = Object.entries(A.setores || {}).filter(([k]) => !/^SOM_/.test(k)).sort((a, b) => b[1] - a[1]);
-  grafico(document.getElementById("fn-setor"), { rotulos: setores.map(([k]) => NOMES_SETOR_FIDC[k] || k.replace(/_/g, " ").toLowerCase()), eixoEsq: "reais",
-    series: [{ nome: "Direitos creditórios", tipo: "bar", cor: COR.ambar, valores: setores.map(([, v]) => v) }] });
-  const prazos = Object.entries(A.prazos || {}).filter(([, v]) => v != null);
-  grafico(document.getElementById("fn-prazo"), { rotulos: prazos.map(([k]) => NOMES_PRAZO[k] || k), eixoEsq: "reais",
-    series: [{ nome: "A vencer", tipo: "bar", cor: COR.azul, valores: prazos.map(([, v]) => v) }] });
+  const inclinar = (g) => g.setOption({ xAxis: { axisLabel: { interval: 0, rotate: 25, fontSize: 10 } }, grid: { bottom: 90 } });
+  inclinar(grafico(document.getElementById("fn-setor"), { rotulos: setores.map(([k]) => NOMES_SETOR_FIDC[k] || k.replace(/_/g, " ").toLowerCase()), eixoEsq: "reais",
+    series: [{ nome: "Direitos creditórios", tipo: "bar", cor: COR.ambar, valores: setores.map(([, v]) => v) }] }));
+  const ordemPrazo = ["30", "31_60", "61_90", "91_120", "121_150", "151_180", "181_360", "361_720", "721_1080", "1080"];
+  const fonteP = ((A.faixas || {}).sem || {}).a_vencer || A.prazos || {};
+  const prazos = ordemPrazo.filter((k) => fonteP[k] != null).map((k) => [k, fonteP[k]]);
+  inclinar(grafico(document.getElementById("fn-prazo"), { rotulos: prazos.map(([k]) => NOMES_PRAZO[k] || k), eixoEsq: "reais",
+    series: [{ nome: "A vencer", tipo: "bar", cor: COR.azul, valores: prazos.map(([, v]) => v) }] }));
+  const notas = ["AA", "A", "B", "C", "D", "E", "F", "G", "H"];
+  const partSCR = (grupo) => { const g = (A.scr || {})[grupo] || {}, t = Object.values(g).reduce((a, b) => a + b, 0); return notas.map((n) => (t && g[n] ? g[n] / t : null)); };
+  grafico(document.getElementById("fn-scr"), { rotulos: notas, eixoEsq: "pct", limitesEsq: [0, 1],
+    series: [{ nome: "Por devedor", tipo: "bar", cor: COR.ambar, valores: partSCR("devedor") }, { nome: "Por operação", tipo: "bar", cor: COR.azul, valores: partSCR("operacao") }] });
+}
+
+// Tabelas do FIDC na aba Relatórios
+const NOMES_COTISTA_FIDC = { QNT_PSS_FSC: "Pessoa física", PSS_JRD_NAO_FNC: "PJ não financeira", BNC_CMR: "Banco comercial", CRT_DST: "Corretora/distribuidora",
+  OTR_PSS_JRD_FNC: "Outras PJ financeiras", INV_NAO_RSD: "Investidor não residente", ENT_ABT_PRV_CMP: "Previdência aberta", ENT_FCH_PRV_CMP: "Previdência fechada",
+  RGM_PRP_PRV: "RPPS", SCD_SGR: "Seguradora", SCD_CPT_ARR: "Capitalização/arrendamento", FND_INV_COTA: "Fundo de cotas de FIDC", OTR_FND_INV: "Outros fundos",
+  CLB_INV: "Clube de investimento", CAMOTR: "Outros" };
+function tabelaSituacaoFidc(A) {
+  const c = (A.situacao || {}).com || {}, s = (A.situacao || {}).sem || {};
+  const linhas = [["Total", c.VL_SOM_DICRED_AQUIS, s.VL_DICRED], ["A vencer (em dia)", (A.faixas || {}).com && A.faixas.com.total_a_vencer, (A.faixas || {}).sem && A.faixas.sem.total_a_vencer],
+    ["Vencidos e não pagos", (c.VL_CRED_EXISTE_VENC_INAD || 0) + (c.VL_CRED_EXISTE_INAD || 0) || null, s.VL_DICRED_EXISTE_VENC_INAD],
+    ["Parcelas vencidas e não pagas", c.VL_CRED_TOTAL_VENC_INAD, s.VL_DICRED_TOTAL_VENC_INAD], ["Créditos de devedores inadimplentes", null, s.VL_DICRED_EXISTE_INAD],
+    ["Provisão para perdas", c.VL_CRED_PROVIS_REDUC_RECUP, s.VL_DICRED_PROVIS_REDUC_RECUP], ["Créditos de cedentes", null, s.VL_DICRED_CEDENT],
+    ["Em ação judicial", c.VL_CRED_ACAO_JUDIC, s.VL_DICRED_ACAO_JUDIC], ["Em recuperação judicial / falência", c.VL_CRED_ORIGEM_EMP_PROC_RECUP, s.VL_DICRED_ORIGEM_EMP_PROC_RECUP],
+    ["Vencidos pendentes de cessão", c.VL_CRED_VENC_PEND, s.VL_DICRED_VENC_PEND]].filter(([, a, b]) => a || b);
+  const atraso = Object.entries(A.atraso_total || {}).filter(([, v]) => v);
+  return `${tabelaPares(linhas.map(([k, a, b]) => [esc(k), a ? reais(a) : "—", b ? reais(b) : "—"]), ["", "Com aquisição dos riscos", "Sem aquisição dos riscos"])}
+    ${atraso.length ? `<h2 style="margin-top:14px">Inadimplentes por faixa de atraso</h2>${tabelaPares(atraso.map(([k, v]) => [esc(NOMES_PRAZO[k] || k), reais(v)]), ["Atraso", "Valor"])}` : ""}`;
+}
+function linhasSeriesFidc(A) {
+  const desemp = Object.fromEntries((A.desempenho || []).map(([cls, s, e, r]) => [`${cls}|${s}`, [e, r]]));
+  return Object.entries(A.series || {}).flatMap(([cls, l]) => l.map(([s, q, v, pl]) => {
+    const rent = (A.rentabilidade_mes || {})[cls] && A.rentabilidade_mes[cls][s];
+    const d = desemp[`${cls}|${s}`] || Object.entries(desemp).find(([k]) => k.startsWith(`${cls}|`) && k.endsWith(s))?.[1] || [];
+    return `<tr><td style="text-align:left">${esc(cls)}</td><td style="text-align:left">${esc(s)}</td><td>${num(q, 0)}</td><td>${num(v, 4)}</td><td>${reais(pl)}</td>
+      <td>${rent != null ? `${num(rent, 2)}%` : "—"}</td><td>${d[0] != null ? `${num(d[0], 2)}%` : "—"}</td>
+      <td class="${d[0] != null && d[1] != null && d[1] < d[0] ? "neg" : ""}">${d[1] != null ? `${num(d[1], 2)}%` : "—"}</td></tr>`;
+  })).join("");
 }
 
 const ABAS_EST = [["resumo", "Resumo"], ["carteira", "Carteira e cotas"], ["cadastro", "Cadastro"], ["documentos", "Documentos"]];

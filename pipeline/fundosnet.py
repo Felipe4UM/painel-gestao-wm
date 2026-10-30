@@ -227,14 +227,81 @@ def _mensal_fidc(arq):
     sen = sum(x[3] for x in series.get("Sênior", []))
     sub = sum(x[3] for x in series.get("Subordinada/mezanino", []))
     cedentes = [[e.findtext("NR_PF_PJ_CEDENT"), _n(e.findtext("PR_CEDENT"))] for e in r.iter("CEDENT")]
-    cotistas = {}
+    cotistas, cotistas_tipo = {}, {}
     for desc in r.iter("NUM_COTISTAS_DESC"):
         for cls in desc:
-            cotistas[cls.tag.replace("CLS_", "").title()] = sum((_n(x.text) or 0) for x in cls)
+            nome = cls.tag.replace("CLS_", "").title()
+            cotistas[nome] = sum((_n(x.text) or 0) for x in cls)
+            cotistas_tipo[nome] = {x.tag: _n(x.text) for x in cls if _n(x.text)}
+
+    folhas = lambda caminho: {e.tag: _n(e.text) for e in (list(r.find(caminho)) if r.find(caminho) is not None else []) if not list(e)}
+    # situação dos direitos creditórios: com e sem aquisição substancial dos riscos e benefícios
+    com, sem = folhas(".//APLIC_ATIVO/CRED_EXISTE"), folhas(".//APLIC_ATIVO/DICRED")
+    # vencimento (a vencer) e atraso (inadimplentes) por faixa, nos dois grupos
+    faixas = {}
+    for grupo, cam in (("com", ".//COMPMT_DICRED_AQUIS"), ("sem", ".//COMPMT_DICRED_SEM_AQUIS")):
+        f = folhas(cam)
+        faixas[grupo] = {"a_vencer": {k.replace("VL_PRAZO_VENC_", ""): v for k, v in f.items() if k.startswith("VL_PRAZO_VENC_")},
+                         "atraso": {k.replace("VL_INAD_VENC_", ""): v for k, v in f.items() if k.startswith("VL_INAD_VENC_")},
+                         "total_a_vencer": f.get("VL_SOM_PRAZO_VENC"), "total_atraso": f.get("VL_SOM_INAD_VENC")}
+    atraso = {}
+    for grupo in faixas.values():
+        for k, v in grupo["atraso"].items():
+            atraso[k] = (atraso.get(k) or 0) + (v or 0)
+    # negociação no mês: compras, vendas/recompras/substituições e taxas de desconto
+    negoc = r.find(".//NEGOC_DICRED_MES")
+    aquis = {"qt": _n(r.findtext(".//NEGOC_DICRED_MES/AQUISICOES/QT_DICRED_AQUIS")), "vl": _n(r.findtext(".//NEGOC_DICRED_MES/AQUISICOES/VL_DICRED_AQUIS"))}
+    alien = {}
+    for e in (negoc.iter() if negoc is not None else []):
+        if e.tag.startswith("DICRED_MES_ALIEN"):
+            tipo = {"DICRED_MES_ALIEN": "total", "DICRED_MES_ALIEN_CEDENT": "cedente", "DICRED_MES_ALIEN_PREST": "prestadores",
+                    "DICRED_MES_ALIEN_TERCR": "terceiros", "DICRED_MES_ALIEN_SUBST": "substituição", "DICRED_MES_ALIEN_RECOMP": "recompra"}.get(e.tag, e.tag)
+            alien[tipo] = {"qt": _n(e.findtext("QT_DICRED_ALIEN")), "vl": _n(e.findtext("VL_DICRED_ALIEN")), "vl_contabil": _n(e.findtext("VL_DICRED_ALIEN_CONTAB"))}
+    taxas = {}
+    for e in r.iter():   # o bloco das taxas fica ao lado de NEGOC_DICRED_MES, não dentro
+        if e.tag.startswith("TAXA_NEGOC") and e.find("TX_MEDIO") is not None:
+            taxas[e.tag.replace("TAXA_NEGOC_DICRED_MES_", "")] = {k: _n(e.findtext(k)) for k in ("TX_MIN", "TX_MEDIO", "TX_MAXIMO")}
+    # cotas: captação, resgate, resgate solicitado e amortização por série; desempenho esperado x realizado
+    movimento = {}
+    for bloco_ in ("CAPT_MES", "RESG_MES", "RESG_SOLIC", "AMORT"):
+        for p in r.iter(bloco_):
+            for e in p:
+                v = _n(e.findtext("VL_TOTAL")) or _n(e.findtext("VL_PAGO"))
+                if e.tag in ("CLASSE_SENIOR", "CLASSE_SUBORD") and v:
+                    rot = " · ".join(x for x in (e.findtext("TIPO"), e.findtext("SERIE")) if x)
+                    movimento.setdefault(bloco_, []).append(["Sênior" if e.tag == "CLASSE_SENIOR" else "Subordinada/mezanino", rot, v,
+                                                             _n(e.findtext("QT_COTAS")), _n(e.findtext("VL_COTA"))])
+    desemp = []
+    for bloco_ in r.iter("DESEMP"):
+        for e in bloco_:
+            esp, real = _n(e.findtext("DESEMP_ESP")), _n(e.findtext("DESEMP_REAL"))
+            if esp or real:
+                desemp.append(["Sênior" if e.tag == "CLASSE_SENIOR" else "Subordinada/mezanino",
+                               " · ".join(x for x in (e.findtext("TIPO"), e.findtext("SERIE")) if x), esp, real])
+    soma = lambda chave: sum(x[2] for x in movimento.get(chave, []))
+    scr = {}
+    for cam, nome in ((".//RES_INF_PRST_SCR/VLR_TOTAL_DIR_CRD_DEVD", "devedor"), (".//RES_INF_PRST_SCR/VLR_TOTAL_DIR_CRD_OP", "operacao")):
+        scr[nome] = {k.replace("VL_", ""): v for k, v in folhas(cam).items() if v}
+    scr_total = sum(scr.get("devedor", {}).values())
     return {"competencia": r.findtext(".//CAB_INFORM/DT_COMPT"), "pl": g(".//PATRLIQ/VL_PATRIM_LIQ"), "pl_medio": g(".//PATRLIQ/VL_PATRIM_LIQ_MEDIO"),
             "carteira": g(".//APLIC_ATIVO/VL_CARTEIRA"), "direitos_creditorios": dc or None, "inadimplencia": venc / dc if dc else None,
             "subordinacao": sub / (sen + sub) if sen + sub else None, "setores": setores, "prazos": prazos, "cedentes": cedentes,
-            "series": series, "rentabilidade_mes": rent, "cotistas": cotistas}
+            "series": series, "rentabilidade_mes": rent, "cotistas": cotistas, "cotistas_tipo": cotistas_tipo,
+            # ativo e passivo
+            "ativo": {"disponibilidades": g(".//APLIC_ATIVO/VL_DISPONIB"), "carteira": g(".//APLIC_ATIVO/VL_CARTEIRA"),
+                      "direitos_creditorios_com_risco": com.get("VL_SOM_DICRED_AQUIS"), "direitos_creditorios_sem_risco": sem.get("VL_DICRED"),
+                      "valores_mobiliarios": g(".//APLIC_ATIVO/VALORES_MOB/VL_SOM_VALORES_MOB"), "cotas_fif": g(".//APLIC_ATIVO/VALORES_MOB/VL_CLS_COTA_FIF"),
+                      "titulos_publicos": g(".//APLIC_ATIVO/VL_TITPUB_FED"), "cdb": g(".//APLIC_ATIVO/VL_CDB"), "compromissadas": g(".//APLIC_ATIVO/VL_APLIC_OPER_COMPSS"),
+                      "outros_ativos": g(".//APLIC_ATIVO/OUTROS_ATIVOS/VL_SOM_OUTROS_ATIVOS"), "total": g(".//APLIC_ATIVO/VL_SOM_APLIC_ATIVO")},
+            "passivo": g(".//PASSIV/VL_SOM_PASSIV"),
+            "situacao": {"com": com, "sem": sem}, "faixas": faixas, "atraso_total": atraso,
+            "a_vencer": sum(v or 0 for v in (faixas["com"]["total_a_vencer"], faixas["sem"]["total_a_vencer"])) or None,
+            "vencidos": sum(v or 0 for v in (com.get("VL_CRED_EXISTE_VENC_INAD"), sem.get("VL_DICRED_EXISTE_VENC_INAD"), com.get("VL_CRED_EXISTE_INAD"))) or None,
+            "provisao": sum(v or 0 for v in (com.get("VL_CRED_PROVIS_REDUC_RECUP"), sem.get("VL_DICRED_PROVIS_REDUC_RECUP"))) or None,
+            "aquisicoes": aquis, "alienacoes": alien, "taxas": taxas,
+            "movimento": movimento, "captacao": soma("CAPT_MES"), "resgates": soma("RESG_MES"), "amortizacoes": soma("AMORT"),
+            "desempenho": desemp, "scr": scr, "scr_a": (scr.get("devedor", {}).get("AA", 0) + scr.get("devedor", {}).get("A", 0)) / scr_total if scr_total else None,
+            "liquidez": folhas(".//LIQUIDEZ"), "garantias": folhas(".//GARANTIA")}
 
 
 ATIVOS_FII = ("ImoveisRendaAcabados", "ImoveisRendaConstrucao", "ImoveisVendaAcabados", "ImoveisVendaConstrucao", "Terrenos", "OutrosDireitosReais",
@@ -407,9 +474,21 @@ def gerar():
             comp = lambda m: datetime.strptime(m["competencia"], "%m/%Y") if m.get("competencia") and re.fullmatch(r"\d{2}/\d{4}", m["competencia"]) else datetime.min
             mensal.sort(key=comp)
             if tipos[cnpj] == "fidc":
+                taxa = lambda m: ((m.get("taxas") or {}).get("SEM_AQUIS_DESC_COMPRA") or (m.get("taxas") or {}).get("AQUIS_DESC_COMPRA") or {}).get("TX_MEDIO")
                 serie = {"meses": [m.get("competencia") for m in mensal],
-                         **{k: [m.get(k) for m in mensal] for k in ("pl", "direitos_creditorios", "inadimplencia", "subordinacao")},
-                         "maior_cedente": [max((c[1] or 0) for c in m.get("cedentes") or [[None, None]]) if m.get("cedentes") else None for m in mensal]}
+                         **{k: [m.get(k) for m in mensal] for k in ("pl", "pl_medio", "direitos_creditorios", "a_vencer", "vencidos", "provisao", "inadimplencia",
+                                                                    "subordinacao", "captacao", "resgates", "amortizacoes", "scr_a")},
+                         "maior_cedente": [max((c[1] or 0) for c in m.get("cedentes") or [[None, None]]) if m.get("cedentes") else None for m in mensal],
+                         "atraso": {f: [(m.get("atraso_total") or {}).get(f) for m in mensal] for f in ("30", "31_60", "61_90", "91_120", "121_150", "151_180",
+                                                                                                         "181_360", "361_720", "721_1080", "1080")},
+                         "compras_vl": [(m.get("aquisicoes") or {}).get("vl") for m in mensal], "compras_qt": [(m.get("aquisicoes") or {}).get("qt") for m in mensal],
+                         # taxa de desconto média: valores acima de 100% são erro de preenchimento do administrador
+                         "taxa_media": [t if t is not None and 0 <= t <= 100 else None for t in map(taxa, mensal)],
+                         "recompras_vl": [((m.get("alienacoes") or {}).get("recompra") or {}).get("vl") for m in mensal],
+                         "substituicoes_vl": [((m.get("alienacoes") or {}).get("substituição") or {}).get("vl") for m in mensal],
+                         "vendas_vl": [sum((v or {}).get("vl") or 0 for k, v in (m.get("alienacoes") or {}).items() if k not in ("recompra", "substituição", "total")) or None
+                                       for m in mensal],
+                         "cotistas": [sum((m.get("cotistas") or {}).values()) or None for m in mensal]}
             else:
                 serie = {"meses": [m.get("competencia") for m in mensal], **{k: [m.get(k) for m in mensal] for k in ("pl", "vp", "rent", "dy", "cotistas")}}
             _gravar_gz(DIR_SAIDA / f"{cnpj}.json.gz", {

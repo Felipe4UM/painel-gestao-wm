@@ -215,6 +215,8 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .tabela-fundos td a { font-weight: 600; }
 /* novidades do Monitoramento: etiqueta por categoria */
 .tabela-novidades td { vertical-align: top; }
+.tabela-novidades td:nth-child(2), .tabela-novidades td:nth-child(3), .tabela-novidades td:nth-child(4) { white-space: normal; }
+.tabela-novidades td:nth-child(3) { min-width: 120px; overflow-wrap: anywhere; }
 .tabela-novidades .etiqueta { margin-left: 0; white-space: nowrap; }
 .etiqueta-fato { color: var(--vermelho); border-color: var(--vermelho); background: #FBECEA; }
 .etiqueta-assembleia { color: var(--preto); border-color: var(--preto); }
@@ -222,6 +224,9 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .etiqueta-ofertas, .etiqueta-informes { color: var(--texto); }
 .etiqueta-cadastro { color: var(--verde-700); border-color: var(--verde-700); background: var(--verde-100); }
 .etiqueta-regulamento, .etiqueta-demonstracoes, .etiqueta-relatorios { color: var(--texto); }
+/* aba Relatórios do fundo: títulos que agrupam os gráficos */
+.grade > .grupo-fnet { grid-column: 1 / -1; margin: 10px 0 -4px; padding-bottom: 6px; border-bottom: 2px solid var(--verde-marca); }
+.grupo-fnet h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-forte); }
 .lista-alertas { margin: 0 0 8px 18px; padding: 0; line-height: 1.8; }
 .lista-alertas li::marker { color: var(--vermelho); }
 .monit-texto { max-width: 520px; border-radius: 8px; resize: vertical; font-family: var(--fonte); }
@@ -230,7 +235,7 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
   padding: 3px 10px; font-size: 11px; cursor: pointer;
 }
 .botao-remover:hover { color: var(--vermelho); border-color: var(--vermelho); }
-.tabela-campos td:first-child { text-align: left; color: var(--texto-fraco); width: 42%; }
+.tabela-campos td:first-child { text-align: left; color: var(--texto-fraco); width: 42%; white-space: normal; }
 .tabela-campos td:last-child { text-align: left; color: var(--texto-forte); white-space: normal; }
 .nota { color: var(--texto-fraco); font-size: 11px; line-height: 1.6; }
 .rodape {
