@@ -81,7 +81,11 @@ def salvar_no_git(mensagem):
     if c.returncode != 0 and "nothing to commit" not in (c.stdout + c.stderr):
         _estado["git"] = f"commit não feito: {(c.stderr or c.stdout).strip()[:200]}"
         return
-    p = _git("push", "origin", BRANCH)
+    for tentativa in range(3):   # o GitHub às vezes recusa com erro passageiro (500)
+        p = _git("push", "origin", BRANCH)
+        if p.returncode == 0:
+            break
+        __import__("time").sleep(10 * (tentativa + 1))
     _estado["git"] = f"salvo na branch {BRANCH}" if p.returncode == 0 else f"commit feito, push falhou: {p.stderr.strip()[:200]}"
 
 
