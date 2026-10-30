@@ -27,7 +27,7 @@ _rede.instalar()
 # ---------------- Chaves de acesso nunca vão para arquivos publicados ----------------
 # Algumas APIs repetem a chave na mensagem de erro (o BLS: "The key:XXXX provided by the User is invalid";
 # o requests: o endereço com ?api_key=XXXX). Todo texto de erro que vai para site/ ou para o alerta passa por aqui.
-NOMES_SEGREDOS = ("FRED_API_KEY", "BLS_API_KEY", "SEC_USER_AGENT")
+NOMES_SEGREDOS = ("FRED_API_KEY", "BLS_API_KEY", "SEC_USER_AGENT", "CENSUS_API_KEY")
 
 
 def sem_segredos(texto):
