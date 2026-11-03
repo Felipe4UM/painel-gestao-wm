@@ -1142,10 +1142,46 @@ window.EXPLICATIVOS = {
       provento a provento, o valor ÷ preço de fechamento na data-com.</p>
       <p class="sub">Fonte: B3 — proventos em dinheiro e preço de fechamento na data-com.</p>`,
   },
+  paises_mapa: {
+    titulo: "Países — mapa, bolhas e séries por país",
+    html: `<p>A seção <b>Países</b> da página Gráficos compara o Brasil com o resto do mundo em cada tema (crescimento, inflação, juros,
+      crédito e fiscal). O <b>mapa</b> colore cada país pelo indicador escolhido; as <b>bolhas</b> cruzam dois indicadores, com o tamanho
+      da bolha dado pelo PIB em dólares; as linhas mostram Brasil, EUA, Zona do Euro e China ao longo do tempo.</p>
+      <h4>Fontes</h4>
+      <ul>
+        <li><b>FMI, World Economic Outlook</b> (anual, revisto em abril e outubro): crescimento do PIB, PIB em dólares e per capita,
+          desemprego, inflação média, dívida bruta e resultado nominal do governo. A partir do ano corrente, os números são <b>projeções do FMI</b>.</li>
+        <li><b>BIS</b> (Banco de Compensações Internacionais): inflação ao consumidor em 12 meses (mensal), juro básico de cada banco central
+          (fim do mês), crédito ao setor privado não financeiro, às famílias e às empresas em % do PIB e o <b>hiato do crédito</b> (trimestrais).
+          O mapa usa o último dado de cada país (até 2 anos de idade); os países do euro sem dado próprio ficam com o da Zona do Euro.</li>
+        <li><b>OCDE</b>: juro do título do governo de 10 anos (média do mês).</li>
+      </ul>
+      <h4>Contas</h4>
+      <ul>
+        <li><b>Juro real</b> do mapa: juro básico menos a inflação em 12 meses, os dois do BIS.</li>
+        <li><b>Hiato do crédito</b>: distância do crédito/PIB para a sua tendência de longo prazo (filtro HP, pelo BIS). Acima de 10 pontos
+          é o sinal de alerta usado pelo Comitê de Basileia para o colchão de capital contracíclico.</li>
+        <li>A escala de cores vai do 5º ao 95º percentil dos países (um país extremo, como Argentina ou Turquia, não apaga as cores dos outros).
+          Nas bolhas, países muito longe dos demais saem do gráfico e aparecem na nota.</li>
+      </ul>
+      <h4>Metas de inflação</h4>
+      <ul>
+        <li><b>Brasil</b>: meta do CMN para o ano-calendário, com o intervalo de tolerância (meta contínua de 3%, com 1,5 ponto para cima ou para baixo, desde 2025).</li>
+        <li><b>EUA</b>: 2% ao ano, medida pelo PCE (meta formal do Fed desde janeiro de 2012). <b>Zona do Euro</b>: 2% ao ano no HICP (BCE).</li>
+      </ul>`,
+  },
   comite: {
-    titulo: "Comitê de Alocação — de onde vêm os gráficos",
-    html: `<p>Esta seção reproduz os gráficos do <b>Power BI do Comitê de Alocação WM</b> (Panorama Global e Panorama Local),
-      com as mesmas séries e as mesmas contas das medidas do Power BI.</p>
+    titulo: "Gráficos do Comitê de Alocação — de onde vêm",
+    html: `<p>As seções <b>EUA · Panorama Global</b> e <b>Brasil · Panorama Local</b> da página Gráficos reproduzem os gráficos do
+      <b>Power BI do Comitê de Alocação WM</b>, com as mesmas séries e as mesmas contas das medidas do Power BI.</p>
+      <h4>Opções de cada gráfico</h4>
+      <ul>
+        <li><b>Período</b>: 1A a Máx, ou os meses de/até; os botões 3A, 5A, 10A e 20A do topo voltam todos os gráficos ao mesmo período.</li>
+        <li><b>MM 3m</b> e <b>MM 12m</b>: médias móveis de 3 e de 12 meses, pela data (valem para séries diárias, mensais e trimestrais), em linha tracejada e pontilhada.</li>
+        <li><b>Δ 12m p.p.</b>: diferença contra o valor de 12 meses antes (em pontos percentuais nas séries em %). <b>Δ 12m %</b>: variação relativa
+          contra 12 meses antes. Nos dois casos as linhas de referência (média, desvios, metas) saem do gráfico.</li>
+        <li><b>Metas de inflação</b>: nos gráficos de inflação, a meta do CMN (com teto e piso) no Brasil e a de 2% do Fed nos EUA.</li>
+      </ul>
       <h4>Fontes</h4>
       <ul>
         <li><b>Mesmas séries da base interna</b> (DB_Wealth, tabela do comitê), buscadas direto na origem: FRED (Fed de St. Louis, inclusive

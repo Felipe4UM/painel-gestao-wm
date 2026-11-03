@@ -142,6 +142,7 @@ SIDRA = {  # chave: (tabela, variável, classificação/categoria, nome)
     "PIB_IMPORTACOES_VE": (6612, 9318, "/c11255/93408", "Importações (valores encadeados)"),
     "PNADC_OCUPADOS": (6318, 1641, "/c629/32387", "Pessoas ocupadas (PNAD Contínua)"),
     "PNADC_RENDIMENTO_MEDIO": (6390, 5933, "", "Rendimento médio real habitual (PNAD Contínua)"),
+    "PNADC_RENDIMENTO_NOMINAL": (6390, 5929, "", "Rendimento médio nominal habitual (PNAD Contínua)"),
     "PNADC_TDESOC": (6381, 4099, "", "Taxa de desocupação (PNAD Contínua)"),
     "PNADC_TPART": (6461, 4096, "", "Taxa de participação na força de trabalho (PNAD Contínua)"),
     "PIM_PRODUCAO_INDUSTRIAL": (8888, 12606, "/c544/129314", "Produção industrial (PIM)"),

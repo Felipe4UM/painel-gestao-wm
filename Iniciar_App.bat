@@ -10,7 +10,11 @@ if not defined PY (
   pause
   exit /b 1
 )
+rem Bibliotecas da atualizacao dos dados (so instala o que faltar)
+echo Conferindo as bibliotecas...
+%PY% -m pip install -q --disable-pip-version-check -r pipeline\requirements.txt
 echo Abrindo o Painel de Gestao WM em http://localhost:8765/
+echo Os dados sao atualizados em segundo plano (aviso no canto da tela); as noticias, a cada 10 minutos.
 echo Para fechar o painel, feche esta janela.
 start "" cmd /c "timeout /t 2 >nul & start http://localhost:8765/"
 rem Servidor local: site/ com a versao dos arquivos no endereco (o navegador nunca usa um app.js antigo)

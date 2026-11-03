@@ -12,6 +12,13 @@
       "runtimeExecutable": "py",
       "runtimeArgs": ["servidor_local.py"],
       "port": 8765
+    },
+    {
+      "name": "painel-teste",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["servidor_local.py", "8767"],
+      "port": 8767,
+      "autoPort": false
     }
   ]
 }

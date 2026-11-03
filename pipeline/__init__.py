@@ -18,6 +18,14 @@ DIR_DOWNLOADS_SITE = RAIZ / "site" / "downloads"
 for _d in (DIR_INTERMEDIARIO, DIR_DADOS_SITE, DIR_DOWNLOADS_SITE):
     _d.mkdir(parents=True, exist_ok=True)
 
+# Na rede da empresa o proxy troca os certificados HTTPS: com o truststore o Python confia nos certificados do Windows
+# (sem ele, quase todos os jornais e várias APIs falhavam com SSLCertVerificationError no app local)
+try:
+    import truststore as _truststore
+    _truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 # Cliente de internet único (ritmo por servidor, espera em recusas, conexão reaproveitada): pipeline/rede.py
 from pipeline import rede as _rede  # noqa: E402
 

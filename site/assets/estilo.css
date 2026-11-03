@@ -296,3 +296,38 @@ body.sem-rolagem { overflow: hidden; }
 .tabela-av tr.detalhe td { color: var(--texto-fraco); font-size: .95em; }
 .abre-conta { cursor: pointer; }
 .abre-conta:hover { color: var(--ambar); }
+
+/* Gráficos: período e opções de cada gráfico (médias móveis e variação em 12 meses) */
+.janela-graf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; font-size: 12px; color: var(--cinza-texto, #6E6E6E); }
+.janela-graf .seletor button { padding: 2px 8px; font-size: 11px; }
+.janela-graf input[type="month"] { font: inherit; padding: 2px 4px; border: 1px solid #D8D8D8; border-radius: 4px; }
+.periodo-graf { font-size: 11px; color: #6E6E6E; margin-top: 2px; }
+.janela-graf .opcoes-graf { margin-left: auto; }
+.janela-graf .opcoes-graf button.ativo { background: var(--verde-700); border-color: var(--verde-700); }
+
+/* Gráficos: recortes (Tudo, Países, EUA, Brasil), seções e controles do mapa e das bolhas */
+.recortes-graf { margin: -4px 0 16px; }
+.recortes-graf a { padding: 5px 12px; border: 1px solid var(--borda-forte); border-radius: 999px; color: var(--texto); font-size: 11.5px; font-weight: 600; background: var(--painel); }
+.recortes-graf a:hover { border-color: var(--preto); color: var(--preto); text-decoration: none; }
+.recortes-graf a.ativo { background: var(--preto); border-color: var(--preto); color: #FFFFFF; }
+.secao-graf { margin-top: 18px; }
+.secao-graf > h2 { font-size: 13px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--borda); }
+.controles-mapa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 2px 0 8px; font-size: 12px; color: var(--texto-fraco); }
+.controles-mapa .seletor button { padding: 3px 10px; font-size: 11px; }
+.controles-mapa select { font: inherit; padding: 2px 6px; border: 1px solid #D8D8D8; border-radius: 4px; background: #FFFFFF; }
+@media (max-width: 720px) { .janela-graf .opcoes-graf { margin-left: 0; } }
+
+/* régua de período dos Gráficos (dois cursores, como o segmentador de datas do Power BI) */
+.regua { display: flex; align-items: center; gap: 10px; min-width: 320px; flex: 0 1 520px; font-size: 12px; }
+.regua input[type="month"] { font: inherit; padding: 3px 6px; border: 1px solid #D8D8D8; border-radius: 4px; background: #fff; }
+.regua-trilho { position: relative; flex: 1; height: 22px; }
+.regua-trilho::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: #D8D8D8; }
+.regua-faixa { position: absolute; top: 9px; height: 4px; border-radius: 2px; background: #8CC63F; }
+.regua-trilho input[type="range"] { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.regua-trilho input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: #1A1A1A; border: 2px solid #fff; box-shadow: 0 0 0 1px #8CC63F; cursor: pointer; }
+.regua-trilho input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: #1A1A1A; border: 2px solid #fff; cursor: pointer; }
+@media (max-width: 720px) { .regua { min-width: 0; flex-basis: 100%; } }
+
+/* aviso da atualização dos dados feita pelo app local (servidor_local.py) */
+#atualizando { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: #1A1A1A; color: #fff; padding: 8px 14px; border-radius: 6px;
+  font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.25); border-left: 4px solid #8CC63F; max-width: 360px; }

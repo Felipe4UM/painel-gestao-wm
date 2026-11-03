@@ -6,3 +6,4 @@ xlrd>=2.0.1  # planilha .xls do Shiller (lucro e P/L do S&P 500, Comitê de Aloc
 yfinance>=0.2.40
 pypdf>=4.0.0
 playwright>=1.49
+truststore>=0.9  # certificados do Windows (proxy da rede da empresa)
