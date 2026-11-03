@@ -335,3 +335,11 @@ body.sem-rolagem { overflow: hidden; }
 /* mapa de calor das revisões do Focus */
 .tabela.calor td, .tabela.calor th { text-align: center; padding: 10px 14px; border: 1px solid #fff; }
 .tabela.calor td:first-child { background: none; }
+
+/* Macro, Juros e Downloads: escolha Brasil | Mundo no topo da página */
+#seletor-lado { display: flex; align-items: center; gap: 12px; max-width: 1500px; margin: 0 auto; padding: 16px 20px 0; box-sizing: border-box; }
+#seletor-lado[hidden] { display: none; }
+#seletor-lado .seletor-lado-titulo { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+#seletor-lado .seletor a { padding: 6px 16px; border: 1px solid var(--borda-forte); border-radius: 999px; color: var(--texto); font-size: 12px; font-weight: 600; background: var(--painel); }
+#seletor-lado .seletor a:hover { border-color: var(--preto); color: var(--preto); text-decoration: none; }
+#seletor-lado .seletor a.ativo { background: var(--preto); border-color: var(--preto); color: #FFFFFF; }

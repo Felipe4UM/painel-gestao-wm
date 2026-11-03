@@ -451,19 +451,32 @@ const ROTAS_ANTIGAS = { agenda: "noticias" };  // endereços de antes da divisã
 function desenharNav(lado, secao) {
   document.body.dataset.lado = lado || "";
   desenharMenuLateral(lado, secao);
+  desenharSeletorLado(lado, secao);
 }
 
-/* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
-// Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/empresas e #/off/empresas
+// Macro, Juros e Downloads: botões Brasil | Mundo no topo da página (o Mundo é tudo exceto o Brasil)
+function desenharSeletorLado(lado, secao) {
+  let caixa = document.getElementById("seletor-lado");
+  if (!caixa) { caixa = document.createElement("div"); caixa.id = "seletor-lado"; app.before(caixa); }
+  const nome = (SECOES_GESTAO.find(([k]) => k === secao) || [])[1];
+  caixa.hidden = !(nome && (lado === "on" || lado === "off"));
+  if (caixa.hidden) { caixa.innerHTML = ""; return; }
+  caixa.innerHTML = `<span class="seletor-lado-titulo">${nome}</span><div class="seletor">${[["on", "Brasil"], ["off", "Mundo"]].map(([l, n]) =>
+    `<a href="#/${l}/${secao}" class="${l === lado ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+}
+
+/* ============ menu lateral: Gestão (Consolidado; Macro, Juros e Downloads, cada um com Brasil e Mundo) e Produtos ============ */
+// Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/<seção> (Brasil) e #/off/<seção> (Mundo)
 const SECOES_GESTAO = SECOES.filter(([k]) => k !== "empresas" && k !== "");  // notícias: Consolidado; empresas: Produtos
-const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES_GESTAO], ["off", "Mundo", SECOES_GESTAO]];
 
 function desenharMenuLateral(lado, secao) {
   const atual = secao === "noticias" ? "" : secao;
   const emEmpresas = atual === "empresas";
-  const grupos = LADOS_MENU.map(([l, nome, secoes]) => `<div class="lateral-grupo">
-      <a href="#/${l}${l === "cons" ? "" : "/macro"}" class="lateral-lado ${l === lado && !emEmpresas ? "ativo" : ""}">${nome}</a>
-      ${secoes.map(([k, s]) => `<a href="#/${l}${k ? `/${k}` : ""}" class="lateral-item ${l === lado && k === atual ? "ativo" : ""}">${s}</a>`).join("")}
+  const consolidado = `<div class="lateral-grupo"><a href="#/cons" class="lateral-lado ${lado === "cons" ? "ativo" : ""}">Consolidado</a>
+      ${SECOES_CONS.map(([k, s]) => `<a href="#/cons${k ? `/${k}` : ""}" class="lateral-item ${lado === "cons" && k === atual ? "ativo" : ""}">${s}</a>`).join("")}</div>`;
+  const grupos = consolidado + SECOES_GESTAO.map(([k, s]) => `<div class="lateral-grupo">
+      <a href="#/on/${k}" class="lateral-lado ${(lado === "on" || lado === "off") && k === atual ? "ativo" : ""}">${s}</a>
+      ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, n]) => `<a href="#/${l}/${k}" class="lateral-item ${l === lado && k === atual ? "ativo" : ""}">${n}</a>`).join("")}
     </div>`).join("");
   document.getElementById("menu-lateral").innerHTML = `
     <div class="lateral-topo"><span class="marca-nome">Painel de <b>Gestão</b></span>
@@ -3313,7 +3326,8 @@ async function paginaOffshore(secao, parametro) {
       nome: fonte[k].nome, valores: degrau ? ateHoje(fonte[k]) : Pares(fonte[k]), tipo: "line", cor: PALETA_GRAF[j % PALETA_GRAF.length] }));
     let corpo = "", cartoes = [], desenhar = () => {}, depois = () => {};
     if (ABA_JUROS_OFF === "mundo") {
-      cartoes = [["US", "Fed (EUA)"], ["XM", "BCE"], ["CN", "China"], ["JP", "Japão"], ["BR", "Brasil (Copom)"]]
+      // o Copom fica em Juros · Brasil; aqui o Brasil só aparece nos gráficos e na tabela comparativos
+      cartoes = [["US", "Fed (EUA)"], ["XM", "BCE"], ["CN", "China"], ["JP", "Japão"], ["GB", "Banco da Inglaterra"]]
         .map(([k, r]) => cartao(r, pctPronto(u(BC[k]).valor, 2), BC[k] ? `juro básico · ${dataBR(u(BC[k]).data)}` : ""))
         .concat([cartao("Treasury 10 anos", pctPronto(ust10.valor), dataBR(ust10.data))]);
       // um gráfico de juros básicos e um de 10 anos, cada um com os botões Desenvolvidos / Em desenvolvimento
