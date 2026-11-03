@@ -1,0 +1,108 @@
+name: Painel de Gestão WM - fatos relevantes ao longo do dia
+
+# Quatro atualizações por dia dos fatos relevantes, comunicados e avisos das empresas (consulta do ENET da CVM)
+on:
+  schedule:
+    - cron: "30 10,17 * * *"   # 07:30 e 14:30 (horário de Brasília)
+    - cron: "0 14,21 * * *"    # 11:00 e 18:00 (horário de Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+# Mesmo grupo do Tesouro ao longo do dia: as duas não publicam ao mesmo tempo (os horários não coincidem)
+concurrency:
+  group: rv-mapp-intradia
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      seguir: ${{ steps.diaria.outputs.seguir }}
+    steps:
+      # Se a atualização diária estiver rodando, ela já traz os fatos do ENET e publica o site inteiro
+      - id: diaria
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rodando=$(gh run list -R "$GITHUB_REPOSITORY" --workflow rv-mapp.yml --json status -q '[.[] | select(.status != "completed")] | length')
+          if [ "$rodando" != "0" ]; then echo "Atualização diária em andamento; nada a fazer."; echo "seguir=nao" >> "$GITHUB_OUTPUT"; else echo "seguir=sim" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.diaria.outputs.seguir == 'sim'
+
+      - uses: actions/setup-python@v5
+        if: steps.diaria.outputs.seguir == 'sim'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - if: steps.diaria.outputs.seguir == 'sim'
+        run: pip install -r pipeline/requirements.txt
+
+      # Os dados de todas as seções (e os arquivos da CVM já baixados) vêm da última atualização
+      - name: Restaurar cache de dados
+        if: steps.diaria.outputs.seguir == 'sim'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/pipeline
+            site/dados
+            site/downloads
+          key: rvmapp-dados-${{ github.run_id }}
+          restore-keys: rvmapp-dados-
+
+      - name: Atualizar fatos relevantes
+        if: steps.diaria.outputs.seguir == 'sim'
+        run: python -m pipeline.eventos --intradia
+        env:
+          PYTHONUTF8: "1"
+
+      - name: Ocultar chaves de acesso
+        if: steps.diaria.outputs.seguir == 'sim'
+        run: python -m pipeline.limpar_segredos
+        env:
+          PYTHONUTF8: "1"
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+
+      - name: Salvar cache de dados
+        if: steps.diaria.outputs.seguir == 'sim'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/pipeline
+            site/dados
+            site/downloads
+          key: rvmapp-dados-${{ github.run_id }}
+
+      - if: steps.diaria.outputs.seguir == 'sim'
+        run: sed -i "s/__VERSAO__/e${{ github.run_number }}/g" site/index.html
+
+      - uses: actions/configure-pages@v5
+        if: steps.diaria.outputs.seguir == 'sim'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.diaria.outputs.seguir == 'sim'
+        with:
+          path: site
+
+  publicar:
+    needs: atualizar
+    if: needs.atualizar.outputs.seguir == 'sim'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
