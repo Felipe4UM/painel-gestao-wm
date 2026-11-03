@@ -67,7 +67,8 @@ SERIES_FISCAIS = {
     "dmf_prazo": (10618, "Dívida mobiliária federal — prazo médio dos títulos emitidos", "meses"),
 }
 SERIES_NUCLEOS = [k for k in SERIES if k.startswith("nucleo_")]
-FOCUS = {"ipca": "IPCA", "selic": "Selic", "cambio": "Câmbio", "pib": "PIB Total"}
+FOCUS = {"ipca": "IPCA", "selic": "Selic", "cambio": "Câmbio", "pib": "PIB Total", "administrados": "IPCA Administrados",
+         "igpm": "IGP-M", "divida": "Dívida líquida do setor público", "primario": "Resultado primário"}
 
 
 def _get(url, params=None, tentativas=4):
@@ -183,23 +184,50 @@ def _empacotar(serie, nome, unidade, casas=4):
     }
 
 
-def baixar_focus(indicador, todos_os_anos=False):
-    """Mediana diária das expectativas (ano corrente e seguinte, ou todos os anos projetados), desde 2 anos atrás."""
+def baixar_focus(indicador, todos_os_anos=True):
+    """Mediana diária das expectativas (todos os anos projetados, ou só o corrente e o seguinte), desde 2 anos atrás.
+
+    Banco de dados da 4UM primeiro (focus.expectativas_anuais, exportado por pipeline.comite_4um); a API do Banco
+    Central só completa os dias depois da exportação. Sem o banco, tudo vem da API."""
+    from pipeline.banco_4um import focus as focus_banco
     hoje = date.today()
-    filtro = (f"Indicador eq '{indicador}' and baseCalculo eq 0 and Data ge '{hoje.year - 2}-01-01'")
+    inicio = f"{hoje.year - 2}-01-01"
+    banco = focus_banco(indicador)
+    ultimo_banco = max((s.index[-1] for s in banco.values()), default=None)
+    try:
+        api = _baixar_focus_api(indicador, ultimo_banco.strftime("%Y-%m-%d") if ultimo_banco is not None else inicio)
+    except Exception as e:  # noqa: BLE001 — com o banco, a API é só o complemento dos últimos dias
+        if not banco:
+            raise
+        print(f"   ⚠️ Focus {indicador}: API do BC fora ({e!r:.120}); só o banco")
+        api = {}
+    saida = {}
+    for ano in sorted(set(banco) | set(api)):
+        if int(ano) < hoje.year or (not todos_os_anos and int(ano) > hoje.year + 1):
+            continue
+        b = banco.get(ano, pd.Series(dtype=float))
+        b = b[b.index >= inicio]
+        a = api.get(ano, pd.Series(dtype=float))
+        serie = pd.concat([b, a[a.index > b.index[-1]] if len(b) else a]).sort_index()
+        if len(serie):
+            saida[ano] = {"datas": [d.strftime("%Y-%m-%d") for d in serie.index], "valores": [round(float(v), 4) for v in serie.values]}
+    return saida
+
+
+def _baixar_focus_api(indicador, desde):
+    """Mediana diária de cada ano projetado na API Olinda do Banco Central, a partir de `desde` ({ano: pd.Series})."""
+    filtro = (f"Indicador eq '{indicador}' and baseCalculo eq 0 and Data ge '{desde}'")
     # O Olinda rejeita espaço codificado como "+" (padrão do requests): monta a URL com %20
     url = (f"{URL_FOCUS}?$filter={quote(filtro)}&$select=Data,DataReferencia,Mediana"
            f"&$format=json&$top=100000")
     dados = _get(url)
     df = pd.DataFrame(dados.get("value", []) if isinstance(dados, dict) else [])
     saida = {}
-    anos = sorted({int(a) for a in df["DataReferencia"].unique() if str(a).isdigit() and int(a) >= hoje.year})         if todos_os_anos and not df.empty else (hoje.year, hoje.year + 1)
-    for ano in anos:
-        sub = df[df["DataReferencia"] == str(ano)].sort_values("Data") if not df.empty else df
-        if sub.empty:
-            continue
-        sub = sub.drop_duplicates("Data", keep="last")
-        saida[str(ano)] = {"datas": sub["Data"].tolist(), "valores": [round(float(v), 4) for v in sub["Mediana"]]}
+    if df.empty:
+        return saida
+    for ano, sub in df[df["DataReferencia"].astype(str).str.fullmatch(r"\d{4}")].groupby("DataReferencia"):
+        sub = sub.sort_values("Data").drop_duplicates("Data", keep="last")
+        saida[str(ano)] = pd.Series(sub["Mediana"].astype(float).values, index=pd.to_datetime(sub["Data"]))
     return saida
 
 
@@ -330,7 +358,7 @@ def gerar():
         saida["dmf_ipca"] = _empacotar(ipca_dmf[partes.index >= "2003-01-01"].round(2),
                                        "Dívida mobiliária federal — participação IPCA (por diferença: 100% − demais indexadores)", "%")
 
-    focus = {chave: baixar_focus(nome, todos_os_anos=(chave == "selic")) for chave, nome in FOCUS.items()}
+    focus = {chave: baixar_focus(nome) for chave, nome in FOCUS.items()}
     arquivo = DIR_DADOS_SITE / "macro.json"
     arquivo.write_text(json.dumps({"gerado_em": date.today().isoformat(), "series": saida, "focus": focus, "falhas": falhas},
                                   ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

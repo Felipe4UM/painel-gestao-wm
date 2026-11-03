@@ -41,5 +41,11 @@ def sobrepor(origem, codigo, publica):
     return pd.concat([publica[publica.index < banco.index[0]], banco, publica[publica.index > banco.index[-1]]])
 
 
+def focus(indicador):
+    """Focus do banco ({ano: pd.Series da mediana diária}) para o indicador do BC ('IPCA', 'Selic', ...), ou {}."""
+    return {ano: pd.Series(s["valores"], index=pd.to_datetime(s["datas"]), dtype=float)
+            for ano, s in _pacote().get("focus", {}).get(indicador, {}).items() if s.get("datas")}
+
+
 def exportado_em():
     return _pacote().get("gerado_em")

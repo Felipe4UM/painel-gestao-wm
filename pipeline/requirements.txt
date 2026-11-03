@@ -7,3 +7,4 @@ yfinance>=0.2.40
 pypdf>=4.0.0
 playwright>=1.49
 truststore>=0.9  # certificados do Windows (proxy da rede da empresa)
+pymssql>=2.3,<3  # banco de dados da 4UM (pipeline.comite_4um, só no computador com a VPN)

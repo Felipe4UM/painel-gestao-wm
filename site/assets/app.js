@@ -1049,7 +1049,7 @@ async function acompanharAtualizacao() {
       if (!r.ok) return;  // site publicado
       e = await r.json();
     } catch { await new Promise((ok) => setTimeout(ok, 10000)); continue; }
-    const nomes = { "início": "começando", noticias: "notícias", macro: "Banco Central", mundo: "exterior", comite: "Comitê de Alocação", empresas: "empresas (CVM)" };
+    const nomes = { "início": "começando", banco_4um: "banco de dados da 4UM", noticias: "notícias", macro: "Banco Central", mundo: "exterior", comite: "Comitê de Alocação", empresas: "empresas (CVM)" };
     aviso.hidden = !e.rodando;
     if (e.rodando) aviso.textContent = `Atualizando dados… ${e.concluidas.length ? `${e.concluidas.length} etapas prontas · ` : ""}agora: ${nomes[e.etapa] || e.etapa}`;
     if (versao !== null && e.versao !== versao) {
@@ -1777,13 +1777,46 @@ const SUBS_JUROS_OFF = [["mundo", "Mundo"], ["eua", "EUA"], ["euro", "Zona do Eu
 let ABA_JUROS_OFF = "mundo";
 const GRUPOS_ATIVOS = { desenvolvidos: true, emergentes: true, mundo: true };  // Macro > Global
 const GRUPOS_JUROS = { desenvolvidos: true, emergentes: true };  // Juros > Mundo  // botões liga/desliga Desenvolvidos / Em desenvolvimento
-const NOMES_FOCUS = { selic: "Selic fim de ano (% a.a.)", ipca: "IPCA (%)", pib: "PIB (%)", cambio: "Câmbio fim de ano (R$/US$)" };
+const NOMES_FOCUS = { selic: "Selic esperada (% a.a., fim de ano)", cambio: "Câmbio esperado (R$/US$, fim de ano)", ipca: "IPCA esperado (%)",
+  administrados: "IPCA administrados esperado (%)", igpm: "IGP-M esperado (%)", pib: "PIB esperado (%)" };
+// linhas do mapa de calor das revisões da semana (mediana Focus de hoje menos a de uma semana antes)
+const FOCUS_CALOR = [["ipca", "IPCA"], ["selic", "Selic"], ["administrados", "Administrados"], ["igpm", "IGP-M"], ["pib", "PIB"], ["cambio", "Câmbio"]];
+const MESES_FOCUS = 13;  // janela dos gráficos de linha das expectativas
+let ELEICOES_FOCUS = null;  // datas do 1º e do 2º turno (dados/eleicoes.json) nos gráficos das expectativas
+
+// valor da série Focus {datas, valores} na última data <= iso
+function focusEm(f, iso) {
+  let v = null;
+  for (let i = 0; i < f.datas.length && f.datas[i] <= iso; i++) v = f.valores[i];
+  return v;
+}
+// mapa de calor: revisão da semana por indicador e ano (p.p.; câmbio em R$), laranja = alta, azul = queda
+function mapaCalorFocus(F) {
+  const ano = new Date().getFullYear(), anos = [ano, ano + 1, ano + 2, ano + 3].map(String);
+  const ult = FOCUS_CALOR.flatMap(([k]) => Object.values(F[k] || {}).map((f) => f.datas[f.datas.length - 1])).sort().pop();
+  if (!ult) return `<p class="sub">Sem dados do Focus.</p>`;
+  const d = new Date(`${ult}T12:00:00`); d.setDate(d.getDate() - 7);
+  const antes = d.toISOString().slice(0, 10);
+  const rev = (k, a) => { const f = F[k] && F[k][a]; if (!f) return null; const x = focusEm(f, ult), y = focusEm(f, antes); return x == null || y == null ? null : x - y; };
+  const linhas = FOCUS_CALOR.map(([k, n]) => [k, n, anos.map((a) => rev(k, a))]);
+  const maior = Math.max(0.05, ...linhas.flatMap(([, , v]) => v.filter((x) => x != null).map(Math.abs)));
+  const cor = (v) => { if (v == null || Math.abs(v) < 0.005) return "#EFEDEA"; const a = (0.15 + 0.85 * Math.min(Math.abs(v) / maior, 1)).toFixed(2);
+    return v > 0 ? `rgba(232,93,30,${a})` : `rgba(70,120,190,${a})`; };
+  const fmt = (v) => (v == null ? "—" : Math.abs(v) < 0.005 ? "0,00" : `${v > 0 ? "+" : "−"}${num(Math.abs(v), 2)}`);
+  return `<div class="rolagem"><table class="tabela calor"><tr><th></th>${anos.map((a) => `<th>${a}</th>`).join("")}</tr>
+    ${linhas.map(([, n, v]) => `<tr><td class="sub" style="text-align:right">${n}</td>${v.map((x) => `<td style="background:${cor(x)}">${fmt(x)}</td>`).join("")}</tr>`).join("")}</table></div>
+    <div class="nota">Mediana do Focus em ${dataBR(ult)} menos a de ${dataBR(antes)} (ou o último boletim antes). Selic, IPCA, administrados, IGP-M e PIB em pontos percentuais; câmbio em R$.
+    Fonte: banco de dados da 4UM (Focus), completado pela API do Banco Central nos dias depois da última exportação.</div>`;
+}
 const ESCOLHA_GRAFICO = {};  // opção escolhida em cada gráfico com botões (fica ao trocar de janela)
 const NUCLEOS = [["nucleo_ex0", "EX0", COR.azul], ["nucleo_ex2", "EX2", COR.cinza], ["nucleo_ex3", "EX3", COR.roxo],
   ["nucleo_ms", "MS", COR.ciano], ["nucleo_dp", "DP", COR.verde], ["nucleo_p55", "P55", "#C3E29B"]];
 
+// aba de Macro -> tema dos gráficos do Comitê (Brasil · Panorama Local) mostrados no fim da aba
+const TEMA_COMITE_MACRO = { atividade: "crescimento", inflacao: "inflacao", monetaria: "juros", fiscal: "fiscal", credito: "credito" };
 async function paginaMacro(sub) {
   if (!SUBS_MACRO.some(([k]) => k === sub)) sub = SUBS_MACRO[0][0];
+  if (sub === "expectativas") ELEICOES_FOCUS = await dados("dados/eleicoes.json").catch(() => null);
   const [macro, cred, ext, fis] = await Promise.all([dados("dados/macro.json"), sub === "credito" ? dados("dados/credito.json").catch(() => null) : null,
     sub === "externo" ? dados("dados/setor_externo.json").catch(() => null) : null,
     sub === "fiscal" ? dados("dados/fiscal.json").catch(() => null) : null]);
@@ -1831,7 +1864,8 @@ async function paginaMacro(sub) {
     ${sub === "fiscal" ? `<div class="seletor seletor-editoria" id="sub-fiscal" style="margin:-4px 0 12px">${SUBS_FISCAL.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_FISCAL ? "ativo" : ""}">${n}</button>`).join("")}</div>
       ${fis || ABA_FISCAL === "endividamento" ? "" : `<p class="sub">Dados de arrecadação e despesas indisponíveis no momento.</p>`}` : ""}
     <div class="grade-cartoes">${cartoes.join("")}</div>
-    <div class="grade" id="graficos-macro"></div>`;
+    <div class="grade" id="graficos-macro"></div>
+    ${TEMA_COMITE_MACRO[sub] ? `<div class="secao secao-graf"><h2>Comitê de Alocação · Brasil</h2><div class="grade" id="grade-comite-macro"><p class="carregando">Carregando…</p></div></div>` : ""}`;
   const subCred = document.getElementById("sub-credito");
   if (subCred) subCred.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
@@ -2150,7 +2184,10 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
     cambio: [
       { t: "Câmbio PTAX", info: "cambio", largo: true, op: { series: [{ nome: "Dólar", valores: P(S.usd), tipo: "line", cor: COR.verde }, { nome: "Euro", valores: P(S.eur), tipo: "line", cor: COR.roxo }], eixoEsq: "preco" } },
     ],
-    expectativas: Object.keys(NOMES_FOCUS).map((k) => ({ t: NOMES_FOCUS[k], info: "focus", focus: k })),
+    expectativas: [{ t: "Mapa de calor das revisões da semana", info: "focus", largo: true, html: mapaCalorFocus(F) },
+      ...Object.keys(NOMES_FOCUS).map((k) => ({ t: NOMES_FOCUS[k], info: "focus", focus: k })),
+      { t: "Dívida líquida do setor público esperada (% do PIB)", info: "focus", focusAnos: "divida" },
+      { t: "Resultado primário esperado (% do PIB)", info: "focus", focusAnos: "primario" }],
   }[sub];
   const area = document.getElementById("graficos-macro");
   area.innerHTML = defs.map((d, i) => {
@@ -2158,16 +2195,34 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       ? `<div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${d.t}</h2><div class="seletor" data-alt="${i}">
           ${Object.keys(d.alt).map((k) => `<button data-k="${k}" class="${k === (ESCOLHA_GRAFICO[d.t] || Object.keys(d.alt)[0]) ? "ativo" : ""}">${k}</button>`).join("")}</div></div>`
       : `<h2>${d.t}</h2>`;
-    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}">${titulo}<div class="grafico" id="gm-${i}"></div></div>`;
+    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}">${titulo}${d.html != null ? d.html : `<div class="grafico" id="gm-${i}"></div>`}</div>`;
   }).join("");
   const desenhar = (i) => {
     const d = defs[i], el = document.getElementById(`gm-${i}`);
+    if (!el) return;  // painel só de HTML (mapa de calor)
     const antigo = echarts.getInstanceByDom(el);
     if (antigo) { graficos.splice(graficos.indexOf(antigo), 1); antigo.dispose(); }
     if (d.focus) {
-      const anosF = Object.keys(F[d.focus] || {}).sort();
-      grafico(el, { xTempo: true, eixoEsq: d.focus === "cambio" ? "preco" : "pctPronto",
-        series: anosF.map((a, j) => ({ nome: a, valores: F[d.focus][a].datas.map((x, n) => [x, F[d.focus][a].valores[n]]), tipo: "line", cor: PALETA_DATAS[j % PALETA_DATAS.length] })) });
+      // últimos MESES_FOCUS meses, do ano corrente a 3 anos à frente; linhas verticais no 1º e no 2º turno; valor atual na ponta
+      const ano = new Date().getFullYear(), anosF = Object.keys(F[d.focus] || {}).filter((a) => Number(a) <= ano + 3).sort();
+      const corte = mesmaDataAntes(new Date().toISOString().slice(0, 10), MESES_FOCUS);
+      const series = anosF.map((a, j) => ({ nome: a, valores: F[d.focus][a].datas.map((x, n) => [x, F[d.focus][a].valores[n]]).filter(([x]) => x >= corte),
+        tipo: "line", cor: PALETA_DATAS[j % PALETA_DATAS.length] })).filter((x) => x.valores.length);
+      const g = grafico(el, { xTempo: true, eixoEsq: d.focus === "cambio" ? "preco" : "pctPronto", series });
+      const turnos = ((ELEICOES_FOCUS && ELEICOES_FOCUS.turnos) || []).filter((t) => t.data >= corte);
+      g.setOption({ grid: { right: 90 }, yAxis: [{ scale: true }], series: series.map((x, j) => ({
+        endLabel: { show: true, fontSize: 11, color: x.cor, formatter: (p) => `${x.nome}: ${num(p.value[1], 2)}` }, labelLayout: { moveOverlap: "shiftY" },
+        ...(j === 0 && turnos.length ? { markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COR.eixo, width: 1 },
+          label: { formatter: "{b}", color: COR.eixo, fontSize: 10, position: "insideEndTop" },  // texto em pé, ao longo de cada linha
+          data: turnos.map((t) => ({ name: `${t.turno}º turno`, xAxis: t.data })) } } : {}) })) });
+      return;
+    }
+    if (d.focusAnos) {  // dívida e primário: barras com a mediana atual de cada ano projetado
+      const f = F[d.focusAnos] || {}, anosF = Object.keys(f).sort();
+      const vals = anosF.map((a) => f[a].valores[f[a].valores.length - 1]);
+      const g = grafico(el, { rotulos: anosF, eixoEsq: "pctPronto", series: [{ nome: d.t, valores: vals, tipo: "bar", cor: COR.ambar }] });
+      g.setOption({ legend: { show: false }, series: [{ data: vals.map((v) => ({ value: v, itemStyle: { color: v < 0 ? COR.vermelho : d.focusAnos === "divida" ? COR.azul : COR.ambar } })),
+        label: { show: true, position: "top", fontSize: 10, formatter: (p) => num(p.value, 1) } }] });
       return;
     }
     const opcoes = d.alt ? d.alt[ESCOLHA_GRAFICO[d.t] || Object.keys(d.alt)[0]] : d.op;
@@ -2175,6 +2230,17 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
     grafico(el, xTempo ? { xTempo: true, inicioTempo: (ini !== undefined ? ini : corte) || "1990-01-01", deslizante: true, ...resto } : resto);
   };
   defs.forEach((_, i) => desenhar(i));
+  // gráficos do Comitê de Alocação (Brasil · Panorama Local) do mesmo tema, como na página Gráficos
+  const areaComite = document.getElementById("grade-comite-macro");
+  if (areaComite) {
+    Promise.all([dados("dados/comite.json").catch(() => null), dados("dados/offshore.json").catch(() => null),
+      dados("dados/curva_di.json").catch(() => null)]).then(([cm, off, di]) => {
+      if (!document.body.contains(areaComite)) return;  // trocou de tela enquanto carregava
+      if (!cm) { areaComite.innerHTML = `<p class="sub">Dados do Comitê de Alocação indisponíveis.</p>`; return; }
+      desenharLista(areaComite, "macrocm", `local-${TEMA_COMITE_MACRO[sub]}`,
+        (ini, fim) => listaComite(cm.series, cm, off, di, "local", TEMA_COMITE_MACRO[sub], ini, fim), "comite");
+    });
+  }
   if (sub === "fiscal" && fis) {  // tabelas da Política fiscal no fim da aba
     if (ABA_FISCAL === "arrecadacao") area.insertAdjacentHTML("beforeend", tabelaTributos(S));
     if (ABA_FISCAL === "endividamento") area.insertAdjacentHTML("beforeend",

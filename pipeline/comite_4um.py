@@ -193,6 +193,16 @@ def series_publicas(db):
             g = g.drop_duplicates("data", keep="last").sort_values("data")
             pacote[origem][str(cod)] = {"datas": g["data"].dt.strftime("%Y-%m-%d").tolist(),
                                         "valores": [float(f"{float(v):.8g}") for v in g["valor"]]}
+    # Focus (expectativas anuais, mediana de todos os respondentes): {indicador: {ano: {datas, valores}}}
+    df = db.executar_query("SELECT Indicador, Data, DataReferencia, Mediana FROM focus.expectativas_anuais "
+                           "WHERE baseCalculo = 0 AND IndicadorDetalhe IS NULL AND Mediana IS NOT NULL AND Data >= '2020-01-01'",
+                           database="4UM_MERCADO")
+    df["Data"] = pd.to_datetime(df["Data"])
+    pacote["focus"] = {}
+    for (ind, ano), g in df.groupby(["Indicador", "DataReferencia"]):
+        g = g.drop_duplicates("Data", keep="last").sort_values("Data")
+        pacote["focus"].setdefault(ind, {})[str(ano)] = {"datas": g["Data"].dt.strftime("%Y-%m-%d").tolist(),
+                                                        "valores": [round(float(v), 4) for v in g["Mediana"]]}
     ARQ_SERIES.write_text(json.dumps(pacote, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return pacote
 
@@ -234,7 +244,8 @@ def gerar():
     try:
         publicas = series_publicas(db)
         series.update(do_comite(publicas))
-        print(f"   séries públicas do banco: " + ", ".join(f"{o.upper()} {len(publicas[o])}" for o in FONTE_BANCO))
+        print(f"   séries públicas do banco: " + ", ".join(f"{o.upper()} {len(publicas[o])}" for o in FONTE_BANCO)
+              + f", Focus {len(publicas.get('focus', {}))} indicadores")
     except Exception as e:
         falhas.append(f"SGS/FRED/BLS: {e}"[:200])
     if not series:

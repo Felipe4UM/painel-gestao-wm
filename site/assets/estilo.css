@@ -331,3 +331,7 @@ body.sem-rolagem { overflow: hidden; }
 /* aviso da atualização dos dados feita pelo app local (servidor_local.py) */
 #atualizando { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: #1A1A1A; color: #fff; padding: 8px 14px; border-radius: 6px;
   font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.25); border-left: 4px solid #8CC63F; max-width: 360px; }
+
+/* mapa de calor das revisões do Focus */
+.tabela.calor td, .tabela.calor th { text-align: center; padding: 10px 14px; border: 1px solid #fff; }
+.tabela.calor td:first-child { background: none; }

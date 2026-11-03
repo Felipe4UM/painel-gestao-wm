@@ -4,19 +4,32 @@
     {
       "name": "streamlit-app",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-m", "streamlit", "run", "app.py", "--server.headless", "true"],
+      "runtimeArgs": [
+        "-m",
+        "streamlit",
+        "run",
+        "app.py",
+        "--server.headless",
+        "true"
+      ],
       "port": 8501
     },
     {
       "name": "rv-mapp",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["servidor_local.py"],
+      "runtimeArgs": [
+        "servidor_local.py"
+      ],
       "port": 8765
     },
     {
       "name": "painel-teste",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["servidor_local.py", "8767"],
+      "runtimeArgs": [
+        "servidor_local.py",
+        "8767",
+        "--sem-atualizar"
+      ],
       "port": 8767,
       "autoPort": false
     }
