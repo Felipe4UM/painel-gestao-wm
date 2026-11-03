@@ -2636,6 +2636,7 @@ async function paginaInicio() {
 
 /* ============ Empresas (lista) ============ */
 // Abas: informações (calendário, divulgações, proventos), notícias e fatos relevantes, tabela das empresas e instituições financeiras
+const FILTRO_DOCS_EMP = { cat: "", q: "" };
 const ABAS_EMPRESAS = [["noticias", "Informações"], ["fatos", "Notícias e fatos relevantes"], ["tabela", "Empresas não financeiras"], ["financeiras", "Instituições financeiras"]];
 
 async function paginaEmpresas(aba) {
@@ -2660,21 +2661,44 @@ async function paginaEmpresas(aba) {
   const cab = `<div class="cabecalho"><div><h1>Empresas</h1><div class="sub">${INDICE.length} empresas da lista · clique numa empresa para abrir a página dela</div></div></div>`;
   if (aba === "financeiras") return abaFinanceiras(cab, abas);
   if (aba === "fatos") {
-    // fatos relevantes na 1ª linha e notícias na 2ª, cada um na largura toda
+    // documentos das empresas (fatos, comunicados, avisos e resultados) na 1ª linha e notícias na 2ª, cada um na largura toda
     app.innerHTML = `${cab}${abas}
     <div class="grade grade-empilhada">
-      <div class="painel"><h2>Fatos relevantes recentes</h2><div class="rolagem rolagem-y"><table class="tabela">
-        <tr><th>Data</th><th>Papel</th><th style="text-align:left">Assunto</th></tr>
-        ${fatos && fatos.eventos.length ? fatos.eventos.slice(0, 200).map((e) => `<tr><td>${dataBR(e.data)}</td>
-          <td><a href="#/on/empresa/${esc(e.id)}">${esc(e.id)}</a></td>
-          <td style="white-space:normal;text-align:left">${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.assunto)}</a>` : esc(e.assunto)}</td></tr>`).join("")
-          : `<tr><td colspan="3" class="sub">Sem fatos relevantes recentes.</td></tr>`}
-      </table></div><div class="nota">Fonte: CVM (documentos IPE, com os do dia pela consulta do ENET), com link para o documento oficial.
+      <div class="painel"><h2>Fatos relevantes, comunicados e resultados</h2>
+        <div class="filtros-fundos" style="margin-bottom:10px"><div class="seletor" id="docs-cat"></div>
+          <input class="filtro" id="docs-q" type="search" placeholder="Ticker ou assunto" value="${esc(FILTRO_DOCS_EMP.q)}"></div>
+        <div class="rolagem rolagem-y" id="docs-lista"></div>
+        <div class="nota">Documentos entregues à CVM nos últimos ${(fatos && fatos.dias) || 45} dias pelas empresas da lista, do mais recente ao mais antigo:
+        fatos relevantes, comunicados ao mercado (inclui apresentações de resultados), avisos aos acionistas e resultados (releases e demonstrações).
+        Fonte: CVM (documentos IPE, com os do dia pela consulta do ENET, 4 vezes ao dia), com link para o documento oficial.
         ${fatos && fatos.atualizado_em ? `Atualizado em ${dataHoraCompleta(fatos.atualizado_em)}${fatos.enet === false ? " (ENET indisponível: só até o dia útil anterior)" : ""}.` : ""}</div></div>
       <div class="painel"><h2>Notícias das empresas</h2>${listaNoticias(citadas, 400)}
         <div class="nota">Manchetes de jornais e fontes oficiais que citam o ticker ou o nome de pregão de uma empresa da lista (etiqueta = empresa),
           da mais recente para a mais antiga, guardadas por até ${(noticias && noticias.dias) || 7} dias. Mesmas fontes da seção Notícias e agenda.</div></div>
     </div>`;
+    const docs = (fatos && fatos.eventos) || [];
+    const desenharDocs = () => {
+      const F = FILTRO_DOCS_EMP, q = F.q.trim().toUpperCase();
+      const base = docs.filter((e) => !q || e.id.includes(q) || String(e.assunto || "").toUpperCase().includes(q));
+      const n = {}; base.forEach((e) => { n[e.categoria] = (n[e.categoria] || 0) + 1; });
+      document.getElementById("docs-cat").innerHTML = [`<button data-cat="" class="${!F.cat ? "ativo" : ""}">Todos (${num(base.length, 0)})</button>`,
+        ...OPCOES_EVENTOS.filter(([k]) => n[k]).map(([k, r]) => `<button data-cat="${k}" class="${F.cat === k ? "ativo" : ""}">${r} (${num(n[k], 0)})</button>`)].join("");
+      const itens = base.filter((e) => !F.cat || e.categoria === F.cat);
+      const hoje = new Date().toISOString().slice(0, 10);
+      document.getElementById("docs-lista").innerHTML = itens.length ? `<table class="tabela tabela-novidades">
+        <tr><th>Data</th><th>Papel</th><th style="text-align:left">Tipo</th><th style="text-align:left">Assunto</th></tr>
+        ${itens.slice(0, 400).map((e) => `<tr><td>${dataBR(e.data)}</td><td><a href="#/on/empresa/${esc(e.id)}">${esc(e.id)}</a></td>
+          <td style="text-align:left"><span class="etiqueta etiqueta-${esc(e.categoria)}">${NOME_CATEGORIA[e.categoria] || esc(e.categoria)}</span>${e.data === hoje ? ' <span class="etiqueta etiqueta-novo">hoje</span>' : ""}</td>
+          <td style="white-space:normal;text-align:left">${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.assunto)}</a>` : esc(e.assunto)}${e.tipo && e.tipo !== e.assunto ? ` <span class="sub">(${esc(e.tipo)})</span>` : ""}</td></tr>`).join("")}
+        </table>${itens.length > 400 ? `<p class="sub">Mostrando os 400 mais recentes de ${num(itens.length, 0)}; use o filtro para ver os demais.</p>` : ""}`
+        : `<p class="sub">Nenhum documento com esses filtros.</p>`;
+    };
+    desenharDocs();
+    document.getElementById("docs-cat").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-cat]"); if (!b) return;
+      FILTRO_DOCS_EMP.cat = b.dataset.cat; desenharDocs();
+    });
+    document.getElementById("docs-q").addEventListener("input", (ev) => { FILTRO_DOCS_EMP.q = ev.target.value; desenharDocs(); });
     return;
   }
   if (aba === "noticias") {

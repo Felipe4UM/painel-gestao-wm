@@ -9,7 +9,7 @@ documentos; não oficial como dados abertos), que mostra cada entrega minutos de
 falhar, fica só o arquivo de dados abertos.
 
 Saídas: site/dados/eventos/{id}.json (últimos 3 anos por empresa) e
-site/dados/eventos_recentes.json (fatos relevantes mais recentes de todas); copia a lista de empresas monitoradas
+site/dados/eventos_recentes.json (documentos dos últimos 45 dias de todas, do mais recente ao mais antigo); copia a lista de empresas monitoradas
 (config/monitoramento_empresas.csv, mantida pela página de Monitoramento) para site/dados/monitoramento/empresas.json.
 Uso: py -m pipeline.eventos            (atualização diária: baixa de novo os arquivos da CVM)
      py -m pipeline.eventos --intradia (ao longo do dia: arquivos já baixados + ENET)
@@ -36,6 +36,7 @@ LINK = ENET + "frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao
 CATEGORIAS = {"Fato Relevante": "fato", "Comunicado ao Mercado": "comunicado", "Aviso aos Acionistas": "aviso",
               "Dados Econômico-Financeiros": "resultados"}
 ANOS = 3
+DIAS_RECENTES = 45  # janela da tabela de documentos recentes (Empresas › Notícias e fatos relevantes)
 DIAS_ENET = 10  # cobre fins de semana e feriados em que a CVM não troca o arquivo de dados abertos
 DIR_EVENTOS = DIR_DADOS_SITE / "eventos"
 DIR_RAW = RAW_DIR / "ipe"
@@ -151,12 +152,13 @@ def gerar(intradia=False):
         } for r in grupo.itertuples()]
         (DIR_EVENTOS / f"{id_}.json").write_text(json.dumps({"id": id_, "eventos": eventos}, ensure_ascii=False,
                                                             separators=(",", ":")), encoding="utf-8")
-        recentes += [{"id": id_, **e} for e in eventos if e["categoria"] == "fato"]
+        recentes += [(e["data"], n, {"id": id_, **e}) for e, n in zip(eventos, grupo["Numero"]) if e["data"] >= str(hoje - timedelta(days=DIAS_RECENTES))]
 
-    recentes.sort(key=lambda e: e["data"], reverse=True)
+    # do mais recente ao mais antigo; no mesmo dia, pelo número do protocolo (ordem de entrega)
+    recentes = [e for _, _, e in sorted(recentes, key=lambda x: (x[0], x[1] if x[1] == x[1] else 0), reverse=True)]
     (DIR_DADOS_SITE / "eventos_recentes.json").write_text(json.dumps(
         {"gerado_em": hoje.isoformat(), "atualizado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-         "enet": falha_enet is None, "eventos": recentes[:80]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+         "enet": falha_enet is None, "dias": DIAS_RECENTES, "eventos": recentes}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"✅ eventos: {df['CNPJ_Companhia'].nunique()} empresas, {len(df)} documentos "
           f"({(df['Categoria'] == 'Fato Relevante').sum()} fatos relevantes; último em {df['Data_Entrega'].max()[:10]})")
     if falha_enet and intradia:
