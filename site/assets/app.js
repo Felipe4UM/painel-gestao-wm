@@ -712,7 +712,7 @@ const tickersDoTexto = (t) => [...new Set((String(t).toUpperCase().match(/\b[A-Z
 const cnpjsDoTexto = (t) => [...new Set((String(t).match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}|\d{14}/g) || []).map((c) => c.replace(/\D/g, "")))];
 
 // Tipo de documento da CVM -> categoria das novidades
-const CATEGORIAS_NOVIDADE = [["fato", "Fatos relevantes"], ["comunicado", "Comunicados ao mercado"], ["aviso", "Avisos aos acionistas"], ["assembleia", "Assembleias"], ["regulamento", "Regulamento"], ["demonstracoes", "Demonstrações"],
+const CATEGORIAS_NOVIDADE = [["fato", "Fatos relevantes"], ["comunicado", "Comunicados ao mercado"], ["aviso", "Avisos aos acionistas"], ["resultados", "Resultados"], ["assembleia", "Assembleias"], ["regulamento", "Regulamento"], ["demonstracoes", "Demonstrações"],
   ["informes", "Informes periódicos"], ["ofertas", "Ofertas e emissões"],
   ["relatorios", "Relatórios"], ["cadastro", "Cadastro"], ["entregas", "Reapresentações"], ["outros", "Outros"]];
 const NOME_CATEGORIA_NOVIDADE = Object.fromEntries(CATEGORIAS_NOVIDADE);
@@ -833,7 +833,7 @@ async function paginaMonitoramento() {
       const gerais = lista.filter((x) => base[x.cnpj].grupo === "geral").length;
       area().innerHTML = `<div class="grade-cartoes">
           ${cartao("Fundos monitorados", num(lista.length, 0), `${gerais} em geral · ${lista.length - gerais} estruturados`)}
-          ${cartao("Empresas monitoradas", num(empresas.length, 0), "fatos, comunicados e avisos")}
+          ${cartao("Empresas monitoradas", num(empresas.length, 0), "fatos, comunicados, avisos e resultados")}
           ${cartao("Informações em 7 dias", num(em(7), 0), "documentos novos e mudanças")}
           ${cartao("Fatos relevantes", num(em(30, "fato"), 0), "nos últimos 30 dias")}
           ${cartao("Assembleias", num(em(30, "assembleia"), 0), "convocações e atas em 30 dias")}
@@ -851,7 +851,7 @@ async function paginaMonitoramento() {
             <div id="nov-lista"></div>
             <div class="sub" style="margin-top:8px">Atualizado todo dia pelo pipeline: documentos do Fundos.NET (fundos estruturados; só os ativos), documentos
               eventuais da CVM (demais fundos), reapresentações e mudanças de cadastro (gestor, administrador, situação, classe etc.). Empresas: fatos relevantes,
-              comunicados ao mercado e avisos aos acionistas da CVM, com os do dia pela consulta do ENET (4 vezes ao dia). Os documentos entregues nos últimos
+              comunicados ao mercado, avisos aos acionistas e resultados (releases e demonstrações) da CVM, com os do dia pela consulta do ENET (4 vezes ao dia). Os documentos entregues nos últimos
               7 dias aparecem como <span class="etiqueta etiqueta-novo">novo</span>.
               Última leitura da CVM: ${dataHoraCompleta((geral && geral.meta.gerado_em) || (est && est.meta.gerado_em))}.</div></div>
           <div class="painel largo"><h2>Pontos de atenção</h2>
@@ -996,7 +996,7 @@ async function paginaMonitoramento() {
       }[MODO_MONIT_EMP];
       area().innerHTML = `${editavel ? `<div class="painel" style="margin-bottom:14px"><h2>Adicionar empresas</h2>
           <p class="sub" style="margin-top:0">Digite um ou mais tickers (ex.: RAIZ4, PETR4), separados por vírgula ou espaço. Vale para as empresas
-            e instituições financeiras da seção Empresas. Os fatos relevantes, comunicados ao mercado e avisos aos acionistas passam a aparecer em
+            e instituições financeiras da seção Empresas. Os fatos relevantes, comunicados ao mercado, avisos aos acionistas e resultados (releases e demonstrações) passam a aparecer em
             <b>Informações relevantes</b>, na aba Monitoramento.</p>
           <input id="monit-tickers" class="filtro" list="monit-sugestoes" placeholder="Tickers" style="min-width:260px">
           <datalist id="monit-sugestoes">${INDICE.map((e) => `<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join("")}</datalist>
@@ -2872,8 +2872,8 @@ async function paginaEmpresa(id) {
   mostrar(ABA_EMPRESA);
 }
 
-const OPCOES_EVENTOS = [["todos", "Todos"], ["fato", "Fatos relevantes"], ["comunicado", "Comunicados"], ["aviso", "Avisos"]];
-const NOME_CATEGORIA = { fato: "Fato relevante", comunicado: "Comunicado", aviso: "Aviso aos acionistas" };
+const OPCOES_EVENTOS = [["todos", "Todos"], ["fato", "Fatos relevantes"], ["comunicado", "Comunicados"], ["aviso", "Avisos"], ["resultados", "Resultados"]];
+const NOME_CATEGORIA = { fato: "Fato relevante", comunicado: "Comunicado", aviso: "Aviso aos acionistas", resultados: "Resultados" };
 
 function desenharEventos(eventos, filtro) {
   const lista = ((eventos && eventos.eventos) || []).filter((e) => filtro === "todos" || e.categoria === filtro);

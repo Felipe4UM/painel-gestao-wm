@@ -224,6 +224,7 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .etiqueta-assembleia { color: var(--preto); border-color: var(--preto); }
 .etiqueta-novo { color: var(--preto); border-color: var(--verde-marca); background: var(--verde-marca); font-weight: 700; }
 .etiqueta-ofertas, .etiqueta-informes, .etiqueta-comunicado, .etiqueta-aviso { color: var(--texto); }
+.etiqueta-resultados { color: var(--verde-700); border-color: var(--verde-700); }
 .etiqueta-cadastro { color: var(--verde-700); border-color: var(--verde-700); background: var(--verde-100); }
 .etiqueta-regulamento, .etiqueta-demonstracoes, .etiqueta-relatorios { color: var(--texto); }
 /* aba Relatórios do fundo: títulos que agrupam os gráficos */

@@ -1,6 +1,7 @@
 """
 Eventos das empresas (CVM, dados abertos IPE): fatos relevantes, comunicados ao
-mercado e avisos aos acionistas, com o link do documento oficial.
+mercado, avisos aos acionistas e resultados (categoria "Dados Econômico-Financeiros": releases de resultados e
+demonstrações financeiras intermediárias), com o link do documento oficial.
 
 O arquivo de dados abertos da CVM é trocado uma vez por dia (por volta das 07:00) e vai até o dia útil
 anterior. Os documentos mais recentes vêm da consulta do ENET (sistema em que as companhias entregam os
@@ -32,7 +33,8 @@ from src.screening import universo_perfis as universo_selecionado  # empresas + 
 URL = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_{ano}.zip"
 ENET = "https://www.rad.cvm.gov.br/ENET/"
 LINK = ENET + "frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo={p}&numSequencia={s}&numVersao={v}"
-CATEGORIAS = {"Fato Relevante": "fato", "Comunicado ao Mercado": "comunicado", "Aviso aos Acionistas": "aviso"}
+CATEGORIAS = {"Fato Relevante": "fato", "Comunicado ao Mercado": "comunicado", "Aviso aos Acionistas": "aviso",
+              "Dados Econômico-Financeiros": "resultados"}
 ANOS = 3
 DIAS_ENET = 10  # cobre fins de semana e feriados em que a CVM não troca o arquivo de dados abertos
 DIR_EVENTOS = DIR_DADOS_SITE / "eventos"
