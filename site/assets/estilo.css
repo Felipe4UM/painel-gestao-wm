@@ -108,6 +108,8 @@ button { font-family: var(--fonte); }
 .lateral a.ativo { color: #FFFFFF; border-left-color: var(--verde-marca); background: #222222; }
 .lateral-lado { padding: 10px 24px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .lateral-item { padding: 8px 24px 8px 44px; font-size: 14px; font-weight: 500; }
+.lateral-item.lateral-pais { font-weight: 700; }  /* Real Estate: Brasil e EUA, com País, Regiões e Fontes dentro */
+.lateral-subitem { padding: 6px 24px 6px 64px; font-size: 13px; font-weight: 500; }
 
 /* ---- conteúdo ---- */
 main { padding: 20px; max-width: 1500px; margin: 0 auto; }

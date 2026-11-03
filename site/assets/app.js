@@ -480,13 +480,14 @@ function desenharMenuLateral(lado, secao) {
         ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
         ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, s]) => `<a href="#/${l}/empresas" class="lateral-item ${emEmpresas && l === lado ? "ativo" : ""}">${s}</a>`).join("")}</div>
-      ${(() => {  // Real Estate: Brasil e EUA, cada um com País, Regiões e Fontes
+      ${(() => {  // Real Estate › Brasil e EUA, cada um com País, Regiões e Fontes
         const h = location.hash.split("/"), emRe = lado === "produtos" && secao === "realestate";
         const pais = h[3] === "br" ? "br" : "eua", sub = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
-        return [["br", "Real Estate · Brasil", "Regiões (cidades)"], ["eua", "Real Estate · EUA", "Regiões (MSAs)"]].map(([p, n, reg]) =>
-          `<div class="lateral-grupo"><a href="#/produtos/realestate/${p}" class="lateral-lado ${emRe && pais === p ? "ativo" : ""}">${n}</a>
+        return `<div class="lateral-grupo"><a href="#/produtos/realestate/br" class="lateral-lado ${emRe ? "ativo" : ""}">Real Estate</a>
+          ${[["br", "Brasil", "Regiões (cidades)"], ["eua", "EUA", "Regiões (MSAs)"]].map(([p, n, reg]) =>
+            `<a href="#/produtos/realestate/${p}" class="lateral-item lateral-pais ${emRe && pais === p ? "ativo" : ""}">${n}</a>
             ${[["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
-              class="lateral-item ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}</div>`).join("");
+              class="lateral-subitem ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}`).join("")}</div>`;
       })()}
     </nav>`;
 }
