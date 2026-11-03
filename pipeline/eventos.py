@@ -8,11 +8,13 @@ documentos; não oficial como dados abertos), que mostra cada entrega minutos de
 falhar, fica só o arquivo de dados abertos.
 
 Saídas: site/dados/eventos/{id}.json (últimos 3 anos por empresa) e
-site/dados/eventos_recentes.json (fatos relevantes mais recentes de todas).
+site/dados/eventos_recentes.json (fatos relevantes mais recentes de todas); copia a lista de empresas monitoradas
+(config/monitoramento_empresas.csv, mantida pela página de Monitoramento) para site/dados/monitoramento/empresas.json.
 Uso: py -m pipeline.eventos            (atualização diária: baixa de novo os arquivos da CVM)
      py -m pipeline.eventos --intradia (ao longo do dia: arquivos já baixados + ENET)
 """
 
+import csv
 import io
 import json
 import re
@@ -24,7 +26,7 @@ import pandas as pd
 import requests
 
 from config.config import RAW_DIR
-from pipeline import DIR_DADOS_SITE
+from pipeline import DIR_DADOS_SITE, RAIZ
 from src.screening import universo_perfis as universo_selecionado  # empresas + bancos listados
 
 URL = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_{ano}.zip"
@@ -35,6 +37,7 @@ ANOS = 3
 DIAS_ENET = 10  # cobre fins de semana e feriados em que a CVM não troca o arquivo de dados abertos
 DIR_EVENTOS = DIR_DADOS_SITE / "eventos"
 DIR_RAW = RAW_DIR / "ipe"
+ARQ_EMPRESAS_MONIT = RAIZ / "config" / "monitoramento_empresas.csv"
 
 
 def baixar_ano(ano, usar_guardado=False):
@@ -96,11 +99,22 @@ def documentos_enet(dias=DIAS_ENET):
     return pd.DataFrame(linhas)
 
 
+def publicar_empresas_monitoradas():
+    lista = []
+    if ARQ_EMPRESAS_MONIT.exists():
+        with ARQ_EMPRESAS_MONIT.open(encoding="utf-8-sig", newline="") as f:
+            lista = [{"ticker": r["ticker"].strip().upper(), "nome": (r.get("nome") or "").strip(), "desde": (r.get("desde") or "").strip()}
+                     for r in csv.DictReader(f, delimiter=";") if (r.get("ticker") or "").strip()]
+    (DIR_DADOS_SITE / "monitoramento").mkdir(parents=True, exist_ok=True)
+    (DIR_DADOS_SITE / "monitoramento" / "empresas.json").write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
+
+
 def _texto(v):
     return v.strip() if isinstance(v, str) and v.strip() else None
 
 
 def gerar(intradia=False):
+    publicar_empresas_monitoradas()
     universo = universo_selecionado()
     id_por_cnpj = {c: ts[0] for c, ts in zip(universo["CNPJ_CIA"], universo["tickers_lista"])}
     hoje = date.today()

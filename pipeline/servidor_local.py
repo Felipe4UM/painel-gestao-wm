@@ -1,6 +1,6 @@
 """
 Servidor local do site (substitui o `python -m http.server`): serve a pasta site/ e recebe as inclusões e remoções
-da lista de Monitoramento feitas na página.
+da lista de Monitoramento feitas na página (fundos e empresas).
 
 A cada mudança na lista:
 1. valida os CNPJs contra a base de fundos gerada pelo pipeline (fundos em geral e estruturados);
@@ -8,6 +8,9 @@ A cada mudança na lista:
 3. faz o commit e o push do config/monitoramento.csv na branch `frederico` (só nela: em outra branch não grava no git;
    a branch muda pela variável MONITORAMENTO_BRANCH);
 4. dispara em segundo plano o histórico completo dos fundos (pipeline/monitoramento.py).
+
+A lista de empresas (config/monitoramento_empresas.csv) segue o mesmo caminho, validada contra as empresas que têm
+documentos da CVM no site (site/dados/eventos); não há histórico a buscar: os documentos já vêm do pipeline de eventos.
 
 Só atende o próprio computador (127.0.0.1): ninguém na rede consegue mudar a lista.
 Uso: py -m pipeline.servidor_local [porta]   (padrão 8765)
@@ -29,6 +32,8 @@ ARQ_LISTA = RAIZ / "config" / "monitoramento.csv"
 ARQ_LISTA_SITE = SITE / "dados" / "monitoramento" / "lista.json"
 # Branch em que a lista é salva (hoje a frederico; quando o projeto migrar, basta definir MONITORAMENTO_BRANCH)
 BRANCH = __import__("os").environ.get("MONITORAMENTO_BRANCH", "frederico")
+ARQ_EMPRESAS = RAIZ / "config" / "monitoramento_empresas.csv"
+ARQ_EMPRESAS_SITE = SITE / "dados" / "monitoramento" / "empresas.json"
 PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
 
 _trava = threading.Lock()
@@ -54,6 +59,33 @@ def gravar_lista(lista):
     ARQ_LISTA_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
 
 
+def ler_empresas():
+    if not ARQ_EMPRESAS.exists():
+        return []
+    with ARQ_EMPRESAS.open(encoding="utf-8-sig", newline="") as f:
+        return [{"ticker": r["ticker"].strip().upper(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip()}
+                for r in csv.DictReader(f, delimiter=";") if r.get("ticker", "").strip()]
+
+
+def gravar_empresas(lista):
+    with ARQ_EMPRESAS.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["ticker", "nome", "desde"])
+        for x in sorted(lista, key=lambda x: (x["desde"], x["ticker"])):
+            w.writerow([x["ticker"], x["nome"], x["desde"]])
+    ARQ_EMPRESAS_SITE.parent.mkdir(parents=True, exist_ok=True)
+    ARQ_EMPRESAS_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
+
+
+def base_empresas():
+    """{ticker: nome} das empresas com documentos da CVM no site (empresas e bancos listados)."""
+    nomes = {}
+    arq = SITE / "dados" / "empresas.json"
+    if arq.exists():
+        nomes = {e["id"]: e.get("nome") or e["id"] for e in json.loads(arq.read_text(encoding="utf-8"))}
+    return {a.stem: nomes.get(a.stem, a.stem) for a in (SITE / "dados" / "eventos").glob("*.json")}
+
+
 def base_fundos():
     """{cnpj: nome} das classes da pesquisa (fundos em geral e estruturados)."""
     out = {}
@@ -69,15 +101,15 @@ def _git(*args):
     return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
-def salvar_no_git(mensagem):
-    """Commit + push só do config/monitoramento.csv, e só na branch BRANCH."""
+def salvar_no_git(mensagem, arq=ARQ_LISTA):
+    """Commit + push só da lista (config/monitoramento.csv ou config/monitoramento_empresas.csv), e só na branch BRANCH."""
     branch = _git("branch", "--show-current").stdout.strip()
     if branch != BRANCH:
         _estado["git"] = f"lista salva só neste computador: a branch atual é '{branch}', não '{BRANCH}'"
         return
-    _git("add", str(ARQ_LISTA.relative_to(RAIZ)))
+    _git("add", str(arq.relative_to(RAIZ)))
     c = _git("commit", "-m", f"{mensagem}\n\nAtualizado pela página de Monitoramento (pipeline/servidor_local.py).",
-             "--", str(ARQ_LISTA.relative_to(RAIZ)))
+             "--", str(arq.relative_to(RAIZ)))
     if c.returncode != 0 and "nothing to commit" not in (c.stdout + c.stderr):
         _estado["git"] = f"commit não feito: {(c.stderr or c.stdout).strip()[:200]}"
         return
@@ -133,6 +165,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/api/monitoramento_empresas"):
+            return self._json({"lista": ler_empresas(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento"):
             rodando = bool(_job["proc"] and _job["proc"].poll() is None)
             return self._json({"lista": ler_lista(), "git": _estado["git"], "historico": _estado["historico"], "rodando": rodando})
@@ -145,6 +179,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
         except ValueError:
             return self._json({"erro": "pedido inválido"}, 400)
+        if self.path.startswith("/api/monitoramento_empresas"):
+            return self._empresas(corpo)
         so_digitos = lambda xs: [("".join(ch for ch in str(x) if ch.isdigit())).zfill(14) for x in (xs or [])]
         adicionar, remover = so_digitos(corpo.get("adicionar")), set(so_digitos(corpo.get("remover")))
         with _trava:
@@ -167,10 +203,33 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
 
 
+    def _empresas(self, corpo):
+        tickers = lambda xs: [str(x).strip().upper() for x in (xs or []) if str(x).strip()]
+        adicionar, remover = list(dict.fromkeys(tickers(corpo.get("adicionar")))), set(tickers(corpo.get("remover")))
+        with _trava:
+            lista = ler_empresas()
+            ja = {x["ticker"] for x in lista}
+            base = base_empresas() if adicionar else {}
+            novos = [t for t in adicionar if t not in ja and t in base]
+            recusados = [t for t in adicionar if t not in base and t not in ja]
+            repetidos = [t for t in adicionar if t in ja]
+            removidos = [x["ticker"] for x in lista if x["ticker"] in remover]
+            if novos or removidos:
+                hoje = date.today().isoformat()
+                lista = [x for x in lista if x["ticker"] not in remover] + [{"ticker": t, "nome": base[t], "desde": hoje} for t in novos]
+                gravar_empresas(lista)
+        if novos or removidos:
+            partes = ([f"adiciona {', '.join(novos)}"] if novos else []) + ([f"remove {', '.join(removidos)}"] if removidos else [])
+            threading.Thread(target=salvar_no_git, args=(f"Monitoramento de empresas: {' e '.join(partes)}", ARQ_EMPRESAS), daemon=True).start()
+        return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
+
+
 def main():
     porta = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     if ARQ_LISTA.exists():
         gravar_lista(ler_lista())   # mantém a cópia do site igual ao arquivo
+    if ARQ_EMPRESAS.exists():
+        gravar_empresas(ler_empresas())
     s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Servidor)
     print(f"Site em http://localhost:{porta} (lista de monitoramento: {ARQ_LISTA})", flush=True)
     s.serve_forever()
