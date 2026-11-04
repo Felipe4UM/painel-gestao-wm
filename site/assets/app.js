@@ -1087,6 +1087,9 @@ async function paginaEstruturados(tipo = "") {
   const { meta, fundos: todos } = await dadosGz("dados/estruturados/indice.json.gz");
   const C = Object.fromEntries(meta.colunas.map((c, i) => [c, i]));
   const fundos = todos.filter((f) => !tipo || f[C.tipo] === tipo);
+  // FI-Infras: código de negociação na B3 (pipeline/fiinfra.py)
+  const TICKER = !tipo || tipo === "fiinfra"
+    ? Object.fromEntries(((await dadosGz("dados/estruturados/fiinfra.json.gz").catch(() => null)) || { fundos: [] }).fundos.map((x) => [x.cnpj, x.ticker])) : {};
   if (FILTRO_EST.tipo !== tipo) { FILTRO_EST.tipo = tipo; FILTRO_EST.categoria = ""; FILTRO_EST.limite = 100; }
   const publicos = [...new Set(fundos.map((f) => f[C.publico]).filter(Boolean))].sort();
   const cols = tipo ? COLUNAS_EST[tipo] : null;
@@ -1096,7 +1099,7 @@ async function paginaEstruturados(tipo = "") {
     ${abasProdutos("estruturados")}${abasEstruturados(tipo)}
     <div class="seletor categorias-fundos" id="categorias" style="margin-bottom:12px"></div>
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
-      <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ ou gestor" value="${esc(FILTRO_EST.q)}">
+      <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ, gestor${!tipo || tipo === "fiinfra" ? " ou ticker" : ""}" value="${esc(FILTRO_EST.q)}">
       <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
       <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
@@ -1105,12 +1108,12 @@ async function paginaEstruturados(tipo = "") {
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      <th style="text-align:left">Fundo</th><th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
+      <th style="text-align:left">Fundo</th>${tipo === "fiinfra" ? "<th style=\"text-align:left\">Ticker</th>" : ""}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead><tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
   const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
-  const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])}`));
+  const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])} ${TICKER[f[C.cnpj]] || ""}`));
   const desenhar = () => {
     const F = FILTRO_EST, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
@@ -1126,7 +1129,9 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
     document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
-        ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
+        ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}
+        ${tipo !== "fiinfra" && TICKER[f[C.cnpj]] ? `<span class="etiqueta">${TICKER[f[C.cnpj]]}</span>` : ""}</td>
+      ${tipo === "fiinfra" ? `<td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>` : ""}
       <td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td><td style="text-align:left">${esc(f[C.gestor] || "—")}</td>
       ${tipo ? "" : `<td>${NOME_TIPO_EST[f[C.tipo]]}</td>`}<td style="text-align:left">${esc(f[C.categoria] || "—")}</td>
       <td>${reais(f[C.pl])}</td><td>${num(f[C.cotistas], 0)}</td>
