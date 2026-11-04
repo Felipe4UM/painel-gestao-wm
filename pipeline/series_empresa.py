@@ -37,7 +37,7 @@ def _por_codigo(df, fator):
     return t * fator
 
 
-def linhas_dfc(base):
+def linhas_dfc(base, sigla="DFC_MI"):
     """
     Linhas da DFC indireta prontas para somar por descrição: em R$, com o rótulo do
     período e, para cada período, SÓ o envio mais recente que o contém (consolidado
@@ -46,7 +46,7 @@ def linhas_dfc(base):
     6.03.05 até 2022 e em 6.03.08 depois) — por isso cada linha é identificada pela
     descrição DO PRÓPRIO envio, nunca pela descrição mais recente daquele código.
     """
-    d = base[(base["SIGLA"] == "DFC_MI") & base["DT_INI_EXERC"].notna()].copy()
+    d = base[(base["SIGLA"] == sigla) & base["DT_INI_EXERC"].notna()].copy()
     if d.empty:
         return d
     fim = pd.to_datetime(d["DT_FIM_EXERC"])
@@ -60,10 +60,11 @@ def linhas_dfc(base):
     return d[d["_ENVIO"] == d.groupby("PER")["_ENVIO"].transform("max")]
 
 
-def serie_por_descricao(linhas, prefixo, padrao, exclui):
+def serie_por_descricao(linhas, prefixo, padrao, exclui, qualquer_nivel=False):
     """
     Soma, por período, as linhas cuja descrição casa com o padrão e isola cada
     trimestre. Devolve (trimestral {data_fim: valor}, anual {data_fim: valor}, descrições usadas).
+    qualquer_nivel: procura em todos os níveis abaixo do prefixo (sem somar uma conta e a conta-mãe dela).
     """
     from src.padrao_visual import isolar_trimestres
 
@@ -71,8 +72,12 @@ def serie_por_descricao(linhas, prefixo, padrao, exclui):
         return {}, {}, []
     nivel = prefixo.count(".") + 1
     cd = linhas["CD_CONTA"]
-    casa = (cd.str.startswith(prefixo + ".") & (cd.str.count(r"\.") == nivel)
+    casa = (cd.str.startswith(prefixo + ".") & (qualquer_nivel or cd.str.count(r"\.") == nivel)
             & linhas["DS_CONTA"].str.contains(padrao) & ~linhas["DS_CONTA"].str.contains(exclui))
+    if qualquer_nivel:
+        maes = set(zip(linhas.loc[casa, "_ENVIO"], linhas.loc[casa, "CD_CONTA"]))
+        casa &= ~pd.Series([any((e, c.rsplit(".", k)[0]) in maes for k in range(1, c.count(".")))
+                            for e, c in zip(linhas["_ENVIO"], cd)], index=linhas.index)
     escolhidas = linhas[casa]
     soma = escolhidas.groupby("PER")["VL"].sum().reindex(sorted(linhas["PER"].unique()), fill_value=0.0)
     isolada = isolar_trimestres(pd.DataFrame([soma]), preferir_derivado=True).iloc[0]
@@ -83,6 +88,24 @@ def serie_por_descricao(linhas, prefixo, padrao, exclui):
         if (pd.Timestamp(fim) - pd.Timestamp(ini)).days >= 360:
             anual[datetime.strptime(fim, "%Y-%m-%d").date()] = v
     return tri, anual, sorted(escolhidas["DS_CONTA"].str.strip().unique())
+
+
+# Variação do valor justo dos ativos biológicos (florestas, lavouras, gado) na DRE: ganho contábil sem caixa, que as
+# empresas tiram do EBITDA (EBITDA ajustado, Resolução CVM 156/22). Fica no custo (Klabin), na receita (SLC) ou em
+# outras receitas, por isso a busca vai em qualquer nível da DRE até o EBIT.
+PADRAO_VJ_BIO = re.compile(r"justo.*(?:biol|bol[oó]g|florest|agr[ií]col)|(?:biol|bol[oó]g|florest|agr[ií]col).*justo", re.I)
+EXCLUI_VJ_BIO = re.compile(r"$^")
+
+
+def valor_justo_biologico(base):
+    """(trimestral, anual, descrições) da variação do valor justo dos ativos biológicos na DRE, sinal da DRE (ganho > 0)."""
+    linhas = linhas_dfc(base, "DRE")
+    if linhas.empty:
+        return {}, {}, []
+    linhas = linhas[linhas["CD_CONTA"].str.match(r"3\.0[1-5]\.")]
+    if not linhas["DS_CONTA"].str.contains(PADRAO_VJ_BIO).any():
+        return {}, {}, []
+    return serie_por_descricao(linhas, "3", PADRAO_VJ_BIO, EXCLUI_VJ_BIO, qualquer_nivel=True)
 
 
 SERIES_DESCRICAO = {
@@ -123,7 +146,9 @@ def montar_trimestral(blocos, fator, base):
         valores = pd.Series({d: tri.get(d, 0.0 if tem_dfc else float("nan")) for d in q.index})
         q[nome] = sinal * valores
         notas[{"da": "da", "capex": "capex", "div_pagos": "dividendos"}[nome]] = usadas
-    q["ebitda"] = q["ebit"] + q["da"]
+    tri_vj, _, notas["valor_justo_biologico"] = valor_justo_biologico(base)
+    q["vj_bio"] = pd.Series({d: tri_vj.get(d, 0.0) for d in q.index})
+    q["ebitda"] = q["ebit"] + q["da"] - q["vj_bio"]  # EBITDA ajustado: sem o valor justo dos ativos biológicos
     q["fcf"] = q["fco"] - q["capex"]
 
     # Arrendamentos IFRS 16 por data (identificados no Passivo completo — ver cvm_itr.arrendamentos_no_passivo)
@@ -142,7 +167,7 @@ def montar_trimestral(blocos, fator, base):
     return q, notas
 
 
-FLUXOS_TODOS = list(FLUXOS) + ["da", "capex", "div_pagos", "ebitda", "fcf"]
+FLUXOS_TODOS = list(FLUXOS) + ["da", "capex", "div_pagos", "vj_bio", "ebitda", "fcf"]
 SALDOS_TODOS = list(SALDOS) + ["arrendamentos", "divida_bruta", "divida_liquida", "divida_bruta_ifrs16", "divida_liquida_ifrs16"]
 
 
@@ -223,7 +248,9 @@ def fluxos_anuais_dfp(base):
     for nome, (prefixo, padrao, exclui, sinal) in SERIES_DESCRICAO.items():
         _, anual, _ = serie_por_descricao(linhas, prefixo, padrao, exclui)
         a[nome] = [sinal * anual[d] if d in anual else float("nan") for d in a.index]
-    a["ebitda"] = a["ebit"] + a["da"]
+    _, anual_vj, _ = valor_justo_biologico(base)
+    a["vj_bio"] = [anual_vj.get(d, 0.0) for d in a.index]
+    a["ebitda"] = a["ebit"] + a["da"] - a["vj_bio"]
     a["fcf"] = a["fco"] - a["capex"]
     return a
 
@@ -235,7 +262,7 @@ def aplicar_anual_dfp(visoes, base):
         return visoes
     datas = [d for d in v.index if d in anual_dfp.index]
     for col in FLUXOS_TODOS:
-        v.loc[datas, col] = anual_dfp.loc[datas, col].fillna(0.0).values if col in ("da", "capex", "div_pagos") else anual_dfp.loc[datas, col].values
+        v.loc[datas, col] = anual_dfp.loc[datas, col].fillna(0.0).values if col in ("da", "capex", "div_pagos", "vj_bio") else anual_dfp.loc[datas, col].values
     return visoes
 
 

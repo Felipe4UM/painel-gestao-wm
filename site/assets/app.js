@@ -2868,6 +2868,7 @@ async function paginaEmpresa(id) {
           D&amp;A: ${esc((nt.da || []).join("; ") || "nenhuma linha encontrada (EBITDA = EBIT)")}<br>
           Capex: ${esc((nt.capex || []).join("; ") || "nenhuma linha encontrada")}<br>
           Dividendos pagos: ${esc((nt.dividendos || []).join("; ") || "nenhuma linha encontrada")}<br>
+          ${(nt.valor_justo_biologico || []).length ? `EBITDA ajustado = EBIT + D&amp;A − variação do valor justo dos ativos biológicos (ganho contábil sem caixa, retirado como no EBITDA ajustado da Resolução CVM 156/22): ${esc(nt.valor_justo_biologico.join("; "))}. Outros ajustes da empresa (hedge, itens não recorrentes) não entram.<br>` : ""}
           Dívida bruta sem IFRS 16 = empréstimos, financiamentos e debêntures (CP + LP); com IFRS 16 = soma também os passivos de arrendamento, identificados pela descrição no balanço.</div>`;
       document.getElementById("visao").addEventListener("click", (ev) => {
         const b = ev.target.closest("button"); if (!b) return;
