@@ -826,7 +826,7 @@ async function paginaMonitoramento() {
       if (!INDICE.length) INDICE = await dados("dados/empresas.json").catch(() => []);
       const setorEmp = Object.fromEntries(INDICE.map((e) => [e.id, e.setor]));
       const fnet = {};
-      await Promise.all(lista.filter((x) => base[x.cnpj].grupo === "est").map((x) =>
+      await Promise.all(lista.map((x) =>  // estruturados (Fundos.NET) e FI-Infras listados (B3)
         dadosGz(`dados/monitoramento/fnet/${x.cnpj}.json.gz`).then((j) => { fnet[x.cnpj] = j; }).catch(() => null)));
       const hoje = new Date().toISOString().slice(0, 10);
       const diasAtras = (d) => (d ? (new Date(hoje) - new Date(d.slice(0, 10))) / 86400000 : Infinity);
@@ -835,7 +835,7 @@ async function paginaMonitoramento() {
       const novidades = [];
       lista.forEach(({ cnpj: c }) => {
         const f = det[c] || {};
-        (fnet[c] ? fnet[c].documentos : []).forEach((d) => novidades.push({ data: dataFnet(d.entrega), c, cat: categoriaFnet(d), link: d.link, fonte: "Fundos.NET",
+        (fnet[c] ? fnet[c].documentos : []).forEach((d) => novidades.push({ data: dataFnet(d.entrega), c, cat: categoriaFnet(d), link: d.link, fonte: fnet[c].fonte === "B3" ? "B3" : "Fundos.NET",
           texto: `${esc(d.tipo || d.categoria)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}${d.referencia ? ` <span class="sub">· referência ${esc(d.referencia)}</span>` : ""}
             ${resumoFnet(d) ? `<div class="sub">${esc(resumoFnet(d))}</div>` : ""}` }));
         (fnet[c] ? [] : f.documentos || []).forEach(([receb, comp, tipo, link]) => novidades.push({ data: receb, c, cat: categoriaDocumento(tipo),
@@ -1410,7 +1410,7 @@ function desenharFnet(area, FN, tipo, f = {}) {
       <div class="painel"><h2>Regulamento vigente</h2>${tabelaDocs(regs, "Sem regulamento no Fundos.NET.")}</div>
       ${fip ? "" : `<div class="painel"><h2>Demonstrações financeiras</h2>${tabelaDocs(porCat("demonstracoes"), "Sem demonstrações financeiras.")}</div>`}
       <div class="painel largo"><h2>Todos os documentos ativos (${docs.length})</h2>${tabelaDocs(docs, "Nenhum documento.")}</div></div>
-    <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : "Fundos.NET (CVM e B3)"},
+    <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : FN.fonte === "B3" ? "documentos publicados na B3 (FI-Infra listado)" : "Fundos.NET (CVM e B3)"},
       só documentos ativos; de regulamento e alteração do regulamento, só o mais recente.
       ${FN.ativos != null ? `${FN.ativos} ativos de ${FN.total_documentos} publicados.` : ""} Lido em ${dataHoraCompleta(FN.gerado_em)}.</div>`;
   if (fii && S) { graficosFii(FN, A, S, rotS, provPrincipal); return; }
@@ -1505,7 +1505,7 @@ async function paginaEstruturado(cnpj) {
   if (hist && hist.serie_q && hist.serie_q.datas && hist.serie_q.datas.length) f.serie_q = hist.serie_q;
   if (hist && hist.documentos) f.documentos = hist.documentos;
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
-  const abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
+  const abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = "resumo";
   const meses = hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));

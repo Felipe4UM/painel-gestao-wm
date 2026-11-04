@@ -482,7 +482,22 @@ def _tipos():
 
 def gerar():
     tipos = _tipos()
-    fundos = [x["cnpj"] for x in ler_lista() if tipos.get(x["cnpj"]) in TIPOS_ESTRUTURADOS]
+    monitorados = [x["cnpj"] for x in ler_lista()]
+    fundos = [c for c in monitorados if tipos.get(c) in TIPOS_ESTRUTURADOS]
+    # FI-Infras listados (ex.: JURO11, KDIF11) entregam os documentos na B3, não no Fundos.NET
+    s_b3, cods_b3 = None, {}
+    resto = [c for c in monitorados if c not in fundos]
+    if resto:
+        from pipeline import b3fundos
+        s_b3 = requests.Session()
+        s_b3.headers.update(b3fundos.H)
+        try:
+            cods_b3 = {c: v for c, v in b3fundos.codigos(s_b3).items() if c in resto}
+        except Exception as e:
+            print(f"  B3 (FI-Infras listados) indisponível: {e!r}"[:300], flush=True)
+        for c in cods_b3:
+            tipos[c] = "fi-infra"
+        fundos += list(cods_b3)
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     for arq in DIR_SAIDA.glob("*.json.gz"):
         if arq.name[:14] not in fundos:
@@ -493,7 +508,10 @@ def gerar():
     avisos = {}
     for cnpj in fundos:
         try:
-            todos, fonte = _listar(s, cnpj), "Fundos.NET"
+            if cnpj in cods_b3:
+                todos, fonte = b3fundos.listar(s_b3, cods_b3[cnpj]), "B3"
+            else:
+                todos, fonte = _listar(s, cnpj), "Fundos.NET"
             if not todos:   # fundo que entrega pelo CVMWeb (ex.: muitos FIPs)
                 todos, fonte = _docs_cvm(cnpj), "CVM"
             docs = _selecionar(todos)
@@ -502,8 +520,12 @@ def gerar():
                 item = {"id": d["id"], "categoria": d.get("categoriaDocumento"), "tipo": _nome_tipo(d), "especie": (d.get("especieDocumento") or "").strip() or None,
                         "referencia": d.get("dataReferencia"), "entrega": d.get("dataEntrega"), "modalidade": d.get("descricaoModalidade"),
                         "link": d.get("url") or f"{BASE}exibirDocumento?id={d['id']}&cvm=true"}
+                # B3: só os PDFs dos últimos dois anos são baixados e resumidos; os mais antigos ficam só na lista, com o link
+                if fonte == "B3" and _data(d).year < datetime.now().year - 1:
+                    saida.append(item)
+                    continue
                 try:
-                    arq = _baixar(s, cnpj, d)
+                    arq = _baixar(s_b3 if fonte == "B3" else s, cnpj, d)
                     if arq.suffix == ".xml" and "Mensal" in item["tipo"]:
                         m = _mensal_fidc(arq) if tipos[cnpj] == "fidc" else (_mensal_fii(arq) or _mensal_generico(arq)) if tipos[cnpj] in ("fii", "fiagro") else _mensal_generico(arq)
                         if m:   # informes antigos não trazem a competência no cabeçalho: vale a data de referência do documento
@@ -519,6 +541,9 @@ def gerar():
                     elif arq.suffix == ".xml" and "Rendimentos" in item["tipo"]:
                         item["proventos"] = _proventos(arq)
                         proventos += item["proventos"]
+                    elif arq.suffix == ".pdf" and fonte == "B3" and "rendimentos" in item["tipo"].lower():
+                        item["proventos"] = b3fundos.rendimento(_texto_pdf(arq), cods_b3[cnpj])
+                        proventos += [p for p in item["proventos"] if p[2] is not None]
                     elif arq.suffix == ".pdf":
                         item["resumo"] = _resumo_pdf(d, _texto_pdf(arq))
                 except Exception as e:   # um documento com problema não derruba os outros
