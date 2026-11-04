@@ -530,8 +530,13 @@ document.getElementById("menu-lateral").addEventListener("click", (ev) => {
   if (topo) {  // tópico com subtópicos: só abre ou fecha a lista
     ev.preventDefault();
     const aberto = topo.getAttribute("aria-expanded") !== "true";
-    topo.setAttribute("aria-expanded", String(aberto));
-    topo.nextElementSibling.hidden = !aberto;
+    const mudar = (a, v) => { a.setAttribute("aria-expanded", String(v)); a.nextElementSibling.hidden = !v; };
+    if (aberto) {  // abrir um fecha os outros do mesmo nível
+      const nivel = topo.classList.contains("lateral-lado") ? ev.currentTarget.querySelectorAll("a.lateral-lado.tem-filhos")
+        : topo.parentElement.querySelectorAll(":scope > a.tem-filhos");
+      nivel.forEach((a) => a !== topo && mudar(a, false));
+    }
+    mudar(topo, aberto);
     return;
   }
   if (ev.target.closest("a, [data-fechar-menu]")) abrirMenu(false);
