@@ -233,8 +233,10 @@ ARQ_EVENTOS = SITE / "dados" / "eventos_recentes.json"
 
 def _ultima_atualizacao_eventos():
     try:
-        utc = datetime.fromisoformat(json.loads(ARQ_EVENTOS.read_text(encoding="utf-8"))["atualizado_em"])
-        return utc.astimezone().replace(tzinfo=None)  # hora local
+        d = json.loads(ARQ_EVENTOS.read_text(encoding="utf-8"))
+        if not d.get("enet"):  # a consulta ao ENET falhou: conta como não atualizado, para tentar de novo
+            return datetime.min
+        return datetime.fromisoformat(d["atualizado_em"]).astimezone().replace(tzinfo=None)  # hora local
     except Exception:  # noqa: BLE001
         return datetime.min
 
