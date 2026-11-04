@@ -12,6 +12,7 @@ Saída: site/dados/estruturados/fiinfra.json.gz
 Uso: py -m pipeline.fiinfra
 """
 
+import gzip
 import json
 import re
 from datetime import datetime, timedelta
@@ -85,7 +86,41 @@ def gerar():
         raise RuntimeError(f"B3 sem FI-Infras: {avisos}")
     _gravar_gz(SAIDA, {"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "avisos": avisos,
                        "fundos": sorted(fundos, key=lambda x: x["ticker"])})
+    _no_indice_estruturados(fundos)
     return {"n": len(fundos), "avisos": len(avisos)}
+
+
+def _no_indice_estruturados(fundos):
+    """Põe os FI-Infras na pesquisa de Fundos estruturados (tipo "fiinfra"), com cadastro, patrimônio e cotistas da CVM
+    (índice dos fundos líquidos). Colunas próprias: a = rentabilidade 12m (CVM), b = dividend yield 12m
+    (do relatório gerencial; senão rendimentos 12m da B3 / cota patrimonial = PL da CVM / cotas da B3)."""
+    arq_est, arq_geral = DIR_DADOS_SITE / "estruturados" / "indice.json.gz", DIR_DADOS_SITE / "fundos" / "indice.json.gz"
+    if not (arq_est.exists() and arq_geral.exists()):
+        return
+    ler = lambda a: json.loads(gzip.decompress(a.read_bytes()).decode("utf-8"))
+    est, geral = ler(arq_est), ler(arq_geral)
+    CE = {c: i for i, c in enumerate(est["meta"]["colunas"])}
+    CG = {c: i for i, c in enumerate(geral["meta"]["colunas"])}
+    cad = {f[CG["cnpj"]]: f for f in geral["fundos"]}
+    linhas = []
+    for f in fundos:
+        g = cad.get(f["cnpj"])
+        pl = g[CG["pl"]] if g else None
+        dy = (f.get("gerencial") or {}).get("dy12")
+        if dy is None and f.get("rend_12m") and pl and f.get("cotas"):
+            dy = f["rend_12m"] / (pl / f["cotas"])
+        r = [None] * len(CE)
+        for c, v in {"cnpj": f["cnpj"], "nome": (g[CG["nome"]] if g else f["nome"]), "gestor": g[CG["gestor"]] if g else f.get("administrador"),
+                     "tipo": "fiinfra", "categoria": (g[CG["anbima"]] if g else None) or "Não informado", "publico": g[CG["publico"]] if g else None,
+                     "exclusivo": g[CG["exclusivo"]] if g else "N", "situacao": g[CG["situacao"]] if g else "N", "pl": pl,
+                     "cotistas": (g[CG["cotistas"]] or None) if g else None, "a": g[CG["m12"]] if g else None,
+                     "b": round(dy, 6) if dy is not None else None}.items():
+            if c in CE:
+                r[CE[c]] = v
+        linhas.append(r)
+    est["fundos"] = [x for x in est["fundos"] if x[CE["tipo"]] != "fiinfra"] + linhas
+    est["meta"]["n"] = len(est["fundos"])
+    _gravar_gz(arq_est, est)
 
 
 if __name__ == "__main__":
