@@ -115,6 +115,9 @@ button { font-family: var(--fonte); }
 .lateral a.tem-filhos::after { content: "›"; position: absolute; right: 24px; top: 50%; transform: translateY(-50%); font-size: 16px; transition: transform .15s; }
 .lateral a.tem-filhos[aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); }
 .lateral-filhos[hidden] { display: none; }
+/* fim do menu: status dos dados e downloads, em letra menor */
+.lateral-rodape { padding: 14px 0 20px; }
+.lateral-rodape a { padding: 5px 24px; font-size: 12px; font-weight: 500; color: #9A9A9A; }
 
 /* ---- conteúdo ---- */
 main { padding: 20px; max-width: 1500px; margin: 0 auto; }

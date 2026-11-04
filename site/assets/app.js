@@ -458,7 +458,7 @@ function desenharNav(lado, secao) {
 
 /* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
 // Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/empresas e #/off/empresas
-const SECOES_GESTAO = SECOES.filter(([k]) => k !== "empresas" && k !== "");  // notícias: Consolidado; empresas: Produtos
+const SECOES_GESTAO = SECOES.filter(([k]) => !["empresas", "", "downloads"].includes(k));  // notícias: Consolidado; empresas: Produtos; downloads: fim do menu
 const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES_GESTAO], ["off", "Mundo", SECOES_GESTAO]];
 
 function desenharMenuLateral(lado, secao) {
@@ -489,6 +489,11 @@ function desenharMenuLateral(lado, secao) {
             ${[["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
               class="lateral-subitem ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}`).join("")}</div>`;
       })()}
+    </nav>
+    <nav class="lateral-rodape">
+      <a href="#/status" class="${location.hash.startsWith("#/status") ? "ativo" : ""}">status dos dados</a>
+      <a href="#/on/downloads" class="${lado === "on" && secao === "downloads" ? "ativo" : ""}">downloads · brasil</a>
+      <a href="#/off/downloads" class="${lado === "off" && secao === "downloads" ? "ativo" : ""}">downloads · mundo</a>
     </nav>`;
   recolherSubtopicos(document.getElementById("menu-lateral"));
 }
