@@ -474,10 +474,10 @@ function desenharMenuLateral(lado, secao) {
     <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
     <nav class="lateral-secao"><h3>Produtos</h3>
       <div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado ${lado === "produtos" && secao === "monitoramento" ? "ativo" : ""}">Monitoramento</a></div>
-      <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos em geral</a>
+      <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos líquidos</a>
         ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
-        ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
+        ${[...TIPOS_ESTRUTURADOS, ["fiinfra", "FI-Infra"]].map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
         ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, s]) => `<a href="#/${l}/empresas" class="lateral-item ${emEmpresas && l === lado ? "ativo" : ""}">${s}</a>`).join("")}</div>
       ${(() => {  // Real Estate › Brasil e EUA, cada um com País, Regiões e Fontes
@@ -661,7 +661,7 @@ const COLUNAS_EST = {
   fip: [["Capital comprometido", (v) => reais(v)], ["% integralizado", (v) => pct(v)]],
 };
 const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
-const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS].map(([k, n]) =>
+const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS, ["fiinfra", "FI-Infra"]].map(([k, n]) =>
   `<a href="#/produtos/estruturados${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
 
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
@@ -958,7 +958,7 @@ async function paginaMonitoramento() {
         local: "Lista salva neste navegador (o servidor local do projeto não está rodando). Use Exportar e Importar para levá-la a outra pessoa ou computador.",
       }[MODO_MONIT];
       area().innerHTML = `${editavel ? `<div class="painel" style="margin-bottom:14px"><h2>Adicionar fundos</h2>
-          <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos em geral e estruturados.</p>
+          <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos líquidos e estruturados.</p>
           <textarea id="monit-cnpjs" class="filtro monit-texto" rows="4" placeholder="Cole aqui os CNPJs"></textarea>
           <div class="seletor" style="margin-top:10px"><button id="monit-adicionar" class="ativo">Adicionar ao monitoramento</button></div>
           <div id="monit-resultado" style="margin-top:10px"></div></div>` : ""}
@@ -1079,6 +1079,53 @@ async function paginaMonitoramento() {
     document.querySelectorAll("#abas-monit button").forEach((x) => x.classList.toggle("ativo", x === b));
     limparGraficos();
     await desenhar[ABA_MONITORAMENTO]();
+  });
+}
+
+// ---------- FI-Infras listados na B3 — pipeline/fiinfra.py ----------
+async function paginaFiInfra() {
+  const D = await dadosGz("dados/estruturados/fiinfra.json.gz");
+  const fs = D.fundos;
+  const reaisCota = (v) => (v == null ? "—" : `R$ ${num(v, 2)}`);
+  const linha = (f, i) => {
+    const g = f.gerencial || {}, ult = f.documentos[0];
+    return `<tr class="fiinfra-linha" data-i="${i}" style="cursor:pointer">
+      <td style="text-align:left"><b>${esc(f.ticker)}</b></td>
+      <td style="text-align:left;white-space:normal;min-width:200px"><a href="#/produtos/fundo/${f.cnpj}" onclick="event.stopPropagation()">${esc(f.pregao || f.nome)}</a><div class="sub">${esc(f.administrador || "")}</div></td>
+      <td class="num">${reaisCota(f.rend_12m)}</td>
+      <td class="num">${g.dy12 != null ? pct(g.dy12) : "—"}</td>
+      <td class="num">${reaisCota(g.cota_patrimonial)}</td>
+      <td class="num">${reaisCota(g.cota_mercado)}</td>
+      <td>${esc(g.carrego || "—")}</td>
+      <td class="num">${g.duration != null ? num(g.duration, 1) : "—"}</td>
+      <td>${g.link ? `<a href="${g.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(g.data)}</a>` : "—"}</td>
+      <td>${ult ? `${esc(ult.data.slice(0, 10))} <div class="sub">${esc(ult.tipo)}</div>` : "—"}</td></tr>
+      <tr class="fiinfra-docs" data-i="${i}" hidden><td colspan="10"><table class="tabela"><tbody>${f.documentos.map((d) =>
+        `<tr><td>${esc(d.data.slice(0, 10))}</td><td>${esc(d.categoria)}</td><td>${esc(d.tipo)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}</td>
+         <td><a href="${d.link}" target="_blank" rel="noopener">abrir</a></td></tr>`).join("") || `<tr><td class="sub">Sem documentos nos últimos 12 meses.</td></tr>`}</tbody></table></td></tr>`;
+  };
+  app.innerHTML = `<div class="cabecalho"><div><h1>Fundos estruturados · FI-Infra</h1>
+      <div class="sub">${fs.length} FI-Infras listados na B3 · fonte: B3 (fundos listados), atualizado em ${esc(D.gerado_em.slice(0, 16).replace("T", " "))}.
+      Clique na linha para ver os documentos dos últimos 12 meses.</div></div></div>
+    ${abasProdutos("estruturados")}${abasEstruturados("fiinfra")}
+    <div class="painel"><input class="filtro" id="q-fiinfra" type="search" placeholder="Código, nome ou administrador" style="margin-bottom:10px">
+    <div style="overflow-x:auto"><table class="tabela"><thead><tr><th style="text-align:left">Código</th><th style="text-align:left">Fundo / administrador</th><th class="num">Rendimentos 12m (por cota)</th>
+      <th class="num">Dividend yield 12m</th><th class="num">Cota patrimonial</th><th class="num">Cota de mercado</th><th>Carrego</th><th class="num">Duration (anos)</th>
+      <th>Último relatório gerencial</th><th>Último documento</th></tr></thead><tbody id="fiinfra-corpo">${fs.map(linha).join("")}</tbody></table></div>
+    <div class="sub" style="margin-top:8px">Rendimentos: soma dos comunicados de distribuição dos últimos 12 meses. Dividend yield, cotas, carrego e duration:
+      último relatório gerencial, quando o gestor informa no formato padrão (senão "—").</div></div>`;
+  const corpo = document.getElementById("fiinfra-corpo");
+  corpo.addEventListener("click", (e) => {
+    const tr = e.target.closest("tr.fiinfra-linha");
+    if (tr) { const d = corpo.querySelector(`tr.fiinfra-docs[data-i="${tr.dataset.i}"]`); d.hidden = !d.hidden; }
+  });
+  document.getElementById("q-fiinfra").addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase();
+    fs.forEach((f, i) => {
+      const ok = !q || [f.ticker, f.nome, f.pregao, f.administrador, f.cnpj].join(" ").toLowerCase().includes(q);
+      corpo.querySelector(`tr.fiinfra-linha[data-i="${i}"]`).hidden = !ok;
+      if (!ok) corpo.querySelector(`tr.fiinfra-docs[data-i="${i}"]`).hidden = true;
+    });
   });
 }
 
@@ -1680,7 +1727,7 @@ async function paginaFundo(cnpj) {
   const M = grupo.meta, cl = f.classe, fu = f.fundo, I = f.ind || {};
   // fundo monitorado: histórico completo desde o início disponível na CVM (pipeline/monitoramento.py)
   const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null), H = hist && hist.serie;
-  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Fundos em geral</div>
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Fundos líquidos</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
       ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
       <div class="sub">${cnpjBR(cnpj)} · ${esc(cl.Classificacao_Anbima || cl.Classificacao || "")} · gestor ${esc(fu.Gestor || "—")} ·
@@ -2580,6 +2627,7 @@ async function rotear() {
     desenharNav("produtos", secao);
     if (secao === "fundo") return executar(paginaFundo, parametro);
     if (secao === "monitoramento") return executar(paginaMonitoramento);
+    if (secao === "estruturados" && parametro === "fiinfra") return executar(paginaFiInfra);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA

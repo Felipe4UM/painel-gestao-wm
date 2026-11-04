@@ -102,12 +102,12 @@ button { font-family: var(--fonte); }
 .lateral-secao h3 {
   margin: 0 28px 12px; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--verde-marca);
 }
-.lateral-grupo { padding: 2px 0 12px; }
+.lateral-grupo { padding: 2px 0 6px; }
 .lateral a { display: block; color: #BDBDBD; border-left: 4px solid transparent; }
 .lateral a:hover { color: #FFFFFF; background: #262626; text-decoration: none; }
 .lateral a.ativo { color: #FFFFFF; border-left-color: var(--verde-marca); background: #222222; }
-.lateral-lado { padding: 10px 24px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.lateral-item { padding: 8px 24px 8px 44px; font-size: 14px; font-weight: 500; }
+.lateral-lado { padding: 9px 24px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.lateral-item { padding: 6px 24px 6px 44px; font-size: 14px; font-weight: 500; }
 .lateral-item.lateral-pais { font-weight: 700; }  /* Real Estate: Brasil e EUA, com País, Regiões e Fontes dentro */
 .lateral-subitem { padding: 6px 24px 6px 64px; font-size: 13px; font-weight: 500; }
 /* tópico com subtópicos recolhidos: seta à direita, que gira quando a lista está aberta */
@@ -117,6 +117,8 @@ button { font-family: var(--fonte); }
 .lateral-filhos[hidden] { display: none; }
 /* fim do menu: status dos dados e downloads, em letra menor */
 .lateral-rodape { padding: 14px 0 20px; }
+.lateral { scrollbar-width: none; }
+.lateral::-webkit-scrollbar { display: none; }  /* rola com o mouse, sem a barra */
 .lateral-rodape a { padding: 5px 24px; font-size: 12px; font-weight: 500; color: #9A9A9A; }
 
 /* ---- conteúdo ---- */
@@ -223,6 +225,8 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto); cursor: pointer; }
 .marcar input { accent-color: var(--verde-700); }
 .tabela-fundos td a { font-weight: 600; }
+.tabela-fundos td:first-child, .tabela-fundos td:nth-child(3), .tabela-fundos td:nth-child(5) { white-space: normal; min-width: 160px; }
+.tabela-fundos td:first-child { min-width: 220px; }
 /* novidades do Monitoramento: etiqueta por categoria */
 .tabela-novidades td { vertical-align: top; }
 .tabela-novidades td:nth-child(2), .tabela-novidades td:nth-child(3), .tabela-novidades td:nth-child(4) { white-space: normal; }
