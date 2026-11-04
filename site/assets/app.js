@@ -490,6 +490,31 @@ function desenharMenuLateral(lado, secao) {
               class="lateral-subitem ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}`).join("")}</div>`;
       })()}
     </nav>`;
+  recolherSubtopicos(document.getElementById("menu-lateral"));
+}
+
+// Subtópicos ficam recolhidos embaixo do tópico; clicar no tópico abre ou fecha (fica aberto o que contém a página atual)
+function recolherSubtopicos(menu) {
+  const agrupar = (topo, filhos) => {
+    if (!filhos.length) return;
+    const caixa = document.createElement("div");
+    caixa.className = "lateral-filhos";
+    topo.after(caixa);
+    caixa.append(...filhos);
+    const aberto = topo.classList.contains("ativo") || !!caixa.querySelector(".ativo");
+    topo.classList.add("tem-filhos");
+    topo.setAttribute("aria-expanded", String(aberto));
+    caixa.hidden = !aberto;
+  };
+  menu.querySelectorAll(".lateral-grupo").forEach((g) => {
+    const [topo, ...resto] = [...g.children];
+    resto.filter((a) => a.classList.contains("lateral-pais")).forEach((pais) => {
+      const subs = [];
+      for (let n = pais.nextElementSibling; n && n.classList.contains("lateral-subitem"); n = n.nextElementSibling) subs.push(n);
+      agrupar(pais, subs);
+    });
+    agrupar(topo, [...g.children].slice(1));
+  });
 }
 
 function abrirMenu(abrir = true) {
@@ -501,6 +526,14 @@ function abrirMenu(abrir = true) {
 document.getElementById("abrir-menu").addEventListener("click", () => abrirMenu(document.getElementById("menu-lateral").hidden));
 document.getElementById("menu-fundo").addEventListener("click", () => abrirMenu(false));
 document.getElementById("menu-lateral").addEventListener("click", (ev) => {
+  const topo = ev.target.closest("a.tem-filhos");
+  if (topo) {  // tópico com subtópicos: só abre ou fecha a lista
+    ev.preventDefault();
+    const aberto = topo.getAttribute("aria-expanded") !== "true";
+    topo.setAttribute("aria-expanded", String(aberto));
+    topo.nextElementSibling.hidden = !aberto;
+    return;
+  }
   if (ev.target.closest("a, [data-fechar-menu]")) abrirMenu(false);
 });
 

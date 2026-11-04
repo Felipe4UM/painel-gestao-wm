@@ -110,6 +110,11 @@ button { font-family: var(--fonte); }
 .lateral-item { padding: 8px 24px 8px 44px; font-size: 14px; font-weight: 500; }
 .lateral-item.lateral-pais { font-weight: 700; }  /* Real Estate: Brasil e EUA, com País, Regiões e Fontes dentro */
 .lateral-subitem { padding: 6px 24px 6px 64px; font-size: 13px; font-weight: 500; }
+/* tópico com subtópicos recolhidos: seta à direita, que gira quando a lista está aberta */
+.lateral a.tem-filhos { position: relative; padding-right: 44px; }
+.lateral a.tem-filhos::after { content: "›"; position: absolute; right: 24px; top: 50%; transform: translateY(-50%); font-size: 16px; transition: transform .15s; }
+.lateral a.tem-filhos[aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); }
+.lateral-filhos[hidden] { display: none; }
 
 /* ---- conteúdo ---- */
 main { padding: 20px; max-width: 1500px; margin: 0 auto; }
