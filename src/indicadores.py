@@ -167,7 +167,11 @@ def adicionar_aba_indicadores(wb, blocos_posicionados, blocos, ano_exibicao=None
     linha("Lucro Bruto", FMT_NUM, lambda j: ltm(dre, "3.03", j))
     linha("EBIT (Resultado antes do resultado financeiro e tributos)", FMT_NUM, lambda j: ltm(dre, "3.05", j))
     linha("Depreciação e Amortização (aprox., ver Notas)", FMT_NUM, lambda j: ltm_desc("da", j) or ltm_linhas(dfc, linhas_da, j) or "0")
-    linha("EBITDA", FMT_NUM, lambda j: f"{c('EBIT (Resultado antes do resultado financeiro e tributos)', j)}+{c('Depreciação e Amortização (aprox., ver Notas)', j)}")
+    if por_desc.get("vj_bio"):  # empresa com ativos biológicos a valor justo: EBITDA ajustado (Resolução CVM 156/22)
+        linha("(−) Variação do valor justo dos ativos biológicos", FMT_NUM, lambda j: ltm_desc("vj_bio", j) or "0")
+        linha("EBITDA", FMT_NUM, lambda j: f"{c('EBIT (Resultado antes do resultado financeiro e tributos)', j)}+{c('Depreciação e Amortização (aprox., ver Notas)', j)}-{c('(−) Variação do valor justo dos ativos biológicos', j)}")
+    else:
+        linha("EBITDA", FMT_NUM, lambda j: f"{c('EBIT (Resultado antes do resultado financeiro e tributos)', j)}+{c('Depreciação e Amortização (aprox., ver Notas)', j)}")
     linha("Resultado Financeiro", FMT_NUM, lambda j: ltm(dre, "3.06", j))
     linha("Lucro Antes dos Tributos", FMT_NUM, lambda j: ltm(dre, "3.07", j))
     linha("Lucro Líquido (consolidado)", FMT_NUM, lambda j: ltm(dre, "3.11", j))
@@ -258,6 +262,8 @@ def adicionar_aba_indicadores(wb, blocos_posicionados, blocos, ano_exibicao=None
         "EBITDA = EBIT + D&A. D&A e Capex NÃO são contas padronizadas da CVM: são somadas por descrição na DFC e podem divergir do número divulgado pela empresa.",
         "D&A e Capex são valores (não fórmulas): em cada envio da CVM somam-se as linhas cuja descrição casa e depois isola-se o trimestre — o mesmo cálculo do site, imune a contas renumeradas entre anos.",
         "D&A (DFC 6.01.01): " + ("; ".join(linhas_desc.get("da") or [dfc.descricoes[r - dfc.linha_dados] for r in linhas_da]) or "nenhuma linha encontrada — D&A = 0 e o EBITDA fica igual ao EBIT"),
+        *(["EBITDA ajustado = EBIT + D&A − variação do valor justo dos ativos biológicos (ganho contábil sem caixa; DRE): "
+           + "; ".join(linhas_desc.get("vj_bio", [])) + ". Outros ajustes da empresa (hedge, não recorrentes) não entram."] if por_desc.get("vj_bio") else []),
         "Capex (DFC 6.02, sinal invertido): " + ("; ".join(linhas_desc.get("capex") or [dfc.descricoes[r - dfc.linha_dados] for r in linhas_capex]) or "nenhuma linha encontrada — Capex = 0"),
         "Unidade: " + {"MIL": "R$ mil", "UNIDADE": "R$"}.get(por_titulo["Balanço Patrimonial"].attrs.get("escala"), "a mesma da aba Demonstrações") + " (todas as colunas convertidas para a escala do envio mais recente da CVM).",
     ]

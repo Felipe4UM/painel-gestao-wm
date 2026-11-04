@@ -597,6 +597,32 @@ def _series_por_descricao(bruto: pd.DataFrame) -> dict:
     return saida
 
 
+def _valor_justo_biologico(bruto: pd.DataFrame) -> dict:
+    """
+    Variação do valor justo dos ativos biológicos na DRE (sinal da DRE, ganho > 0), por trimestre isolado:
+    o EBITDA ajustado tira esse ganho contábil sem caixa (o mesmo cálculo do site, pipeline/series_empresa.py).
+    Procura em qualquer nível da DRE até o EBIT, sem somar uma conta e a conta-mãe dela.
+    """
+    from pipeline.series_empresa import PADRAO_VJ_BIO
+    from src.padrao_visual import isolar_trimestres
+
+    if "DT_INI_EXERC" not in bruto.columns:
+        return {}
+    cd, ds = bruto["CD_CONTA"], bruto["DS_CONTA"].astype(str)
+    envio = bruto["DT_REFER"].astype(str) + "|" + bruto["VERSAO"].astype(str)
+    casa = cd.str.match(r"3\.0[1-5]\.") & ds.str.contains(PADRAO_VJ_BIO)
+    if not casa.any():
+        return {}
+    maes = set(zip(envio[casa], cd[casa]))
+    casa &= ~pd.Series([any((e, c.rsplit(".", k)[0]) in maes for k in range(1, c.count(".")))
+                        for e, c in zip(envio, cd)], index=bruto.index)
+    periodo = bruto["DT_INI_EXERC"].astype(str) + " a " + bruto["DT_FIM_EXERC"].astype(str)
+    soma = bruto.loc[casa, "VL_CONTA"].groupby(periodo[casa]).sum().reindex(sorted(periodo.unique()), fill_value=0.0)
+    isolada = isolar_trimestres(pd.DataFrame([soma]), preferir_derivado=True).iloc[0]
+    return {"vj_bio": {c.split(" a ")[1]: float(v) for c, v in isolada.items()},
+            "linhas": {"vj_bio": sorted(ds[casa].str.strip().unique())}}
+
+
 # Ajustes aplicados aos dados da empresa em processamento (pipeline.gerar_empresas zera antes e grava no JSON,
 # para a aba "Histórico de ajustes" do site): {"periodo", "tipo", "detalhe"}
 AJUSTES = []
@@ -748,6 +774,8 @@ def buscar_itr(cnpj: str, anos, tipo: str = "con") -> dict:
                 bruto_total = _receita_negativa_reenviada(bruto_total)
             if sigla in ("DRE", "DFC_MI"):  # a DRE decide quais documentos formam o 4º tri; a DFC segue
                 bruto_total, escolhas_4t = _ano_na_mesma_base_dos_9m(bruto_total, escolhas_4t)
+            if sigla == "DRE":
+                por_descricao = _valor_justo_biologico(_manter_ultimo_envio_por_periodo(bruto_total)) or None
             if sigla in ("BPA", "BPP", "DFC_MI"):
                 bruto_total = _manter_ultimo_envio_por_periodo(bruto_total)
                 if sigla == "DFC_MI":
@@ -915,7 +943,11 @@ def montar_documento_padrao(
     colunas_dfc = list(dfc.columns)
     dfc = preparar_bloco(dfc, CLASSIFICACAO_DFC, modo_data="fim")
     # Séries calculadas por descrição (D&A, capex, dividendos), por rótulo de coluna
-    por_desc = demonstracoes.get("Demonstração do Fluxo de Caixa (Método Indireto)", pd.DataFrame()).attrs.get("por_descricao") or {}
+    por_desc = dict(demonstracoes.get("Demonstração do Fluxo de Caixa (Método Indireto)", pd.DataFrame()).attrs.get("por_descricao") or {})
+    vj = next((d.attrs.get("por_descricao") for t, d in demonstracoes.items() if t.startswith("Demonstração do Resultado") and d.attrs.get("por_descricao")), None)
+    if por_desc and vj:  # valor justo dos ativos biológicos (DRE), para o EBITDA ajustado
+        por_desc["vj_bio"] = vj["vj_bio"]
+        por_desc["linhas"] = {**por_desc.get("linhas", {}), **vj["linhas"]}
     if por_desc:
         fim = {c: c.split(" a ")[-1] for c in colunas_dfc}
         dfc.attrs["por_descricao"] = {
