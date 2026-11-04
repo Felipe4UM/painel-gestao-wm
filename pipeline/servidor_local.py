@@ -12,6 +12,9 @@ A cada mudança na lista:
 A lista de empresas (config/monitoramento_empresas.csv) segue o mesmo caminho, validada contra as empresas que têm
 documentos da CVM no site (site/dados/eventos); não há histórico a buscar: os documentos já vêm do pipeline de eventos.
 
+Enquanto está ligado, atualiza os fatos relevantes, comunicados e resultados das empresas (pipeline/eventos.py --intradia)
+nos mesmos horários do GitHub: 07:30, 11:00, 14:30 e 18:00; ao ligar, recupera o último horário perdido.
+
 Só atende o próprio computador (127.0.0.1): ninguém na rede consegue mudar a lista.
 Uso: py -m pipeline.servidor_local [porta]   (padrão 8765)
 """
@@ -23,7 +26,7 @@ import json
 import subprocess
 import sys
 import threading
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -224,12 +227,50 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
 
 
+HORARIOS_EVENTOS = ("07:30", "11:00", "14:30", "18:00")
+ARQ_EVENTOS = SITE / "dados" / "eventos_recentes.json"
+
+
+def _ultima_atualizacao_eventos():
+    try:
+        utc = datetime.fromisoformat(json.loads(ARQ_EVENTOS.read_text(encoding="utf-8"))["atualizado_em"])
+        return utc.astimezone().replace(tzinfo=None)  # hora local
+    except Exception:  # noqa: BLE001
+        return datetime.min
+
+
+def _ultimo_horario(agora):
+    """Último horário de atualização já passado (hoje ou ontem)."""
+    horarios = [datetime.combine(agora.date() - timedelta(days=d), datetime.strptime(h, "%H:%M").time())
+                for d in (0, 1) for h in HORARIOS_EVENTOS]
+    return max(h for h in horarios if h <= agora)
+
+
+def agendar_eventos():
+    """Fio em segundo plano: roda a atualização dos documentos das empresas quando um horário passa sem ela."""
+    import time
+
+    def laco():
+        while True:
+            if _ultima_atualizacao_eventos() < _ultimo_horario(datetime.now()):
+                print("Atualizando documentos das empresas (ENET da CVM)...", flush=True)
+                r = subprocess.run([str(PYTHON), "-m", "pipeline.eventos", "--intradia"], cwd=RAIZ, capture_output=True,
+                                   text=True, encoding="utf-8", errors="replace", env={**__import__("os").environ, "PYTHONUTF8": "1"})
+                print((r.stdout or r.stderr).strip().splitlines()[-1:] or "sem saída", flush=True)
+                if r.returncode:
+                    time.sleep(1800)  # ENET fora do ar: tenta de novo em meia hora
+            time.sleep(60)
+
+    threading.Thread(target=laco, daemon=True).start()
+
+
 def main():
     porta = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     if ARQ_LISTA.exists():
         gravar_lista(ler_lista())   # mantém a cópia do site igual ao arquivo
     if ARQ_EMPRESAS.exists():
         gravar_empresas(ler_empresas())
+    agendar_eventos()
     s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Servidor)
     print(f"Site em http://localhost:{porta} (lista de monitoramento: {ARQ_LISTA})", flush=True)
     s.serve_forever()
