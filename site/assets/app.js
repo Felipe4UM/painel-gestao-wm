@@ -1511,16 +1511,20 @@ async function paginaEstruturado(cnpj) {
   if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = hist.serie;
   if (hist && hist.serie_q && hist.serie_q.datas && hist.serie_q.datas.length) f.serie_q = hist.serie_q;
   if (hist && hist.documentos) f.documentos = hist.documentos;
+  // histórico completo desde o início (pipeline/fundo_historico.py): todos os informes e todos os documentos do Fundos.NET
+  const H = await dados(`dados/estruturados/historico/${cnpj}.json`).catch(() => null);
+  if (H && H.mensal.meses.length) { f.serie = { ...H.mensal.serie, meses: H.mensal.meses }; }
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
-  const abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
+  let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
+  if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = "resumo";
-  const meses = hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist ? 1000 : 40;
+  const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist || H ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
         <a href="#/produtos/estruturados/${tipo}">${NOME_TIPO_EST[tipo]}</a></div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
-      ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
-      <div class="sub">${cnpjBR(cnpj)} · ${NOME_TIPO_EST[tipo]} · ${esc(f.categoria || "categoria não informada")} · gestor ${esc(fu.Gestor || "—")} ·
+      ${hist || H ? `<span class="etiqueta etiqueta-cadastro">Histórico completo${H ? ` desde ${mesAno(H.mensal.meses[0] + "-01")}` : ""}</span>` : ""}
+      <div class="sub">${cnpjBR(cnpj)} · ${NOME_TIPO_EST[tipo]} · ${esc(f.categoria || "categoria não informada")} · gestor ${esc(fu.Gestor || (H && H.anual.length && (H.anual[H.anual.length - 1].complemento || {}).Nome_Gestor) || "—")} ·
         administrador ${esc(fu.Administrador || "—")}${f.ref ? ` · informe de ${mesAno(f.ref)}` : ""}</div></div>
       <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
@@ -1599,7 +1603,9 @@ async function paginaEstruturado(cnpj) {
       area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
         ${f.geral && tipo !== "fiagro" ? `<div class="painel"><h2>Informe ${tipo === "fip" ? "quadrimestral" : "mensal"}: dados gerais</h2>${tabelaCampos(f.geral)}</div>` : ""}</div>`;
     },
+    informes: () => desenharInformesHist(area(), H),
     documentos: () => {
+      if (H) return desenharDocumentosHist(area(), H);
       const docs = f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
       area().innerHTML = `<div class="grade">
         <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
@@ -1618,6 +1624,100 @@ async function paginaEstruturado(cnpj) {
     document.querySelectorAll("#abas-est button").forEach((x) => x.classList.toggle("ativo", x === b));
     limparGraficos(); desenhar[ABA_EST](); decorarPaineis();
   });
+}
+
+// ---------- fundo estruturado com histórico completo (pipeline/fundo_historico.py) ----------
+const rotuloInforme = (k) => k.replace(/_/g, " ").replace(/\bDepesas\b/, "Despesas").replace(/ Contabil$/, " (contábil)").replace(/ Financeiro$/, " (financeiro)")
+  .replace(/^./, (c) => c.toUpperCase());
+const valorInforme = (k, v) => (typeof v === "number" ? (/Percentual|^Taxa_|Valorizacao/.test(k) && Math.abs(v) < 5 ? pct(v, 2)
+  : /CNPJ/.test(k) ? cnpjBR(String(Math.round(v)).padStart(14, "0")) : /Quantidade|Numero/.test(k) ? num(v, 0) : reais(v))
+  : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dataBR(v) : v === "S" ? "Sim" : v === "N" ? "Não" : esc(v));
+const tabelaInforme = (obj, fora = []) => {
+  const l = Object.entries(obj || {}).filter(([k]) => !fora.includes(k));
+  return l.length ? `<table class="tabela tabela-campos">${l.map(([k, v]) => `<tr><td>${esc(rotuloInforme(k))}</td><td>${valorInforme(k, v)}</td></tr>`).join("")}</table>`
+    : '<p class="sub">Sem dados neste informe.</p>';
+};
+const trimestreBR = (d) => `${Math.ceil(+d.slice(5, 7) / 3)}T${d.slice(2, 4)}`;
+
+function desenharInformesHist(el, H) {
+  const M = H.mensal, s = M.serie, n = M.meses.length;
+  const opcoes = (xs, rot) => xs.map((x, i) => `<option value="${i}" ${i === xs.length - 1 ? "selected" : ""}>${rot(x)}</option>`).join("");
+  el.innerHTML = `<div class="grade">
+    <div class="painel largo"><h2>Informe mensal · todos os meses (${n})</h2>
+      <div class="rolagem" style="max-height:420px"><table class="tabela"><thead><tr><th style="text-align:left">Mês</th><th>Patrimônio</th><th>Ativo total</th>
+        <th>Cota (VP)</th><th>Cotas</th><th>Cotistas</th><th>Rentab. efetiva</th><th>Rentab. patrimonial</th><th>Dividend yield</th><th>Amortização</th></tr></thead><tbody>
+      ${M.meses.map((m, i) => i).reverse().map((i) => `<tr><td style="text-align:left">${mesAno(M.meses[i] + "-01")}</td><td>${reais(s.pl[i])}</td><td>${reais(s.ativo[i])}</td>
+        <td>${num(s.vp[i], 2)}</td><td>${num(s.cotas[i], 0)}</td><td>${num(s.cotistas[i], 0)}</td><td class="${classeSinal(s.rent[i])}">${pct(s.rent[i], 2)}</td>
+        <td class="${classeSinal(s.rent_pat[i])}">${pct(s.rent_pat[i], 2)}</td><td>${pct(s.dy[i], 2)}</td><td>${pct(s.amort[i], 2)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="nota">Fonte: informe mensal estruturado (CVM). Percentuais do mês, como entregues pelo administrador.</div></div>
+    <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Ativo e passivo</h2>
+      <select id="hist-mes">${opcoes(M.meses, (m) => mesAno(m + "-01"))}</select></div><div id="hist-ap"></div></div>
+    <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Informe trimestral</h2>
+      <select id="hist-tri">${opcoes(H.trimestral.map((t) => t.data), trimestreBR)}</select></div><div id="hist-tri-c"></div></div>
+    <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Informe anual</h2>
+      <select id="hist-ano">${opcoes(H.anual.map((a) => a.data), (d) => d.slice(0, 4))}</select></div><div id="hist-ano-c"></div></div>
+  </div>`;
+  const mes = () => { document.getElementById("hist-ap").innerHTML = tabelaInforme(M.ativo_passivo[+document.getElementById("hist-mes").value]); };
+  const tri = () => {
+    const t = H.trimestral[+document.getElementById("hist-tri").value];
+    if (!t) { document.getElementById("hist-tri-c").innerHTML = '<p class="sub">Sem informe trimestral.</p>'; return; }
+    document.getElementById("hist-tri-c").innerHTML = `<h3>Ativos (${dataBR(t.data)})</h3>
+      ${t.ativos.length ? `<table class="tabela"><tr><th style="text-align:left">Tipo</th><th style="text-align:left">Ativo / emissor</th><th>Quantidade</th><th>Valor</th></tr>
+        ${t.ativos.map((a) => `<tr><td style="text-align:left">${esc(a.Tipo || "—")}</td><td style="text-align:left;white-space:normal">${esc(a.Nome_Ativo || a.Emissor || "—")}
+          ${a.CNPJ_Emissor ? `<span class="sub">${cnpjBR(String(Math.round(a.CNPJ_Emissor)).padStart(14, "0"))}</span>` : ""}</td>
+          <td>${num(a.Quantidade, 0)}</td><td>${reais(a.Valor)}</td></tr>`).join("")}</table>` : '<p class="sub">Sem ativos informados.</p>'}
+      <h3>Resultado do trimestre</h3>${tabelaInforme(t.resultado)}`;
+  };
+  const ano = () => {
+    const a = H.anual[+document.getElementById("hist-ano").value];
+    if (!a) { document.getElementById("hist-ano-c").innerHTML = '<p class="sub">Sem informe anual.</p>'; return; }
+    const c = a.complemento || {};
+    const textos = [["Resultado_Exercicio_Findo", "Resultado do exercício"], ["Programa_Investimentos_Exercicio_Seguinte", "Programa de investimentos"],
+      ["Conjuntura_Economica_Periodo_Findo", "Conjuntura econômica"], ["Perspectiva_Periodo_Seguinte", "Perspectivas"], ["Criterios_Avaliacao", "Critérios de avaliação"]]
+      .filter(([k]) => c[k]);
+    const prest = ["Gestor", "Custodiante", "Auditor_Independente", "Formador_Mercado", "Distribuidor_Cotas", "Consultor_Especializado", "Empresa_Locacao"]
+      .filter((k) => c[`Nome_${k}`]).map((k) => [k.replace(/_/g, " "), c[`Nome_${k}`], c[`CNPJ_${k}`]]);
+    const lista = (xs, cols) => (xs && xs.length ? `<table class="tabela"><tr>${cols.map(([, r]) => `<th>${r}</th>`).join("")}</tr>
+      ${xs.map((x) => `<tr>${cols.map(([k]) => `<td style="white-space:normal">${x[k] == null ? "—" : valorInforme(k, x[k])}</td>`).join("")}</tr>`).join("")}</table>` : "");
+    document.getElementById("hist-ano-c").innerHTML = `<div class="grade">
+      <div class="painel"><h3>Ativos: valor contábil e valor justo</h3>${lista(a.ativos, [["Nome_Ativo", "Ativo"], ["Valor", "Valor"], ["Valor_Justo", "A valor justo"],
+        ["Percentual_Valorizacao_Desvalorizacao", "Valorização no ano"]]) || '<p class="sub">Sem dados.</p>'}
+        ${a.adquiridos ? `<h3>Ativos adquiridos no ano</h3>${tabelaInforme(a.adquiridos[0])}` : ""}
+        ${a.transacoes ? `<h3>Transações</h3>${a.transacoes.map((t) => tabelaInforme(t)).join("")}` : ""}
+        <h3>Prestadores de serviço</h3>${prest.length ? `<table class="tabela">${prest.map(([f, nm, cn]) => `<tr><td>${esc(f)}</td><td style="white-space:normal">${esc(nm)}</td>
+          <td>${cn ? cnpjBR(String(cn).replace(/\D/g, "").padStart(14, "0")) : ""}</td></tr>`).join("")}</table>` : '<p class="sub">Sem dados.</p>'}
+        ${a.cotistas ? `<h3>Distribuição dos cotistas</h3>${tabelaInforme(a.cotistas)}` : ""}</div>
+      <div class="painel"><h3>Comentários do administrador</h3>${textos.map(([k, r]) => `<p><b>${r}.</b> ${esc(c[k])}</p>`).join("") || '<p class="sub">Sem comentários.</p>'}
+        ${c.Meio_Comunicacao_Cotistas ? `<p class="sub">Comunicação com cotistas: ${esc(c.Meio_Comunicacao_Cotistas)}</p>` : ""}</div></div>`;
+  };
+  mes(); tri(); ano();
+  document.getElementById("hist-mes").addEventListener("change", mes);
+  document.getElementById("hist-tri").addEventListener("change", tri);
+  document.getElementById("hist-ano").addEventListener("change", ano);
+}
+
+function desenharDocumentosHist(el, H) {
+  const docs = H.documentos, nome = (d) => d.tipo || d.categoria;
+  const tipos = [...new Set(docs.map(nome))].sort();
+  const anos = [...new Set(docs.map((d) => (d.entrega || "").slice(6, 10)))].sort().reverse();
+  el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Documentos do Fundos.NET desde o registro (${docs.length})</h2>
+      <div class="seletor"><select id="doc-tipo"><option value="">Todos os tipos</option>${tipos.map((t) => `<option>${esc(t)}</option>`).join("")}</select>
+        <select id="doc-ano"><option value="">Todos os anos</option>${anos.map((a) => `<option>${a}</option>`).join("")}</select>
+        <label class="sub"><input type="checkbox" id="doc-estr"> sem informes estruturados</label></div></div>
+    <div class="rolagem" id="doc-lista"></div>
+    <div class="nota">Fonte: Fundos.NET (B3/CVM). Documentos cancelados ou substituídos aparecem riscados.</div></div>`;
+  const filtrar = () => {
+    const t = document.getElementById("doc-tipo").value, a = document.getElementById("doc-ano").value, e = document.getElementById("doc-estr").checked;
+    const xs = docs.filter((d) => (!t || nome(d) === t) && (!a || (d.entrega || "").slice(6, 10) === a) && (!e || !/Estruturado/.test(nome(d))));
+    document.getElementById("doc-lista").innerHTML = `<table class="tabela"><tr><th>Entrega</th><th>Referência</th><th style="text-align:left">Categoria</th>
+      <th style="text-align:left">Tipo</th><th style="text-align:left">Complemento</th><th></th></tr>
+      ${xs.map((d) => `<tr style="${d.ativo ? "" : "text-decoration:line-through;opacity:.6"}"><td>${esc((d.entrega || "").slice(0, 10))}</td><td>${esc(d.referencia || "")}</td>
+        <td style="text-align:left">${esc(d.categoria)}</td><td style="text-align:left">${esc(d.tipo)}${d.especie ? ` <span class="sub">(${esc(d.especie)})</span>` : ""}</td>
+        <td style="text-align:left;white-space:normal">${esc(d.complemento)}</td><td><a href="${esc(d.url)}" target="_blank" rel="noopener">abrir</a></td></tr>`).join("")}</table>
+      <div class="sub">${xs.length} documentos</div>`;
+  };
+  filtrar();
+  ["doc-tipo", "doc-ano", "doc-estr"].forEach((id) => document.getElementById(id).addEventListener("change", filtrar));
 }
 
 // ---------- página de um fundo ----------
@@ -1724,7 +1824,7 @@ async function paginaFundoCvm(cnpj) {
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Fundos líquidos</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
       ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
-      <div class="sub">${cnpjBR(cnpj)} · ${esc(cl.Classificacao_Anbima || cl.Classificacao || "")} · gestor ${esc(fu.Gestor || "—")} ·
+      <div class="sub">${cnpjBR(cnpj)} · ${esc(cl.Classificacao_Anbima || cl.Classificacao || "")} · gestor ${esc(fu.Gestor || (H && H.anual.length && (H.anual[H.anual.length - 1].complemento || {}).Nome_Gestor) || "—")} ·
         administrador ${esc(fu.Administrador || "—")} · ${esc(cl.Situacao || "")}</div></div>
       <div class="seletor"><a class="botao" href="${URL_CVMWEB}" target="_blank" rel="noopener">CVMWeb</a>
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
