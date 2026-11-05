@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, fiinfra, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, fiinfra, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
                           offshore, planilhas, real_estate, real_estate_br, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -123,6 +123,7 @@ def main(tudo=False):
     _etapa("estruturados", estruturados.gerar, status)  # Produtos: FII, FIDC, FIP e Fiagro (CVM)
     _etapa("fiinfra", fiinfra.gerar, status)  # Produtos: FI-Infras listados (B3)
     _etapa("tickers_fundos", tickers_fundos.gerar, status)  # Produtos: ticker B3 dos estruturados listados (semanal)
+    _etapa("indices_rf", indices_rf.gerar, status)  # Produtos › Índices: IDA, IMA e IDkA (ANBIMA) vs CDI e IPCA
     _etapa("monitoramento", monitoramento.gerar, status)  # histórico completo dos fundos de config/monitoramento.csv
     _etapa("real_estate", real_estate.gerar, status)  # Produtos: Real Estate EUA (FHFA, Redfin, Realtor, Census, CFPB, Zillow)
     _etapa("real_estate_br", real_estate_br.gerar, status)  # Produtos: Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)

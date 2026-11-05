@@ -474,6 +474,7 @@ function desenharMenuLateral(lado, secao) {
     <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
     <nav class="lateral-secao"><h3>Produtos</h3>
       <div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado ${lado === "produtos" && secao === "monitoramento" ? "ativo" : ""}">Monitoramento</a></div>
+      <div class="lateral-grupo"><a href="#/produtos/indices" class="lateral-lado ${lado === "produtos" && secao === "indices" ? "ativo" : ""}">Índices</a></div>
       <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos líquidos</a>
         ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
@@ -2620,6 +2621,7 @@ async function rotear() {
     desenharNav("produtos", secao);
     if (secao === "fundo") return executar(paginaFundo, parametro);
     if (secao === "monitoramento") return executar(paginaMonitoramento);
+    if (secao === "indices") return executar(paginaIndices);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA
@@ -3958,6 +3960,135 @@ function notaTitulos(tes, modo) {
        "vs. oficial" compara com a data base de ${dataBR(tes.data_base)}. Atualizado 3 vezes por dia útil.`
     : `<b>Oficial:</b> taxa e preço de compra da manhã de ${dataBR(tes.data_base)} nos dados abertos do Tesouro Nacional (Tesouro Transparente),
        publicados com 1 a 2 dias úteis de atraso. Variação em pontos-base contra a curva de 1 semana antes.`;
+}
+
+// Produtos › Índices: índices de renda fixa da ANBIMA (IDA, IMA, IDkA) vs CDI e IPCA (pipeline/indices_rf.py)
+async function paginaIndices() {
+  const R = await dados("dados/indices_rf.json").catch(() => null);
+  if (!R || !R.meses.length) { app.innerHTML = `<p class="erro">Índices de renda fixa ainda não gerados (pipeline/indices_rf.py).</p>`; return; }
+  const ORDEM = ["IDA-IPCA Infra", "IDA-IPCA ex-Infra", "IDA-IPCA", "IDA-DI", "IDA-Geral", "IMA-B", "IMA-B 5", "IMA-B 5+", "IDkA IPCA 2A", "IDkA IPCA 5A",
+    "IMA-S", "IRF-M 1", "IRF-M 1+", "CDI", "IPCA"];
+  const PADRAO = ["IDA-IPCA Infra", "IDA-IPCA ex-Infra", "IDA-DI", "IDA-Geral", "IMA-B 5", "IMA-B 5+", "CDI", "IPCA"];
+  const nomes = ORDEM.filter((nm) => R.retornos[nm]);
+  const M = R.meses, n = M.length;
+  const mesBR = (m) => `${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][+m.slice(5) - 1]}/${m.slice(2, 4)}`;
+  const parcial = R.parcial ? ` (até ${dataBR(R.parcial)})` : "";
+  const bloco = document.createElement("div");
+  app.innerHTML = "";
+  bloco.innerHTML = `<div class="cabecalho"><div><h1>Índices</h1>
+      <div class="sub">ANBIMA (IDA, IMA e IDkA) e Banco Central (CDI e IPCA) · retornos mensais desde ${mesBR(M[0])} · último dado ${dataBR(R.datas[n - 1])}</div></div></div>
+    <div class="grade">
+      <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Resumo · ${dataBR(R.datas[n - 1])}</h2>
+        <div class="seletor" id="rf-base-resumo">${[["nominal", "Nominal"], ["ipca", "Acima do IPCA"], ["cdi", "Acima do CDI"]].map(([k, r]) =>
+          `<button data-k="${k}" class="${k === "nominal" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+        <div class="rolagem" id="tab-rf-resumo"></div>
+        <div class="nota">Retornos publicados pela ANBIMA no dia (IDA, IMA e IDkA). CDI e IPCA: Banco Central, meses fechados (o mês corrente ainda não tem IPCA).
+          Spread = taxa média das debêntures menos a taxa do título público de duration parecida (IDkA IPCA), quando disponível.</div></div>
+      <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Retorno acumulado</h2>
+        <div class="seletor" id="rf-janela">${[["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["ano", "No ano"], ["tudo", "Desde 2020"]].map(([k, r]) =>
+          `<button data-k="${k}" class="${k === "12" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+        <div class="grafico alto" id="gj-rf-acum"></div>
+        <div class="nota">Base 100 no início do período. Clique na legenda para mostrar ou esconder cada índice.</div></div>
+      <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Retorno mês a mês</h2>
+        <div class="seletor" id="rf-base">${[["nominal", "Nominal"], ["ipca", "Acima do IPCA"], ["cdi", "Acima do CDI"]].map(([k, r]) =>
+          `<button data-k="${k}" class="${k === "nominal" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+        <div class="rolagem" id="tab-rf"></div>
+        <div class="nota">"Acima do IPCA" = (1 + retorno) / (1 + IPCA) − 1: nos títulos de IPCA+, é o que sobra além da inflação (juro real + spread + marcação a mercado).
+          "Acima do CDI" = (1 + retorno) / (1 + CDI) − 1. * Mês corrente parcial${parcial}; CDI e IPCA do mês saem depois do fechamento.</div></div>
+      <div class="painel largo"><h2>Spreads das debêntures</h2><div class="grafico alto" id="gj-rf-spread"></div>
+        <div class="nota">IDA-IPCA Infra e ex-Infra: taxa média das debêntures do índice (IPCA + % a.a., ponderada pelo peso) menos a taxa do IDkA IPCA de duration
+          mais próxima (2, 3 ou 5 anos), em pontos percentuais. IDA-DI: taxa média das debêntures CDI + spread (as cotadas em % do CDI ficam de fora).
+          Fim de cada mês.</div></div>
+    </div>`;
+  app.appendChild(bloco);
+
+  const acumular = (rs) => rs.reduce((a, r) => a * (1 + (r ?? 0)), 1) - 1;
+  const desenharAcum = (janela) => {
+    const ano = M[n - 1].slice(0, 4);
+    const ini = janela === "tudo" ? 0 : janela === "ano" ? M.findIndex((m) => m.startsWith(ano)) : Math.max(0, n - +janela);
+    const datas = [R.datas[ini - 1] || `${M[ini]}-01`, ...R.datas.slice(ini)];
+    const el = document.getElementById("gj-rf-acum"), velho = echarts.getInstanceByDom(el);
+    if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); }
+    grafico(el, { xTempo: true, eixoEsq: "numero", series: nomes.map((nm) => {
+      let v = 100; const pts = [[datas[0], 100]];
+      R.retornos[nm].slice(ini).forEach((r, i) => { if (r == null) return; v *= 1 + r; pts.push([datas[i + 1], +v.toFixed(2)]); });
+      return { nome: nm, valores: pts, tipo: "line" };
+    }) });
+    echarts.getInstanceByDom(el).setOption({ legend: { selected: Object.fromEntries(nomes.map((nm) => [nm, PADRAO.includes(nm)])) } });
+  };
+  const desenharTabela = (base) => {
+    const ref = base === "ipca" ? "IPCA" : "CDI";
+    const aj = (nm, i) => {
+      const r = R.retornos[nm][i];
+      if (r == null || base === "nominal") return r;
+      const b = R.retornos[ref][i];
+      return b == null ? null : (1 + r) / (1 + b) - 1;
+    };
+    const cols = nomes.filter((nm) => base === "nominal" || nm !== ref);
+    const ult = Array.from({ length: Math.min(12, n) }, (_, k) => n - 1 - k);
+    const ano = M[n - 1].slice(0, 4), idxAno = M.map((m, i) => (m.startsWith(ano) ? i : -1)).filter((i) => i >= 0);
+    const idx12 = Array.from({ length: Math.min(12, n) }, (_, k) => n - 12 + k).filter((i) => i >= 0);
+    const acumAj = (nm, idx) => {
+      // índice da ANBIMA sem algum mês na janela (IDA/IDkA antes de começar a série) -> "—"; CDI e IPCA: só os meses já divulgados
+      if (nm !== "IPCA" && nm !== "CDI" && idx.some((i) => R.retornos[nm][i] == null)) return null;
+      const r = acumular(idx.map((i) => R.retornos[nm][i]));
+      if (base === "nominal") return r;
+      return (1 + r) / (1 + acumular(idx.map((i) => R.retornos[ref][i]))) - 1;
+    };
+    const cel = (v) => `<td class="${classeSinal(v)}">${pct(v, 2)}</td>`;
+    document.getElementById("tab-rf").innerHTML = `<table class="tabela"><tr><th style="text-align:left">Mês</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>
+      <tr><td style="text-align:left"><b>No ano</b></td>${cols.map((c) => cel(acumAj(c, idxAno))).join("")}</tr>
+      <tr><td style="text-align:left"><b>12 meses</b></td>${cols.map((c) => cel(acumAj(c, idx12))).join("")}</tr>
+      ${ult.map((i) => `<tr><td style="text-align:left">${mesBR(M[i])}${R.parcial && i === n - 1 ? " *" : ""}</td>${cols.map((c) => cel(aj(c, i))).join("")}</tr>`).join("")}</table>`;
+  };
+  const T = R.taxas;
+  const spread = (nm) => M.map((m, i) => {
+    const d = T[nm] && T[nm][i];
+    if (!d) return [R.datas[i], null];
+    if (nm === "IDA-DI") return [R.datas[i], d.taxa];
+    const anos = (d.duration || 0) / 252, idk = anos < 2.5 ? "IDkA IPCA 2A" : anos < 4 ? "IDkA IPCA 3A" : "IDkA IPCA 5A";
+    const t = T[idk] && T[idk][i];
+    return [R.datas[i], t && t.taxa != null ? +(d.taxa - t.taxa).toFixed(2) : null];
+  });
+  // resumo do dia: mês, ano, 12m e 24m da ANBIMA; CDI e IPCA a partir dos meses fechados
+  const RS = R.resumo || {};
+  const fechados = M.map((m, i) => i).filter((i) => R.retornos.IPCA[i] != null);
+  const acumBC = (nm, k) => { const idx = fechados.slice(-k); return idx.length === k ? acumular(idx.map((i) => R.retornos[nm][i])) : null; };
+  const anoBC = (nm) => acumular(fechados.filter((i) => M[i].startsWith(M[n - 1].slice(0, 4))).map((i) => R.retornos[nm][i]));
+  const bc = (nm) => ({ mes: null, ano: anoBC(nm), m12: acumBC(nm, 12), m24: acumBC(nm, 24) });
+  const res = (nm) => (nm === "CDI" || nm === "IPCA" ? bc(nm)
+    : RS[nm] ? Object.fromEntries(Object.entries(RS[nm]).map(([k, v]) => [k, v == null ? null : v / 100])) : null);
+  const desenharResumo = (base) => {
+    const ref = base === "ipca" ? "IPCA" : "CDI", rb = bc(ref);
+    const ajuste = (v, k) => (v == null || base === "nominal" ? v : rb[k] == null ? null : (1 + v) / (1 + rb[k]) - 1);
+    const spreadAtual = (nm) => { const s = spread(nm).filter(([, v]) => v != null).pop(); return s ? pctPronto(s[1]) : "—"; };
+    const linhas = nomes.filter((nm) => (base === "nominal" || nm !== ref) && res(nm));
+    document.getElementById("tab-rf-resumo").innerHTML = `<table class="tabela"><tr><th style="text-align:left">Índice</th><th>No mês</th><th>No ano</th><th>12 meses</th><th>24 meses</th><th>Spread</th></tr>
+      ${linhas.map((nm) => { const r = res(nm); return `<tr><td style="text-align:left"><b>${nm}</b></td>${["mes", "ano", "m12", "m24"].map((k) => `<td class="${classeSinal(ajuste(r[k], k))}">${pct(ajuste(r[k], k), 2)}</td>`).join("")}
+        <td>${["IDA-IPCA Infra", "IDA-IPCA ex-Infra", "IDA-DI"].includes(nm) ? spreadAtual(nm) : ""}</td></tr>`; }).join("")}</table>`;
+  };
+  desenharResumo("nominal");
+  document.getElementById("rf-base-resumo").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#rf-base-resumo button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenharResumo(b.dataset.k);
+  });
+  desenharAcum("12");
+  desenharTabela("nominal");
+  grafico(document.getElementById("gj-rf-spread"), { xTempo: true, eixoEsq: "pctPronto", series: [
+    { nome: "IDA-IPCA Infra (sobre NTN-B)", valores: spread("IDA-IPCA Infra"), tipo: "line" },
+    { nome: "IDA-IPCA ex-Infra (sobre NTN-B)", valores: spread("IDA-IPCA ex-Infra"), tipo: "line" },
+    { nome: "IDA-DI (sobre o CDI)", valores: spread("IDA-DI"), tipo: "line" }] });
+  document.getElementById("rf-base").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#rf-base button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenharTabela(b.dataset.k);
+  });
+  document.getElementById("rf-janela").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#rf-janela button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenharAcum(b.dataset.k);
+  });
 }
 
 async function paginaJuros() {
