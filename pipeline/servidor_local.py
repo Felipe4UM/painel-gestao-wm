@@ -241,6 +241,16 @@ def _ultima_atualizacao_eventos():
         return datetime.min
 
 
+ARQ_FUNDOS_ULTIMA = RAIZ / "data" / "pipeline" / "fundosnet_ultima_local.txt"
+
+
+def _ultima_atualizacao_fundos():
+    try:
+        return datetime.fromisoformat(ARQ_FUNDOS_ULTIMA.read_text(encoding="utf-8").strip())
+    except Exception:  # noqa: BLE001
+        return datetime.min
+
+
 def _ultimo_horario(agora):
     """Último horário de atualização já passado (hoje ou ontem)."""
     horarios = [datetime.combine(agora.date() - timedelta(days=d), datetime.strptime(h, "%H:%M").time())
@@ -249,7 +259,7 @@ def _ultimo_horario(agora):
 
 
 def agendar_eventos():
-    """Fio em segundo plano: roda a atualização dos documentos das empresas quando um horário passa sem ela."""
+    """Fio em segundo plano: roda a atualização dos documentos das empresas e dos fundos monitorados quando um horário passa sem ela."""
     import time
 
     def laco():
@@ -261,6 +271,17 @@ def agendar_eventos():
                 print((r.stdout or r.stderr).strip().splitlines()[-1:] or "sem saída", flush=True)
                 if r.returncode:
                     time.sleep(1800)  # ENET fora do ar: tenta de novo em meia hora
+            # fundos monitorados: documentos do Fundos.NET, da B3 (FI-Infras) e da CVM, nos mesmos horários
+            if _ultima_atualizacao_fundos() < _ultimo_horario(datetime.now()):
+                print("Atualizando documentos dos fundos monitorados (Fundos.NET, B3, CVM)...", flush=True)
+                r = subprocess.run([str(PYTHON), "-m", "pipeline.fundosnet"], cwd=RAIZ, capture_output=True,
+                                   text=True, encoding="utf-8", errors="replace", env={**__import__("os").environ, "PYTHONUTF8": "1"})
+                print((r.stdout or r.stderr).strip().splitlines()[-1:] or "sem saída", flush=True)
+                if r.returncode == 0:
+                    ARQ_FUNDOS_ULTIMA.parent.mkdir(parents=True, exist_ok=True)
+                    ARQ_FUNDOS_ULTIMA.write_text(datetime.now().isoformat(timespec="minutes"), encoding="utf-8")
+                else:
+                    time.sleep(1800)  # fonte fora do ar: tenta de novo em meia hora
             time.sleep(60)
 
     threading.Thread(target=laco, daemon=True).start()
