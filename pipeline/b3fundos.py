@@ -121,15 +121,49 @@ def _iso(d):
     return f"{d[6:10]}-{d[3:5]}-{d[:2]}" if d else None
 
 
+def _data_extenso(s):
+    """"31/08/2026" ou "31 de agosto de 2026" -> ISO."""
+    if not s:
+        return None
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", s.strip())
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    m = re.fullmatch(r"(\d{1,2})º? de (\w+) de (\d{4})", s.strip(), re.I)
+    if m and m.group(2).lower() in MESES:
+        return f"{m.group(3)}-{MESES[m.group(2).lower()]:02d}-{int(m.group(1)):02d}"
+    return None
+
+
+DATA = r"(\d{2}/\d{2}/\d{4}|\d{1,2}º? de [a-zç]+ de \d{4})"
+
+
 def rendimento(texto, codigo):
-    """Comunicado de distribuição: [data-base, código, valor por cota, pagamento, None, "Rendimento"] (formato de _proventos)."""
+    """Comunicado de distribuição: [data-base, código, valor por cota, pagamento, None, "Rendimento"] (formato de _proventos).
+    Formatos: Intrag/Bradesco ("Valor por cota: R$ 1,15"), tabela do BNY Mellon (ticker, competência, rendimento/cota),
+    texto corrido (BTG, XP, Sparta: "R$ 0,85 (...) por cota", "R$0,75 / cota")."""
     t = re.sub(r"\s+", " ", texto or "")
-    v = re.search(r"montante de R\$\s*([\d.,]+)\s*\([^)]*\)\s*por cota", t, re.I) or re.search(r"R\$\s*([\d.,]+)\s*(?:\([^)]*\)\s*)?por cota", t, re.I)
-    pag = re.search(r"(?:No dia|em) (\d{2}/\d{2}/\d{4}) ser[áa] realizad", t, re.I)
-    base = re.search(r"fechamento d(?:os mercados d)?o dia (\d{2}/\d{2}/\d{4})", t, re.I)
+    # comunicado de outra subclasse/código (ex.: IFRI19 no IFRI11): não é deste papel
+    codigos = set(re.findall(rf"\b({codigo}\d{{2}})\b", t))
+    if codigos and f"{codigo}11" not in codigos:
+        return []
+    num = r"(\d{1,3}(?:\.\d{3})*,(?:\s?\d)+|\d+)"   # "0,8 5": o PDF às vezes separa os dígitos
+    v = (re.search(rf"Valor (?:bruto )?por cota:?\s*R\$\s*{num}", t, re.I)
+         or re.search(rf"{codigo}11\s+[A-Za-zç]+/\d{{2,4}}\s+{num}\s+R\$", t)
+         or re.search(rf"montante de R\$\s*{num}\s*\([^)]*\)\s*por cota", t, re.I)
+         or re.search(rf"R\$\s*{num}\s*(?:\([^)]*\)\s*)?(?:por|/)\s*cota", t, re.I))
     if not v:
         return []
-    return [[_iso(base.group(1)) if base else None, f"{codigo}11", _n(v.group(1)), _iso(pag.group(1)) if pag else None, None, "Rendimento"]]
+    valor = _n(re.sub(r"\s", "", v.group(1)))
+    if valor is None or not 0 < valor < 30:   # valor por cota de um mês; acima disso é cota, montante ou total do ano
+        return []
+    base = (re.search(rf"Data[- ]base:?\s*{DATA}", t, re.I) or re.search(rf"Data[- ]Com:?\s*{DATA}", t, re.I)
+            or re.search(rf"fechamento d[oe]s? (?:mercados? )?(?:d[oe] )?dia {DATA}", t, re.I))
+    tab = re.search(rf"{codigo}11\s+[A-Za-zç]+/\d{{2,4}}\s+{num}\s+R\$\s*[\d.,]+\s+(\d{{2}}/\d{{2}}/\d{{4}})\s+(\d{{2}}/\d{{2}}/\d{{4}})", t)
+    pag = (re.search(rf"Data (?:para|de) pagamento:?\s*{DATA}", t, re.I) or re.search(rf"No dia {DATA},? ser[áa] realizad", t, re.I)
+           or re.search(rf"(?:por|/)\s*cota,? (?:no dia|em) {DATA}", t, re.I) or re.search(rf"(?:No dia|em) {DATA} ser[áa] realizad", t, re.I))
+    data_base = _data_extenso(tab.group(2)) if tab else _data_extenso(base.group(1)) if base else None
+    data_pag = _data_extenso(tab.group(3)) if tab else _data_extenso(pag.group(1)) if pag else None
+    return [[data_base, f"{codigo}11", valor, data_pag, None, "Rendimento"]]
 
 
 MESES = {m: i + 1 for i, m in enumerate(("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
