@@ -790,7 +790,8 @@ async function paginaMonitoramento() {
   for (const [grupo, ind] of [["geral", geral], ["est", est]]) {
     if (!ind) continue;
     const C = Object.fromEntries(ind.meta.colunas.map((c, i) => [c, i]));
-    ind.fundos.forEach((l) => { base[l[C.cnpj]] = { grupo, linha: l, C }; });
+    // FI-Infras aparecem na pesquisa de estruturados, mas na CVM são fundos líquidos: ficam no grupo "geral"
+    ind.fundos.forEach((l) => { if (!(grupo === "est" && l[C.tipo] === "fiinfra" && base[l[C.cnpj]])) base[l[C.cnpj]] = { grupo, linha: l, C }; });
   }
   const nome = (c) => (base[c] ? base[c].linha[base[c].C.nome] : null);
   const linkFundo = (c) => (c.startsWith("emp:") ? `#/on/empresa/${c.slice(4)}` : `#/produtos/${base[c] && base[c].grupo === "est" ? "estruturado" : "fundo"}/${c}`);
