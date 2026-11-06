@@ -40,6 +40,14 @@ DIAS_RECENTES = 45  # janela da tabela de documentos recentes (Empresas › Not�
 DIAS_ENET = 10  # cobre fins de semana e feriados em que a CVM não troca o arquivo de dados abertos
 DIR_EVENTOS = DIR_DADOS_SITE / "eventos"
 DIR_RAW = RAW_DIR / "ipe"
+
+
+def _abrir(link):
+    """Link que abre o documento no navegador (o frmDownloadDocumento força o download do arquivo)."""
+    m = re.search(r"numProtocolo=(\d+)", link or "")
+    return f"{ENET}frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega={m[1]}" if m else link
+
+
 ARQ_EMPRESAS_MONIT = RAIZ / "config" / "monitoramento_empresas.csv"
 
 
@@ -148,7 +156,7 @@ def gerar(intradia=False):
         eventos = [{
             "data": r.Data_Entrega[:10], "referencia": _texto(r.Data_Referencia),
             "categoria": CATEGORIAS[r.Categoria], "tipo": _texto(r.Tipo), "especie": _texto(r.Especie),
-            "assunto": _texto(r.Assunto) or _texto(r.Tipo) or r.Categoria, "link": _texto(r.Link_Download),
+            "assunto": _texto(r.Assunto) or _texto(r.Tipo) or r.Categoria, "link": _abrir(_texto(r.Link_Download)),
         } for r in grupo.itertuples()]
         (DIR_EVENTOS / f"{id_}.json").write_text(json.dumps({"id": id_, "eventos": eventos}, ensure_ascii=False,
                                                             separators=(",", ":")), encoding="utf-8")

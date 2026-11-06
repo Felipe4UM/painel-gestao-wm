@@ -146,7 +146,7 @@ def _documentos(cnpj):
         out.append({"entrega": d.get("dataEntrega"), "referencia": d.get("dataReferencia"),
                     "categoria": (d.get("categoriaDocumento") or "").strip(), "tipo": (d.get("tipoDocumento") or "").strip(),
                     "especie": (d.get("especieDocumento") or "").strip(), "complemento": (d.get("informacoesAdicionais") or "").strip(),
-                    "ativo": d.get("situacaoDocumento") == "A", "url": f"{BASE}downloadDocumento?id={d['id']}"})
+                    "ativo": d.get("situacaoDocumento") == "A", "url": f"{BASE}exibirDocumento?id={d['id']}&cvm=true"})
     chave = lambda x: (x["entrega"] or "")[6:10] + (x["entrega"] or "")[3:5] + (x["entrega"] or "")[0:2] + (x["entrega"] or "")[11:]
     return sorted(out, key=chave, reverse=True)
 
