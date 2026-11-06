@@ -4306,6 +4306,34 @@ function tabelaAgenda(agenda, dias, filtro = "todos") {
     <th style="text-align:left">Evento</th><th>Fonte</th></tr>${lista.map(linhaAgenda).join("")}</table></div>`;
 }
 
+// Calendário mensal da agenda (domingo a sábado): cada dia com o que é divulgado; dias passados ficam em cinza
+function calendarioAgenda(agenda, mesAbs, filtro = "todos") {
+  if (!agenda || !agenda.eventos) return `<p class="sub">Agenda indisponível.</p>`;
+  const ano = Math.floor(mesAbs / 12), mes = mesAbs % 12;
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hoje = iso(new Date());
+  const porDia = {};
+  agenda.eventos.filter((e) => filtro === "todos" || e.categoria === filtro).forEach((e) => (porDia[e.data] = porDia[e.data] || []).push(e));
+  const primeiro = new Date(ano, mes, 1), dias = new Date(ano, mes + 1, 0).getDate();
+  const celulas = [];
+  for (let i = 0; i < primeiro.getDay(); i++) celulas.push('<div class="cal-dia cal-fora"></div>');
+  for (let d = 1; d <= dias; d++) {
+    const k = iso(new Date(ano, mes, d)), evs = porDia[k] || [];
+    celulas.push(`<div class="cal-dia${k < hoje ? " cal-passado" : ""}${k === hoje ? " cal-hoje" : ""}"><div class="cal-num">${d}</div>
+      ${evs.map((e) => {
+        const [n, cor] = CATEGORIAS_AGENDA[e.categoria] || CATEGORIAS_OFF[e.categoria] || [e.categoria, COR.cinza];
+        return `<div class="cal-ev" style="border-left-color:${cor}" title="${esc(`${n} · ${e.evento}${e.detalhe ? ` — ${e.detalhe}` : ""} (${e.fonte})`)}">${esc(e.evento)}</div>`;
+      }).join("")}</div>`);
+  }
+  while (celulas.length % 7) celulas.push('<div class="cal-dia cal-fora"></div>');
+  const prefixo = `${ano}-${String(mes + 1).padStart(2, "0")}`;
+  const lista = Object.keys(porDia).filter((k) => k.startsWith(prefixo)).sort().flatMap((k) => porDia[k]);
+  return `<div class="cal-grade">${DIAS_SEMANA.map((s) => `<div class="cal-cab">${s}</div>`).join("")}${celulas.join("")}</div>
+    <h3 style="margin-top:14px">Lista do mês (${lista.length})</h3>
+    ${lista.length ? `<div class="rolagem"><table class="tabela"><tr><th>Data</th><th style="text-align:left">Tipo</th><th style="text-align:left">Evento</th><th>Fonte</th></tr>
+      ${lista.map(linhaAgenda).join("")}</table></div>` : '<p class="sub">Nenhum evento neste mês.</p>'}`;
+}
+
 const dataHoraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}` : "—");
 
 function listaNoticias(itens, maximo = 300) {
@@ -4330,7 +4358,7 @@ async function paginaNoticias(lado = "on") {
   const categorias = { ...(quer("on") ? CATEGORIAS_AGENDA : {}), ...(quer("off") ? CATEGORIAS_OFF : {}) };
   const fontes = (tipo) => [...new Set(itens.filter((n) => n.tipo === tipo).map((n) => n.fonte))].sort();
   const filtros = [["todas", "Todas"], ["tipo:mercado", "Mercado"], ["tipo:oficial", "Oficiais"]];
-  let filtro = "tipo:mercado", janela = 30, categoria = "todos", editoria = "todas", origem = "tudo";
+  let filtro = "tipo:mercado", categoria = "todos", editoria = "todas", origem = "tudo";
   // Consolidado: botões para separar as notícias do Brasil e do Mundo
   const ORIGENS = [["tudo", "Tudo"], ["Brasil", "Brasil"], ["Mundo", "Mundo"]];
   const EDITORIAS = [["todas", "Todas"], ["politica", "Política"], ["economia", "Economia e finanças"], ["empresas", "Empresas"]];
@@ -4353,18 +4381,32 @@ async function paginaNoticias(lado = "on") {
           da lista vai para Empresas. Etiquetas: empresas da lista citadas na manchete.</div></div>`;
   const painelAgenda = `
       <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Agenda</h2>
-        <div class="seletor" id="janela-ag">${[[14, "2 sem."], [30, "1 mês"], [90, "3 meses"], [400, "Tudo"]].map(([d, r]) => `<button data-d="${d}" class="${d === janela ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+        <div class="seletor" id="mes-ag"><button data-m="-1" title="mês anterior">‹</button><button data-m="0" class="ativo" id="mes-ag-nome" title="voltar ao mês atual"></button>
+          <button data-m="1" title="próximo mês">›</button></div></div>
         <div class="seletor" id="filtro-ag" style="margin-bottom:8px">
           <button data-k="todos" class="ativo">Todos</button>
           ${Object.entries(categorias).map(([k, [n, c]]) => `<button data-k="${k}"><span style="color:${c}">●</span> ${n}</button>`).join("")}
         </div>
         <div id="tab-agenda"></div>
-        <div class="nota">Datas oficiais${quer("on") ? " do Banco Central, IBGE e FGV" : ""}${lado === "cons" ? " e" : ""}${quer("off") ? " do Fed, do BCE, do FRED (divulgações dos EUA) e do Eurostat" : ""}; podem mudar.
+        <div class="nota">Calendário desde o 1º dia de dois meses atrás: o que já foi divulgado continua no dia (em cinza); hoje fica destacado.
+          Passe o mouse sobre um evento para ver o detalhe. Datas oficiais${quer("on") ? " do Banco Central, IBGE e FGV" : ""}${lado === "cons" ? " e" : ""}${quer("off") ? " do Fed, do BCE, do FRED (divulgações dos EUA) e do Eurostat" : ""}; podem mudar.
           Horários convertidos para Brasília.</div></div>`;
   app.innerHTML = `
     <div class="cabecalho"><div><h1>${titulo}</h1><div class="sub">Notícias de mercado (${jornais}) e oficiais (${oficiais}) · só a manchete, com link para a fonte</div></div></div>
     ${abasNoticias({ cons: "", on: "brasil", off: "mundo" }[lado], await eleicoesAtivas())}
-    <div class="grade grade-empilhada">${painelAgenda}${painelNoticias}</div>`;
+    <div class="abas" id="abas-not-ag">${[["noticias", "Notícias"], ["agenda", "Agenda"]].map(([k, n]) => `<a href="#" data-k="${k}">${n}</a>`).join("")}</div>
+    <div class="grade grade-empilhada"><div id="bloco-agenda">${painelAgenda}</div><div id="bloco-noticias">${painelNoticias}</div></div>`;
+  // Notícias e agenda em abas separadas; a última aba escolhida fica guardada neste navegador
+  let aba = "noticias";
+  try { aba = localStorage.getItem("aba-noticias-agenda") || "noticias"; } catch (e) { /* sem armazenamento */ }
+  const mostrarAba = (k) => {
+    document.querySelectorAll("#abas-not-ag a").forEach((a) => a.classList.toggle("ativo", a.dataset.k === k));
+    document.getElementById("bloco-agenda").style.display = k === "agenda" ? "" : "none";
+    document.getElementById("bloco-noticias").style.display = k === "noticias" ? "" : "none";
+    try { localStorage.setItem("aba-noticias-agenda", k); } catch (e) { /* sem armazenamento */ }
+  };
+  document.getElementById("abas-not-ag").addEventListener("click", (ev) => { const a = ev.target.closest("a"); if (a) { ev.preventDefault(); mostrarAba(a.dataset.k); } });
+  mostrarAba(aba);
   const passa = (n) => {
     if (lado === "cons" && origem !== "tudo" && n.origem !== origem) return false;
     if (comEditoria && editoria !== "todas" && (n.categoria || "economia") !== editoria) return false;
@@ -4373,7 +4415,18 @@ async function paginaNoticias(lado = "on") {
     return n[campo] === valor;
   };
   const desenharNoticias = () => (document.getElementById("lista-noticias").innerHTML = listaNoticias(itens.filter(passa)));
-  const desenharAgenda = () => (document.getElementById("tab-agenda").innerHTML = tabelaAgenda(agenda, janela, categoria));
+  const hojeAg = new Date(), mesHoje = hojeAg.getFullYear() * 12 + hojeAg.getMonth();
+  let mesAg = mesHoje;
+  const inicioAg = [aOn, aOff].map((a) => a && a.inicio).filter(Boolean).sort()[0];
+  const mesDe = (d) => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
+  const mesMin = inicioAg ? mesDe(inicioAg) : mesHoje - 2;
+  const mesMax = Math.max(mesHoje, agenda.eventos.length ? mesDe(agenda.eventos[agenda.eventos.length - 1].data) : mesHoje);
+  const desenharAgenda = () => {
+    document.getElementById("mes-ag-nome").textContent = `${MESES[mesAg % 12]}/${Math.floor(mesAg / 12)}`;
+    document.querySelector('#mes-ag [data-m="-1"]').disabled = mesAg <= mesMin;
+    document.querySelector('#mes-ag [data-m="1"]').disabled = mesAg >= mesMax;
+    document.getElementById("tab-agenda").innerHTML = calendarioAgenda(agenda, mesAg, categoria);
+  };
   const seletor = (id, aoEscolher) => document.getElementById(id).addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("ativo", x === b));
@@ -4383,7 +4436,12 @@ async function paginaNoticias(lado = "on") {
   if (comEditoria) seletor("filtro-editoria", (b) => { editoria = b.dataset.k; desenharNoticias(); });
   if (lado === "cons") seletor("filtro-origem", (b) => { origem = b.dataset.k; desenharNoticias(); });
   seletor("filtro-ag", (b) => { categoria = b.dataset.k; desenharAgenda(); });
-  seletor("janela-ag", (b) => { janela = Number(b.dataset.d); desenharAgenda(); });
+  document.getElementById("mes-ag").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b || b.disabled) return;
+    const m = Number(b.dataset.m);
+    mesAg = m === 0 ? mesHoje : Math.min(mesMax, Math.max(mesMin, mesAg + m));
+    desenharAgenda();
+  });
   desenharNoticias();
   desenharAgenda();
 }

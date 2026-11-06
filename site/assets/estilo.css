@@ -335,3 +335,16 @@ body.sem-rolagem { overflow: hidden; }
 .tabela-av tr.detalhe td { color: var(--texto-fraco); font-size: .95em; }
 .abre-conta { cursor: pointer; }
 .abre-conta:hover { color: var(--ambar); }
+
+/* calendário da agenda (Notícias e agenda › Agenda) */
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-cab { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--texto-fraco); text-align: center; padding: 2px 0; }
+.cal-dia { min-height: 92px; border: 1px solid var(--borda); border-radius: 6px; padding: 4px; background: var(--painel); overflow: hidden; }
+.cal-fora { background: transparent; border-style: dashed; opacity: .4; }
+.cal-passado { background: var(--painel-2); }
+.cal-passado .cal-ev, .cal-passado .cal-num { opacity: .55; }
+.cal-hoje { border: 2px solid var(--texto-forte); }
+.cal-num { font-weight: 700; font-size: 12px; margin-bottom: 3px; }
+.cal-ev { font-size: 11px; line-height: 1.25; border-left: 3px solid; padding: 1px 0 1px 4px; margin-bottom: 3px; white-space: normal; word-break: break-word; cursor: default; }
+#mes-ag button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 700px) { .cal-dia { min-height: 60px; padding: 2px; } .cal-ev { font-size: 9.5px; } .cal-cab { font-size: 9.5px; } }

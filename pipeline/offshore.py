@@ -382,13 +382,14 @@ def _hora_brasilia(dia, hora, fuso):
 
 
 def agenda_eua():
+    from pipeline.agenda import inicio_calendario
     chave = os.environ.get("FRED_API_KEY")
     if not chave:
         raise RuntimeError("FRED_API_KEY não configurada")
     hoje = date.today()
     try:
         r = _get("https://api.stlouisfed.org/fred/releases/dates", params={
-            "api_key": chave, "file_type": "json", "realtime_start": hoje.isoformat(),
+            "api_key": chave, "file_type": "json", "realtime_start": inicio_calendario(hoje).isoformat(),
             "realtime_end": (hoje + timedelta(days=120)).isoformat(), "include_release_dates_with_no_data": "true",
             "order_by": "release_date", "sort_order": "asc", "limit": 1000}).json()
     except requests.RequestException as e:  # a mensagem do requests traz a chave no endereço
@@ -425,8 +426,9 @@ def _periodo_pt(texto):
 
 
 def agenda_euro():
+    from pipeline.agenda import inicio_calendario
     hoje = date.today()
-    params = {"start": f"{hoje.isoformat()}T00:00:00Z", "end": f"{(hoje + timedelta(days=120)).isoformat()}T00:00:00Z", "theme": "", "category": "",
+    params = {"start": f"{inicio_calendario(hoje).isoformat()}T00:00:00Z", "end": f"{(hoje + timedelta(days=120)).isoformat()}T00:00:00Z", "theme": "", "category": "",
               "keywords": "", "isEuroindicator": "true", "authorInclude": "", "authorExclude": ""}
     cab = {**NAVEGADOR, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
            "Referer": "https://ec.europa.eu/eurostat/news/release-calendar"}
@@ -448,6 +450,7 @@ def agenda_euro():
 
 
 def gerar_noticias_agenda():
+    from pipeline.agenda import inicio_calendario, juntar_historico
     hoje = date.today().isoformat()
     itens, falhas = noticias()
     eventos = []
@@ -457,13 +460,14 @@ def gerar_noticias_agenda():
             eventos += funcao()
         except Exception as e:
             falhas.append(f"{nome}: {e!r}"[:200])
-    eventos = sorted({(e["data"], e["evento"]): e for e in eventos if e["data"] >= hoje}.values(), key=lambda e: e["data"])
+    inicio = inicio_calendario(date.today())
+    eventos = juntar_historico(DIR_DADOS_SITE / "agenda_offshore.json", eventos, inicio)
     agora = datetime.now(FUSO_BR).isoformat(timespec="minutes")
     da_agenda = ("FOMC", "reuniões", "agenda")
     falhas = [sem_segredos(f) for f in falhas]
     (DIR_DADOS_SITE / "noticias_offshore.json").write_text(json.dumps({"gerado_em": agora, "itens": itens, "falhas": [f for f in falhas if not any(k in f for k in da_agenda)]},
                                                                      ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (DIR_DADOS_SITE / "agenda_offshore.json").write_text(json.dumps({"gerado_em": date.today().isoformat(), "eventos": eventos,
+    (DIR_DADOS_SITE / "agenda_offshore.json").write_text(json.dumps({"gerado_em": date.today().isoformat(), "inicio": inicio.isoformat(), "eventos": eventos,
                                                                      "falhas": [f for f in falhas if any(k in f for k in da_agenda)]},
                                                                     ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"✅ offshore notícias: {len(itens)}; agenda: {len(eventos)} eventos; falhas: {falhas or 'nenhuma'}")
