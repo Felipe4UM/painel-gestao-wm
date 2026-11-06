@@ -962,6 +962,8 @@ window.EXPLICATIVOS = {
         <li><b>% válidos:</b> votos do candidato ÷ votos válidos (sem brancos e nulos) — é o critério da Constituição para vencer.</li>
         <li><b>2º turno:</b> quando ninguém passa de 50% dos válidos no 1º turno, os dois mais votados disputam o 2º.</li>
         <li><b>Por estado:</b> o mais votado e o segundo colocado em cada UF.</li>
+        <li><b>Mapa:</b> a cor de cada estado mostra a diferença, em pontos percentuais dos votos válidos, entre os dois primeiros
+          colocados do turno mais recente; quanto mais forte a cor, maior a vantagem. Os botões trocam entre o 2º e o 1º turno.</li>
       </ul>
       <p>Pesquisas eleitorais não entram: o TSE registra as pesquisas, mas os números são divulgados pelos institutos.</p>
       <p><b>Quando aparece:</b> a aba entra sozinha em ano de eleição federal (pelo calendário do TSE) e sai 15 dias depois

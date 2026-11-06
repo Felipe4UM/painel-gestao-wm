@@ -30,7 +30,7 @@ import pandas as pd
 import requests
 
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO, sem_segredos
-from pipeline.offshore import FUSO_BR, NAVEGADOR, _fred, _get, _serie
+from pipeline.offshore import FUSO_BR, NAVEGADOR, _fred, _get, _serie, com_historico
 
 ARQ = DIR_DADOS_SITE / "mundo.json"
 
@@ -44,14 +44,16 @@ SERIES_MERCADO = {
 
 
 def mercados():
-    chave = os.environ.get("FRED_API_KEY")
-    if not chave:
-        raise RuntimeError("FRED_API_KEY não configurada")
+    chave = os.environ.get("FRED_API_KEY")  # sem chave, só as séries que o banco da 4UM tem
     ini = f"{date.today().year - 10}-01-01"
+    anteriores = (json.loads(ARQ.read_text(encoding="utf-8")).get("mercados") or {}) if ARQ.exists() else {}
     saida, falhas = {}, []
     for k, (cod, nome) in SERIES_MERCADO.items():
         try:
-            saida[k] = {"nome": nome, **_serie(_fred(cod, chave, ini=ini), 2)}
+            nova = _serie(_fred(cod, chave, ini=ini), 2)
+            if cod.startswith("BAML"):  # ICE BofA: o FRED só mostra 3 anos; o histórico já guardado fica
+                nova = com_historico(nova, anteriores.get(k))
+            saida[k] = {"nome": nome, **nova}
         except Exception as e:  # uma série fora não derruba as outras
             falhas.append(sem_segredos(str(e))[:150])
     if not saida:

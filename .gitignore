@@ -28,4 +28,9 @@ site/downloads/
 
 # Arquivos pessoais
 downloads/
+
 data/atualizacao_local.log
+data/atualizacao_local*.log
+
+# Chaves do app local (FRED, BLS etc.): nunca versionar
+key.env

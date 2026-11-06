@@ -147,6 +147,7 @@ h2 {
 .grafico { width: 100%; height: 340px; }
 .grafico.alto { height: 400px; }
 .painel.largo .grafico, .grade > .painel.sozinho .grafico { height: 420px; }
+.painel.largo .grafico.mapa-brasil { height: 560px; }
 /* painéis lado a lado: o gráfico desce até a base do painel, para os dois gráficos da linha ficarem no mesmo enquadramento
    mesmo quando um título ocupa mais linhas que o outro */
 .grade > .painel { display: flex; flex-direction: column; }
@@ -289,6 +290,7 @@ body.sem-rolagem { overflow: hidden; }
   .grade { grid-template-columns: 1fr; }
   .comando { margin-left: 0; min-width: 0; flex: 1 1 100%; max-width: none; }
   .grafico, .grafico.alto, .painel.largo .grafico, .grade > .painel.sozinho .grafico { height: 280px; }
+  .painel.largo .grafico.mapa-brasil { height: 380px; }
   h1 { font-size: 16px; }
 }
 
@@ -337,9 +339,18 @@ body.sem-rolagem { overflow: hidden; }
 .tabela.calor td:first-child { background: none; }
 
 /* Macro, Juros e Downloads: escolha Brasil | Mundo no topo da página */
-#seletor-lado { display: flex; align-items: center; gap: 12px; max-width: 1500px; margin: 0 auto; padding: 16px 20px 0; box-sizing: border-box; }
+#seletor-lado { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; max-width: 1500px; margin: 0 auto; padding: 16px 20px 0; box-sizing: border-box; }
 #seletor-lado[hidden] { display: none; }
 #seletor-lado .seletor-lado-titulo { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
 #seletor-lado .seletor a { padding: 6px 16px; border: 1px solid var(--borda-forte); border-radius: 999px; color: var(--texto); font-size: 12px; font-weight: 600; background: var(--painel); }
 #seletor-lado .seletor a:hover { border-color: var(--preto); color: var(--preto); text-decoration: none; }
 #seletor-lado .seletor a.ativo { background: var(--preto); border-color: var(--preto); color: #FFFFFF; }
+#seletor-lado .abas-painel { flex-basis: 100%; margin: 4px 0 0; }
+#seletor-lado .regua { margin-left: auto; }
+
+/* barra do Painel fixa no topo ao rolar; sub-abas; o seletor interno dos Juros do Mundo e os recortes dos Gráficos ficam na barra */
+#seletor-lado { position: sticky; top: 0; z-index: 9; background: var(--fundo, #F3F3F3); padding-bottom: 8px; border-bottom: 1px solid var(--borda, #D8D8D8); }
+#seletor-lado .sub-painel { flex-basis: 100%; }
+#seletor-lado .sub-painel a { padding: 4px 12px; border: 1px solid var(--borda-forte); border-radius: 999px; color: var(--texto); font-size: 11.5px; font-weight: 600; background: var(--painel); }
+#seletor-lado .sub-painel a.ativo { background: var(--verde-700, #5E9021); border-color: var(--verde-700, #5E9021); color: #fff; }
+#sub-juros-off, .recortes-graf { display: none !important; }

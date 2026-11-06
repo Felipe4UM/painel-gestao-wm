@@ -228,19 +228,12 @@ def _serie(s, casas=4):
 
 
 def _fred(cod):
+    # API (com chave) ou CSV público (sem chave), com o banco da 4UM por cima nas datas que ele cobre. Antes, sem chave,
+    # o CSV só completava depois da última data do banco: série que entrou no banco há pouco (high yield, desde dez/2025)
+    # ficava sem o histórico anterior
     ini = INICIO_DIARIO if cod in FRED_DIARIAS else INICIO
-    cod = FRED_CODIGO.get(cod, cod)
-    chave = os.environ.get("FRED_API_KEY")
-    if chave:
-        from pipeline.offshore import _fred as fred_api
-        return fred_api(cod, chave, ini=ini)
-    r = requests.get(URL_FRED_CSV.format(cod), timeout=90)
-    r.raise_for_status()
-    df = pd.read_csv(io.StringIO(r.text))
-    s = pd.to_numeric(df.iloc[:, 1], errors="coerce").set_axis(pd.to_datetime(df.iloc[:, 0])).dropna()
-    if s.empty:
-        raise ValueError(f"FRED {cod}: vazio")
-    return s[s.index >= pd.Timestamp(ini)]
+    from pipeline.offshore import _fred as fred_4um
+    return fred_4um(FRED_CODIGO.get(cod, cod), os.environ.get("FRED_API_KEY"), ini=ini)
 
 
 def _sidra(tabela, variavel, classe=""):
@@ -503,7 +496,11 @@ def aplicar_banco_4um(j, pacote=None):
 def _juntar(antigas, chave, func, nome, fonte, codigo, series, falhas):
     try:
         s = func()
-        series[chave] = {"nome": nome, "fonte": fonte, "codigo": codigo, **_serie(s)}
+        nova = _serie(s)
+        if str(codigo).startswith("BAML"):  # ICE BofA: o FRED só mostra 3 anos; o histórico já guardado fica
+            from pipeline.offshore import com_historico
+            nova = com_historico(nova, antigas.get(chave))
+        series[chave] = {"nome": nome, "fonte": fonte, "codigo": codigo, **nova}
     except Exception as e:  # uma série fora não derruba as outras: fica a versão anterior
         if chave in antigas:
             series[chave] = antigas[chave]

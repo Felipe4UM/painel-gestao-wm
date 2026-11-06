@@ -126,24 +126,53 @@ SERIES_BLS = {
 }
 
 
-def bls():
-    chave = os.environ.get("BLS_API_KEY")
+def _bls_api(codigos, ini, fim, chave):
     url = "https://api.bls.gov/publicAPI/" + ("v2" if chave else "v1") + "/timeseries/data/"
+    corpo = {"seriesid": list(codigos), "startyear": str(ini), "endyear": str(fim)}
+    if chave:
+        corpo["registrationkey"] = chave
+    r = requests.post(url, json=corpo, headers=CABECALHO, timeout=90).json()
+    if r.get("status") != "REQUEST_SUCCEEDED":
+        # a mensagem do BLS repete a chave ("The key:XXXX provided by the User is invalid"): só o status vai para o registro
+        raise RuntimeError(f"BLS: {r.get('status')}" + (" — chave recusada pelo BLS (inválida ou não ativada)" if chave and "key" in str(r.get("message")).lower() else ""))
+    saida = {}
+    for s in r["Results"]["series"]:
+        pontos = {pd.Timestamp(int(x["year"]), int(x["period"][1:]), 1): float(x["value"])
+                  for x in s["data"] if x["period"].startswith("M") and x["period"] != "M13" and x["value"] not in ("-", "")}
+        saida[s["seriesID"]] = pd.Series(pontos, dtype=float).sort_index()
+    return saida
+
+
+def bls():
+    """Banco de dados da 4UM primeiro (pipeline.banco_4um). A API do BLS só completa o que o banco não tem: a partir do
+    ano da última data do banco (consulta curta). Série fora do banco vem da API com o histórico (10 anos sem chave)."""
+    from pipeline.banco_4um import serie as do_banco, sobrepor
+    chave = os.environ.get("BLS_API_KEY")
     fim = date.today().year
+    no_banco = {cod: do_banco("bls", cod) for cod in SERIES_BLS}
+    grupos = {}  # ano inicial da consulta -> séries
+    for cod, b in no_banco.items():
+        grupos.setdefault(b.index[-1].year if b is not None else fim - (19 if chave else 9), []).append(cod)
+    publicas = {}
+    for ini, codigos in grupos.items():
+        try:
+            try:
+                publicas.update(_bls_api(codigos, ini, fim, chave))
+            except Exception as e:
+                if not chave:
+                    raise
+                # chave recusada ou cota da chave esgotada: a API sem chave (até 10 anos por consulta) ainda responde
+                print(f"   {sem_segredos(str(e))}; usando a API do BLS sem chave")
+                publicas.update(_bls_api(codigos, max(ini, fim - 9), fim, None))
+        except Exception:
+            if any(no_banco[c] is None for c in codigos):
+                raise
     series = {}
-    # sem chave, a API devolve no máximo 10 anos por consulta
-    for ini in ([fim - 19] if chave else [fim - 9]):
-        corpo = {"seriesid": list(SERIES_BLS), "startyear": str(ini), "endyear": str(fim)}
-        if chave:
-            corpo["registrationkey"] = chave
-        r = requests.post(url, json=corpo, headers=CABECALHO, timeout=90).json()
-        if r.get("status") != "REQUEST_SUCCEEDED":
-            # a mensagem do BLS repete a chave ("The key:XXXX provided by the User is invalid"): só o status vai para o registro
-            raise RuntimeError(f"BLS: {r.get('status')}" + (" — chave recusada pelo BLS (inválida ou não ativada)" if chave and "key" in str(r.get("message")).lower() else ""))
-        for s in r["Results"]["series"]:
-            pontos = {pd.Timestamp(int(x["year"]), int(x["period"][1:]), 1): float(x["value"])
-                      for x in s["data"] if x["period"].startswith("M") and x["period"] != "M13" and x["value"] not in ("-", "")}
-            series[SERIES_BLS[s["seriesID"]]] = pd.Series(pontos).sort_index()
+    for cod, k in SERIES_BLS.items():
+        s = sobrepor("bls", cod, publicas.get(cod))
+        if s is None or s.empty:
+            raise RuntimeError(f"BLS {cod}: sem dados na API e fora do banco da 4UM")
+        series[k] = s[s.index >= pd.Timestamp(fim - 19, 1, 1)]
     cpi, nuc = series["cpi"], series["cpi_nucleo"]
     return {
         "cpi_12m": _serie((cpi / cpi.shift(12) - 1) * 100), "cpi_nucleo_12m": _serie((nuc / nuc.shift(12) - 1) * 100),
@@ -167,22 +196,63 @@ SERIES_FRED = {
 }
 
 
-def _fred(serie, chave, ini="2000-01-01"):
-    """FRED com o banco de dados da 4UM por cima nas datas que ele cobre (pipeline.banco_4um)."""
-    from pipeline.banco_4um import serie as do_banco, sobrepor
+URL_FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+_CSV_FORA = []  # o CSV público não respondeu nesta rodada: não tenta de novo em cada série
+
+
+def _fred_csv(serie, ini="2000-01-01"):
+    """CSV público do FRED (sem chave): mesmos dados da API."""
+    if _CSV_FORA:
+        raise RuntimeError("FRED (CSV público) fora do ar nesta rodada")
     try:
-        publica = _fred_api(serie, chave, ini) if chave else None
+        r = requests.get(URL_FRED_CSV, params={"id": serie, "cosd": ini}, headers=CABECALHO, timeout=30)
+        r.raise_for_status()
+    except requests.RequestException as e:
+        _CSV_FORA.append(True)
+        raise RuntimeError(f"FRED {serie} (CSV público): {type(e).__name__}") from None
+    df = pd.read_csv(io.StringIO(r.text))
+    s = pd.to_numeric(df.iloc[:, 1], errors="coerce").set_axis(pd.to_datetime(df.iloc[:, 0])).dropna()
+    if s.empty:
+        raise ValueError(f"FRED {serie}: vazio")
+    return s.sort_index()
+
+
+def com_historico(nova, antiga):
+    """Séries do FRED que só mostram os últimos anos (ICE BofA: 3 anos desde abr/2026): mantém os pontos já guardados
+    antes do início da série nova. nova/antiga: {"datas": [...], "valores": [...]}."""
+    if not antiga or not antiga.get("datas") or not nova.get("datas"):
+        return nova
+    velhos = [(d, v) for d, v in zip(antiga["datas"], antiga["valores"]) if d < nova["datas"][0]]
+    if not velhos:
+        return nova
+    return {**nova, "datas": [d for d, _ in velhos] + nova["datas"], "valores": [v for _, v in velhos] + nova["valores"]}
+
+
+def _fred(serie, chave, ini="2000-01-01"):
+    """Banco de dados da 4UM primeiro (pipeline.banco_4um). A API do FRED só completa o que o banco não tem: os
+    dados posteriores à última data do banco (consulta curta, não a série toda). Série fora do banco vem inteira da API."""
+    from pipeline.banco_4um import serie as do_banco, sobrepor
+    banco = do_banco("fred", serie)
+    publica = None
+    # banco que começa bem depois do início pedido (ex.: high yield, só desde dez/2025): a consulta traz também o histórico
+    # anterior; senão, só o que vem depois da última data do banco
+    falta_inicio = banco is not None and banco.index[0] > pd.Timestamp(ini) + pd.Timedelta(days=400)
+    desde = ini if banco is None or falta_inicio else (banco.index[-1] + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    try:
+        if chave:
+            publica = _fred_api(serie, chave, desde, vazio_ok=banco is not None)
+        else:  # sem chave: CSV público do FRED (mesmos dados), no mesmo período
+            publica = _fred_csv(serie, desde)
     except Exception:
-        if do_banco("fred", serie) is None:
+        if banco is None:
             raise
-        publica = None
     s = sobrepor("fred", serie, publica)
     if s is None or s.empty:
         raise RuntimeError(f"FRED {serie}: sem chave da API e fora do banco da 4UM")
     return s[s.index >= pd.Timestamp(ini)]
 
 
-def _fred_api(serie, chave, ini="2000-01-01"):
+def _fred_api(serie, chave, ini="2000-01-01", vazio_ok=False):
     # a mensagem de erro do requests traz o endereço com a chave: nunca deixar chegar ao offshore.json (público)
     try:
         r = _get(URL_FRED, params={"series_id": serie, "api_key": chave, "file_type": "json", "observation_start": ini}).json()
@@ -193,15 +263,27 @@ def _fred_api(serie, chave, ini="2000-01-01"):
         raise RuntimeError(f"FRED {serie}: resposta inválida") from None
     pontos = {pd.Timestamp(o["date"]): float(o["value"]) for o in r.get("observations", []) if o["value"] not in (".", "")}
     if not pontos:
+        if vazio_ok:  # nada mais novo que o banco: normal
+            return pd.Series(dtype=float)
         raise ValueError(f"FRED {serie}: vazio")
     return pd.Series(pontos).sort_index()
 
 
 def fred():
     chave = os.environ.get("FRED_API_KEY")  # sem chave, só as séries que o banco da 4UM tem
-    s = {k: _fred(cod, chave) for k, cod in SERIES_FRED.items()}
+    s, faltam = {}, []
+    for k, cod in SERIES_FRED.items():
+        try:
+            s[k] = _fred(cod, chave)
+        except Exception:
+            faltam.append(k)
+    if len(faltam) == len(SERIES_FRED):
+        raise RuntimeError("FRED: nenhuma série disponível (sem chave da API e fora do banco da 4UM)")
+    vazia = pd.Series(dtype=float)
+    for k in faltam:
+        s[k] = vazia
     var = lambda x, n: (x / x.shift(n) - 1) * 100  # noqa: E731
-    return {
+    novo = {
         "pib_tri_anual": _serie(s["pib_tri_anual"]), "pib_12m": _serie(var(s["pib_real"], 4)),
         "pce_12m": _serie(var(s["pce"], 12)), "pce_nucleo_12m": _serie(var(s["pce_nucleo"], 12)),
         "pce_mensal": _serie(var(s["pce"], 1)), "pce_nucleo_mensal": _serie(var(s["pce_nucleo"], 1)),
@@ -209,6 +291,13 @@ def fred():
         "varejo_12m": _serie(var(s["varejo"], 12)), "varejo_mensal": _serie(var(s["varejo"], 1)),
         "confianca": _serie(s["confianca"], 1),
     }
+    if faltam:  # série que faltou fica com a versão anterior; as outras entram atualizadas
+        anterior = (json.loads(ARQ.read_text(encoding="utf-8")).get("fred") or {}) if ARQ.exists() else {}
+        for k, v in novo.items():
+            if not (v and v.get("datas")) and k in anterior:
+                novo[k] = anterior[k]
+        print(f"   FRED: sem {', '.join(SERIES_FRED[k] for k in faltam)} (mantida a versão anterior)")
+    return novo
 
 
 # ---------------- BCE e Eurostat ----------------

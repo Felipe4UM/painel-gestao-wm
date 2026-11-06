@@ -19,6 +19,10 @@ Cadastre em Settings → Secrets and variables → Actions. Sem elas, a fonte co
 - `BLS_API_KEY` (BLS)
 - `SEC_USER_AGENT` (SEC EDGAR, no formato "Nome email@dominio")
 
+No app local, as mesmas chaves ficam em `key.env` na raiz (`NOME=valor`, fora do Git). O banco de dados da 4UM vem
+primeiro: as APIs do FRED e do BLS só são consultadas para os dados posteriores à última data do banco (ou para a
+série que o banco não guarda).
+
 ## Origem
 
 Baseado no projeto [fredperin/screeening-cvm](https://github.com/fredperin/screeening-cvm). O histórico de commits original foi mantido.
