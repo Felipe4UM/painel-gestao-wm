@@ -16,11 +16,23 @@
     },
     {
       "name": "rv-mapp",
-      "runtimeExecutable": "py",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
       "runtimeArgs": [
-        "servidor_local.py"
+        "-m",
+        "pipeline.servidor_local",
+        "8765"
       ],
       "port": 8765
+    },
+    {
+      "name": "painel-local",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "servidor_local.py",
+        "8768"
+      ],
+      "port": 8768,
+      "autoPort": false
     },
     {
       "name": "painel-teste",

@@ -67,6 +67,7 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
 
       # Comparador de versões (sem IA): nada que o site mostrava pode sumir, encurtar ou recuar sem aviso
       - name: Comparar com a versão anterior
@@ -86,6 +87,7 @@ jobs:
         env:
           PYTHONUTF8: "1"
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
 
       # Agentes automáticos (sem IA): saúde das fontes e anomalias nos dados gerados
       # o validador roda antes do monitor: o monitor leva os achados novos às Observações do site
@@ -112,6 +114,7 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
 
       # Problema -> abre (ou comenta) uma issue com o rótulo rv-mapp-alerta, que chega por e-mail.
       # Tudo normal -> fecha a issue aberta, se houver.

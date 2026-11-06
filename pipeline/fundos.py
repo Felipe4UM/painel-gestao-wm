@@ -16,8 +16,9 @@ Conjuntos usados (todos da CVM, sem chave de acesso):
 - Entrega de documentos (FI/DOC/ENTREGA): o que foi entregue, quando, e reapresentações.
 O balancete (FI/DOC/BALANCETE) fica de fora: os saldos vêm por código do plano COFI, sem nome de conta.
 
-Cada arquivo baixado fica em data/raw/cvm_fundos; meses antigos não são rebaixados. Todo dia: cadastro e informe
-diário do mês corrente e anterior; uma vez por semana: extrato, documentos eventuais e os 12 meses anteriores.
+Cada arquivo baixado fica em data/raw/cvm_fundos; meses antigos não são rebaixados. Todo dia: cadastro, informe
+diário do mês corrente e anterior e documentos eventuais do ano; uma vez por semana: extrato e os 12 meses anteriores.
+Mudanças de cadastro (gestor, administrador, situação etc.) ficam registradas de um dia para o outro (_mudancas_cadastro).
 
 Saída (compactada em gzip; o site descompacta no navegador):
 - site/dados/fundos/indice.json.gz     lista de todas as classes (busca e filtros)
@@ -51,7 +52,7 @@ TIPOS_CLASSE = {"Classes de Cotas de Fundos FIF", "Classes de Cotas de Fundos FI
 SITUACOES = {"Em Funcionamento Normal": "N", "Fase Pré-Operacional": "P", "Em Liquidação": "L"}
 CLASSES_CVM = {"Renda Fixa", "Multimercado", "Ações"}   # sem Cambial, FMP-FGTS e Previdência (classe ANBIMA) — decisão do usuário
 MAX_DOCUMENTOS, MAX_ATIVOS, MAX_COTISTAS_FUNDOS = 25, 12, 15
-HORAS_SEMANAIS = 24 * 7 - 4   # extrato e documentos eventuais (30+ MB cada): uma vez por semana basta
+HORAS_SEMANAIS = 24 * 7 - 4   # extrato (30+ MB): uma vez por semana basta
 
 
 # ---------------- download com cache ----------------
@@ -368,7 +369,7 @@ def _extrato(cnpjs):
 def _documentos(cnpjs):
     ano = date.today().year
     partes = []
-    for a, horas in ((ano, HORAS_SEMANAIS), (ano - 1, 24 * 30)):
+    for a, horas in ((ano, 20), (ano - 1, 24 * 30)):   # ano corrente todo dia: alimenta as novidades do Monitoramento
         try:
             partes.append(next(iter(_ler(_baixar(f"{BASE}/DOC/EVENTUAL/DADOS/eventual_fi_{a}.csv", horas)).values())))
         except FileNotFoundError:
@@ -405,6 +406,38 @@ def _entregas(cnpjs):
     return out
 
 
+# ---------------- mudanças de cadastro (de um dia para o outro) ----------------
+CAMPOS_MUDANCA = {"Denominacao_Social": "Nome", "Situacao": "Situação", "Classificacao": "Classe CVM", "Classificacao_Anbima": "Classe ANBIMA",
+                  "Publico_Alvo": "Público-alvo", "Exclusivo": "Exclusivo", "Forma_Condominio": "Condomínio", "Custodiante": "Custodiante",
+                  "Auditor": "Auditor", "F_Administrador": "Administrador", "F_Gestor": "Gestor", "Indicador_Desempenho": "Benchmark"}
+DIAS_MUDANCAS, MAX_MUDANCAS = 365, 30
+
+
+def _mudancas_cadastro(classe, grupo):
+    """{cnpj: [[data, campo, antes, depois], ...]}: compara o cadastro de hoje com o da última execução (guardado em
+    data/pipeline/fundos) e acumula as diferenças por até um ano. Na primeira execução só guarda a foto do cadastro."""
+    arq_foto, arq_hist = DIR_SLIM / f"cadastro_{grupo}.json", DIR_SLIM / f"mudancas_{grupo}.json"
+    atual = {r["cnpj"]: {k: _limpo(r.get(k)) for k in CAMPOS_MUDANCA} for r in classe.to_dict("records")}
+    anterior = json.loads(arq_foto.read_text(encoding="utf-8")) if arq_foto.exists() else None
+    hist = json.loads(arq_hist.read_text(encoding="utf-8")) if arq_hist.exists() else {}
+    hoje = date.today().isoformat()
+    if anterior:
+        for c, campos in atual.items():
+            antes = anterior.get(c)
+            if antes is None:
+                continue
+            for k, v in campos.items():
+                if antes.get(k) != v:
+                    hist.setdefault(c, []).append([hoje, CAMPOS_MUDANCA[k], antes.get(k), v])
+    limite = (date.today() - timedelta(days=DIAS_MUDANCAS)).isoformat()
+    hist = {c: [m for m in ms if m[0] >= limite][-MAX_MUDANCAS:] for c, ms in hist.items()}
+    hist = {c: ms for c, ms in hist.items() if ms}
+    DIR_SLIM.mkdir(parents=True, exist_ok=True)
+    arq_foto.write_text(json.dumps(atual, ensure_ascii=False), encoding="utf-8")
+    arq_hist.write_text(json.dumps(hist, ensure_ascii=False), encoding="utf-8")
+    return hist
+
+
 # ---------------- montagem ----------------
 CAMPOS_CLASSE = ("Codigo_CVM", "Data_Registro", "Data_Constituicao", "Data_Inicio", "Tipo_Classe", "Denominacao_Social", "Situacao",
                  "Data_Inicio_Situacao", "Classificacao", "Indicador_Desempenho", "Classe_Cotas", "Classificacao_Anbima",
@@ -434,6 +467,11 @@ def gerar():
         except Exception as e:   # uma parte que falhar não derruba as outras
             avisos[nome] = repr(e)[:300]
             extra[nome] = {}
+    try:
+        extra["mudancas"] = _mudancas_cadastro(classe, "fif")
+    except Exception as e:
+        avisos["mudancas"] = repr(e)[:300]
+        extra["mudancas"] = {}
     for nome, f in (("extrato", _extrato), ("documentos", _documentos), ("entregas", _entregas)):
         try:
             extra[nome] = f(cnpjs)
@@ -456,7 +494,7 @@ def gerar():
             det["ind"] = {k: (str(i[k].date()) if k == "data" else _limpo(i[k]))
                           for k in ("data", "cota", "pl", "cotst", "mes", "ano", "m12", "m24", "m36", "vol12", "queda", "capt12")}
             det["serie"] = series.get(c)
-        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas"):
+        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas", "mudancas"):
             if c in extra[k]:
                 det[k] = extra[k][c]
         grupos.setdefault(c[:3], {})[c] = det

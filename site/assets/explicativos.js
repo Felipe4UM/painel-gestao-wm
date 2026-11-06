@@ -1210,4 +1210,197 @@ window.EXPLICATIVOS = {
     titulo: "Cotação semanal",
     html: `<p>Preço de fechamento semanal dos últimos 10 anos, sem ajuste por proventos. Fonte: Yahoo Finance (não oficial).</p>`,
   },
+  re_hpi: {
+    titulo: "FHFA House Price Index (HPI)",
+    html: `<p>Índice de preços de casas da <b>FHFA</b> (Federal Housing Finance Agency), montado por <b>vendas repetidas</b>: compara o preço
+      da mesma casa em duas vendas diferentes, o que mede a valorização efetiva sem a distorção do mix de imóveis vendidos no mês.</p>
+      <h4>Como é usado no painel</h4>
+      <ul>
+        <li><b>EUA:</b> série mensal <i>purchase-only</i> (só compras financiadas por Fannie Mae e Freddie Mac), dessazonalizada.</li>
+        <li><b>MSA:</b> série trimestral <i>purchase-only</i>, publicada para as 100 maiores regiões metropolitanas. Nas metrópoles divididas
+          (Nova York, Los Angeles, Chicago, Dallas, Washington, Miami, Filadélfia, Boston, San Francisco, Detroit, Seattle, Tampa, Atlanta),
+          o FHFA publica a <b>divisão metropolitana principal (MSAD)</b>, e não a MSA inteira.</li>
+        <li><b>Variações:</b> 3, 6 e 12 meses e acumulado de 3, 5 e 10 anos, último índice sobre o de N meses antes.</li>
+      </ul>
+      <p class="sub">Fonte: FHFA, HPI Master (CSV aberto). Base 1991 = 100.</p>`,
+  },
+  re_preco: {
+    titulo: "Preço mediano de venda (Redfin)",
+    html: `<p>Mediana dos preços das casas vendidas no mês (todas as residências, sem ajuste sazonal), pelos registros de vendas que o
+      <b>Redfin</b> coleta dos MLS. Diferente do FHFA, a mediana muda também com o <b>tipo de imóvel</b> que foi vendido no mês.</p>
+      <p class="sub">Fonte: Redfin Data Center, Housing Market Tracker mensal (CSV aberto). Nas metrópoles divididas, a divisão principal.</p>`,
+  },
+  re_vendas: {
+    titulo: "Casas vendidas (Redfin)",
+    html: `<p>Quantidade de vendas concluídas no mês (fechamento), sem ajuste sazonal. Por isso a comparação mais útil é com o
+      <b>mesmo mês do ano anterior</b> (linha de 12 meses).</p><p class="sub">Fonte: Redfin Data Center.</p>`,
+  },
+  re_oferta: {
+    titulo: "Months of supply",
+    html: `<p>Quantos meses o estoque à venda levaria para acabar no ritmo de vendas do mês, pela metodologia do <b>Redfin</b>.
+      Como referência usual: abaixo de ~4 meses o mercado favorece o vendedor; acima de ~6, o comprador.</p><p class="sub">Fonte: Redfin Data Center.</p>`,
+  },
+  re_estoque: {
+    titulo: "Estoque ativo (Realtor.com)",
+    html: `<p>Imóveis anunciados à venda no <b>Realtor.com</b> no mês (anúncios ativos, sem os que já estão em contrato), e os novos anúncios do mês.
+      A linha da média histórica usa toda a série (desde jul/2016).</p><p class="sub">Fonte: Realtor.com Research, Monthly Housing Inventory (CSV aberto).</p>`,
+  },
+  re_dinamica: {
+    titulo: "Redução de preço, dias no mercado e venda ÷ preço pedido",
+    html: `<ul><li><b>Redução de preço:</b> participação dos anúncios ativos que baixaram o preço pedido no mês (Realtor.com).</li>
+      <li><b>Venda ÷ preço pedido:</b> média do preço de venda sobre o último preço pedido (Redfin). Acima de 100%, as casas saem acima do pedido.</li>
+      <li><b>Dias no mercado:</b> mediana de dias entre o anúncio e o contrato (Redfin).</li></ul>`,
+  },
+  re_permits: {
+    titulo: "Licenças de construção (Building Permits Survey)",
+    html: `<p>Unidades residenciais autorizadas pelas prefeituras: o primeiro sinal do que vai ser construído.</p>
+      <ul><li><b>EUA:</b> taxa anual dessazonalizada (milhares de unidades), pelo FRED (séries PERMIT, PERMIT1, PERMIT24 e PERMIT5 do Census).</li>
+      <li><b>MSA:</b> unidades autorizadas no mês, sem ajuste sazonal, pelos arquivos do Census por CBSA (publicados desde jan/2024); a variação
+      compara a soma de 12 meses com a dos 12 meses anteriores.</li>
+      <li><b>Unifamiliar</b> = 1 unidade; <b>multifamily</b> = prédios de 5 ou mais unidades.</li></ul><p class="sub">Fonte: US Census Bureau.</p>`,
+  },
+  re_hipoteca: {
+    titulo: "Taxa de hipoteca (Freddie Mac PMMS)",
+    html: `<p>Taxa média das hipotecas de taxa fixa de <b>30 e 15 anos</b> oferecidas a bons tomadores, pesquisa semanal da <b>Freddie Mac</b>
+      (Primary Mortgage Market Survey). É um indicador <b>só nacional</b>. As médias de 5 e 10 anos mostram se o custo do financiamento está acima
+      ou abaixo do padrão recente.</p><p class="sub">Fonte: Freddie Mac, via FRED (MORTGAGE30US e MORTGAGE15US).</p>`,
+  },
+  re_acessibilidade: {
+    titulo: "Acessibilidade (cálculo do painel)",
+    html: `<p>Quanto da renda de uma família mediana a prestação de uma casa mediana consome.</p>
+      <ul><li><b>Prestação:</b> principal e juros de um financiamento de 30 anos com <b>20% de entrada</b>, sobre o preço mediano de venda do mês
+        (Redfin), à taxa média do mês da hipoteca de 30 anos (Freddie Mac).</li>
+      <li><b>Renda:</b> renda mediana anual dos domicílios dos EUA pela pesquisa <b>CPS</b> do Census (via FRED, série MEHOINUSA646N); nos meses
+        depois do último ano publicado, fica a renda desse ano. Por isso a acessibilidade sai <b>só para os EUA</b>: a renda por MSA viria do
+        Census ACS, cuja API exige chave e não está ligada.</li>
+      <li>Não inclui impostos sobre o imóvel, seguro, condomínio (HOA) nem seguro hipotecário (PMI).</li></ul>`,
+  },
+  re_originacoes: {
+    titulo: "Originações de hipotecas (CFPB)",
+    html: `<p>Quantidade e volume em dólares das <b>novas hipotecas</b> concedidas no mês, dessazonalizados, a partir de uma amostra nacional de
+      registros de crédito do <b>CFPB</b> (Consumer Credit Trends). Os últimos seis meses ainda podem ser revistos. Indicador <b>só nacional</b>.</p>`,
+  },
+  re_nmdb: {
+    titulo: "Estoque de hipotecas (FHFA National Mortgage Database)",
+    html: `<p>Hipotecas residenciais em aberto, pelas estatísticas trimestrais publicadas pela FHFA a partir do <b>NMDB</b>, uma amostra de 5% das
+      hipotecas do país já expandida para o total pela própria FHFA: saldo devedor, número de contratos, juro médio e LTV a mercado (saldo ÷ valor atual).
+      A participação dos contratos abaixo de 3% e a 6% ou mais mostra o "efeito trava" dos juros baixos da pandemia.</p>
+      <p class="sub">Fonte: FHFA, Outstanding Residential Mortgage Statistics. Usado aqui só o nacional.</p>`,
+  },
+  re_inadimplencia: {
+    titulo: "Inadimplência das hipotecas (CFPB)",
+    html: `<p>Percentual das hipotecas com <b>30 a 89 dias</b> de atraso (sinal precoce) e com <b>90 dias ou mais</b> (atraso grave), pelo
+      <b>Mortgage Performance Trends</b> do CFPB. A média histórica usa toda a série (desde 2008, inclui a crise).
+      A publicação tem defasagem grande: os dados mais recentes são de alguns meses antes da divulgação.</p>`,
+  },
+  re_zori: {
+    titulo: "Aluguel — Zillow Observed Rent Index (ZORI)",
+    html: `<p>Aluguel típico pedido nos anúncios, em dólares por mês, ajustado para comparar sempre o mesmo tipo de imóvel (casas, apartamentos
+      e multifamily), suavizado. O <b>rent growth</b> é a variação do índice no mês e em 12 meses. Comparar com o HPI mostra se os aluguéis sobem
+      mais ou menos que os preços.</p><p class="sub">Fonte: Zillow Research (CSV aberto).</p>`,
+  },
+  re_comparar: {
+    titulo: "Comparar MSAs",
+    html: `<p>As 50 maiores regiões metropolitanas dos EUA lado a lado, com o último dado de cada fonte. A linha <b>Estados Unidos</b> serve de referência.
+      Cada indicador vem da fonte indicada no rodapé; nas metrópoles divididas, o HPI e os dados do Redfin são da divisão principal.</p>`,
+  },
+  re_case_shiller: {
+    titulo: "S&P CoreLogic Case-Shiller",
+    html: `<p>Índice de preços de casas da <b>S&P Dow Jones Indices</b>, com dados da Cotality (antiga CoreLogic). Como o FHFA, usa
+      <b>vendas repetidas</b> do mesmo imóvel, mas a partir dos registros públicos de todas as transações (não só as hipotecas de Fannie Mae e
+      Freddie Mac) e com peso maior para os imóveis mais caros. Por isso costuma oscilar mais que o FHFA.</p>
+      <ul><li><b>Nacional</b> e <b>composto de 20 cidades</b>: no País.</li>
+      <li><b>As 20 metrópoles do composto</b>: nas Regiões, só para essas MSAs.</li></ul>
+      <p class="sub">Séries dessazonalizadas, mensais, com defasagem de cerca de 2 meses. Coletadas pelo FRED.</p>`,
+  },
+  re_pendentes: {
+    titulo: "Vendas pendentes (Redfin)",
+    html: `<p>Imóveis que entraram em contrato no mês e ainda não fecharam. Como o fechamento leva de 30 a 60 dias, as vendas pendentes
+      <b>antecipam</b> as vendas concluídas.</p><p class="sub">Fonte: Redfin Data Center, mensal, sem ajuste sazonal.</p>`,
+  },
+  re_starts: {
+    titulo: "Construções iniciadas (housing starts)",
+    html: `<p>Unidades residenciais cuja obra começou no mês, pela pesquisa <b>New Residential Construction</b> do Census, em taxa anual
+      dessazonalizada. A licença vem antes e o início da obra vem depois: a distância entre as duas linhas mostra licenças que ainda não viraram obra.</p>
+      <p class="sub">Fonte: US Census Bureau, via FRED (HOUST, HOUST1F, HOUST5F). Só nacional.</p>`,
+  },
+  re_spread: {
+    titulo: "Spread da hipoteca sobre o Treasury",
+    html: `<p>Diferença entre a hipoteca fixa de 30 anos (Freddie Mac PMMS) e o Treasury de 10 anos (média da semana da pesquisa).
+      O Treasury de 10 anos é a referência porque a hipoteca de 30 anos costuma ser quitada ou refinanciada em cerca de 10 anos.
+      Spread alto indica crédito imobiliário mais caro que o normal (risco de pré-pagamento, demanda fraca pelos títulos lastreados em hipotecas).</p>
+      <p class="sub">Fontes: Freddie Mac e Tesouro dos EUA (H.15 do Fed), via FRED.</p>`,
+  },
+  re_nmdb_perf: {
+    titulo: "Atraso, execução e carência (FHFA NMDB)",
+    html: `<p>Estatísticas trimestrais de performance das hipotecas publicadas pela <b>FHFA</b> a partir do National Mortgage Database:</p>
+      <ul><li><b>30 a 89 dias</b> e <b>90 dias ou mais</b> de atraso;</li>
+      <li><b>Em execução (foreclosure):</b> hipotecas em processo de retomada do imóvel;</li>
+      <li><b>Em carência (forbearance):</b> pagamentos suspensos por acordo (muito usado na pandemia).</li></ul>
+      <p>É mais recente que o CFPB e cobre as 100 maiores MSAs; nas metrópoles divididas, a divisão principal.</p>`,
+  },
+  re_vacancia: {
+    titulo: "Vacância de aluguel e taxa de propriedade",
+    html: `<p>Pela <b>Housing Vacancy Survey</b> do Census: a <b>vacância de aluguel</b> é a parcela dos imóveis para alugar que está vazia;
+      a <b>taxa de propriedade</b> é a parcela dos domicílios que é dona do imóvel em que mora. Vacância baixa sustenta a alta dos aluguéis.</p>
+      <p class="sub">Trimestral, só nacional. Via FRED (RRVRUSQ156N e RHORUSQ156N).</p>`,
+  },
+  re_br_fipezap: {
+    titulo: "Índice FipeZAP — preços anunciados",
+    html: `<p>Calculado pela <b>FIPE</b> a partir dos anúncios dos portais do Grupo OLX (ZAP, Viva Real e OLX). Mede o <b>preço pedido</b> por m²,
+      não o preço de fechamento: em mercado fraco, a distância entre os dois aumenta. Os valores mensais são médias móveis de 3 meses.</p>
+      <ul><li><b>Brasil:</b> índice composto das cidades acompanhadas, ponderado pela população.</li>
+      <li><b>Real:</b> variação nominal descontada do IPCA de 12 meses: (1 + nominal) ÷ (1 + IPCA) − 1 (cálculo do painel).</li></ul>`,
+  },
+  re_br_yield: {
+    titulo: "Rental yield (FipeZAP)",
+    html: `<p>Aluguel anual pedido dividido pelo preço de venda pedido, para o mesmo tipo de imóvel. A FIPE publica a taxa mensal; o painel mostra
+      em % ao ano (× 12). É um retorno <b>bruto e indicativo</b>: não desconta vacância, impostos, condomínio nem manutenção.</p>`,
+  },
+  re_br_abrainc: {
+    titulo: "Indicadores ABRAINC/FIPE",
+    html: `<p>Lançamentos, vendas, entregas, distratos e oferta de unidades novas das <b>incorporadoras associadas à ABRAINC</b>, calculados pela FIPE.
+      É uma amostra das grandes incorporadoras (cerca de 20), não o mercado inteiro, e só existe para o Brasil.</p>
+      <ul><li><b>MAP:</b> médio e alto padrão; <b>MCMV:</b> Minha Casa Minha Vida.</li>
+      <li>Fluxos (lançamentos, vendas, entregas, distratos) aparecem somados em 12 meses; a oferta é estoque no fim do mês.</li></ul>`,
+  },
+  re_br_vso: {
+    titulo: "VSO e meses de estoque (cálculo do painel)",
+    html: `<ul><li><b>VSO do mês:</b> unidades vendidas ÷ (oferta no fim do mês anterior + lançamentos do mês), como na definição usual do setor.</li>
+      <li><b>Meses de estoque:</b> oferta no fim do mês ÷ média mensal de vendas dos últimos 12 meses (a média evita a volatilidade do mês).</li></ul>
+      <p class="sub">Base: Indicadores ABRAINC/FIPE (amostra das associadas).</p>`,
+  },
+  re_br_sinapi: {
+    titulo: "SINAPI — custo da construção",
+    html: `<p>Custo médio do m² de projetos residenciais, calculado pelo <b>IBGE</b> com a <b>Caixa</b> a partir de preços de materiais e salários.
+      Publicado para o Brasil e por UF (não por cidade). "Preço ÷ custo" compara o preço anunciado do FipeZAP com o custo de construção (cálculo indicativo:
+      o custo não inclui terreno, incorporação nem impostos).</p>`,
+  },
+  re_br_renda: {
+    titulo: "Renda domiciliar per capita (PNAD Contínua)",
+    html: `<p>Rendimento médio mensal real domiciliar per capita, do <b>IBGE</b> (PNAD Contínua anual), por UF. Base do indicador
+      <b>preço ÷ renda</b>: preço de um imóvel de 70 m² ao preço anunciado da cidade dividido pela renda per capita anual da UF
+      (cálculo indicativo; cidade e UF são geografias diferentes).</p>`,
+  },
+  re_br_demografia: {
+    titulo: "População e domicílios (IBGE)",
+    html: `<p>População estimada pelo IBGE para 1º de julho, <b>de 2024 em diante</b>: só essas são comparáveis entre si. As estimativas anteriores usavam a base de
+      2010, e as novas incluem o ajuste de cobertura do Censo (no Brasil, 203 milhões contados no Censo 2022 contra 212 milhões estimados para 2024). Do Censo 2022
+      vêm a taxa de crescimento anual de 2010 a 2022 e os domicílios do Censo 2022 por espécie: ocupados, vagos e de uso
+      ocasional (veraneio, por exemplo). Vago no Censo é o imóvel sem morador na data da pesquisa, não a vacância de locação.</p>`,
+  },
+  re_br_itbi: {
+    titulo: "Transações efetivas — ITBI de São Paulo",
+    html: `<p>Guias do imposto de transmissão (ITBI) pagas na capital paulista, publicadas pela <b>Prefeitura de São Paulo</b>. São transações
+      efetivamente registradas, diferente dos preços anunciados do FipeZAP.</p>
+      <ul><li><b>Transações:</b> natureza "compra e venda" de imóveis residenciais (padrão de uso do IPTU), pelo mês de pagamento da guia.</li>
+      <li><b>Valor:</b> declarado pelo contribuinte; a mediana resiste a valores extremos.</li>
+      <li><b>R$/m²:</b> valor ÷ área construída do cadastro do IPTU (inclui áreas comuns; tende a ficar abaixo do R$/m² privativo dos anúncios).</li>
+      <li><b>Retomadas:</b> guias de "resolução da alienação fiduciária por inadimplemento", sinal de estresse no crédito imobiliário.</li></ul>`,
+  },
+  re_br_ranking: {
+    titulo: "Ranking das cidades",
+    html: `<p>As 56 cidades do Índice FipeZAP lado a lado, com o último dado de cada fonte. Preços e aluguéis são da cidade; SINAPI e renda, da UF;
+      população (estimativas de 2024 em diante) e domicílios (Censo 2022), do município. "—" indica que a fonte não publica o dado para a cidade: o painel não estima o que falta.</p>`,
+  },
 };

@@ -26,7 +26,7 @@ RITMO = {  # segundos entre consultas ao mesmo servidor
     "api.bcb.gov.br": 0.1, "olinda.bcb.gov.br": 0.2, "dadosabertos.bcb.gov.br": 0.5, "www3.bcb.gov.br": 0.2,
     "cotacao.b3.com.br": 0.2, "sistemaswebb3-listados.b3.com.br": 0.2, "www.b3.com.br": 0.5, "arquivos.b3.com.br": 0.5,
     "api-comexstat.mdic.gov.br": 5, "www.tesourotransparente.gov.br": 2, "www.tesourodireto.com.br": 1,
-    "dados.cvm.gov.br": 0.2, "www.rad.cvm.gov.br": 0.3,
+    "dados.cvm.gov.br": 0.2, "fnet.bmfbovespa.com.br": 0.5, "www.rad.cvm.gov.br": 0.3,
     "data.sec.gov": 0.11, "www.sec.gov": 0.11,  # SEC: até 10 por segundo
     "api.stlouisfed.org": 0.5, "fred.stlouisfed.org": 0.5, "www.ipeadata.gov.br": 0.5, "query1.finance.yahoo.com": 1,                  # FRED: até 120 por minuto
     "api.bls.gov": 1, "sdmx.oecd.org": 3, "www.imf.org": 1, "api.imf.org": 1, "api.worldbank.org": 0.3,

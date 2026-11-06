@@ -13,7 +13,7 @@ Fontes (todas em "planilhão": um arquivo com todos os fundos por mês ou por an
   ela sai da denominação (multiestratégia, capital semente, empresas emergentes, infraestrutura, PD&I).
 - Fiagro: informe mensal (FIAGRO/DOC/INF_MENSAL, um ZIP por mês). Categoria pelo ativo predominante
   (participações → Fiagro-FIP; créditos e títulos do agronegócio → Fiagro-FIDC; imóveis rurais → Fiagro-FII).
-- Documentos eventuais e entregas (FI/DOC/EVENTUAL e FI/DOC/ENTREGA), como nos fundos em geral.
+- Documentos eventuais e entregas (FI/DOC/EVENTUAL e FI/DOC/ENTREGA) e mudanças de cadastro, como nos fundos em geral.
 
 Saída (gzip): site/dados/estruturados/indice.json.gz e site/dados/estruturados/f/{000-999}.json.gz
 Uso: py -m pipeline.estruturados
@@ -29,7 +29,7 @@ import pandas as pd
 
 from pipeline import DIR_DADOS_SITE
 from pipeline.fundos import (BASE, CAMPOS_CLASSE, CAMPOS_FUNDO, FUSO_BR, SITUACOES, _baixar, _documentos, _digitos, _entregas,
-                             _gravar_gz, _horas_mes, _ler, _limpo, _meses, _numero, _registro_sem_vazios)
+                             _gravar_gz, _horas_mes, _ler, _limpo, _meses, _mudancas_cadastro, _numero, _registro_sem_vazios)
 
 DADOS = "https://dados.cvm.gov.br/dados"
 DIR_SAIDA = DIR_DADOS_SITE / "estruturados"
@@ -181,7 +181,8 @@ def _fidc(cnpjs, meses):
         tot = cotas.groupby("cnpj")["v"].sum()
         nao_sen = cotas[~cotas["senior"]].groupby("cnpj")["v"].sum()
         rent = t["X_3"].assign(senior=t["X_3"]["TAB_X_CLASSE_SERIE"].map(_sem_acento).str.contains("SENIOR"), r=_numero(t["X_3"]["TAB_X_VL_RENTAB_MES"]))
-        rent_sen = rent[rent["senior"]].groupby("cnpj")["r"].first()
+        # séries sênior já resgatadas informam rentabilidade 0: vale a mediana das séries com rentabilidade no mês
+        rent_sen = rent[rent["senior"] & rent["r"].fillna(0).ne(0)].groupby("cnpj")["r"].median()
         cotst = _numero(t["X_1"]["TAB_X_NR_COTST"]).groupby(t["X_1"]["cnpj"]).sum() if "X_1" in t else pd.Series(dtype=float)
         for c in I.index:
             h = hist.setdefault(c, {})
@@ -341,6 +342,11 @@ def gerar():
             dados[tipo] = {}
     todos = set(classe["cnpj"])
     extra = {}
+    try:
+        extra["mudancas"] = _mudancas_cadastro(classe, "estruturados")
+    except Exception as e:
+        avisos["mudancas"] = repr(e)[:300]
+        extra["mudancas"] = {}
     for nome, f in (("documentos", _documentos), ("entregas", _entregas)):
         try:
             extra[nome] = f(todos)
@@ -360,7 +366,7 @@ def gerar():
                        _limpo(r.get("Publico_Alvo")), _limpo(r.get("Exclusivo")), SITUACOES.get(r.get("Situacao")), pl, m.get("cotistas"),
                        _limpo(m.get(ia)), _limpo(m.get(ib))])
         det = {"tipo": tipo, "classe": {k: _limpo(r.get(k)) for k in CAMPOS_CLASSE}, "fundo": {k: _limpo(r.get(f"F_{k}")) for k in CAMPOS_FUNDO}, **d}
-        for k in ("documentos", "entregas"):
+        for k in ("documentos", "entregas", "mudancas"):
             if c in extra[k]:
                 det[k] = extra[k][c]
         grupos.setdefault(c[:3], {})[c] = det

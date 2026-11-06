@@ -28,6 +28,7 @@ site/downloads/
 
 # Arquivos pessoais
 downloads/
+exportacoes/
 
 data/atualizacao_local.log
 data/atualizacao_local*.log

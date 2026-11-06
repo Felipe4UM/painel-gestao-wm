@@ -7,6 +7,9 @@ Agenda macroeconômica: próximas divulgações e reuniões relevantes, das font
   produção industrial, varejo e serviços;
 - FGV (página de calendário de divulgação): IGP-M.
 
+Guarda também o que já foi divulgado desde o 1º dia de dois meses cheios atrás (o calendário do site mostra os
+dados divulgados depois da data): as fontes são consultadas desde essa data e o arquivo anterior completa o que faltar.
+
 Saída: site/dados/agenda.json. Uso: py -m pipeline.agenda
 """
 
@@ -44,6 +47,24 @@ PRODUTOS_IBGE = {
 }
 
 URL_FGV = "https://portalibre.fgv.br/calendario-de-divulgacao"
+
+
+def inicio_calendario(hoje):
+    """1º dia do mês de dois meses atrás (em novembro: 1º de setembro)."""
+    m = hoje.month - 2
+    return date(hoje.year + (m <= 0) * -1, (m - 1) % 12 + 1, 1)
+
+
+def juntar_historico(arquivo, eventos, inicio):
+    """Eventos novos + os já divulgados do arquivo anterior que as fontes não trazem mais, desde `inicio`."""
+    try:
+        antigos = json.loads(arquivo.read_text(encoding="utf-8")).get("eventos", [])
+    except Exception:  # noqa: BLE001
+        antigos = []
+    hoje = date.today().isoformat()
+    unicos = {(e["data"], e["evento"]): e for e in antigos if inicio.isoformat() <= e["data"] < hoje}
+    unicos.update({(e["data"], e["evento"]): e for e in eventos if e["data"] >= inicio.isoformat()})
+    return sorted(unicos.values(), key=lambda e: (e["data"], e["evento"]))
 
 
 def _limpar(texto):
@@ -112,7 +133,7 @@ def eventos_fgv(hoje):
         for k in range(len(linhas) - 2):
             if re.fullmatch(r"\d{2}/\d{2}/\d{4}", linhas[k]) and linhas[k + 2].startswith("IGP-M e"):
                 quando = datetime.strptime(linhas[k], "%d/%m/%Y").date()
-                if quando >= hoje:
+                if quando >= inicio_calendario(hoje):
                     saida.append({"data": quando.isoformat(), "evento": "IGP-M", "categoria": "inflacao",
                                   "fonte": "FGV", "detalhe": linhas[k + 2][:140]})
     return saida
@@ -127,16 +148,16 @@ def gerar():
     hoje = date.today()
     fim = hoje + timedelta(days=HORIZONTE_DIAS)
     eventos, falhas = [], []
-    for nome, funcao in (("Banco Central", lambda: eventos_bcb(hoje, fim)), ("IBGE", lambda: eventos_ibge(hoje, fim)),
+    inicio = inicio_calendario(hoje)
+    for nome, funcao in (("Banco Central", lambda: eventos_bcb(inicio, fim)), ("IBGE", lambda: eventos_ibge(inicio, fim)),
                          ("FGV", lambda: eventos_fgv(hoje))):
         try:
             eventos += funcao()
         except Exception as e:
             falhas.append(f"{nome}: {e!r}"[:200])
-    unicos = {(e["data"], e["evento"]): e for e in eventos if e["data"] >= hoje.isoformat()}
-    eventos = sorted(unicos.values(), key=lambda e: (e["data"], e["evento"]))
+    eventos = juntar_historico(DIR_DADOS_SITE / "agenda.json", eventos, inicio)
     (DIR_DADOS_SITE / "agenda.json").write_text(json.dumps(
-        {"gerado_em": hoje.isoformat(), "eventos": eventos, "falhas": falhas}, ensure_ascii=False,
+        {"gerado_em": hoje.isoformat(), "inicio": inicio.isoformat(), "eventos": eventos, "falhas": falhas}, ensure_ascii=False,
         separators=(",", ":")), encoding="utf-8")
     print(f"✅ agenda: {len(eventos)} eventos; falhas: {falhas or 'nenhuma'}")
     if len(falhas) == 3:
