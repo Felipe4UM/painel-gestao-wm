@@ -4394,18 +4394,17 @@ async function paginaNoticias(lado = "on") {
   app.innerHTML = `
     <div class="cabecalho"><div><h1>${titulo}</h1><div class="sub">Notícias de mercado (${jornais}) e oficiais (${oficiais}) · só a manchete, com link para a fonte</div></div></div>
     ${abasNoticias({ cons: "", on: "brasil", off: "mundo" }[lado], await eleicoesAtivas())}
-    <div class="abas" id="abas-not-ag">${[["noticias", "Notícias"], ["agenda", "Agenda"]].map(([k, n]) => `<a href="#" data-k="${k}">${n}</a>`).join("")}</div>
     <div class="grade grade-empilhada"><div id="bloco-agenda">${painelAgenda}</div><div id="bloco-noticias">${painelNoticias}</div></div>`;
   // Notícias e agenda em abas separadas; a última aba escolhida fica guardada neste navegador
   let aba = "noticias";
   try { aba = localStorage.getItem("aba-noticias-agenda") || "noticias"; } catch (e) { /* sem armazenamento */ }
   const mostrarAba = (k) => {
-    document.querySelectorAll("#abas-not-ag a").forEach((a) => a.classList.toggle("ativo", a.dataset.k === k));
+    document.querySelectorAll("#abas-not-ag a[data-k]").forEach((a) => a.classList.toggle("ativo", a.dataset.k === k));
     document.getElementById("bloco-agenda").style.display = k === "agenda" ? "" : "none";
     document.getElementById("bloco-noticias").style.display = k === "noticias" ? "" : "none";
     try { localStorage.setItem("aba-noticias-agenda", k); } catch (e) { /* sem armazenamento */ }
   };
-  document.getElementById("abas-not-ag").addEventListener("click", (ev) => { const a = ev.target.closest("a"); if (a) { ev.preventDefault(); mostrarAba(a.dataset.k); } });
+  document.getElementById("abas-not-ag").addEventListener("click", (ev) => { const a = ev.target.closest("a[data-k]"); if (a) { ev.preventDefault(); mostrarAba(a.dataset.k); } });
   mostrarAba(aba);
   const passa = (n) => {
     if (lado === "cons" && origem !== "tudo" && n.origem !== origem) return false;
@@ -5383,9 +5382,11 @@ const abasNoticias = (ativa, el) => {
   const lado = ativa === "eleicoes" ? "brasil" : ativa;
   const topo = `<div class="abas">${[["", "Todas"], ["brasil", "Brasil"], ["mundo", "Mundo"]]
     .map(([k, n]) => `<a href="#/cons/noticias${k ? `/${k}` : ""}" class="${k === lado ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
-  const brasil = lado === "brasil" && el ? `<div class="abas">${[["brasil", "Notícias e agenda"], ["eleicoes", `Eleições ${el.ano}`]]
-    .map(([k, n]) => `<a href="#/cons/noticias/${k}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>` : "";
-  return topo + brasil;
+  // Notícias e Agenda numa linha só de abas (no Brasil, junto com Eleições quando ativas); a aba escolhida fica guardada no navegador
+  const guardar = (k) => `try{localStorage.setItem('aba-noticias-agenda','${k}')}catch(e){}`;
+  const na = [["noticias", "Notícias"], ["agenda", "Agenda"]].map(([k, n]) => `<a href="#/cons/noticias${lado ? `/${lado}` : ""}" data-k="${k}" onclick="${guardar(k)}">${n}</a>`).join("");
+  const eleicoes = lado === "brasil" && el ? `<a href="#/cons/noticias/eleicoes" class="${ativa === "eleicoes" ? "ativo" : ""}">Eleições ${el.ano}</a>` : "";
+  return `${topo}<div class="abas" id="abas-not-ag">${na}${eleicoes}</div>`;
 };
 
 async function paginaEleicoes() {
