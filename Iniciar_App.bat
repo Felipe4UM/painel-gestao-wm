@@ -4,7 +4,10 @@ title Painel de Gestao WM
 cd /d "%~dp0"
 set "PY="
 where py >nul 2>nul && set "PY=py"
-if not defined PY where python >nul 2>nul && set "PY=python"
+if not defined PY where python >nul 2>nul && python --version >nul 2>nul && set "PY=python"
+rem Anaconda (fora do PATH)
+if not defined PY if exist "%LOCALAPPDATA%\anaconda3\python.exe" set "PY="%LOCALAPPDATA%\anaconda3\python.exe""
+if not defined PY if exist "%ProgramData%\anaconda3\python.exe" set "PY="%ProgramData%\anaconda3\python.exe""
 if not defined PY (
   echo Python nao encontrado. Instale em https://www.python.org/downloads/ e rode de novo.
   pause
