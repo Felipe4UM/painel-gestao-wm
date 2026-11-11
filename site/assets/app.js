@@ -3235,8 +3235,8 @@ function desenharGraficosEmpresa(emp) {
         aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
         nota: "Sem IFRS 16: empréstimos, financiamentos e debêntures. Com IFRS 16: soma os passivos de arrendamento (aluguéis, frota, aeronaves) identificados no balanço. Dív. líq./EBITDA usa o EBITDA dos últimos 12 meses." }],
       ["prazo", "Dívida bruta por prazo (curto e longo prazo)", (S, n) => ({ series: [
-        { nome: "Curto prazo", valores: serieDe(S, "emprest_cp", n), cor: COR.vermelho, pilha: "p" },
-        { nome: "Longo prazo", valores: serieDe(S, "emprest_lp", n), cor: COR.azul, pilha: "p" }] }),
+        { nome: "Longo prazo", valores: serieDe(S, "emprest_lp", n), cor: COR.azul, pilha: "p" },  // embaixo
+        { nome: "Curto prazo", valores: serieDe(S, "emprest_cp", n), cor: COR.vermelho, pilha: "p" }] }),  // em cima
         { nota: "Empréstimos, financiamentos e debêntures do passivo circulante (vence em até 12 meses) e não circulante, como no balanço (inclui arrendamentos quando a empresa os classifica nessa conta)." }],
     ],
     indicadores: [
