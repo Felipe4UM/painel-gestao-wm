@@ -3251,7 +3251,7 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
       ["alav", "Alavancagem", (S, n) => {
         const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
-        return { eixoEsq: "vezes", eixoDir: "pct", series: [
+        return { eixoEsq: "vezes", eixoDir: "pct", limitesEsq: [-5, 5, 1], series: [  // eixo fixo de -5x a 5x, de 1 em 1
           { nome: `Dív. líq./PL${r}`, valores: serieDe(S, `dl_pl${c}`, n), tipo: "line", cor: COR.azul },
           { nome: `Dív. líq./EBITDA${r}`, valores: serieDe(S, `dl_ebitda${c}`, n), tipo: "line", cor: COR.ambar },
           { nome: `Dív. líq./EBIT${r}`, valores: serieDe(S, `dl_ebit${c}`, n), tipo: "line", cor: COR.vermelho },
