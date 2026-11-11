@@ -3249,17 +3249,24 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
         { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
-      ["alav", "Alavancagem", (S, n) => {
+      ["alav", "Alavancagem: dívida líquida / EBITDA e EBIT", (S, n) => {
         const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
-        return { eixoEsq: "vezes", eixoDir: "pct", limitesEsq: [-5, 5, 1], series: [  // eixo fixo de -5x a 5x, de 1 em 1
-          { nome: `Dív. líq./PL${r}`, valores: serieDe(S, `dl_pl${c}`, n), tipo: "line", cor: COR.azul },
+        return { eixoEsq: "vezes", limitesEsq: [-5, 5, 1], series: [  // eixo fixo de -5x a 5x, de 1 em 1
           { nome: `Dív. líq./EBITDA${r}`, valores: serieDe(S, `dl_ebitda${c}`, n), tipo: "line", cor: COR.ambar },
-          { nome: `Dív. líq./EBIT${r}`, valores: serieDe(S, `dl_ebit${c}`, n), tipo: "line", cor: COR.vermelho },
-          { nome: `Dív. líq./capital total${r} (eixo dir.)`, valores: serieDe(S, `dl_capital${c}`, n), tipo: "line", eixo: "dir", cor: COR.roxo, tracejado: true }] };
+          { nome: `Dív. líq./EBIT${r}`, valores: serieDe(S, `dl_ebit${c}`, n), tipo: "line", cor: COR.vermelho }] };
       }, { seletor: () => `<div class="seletor" data-extra="alav"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button>
           <button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div>`,
         aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
-        nota: "Sem IFRS 16: dívida de empréstimos, financiamentos e debêntures; com IFRS 16: soma os arrendamentos. Capital total = dívida líquida + patrimônio líquido. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo.", semCresc: true }],
+        nota: "Sem IFRS 16: dívida de empréstimos, financiamentos e debêntures; com IFRS 16: soma os arrendamentos. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo. Eixo fixo de −5x a 5x (o valor exato aparece ao passar o mouse).", semCresc: true }],
+      ["alavpl", "Alavancagem: dívida líquida / PL e capital total", (S, n) => {
+        const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
+        return { eixoEsq: "vezes", eixoDir: "pct", series: [
+          { nome: `Dív. líq./PL${r}`, valores: serieDe(S, `dl_pl${c}`, n), tipo: "line", cor: COR.azul },
+          { nome: `Dív. líq./capital total${r} (eixo dir.)`, valores: serieDe(S, `dl_capital${c}`, n), tipo: "line", eixo: "dir", cor: COR.roxo }] };
+      }, { seletor: () => `<div class="seletor" data-extra="alavpl"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button>
+          <button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div>`,
+        aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
+        nota: "Capital total = dívida líquida + patrimônio líquido. Valor negativo = caixa líquido; sem valor quando o PL é negativo.", semCresc: true }],
       ["cobertura", "Índice de cobertura de juros", (S, n) => ({ eixoEsq: "vezes", series: [
         { nome: "EBITDA / despesa financeira", valores: serieDe(S, "cobertura_juros_ebitda", n), tipo: "line", cor: COR.azul },
         { nome: "EBIT / despesa financeira", valores: serieDe(S, "cobertura_juros", n), tipo: "line", cor: COR.ambar }] }),
