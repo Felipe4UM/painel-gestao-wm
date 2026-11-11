@@ -2827,10 +2827,11 @@ async function paginaInicio() {
 /* ============ Empresas (lista) ============ */
 // Abas: informações (calendário, divulgações, proventos), notícias e fatos relevantes, tabela das empresas e instituições financeiras
 const FILTRO_DOCS_EMP = { cat: "", q: "" };
-const ABAS_EMPRESAS = [["noticias", "Informações"], ["fatos", "Notícias e fatos relevantes"], ["tabela", "Empresas não financeiras"], ["financeiras", "Instituições financeiras"]];
+// "Informações" (calendário de resultados, últimas divulgações e proventos) saiu das abas; notícias e fatos relevantes ficam em abas separadas
+const ABAS_EMPRESAS = [["noticias", "Notícias"], ["fatos", "Fatos relevantes"], ["tabela", "Empresas não financeiras"], ["financeiras", "Instituições financeiras"]];
 
 async function paginaEmpresas(aba) {
-  if (!ABAS_EMPRESAS.some(([k]) => k === aba)) aba = "noticias";
+  if (!ABAS_EMPRESAS.some(([k]) => k === aba) && aba !== "informacoes") aba = "noticias";
   const [mercado, fatos, noticias, cal] = await Promise.all([dados("dados/mercado.json").catch(() => ({ empresas: [] })),
     dados("dados/eventos_recentes.json").catch(() => null),
     dados("dados/noticias_empresas.json").catch(() => dados("dados/noticias.json").catch(() => null)),
@@ -2850,8 +2851,15 @@ async function paginaEmpresas(aba) {
   const abas = `<div class="abas">${ABAS_EMPRESAS.map(([k, n]) => `<a href="#/on/empresas/${k}" class="${k === aba ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
   const cab = `<div class="cabecalho"><div><h1>Empresas</h1><div class="sub">${INDICE.length} empresas da lista · clique numa empresa para abrir a página dela</div></div></div>`;
   if (aba === "financeiras") return abaFinanceiras(cab, abas);
+  if (aba === "noticias") {
+    app.innerHTML = `${cab}${abas}
+    <div class="painel"><h2>Notícias das empresas</h2>${listaNoticias(citadas, 400)}
+      <div class="nota">Manchetes de jornais e fontes oficiais que citam o ticker ou o nome de pregão de uma empresa da lista (etiqueta = empresa),
+        da mais recente para a mais antiga, guardadas por até ${(noticias && noticias.dias) || 7} dias. Mesmas fontes da seção Notícias e agenda.</div></div>`;
+    return;
+  }
   if (aba === "fatos") {
-    // documentos das empresas (fatos, comunicados, avisos e resultados) na 1ª linha e notícias na 2ª, cada um na largura toda
+    // documentos das empresas entregues à CVM: fatos relevantes, comunicados, avisos e resultados
     app.innerHTML = `${cab}${abas}
     <div class="grade grade-empilhada">
       <div class="painel"><h2>Fatos relevantes, comunicados e resultados</h2>
@@ -2862,9 +2870,6 @@ async function paginaEmpresas(aba) {
         fatos relevantes, comunicados ao mercado (inclui apresentações de resultados), avisos aos acionistas e resultados (releases e demonstrações).
         Fonte: CVM (documentos IPE, com os do dia pela consulta do ENET, 4 vezes ao dia), com link para o documento oficial.
         ${fatos && fatos.atualizado_em ? `Atualizado em ${dataHoraCompleta(fatos.atualizado_em)}${fatos.enet === false ? " (ENET indisponível: só até o dia útil anterior)" : ""}.` : ""}</div></div>
-      <div class="painel"><h2>Notícias das empresas</h2>${listaNoticias(citadas, 400)}
-        <div class="nota">Manchetes de jornais e fontes oficiais que citam o ticker ou o nome de pregão de uma empresa da lista (etiqueta = empresa),
-          da mais recente para a mais antiga, guardadas por até ${(noticias && noticias.dias) || 7} dias. Mesmas fontes da seção Notícias e agenda.</div></div>
     </div>`;
     const docs = (fatos && fatos.eventos) || [];
     const desenharDocs = () => {
@@ -2891,7 +2896,7 @@ async function paginaEmpresas(aba) {
     document.getElementById("docs-q").addEventListener("input", (ev) => { FILTRO_DOCS_EMP.q = ev.target.value; desenharDocs(); });
     return;
   }
-  if (aba === "noticias") {
+  if (aba === "informacoes") {  // fora das abas (pedido de 11/11/2026); o endereço #/on/empresas/informacoes ainda abre
     app.innerHTML = `${cab}${abas}
     <div class="grade">
       <div class="painel largo" data-info="calendario_resultados"><h2>Calendário de resultados — próximo ITR/DFP de cada empresa</h2>${tabelaCalendario(cal)}
