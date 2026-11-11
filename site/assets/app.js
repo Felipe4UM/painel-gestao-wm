@@ -73,6 +73,7 @@ function eixoValor(tipo, posicao) {
     preco: (v) => num(v, 2),
     numero: (v) => num(v, 2),
     qtd: (v) => qtd(v, 0),
+    dias: (v) => num(v, 0),
   }[tipo];
   return {
     type: "value", position: posicao,
@@ -83,7 +84,8 @@ function eixoValor(tipo, posicao) {
 }
 
 function formatar(tipo, v) {
-  return { reais: reais, pct: pct, pctPronto: pctPronto, vezes: vezes, preco: (x) => num(x, 2), numero: (x) => num(x, 2), qtd: (x) => qtd(x) }[tipo](v);
+  return { reais: reais, pct: pct, pctPronto: pctPronto, vezes: vezes, preco: (x) => num(x, 2), numero: (x) => num(x, 2), qtd: (x) => qtd(x),
+    dias: (x) => (x == null ? "—" : `${num(x, 0)} dias`) }[tipo](v);
 }
 
 /**
@@ -91,7 +93,13 @@ function formatar(tipo, v) {
  * eixoEsq/eixoDir: "reais" | "pct" | "pctPronto" | "vezes" | "preco"
  */
 function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTempo = false, xNome = null, degrau = false,
-  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null }) {
+  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, crescimento = null }) {
+  // crescimento: períodos por ano (4 trimestral, 2 semestral, 1 anual); as barras mostram na dica a variação a/a e contra o período anterior
+  const variacao = (s, i, passo) => {
+    const a = s.valores[i], b = i - passo >= 0 ? s.valores[i - passo] : null;
+    return a == null || b == null || b === 0 ? null : (a - b) / Math.abs(b);
+  };
+  const rotuloAnt = { 4: "t/t", 2: "s/s" }[crescimento];
   const g = echarts.init(el, null, { renderer: "canvas" });
   graficos.push(g);
   const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false } : {}) }];
@@ -112,7 +120,12 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
         return [cab, ...itens.map((i) => {
           const s = series[i.seriesIndex];
           const v = Array.isArray(i.value) ? i.value[1] : i.value;
-          return `${i.marker} ${s.nome}: <b>${formatar(s.eixo === "dir" ? eixoDir : eixoEsq, v)}</b>`;
+          let cresc = "";
+          if (crescimento && (s.tipo || "bar") === "bar" && !xTempo && v != null) {
+            const fmt = (x) => (x == null ? "—" : `<span style="color:${x >= 0 ? COR.verde : COR.vermelho}">${x >= 0 ? "+" : ""}${num(x * 100, 1)}%</span>`);
+            cresc = ` <span style="font-size:11px;color:#6E6E6E">(a/a ${fmt(variacao(s, i.dataIndex, crescimento))}${rotuloAnt ? ` · ${rotuloAnt} ${fmt(variacao(s, i.dataIndex, 1))}` : ""})</span>`;
+          }
+          return `${i.marker} ${s.nome}: <b>${formatar(s.eixo === "dir" ? eixoDir : eixoEsq, v)}</b>${cresc}`;
         })].join("<br>");
       },
     },
@@ -3155,72 +3168,172 @@ function desenharFicha(f) {
     <div class="nota" style="margin-top:6px">Fonte: Formulário de Referência e Formulário Cadastral (CVM).</div>`;
 }
 
+// Gráficos da empresa: sub-abas Resultado, Endividamento e Indicadores; um gráfico por linha, cada um com o seu botão
+// Trimestral / Semestral / Anual. Nas barras em reais, a dica mostra o crescimento a/a e contra o período anterior (t/t ou s/s).
+let SUBABA_GRAFICOS = "resultado";
+const VISAO_GRAF = {};  // periodicidade escolhida em cada gráfico (fica enquanto a página está aberta)
+const VISOES_GRAF = [["trimestral", "Trimestral"], ["semestral", "Semestral"], ["anual", "Anual"]];
+const SUBABAS_GRAFICOS = [["resultado", "Resultado"], ["endividamento", "Endividamento"], ["indicadores", "Indicadores"]];
+// Modelo Fleuriet: tipo de estrutura financeira pelo sinal de CG, NCG e ST
+function tipoFleuriet(cg, ncg, st) {
+  if ([cg, ncg, st].some((x) => x == null)) return ["—", ""];
+  const s = `${cg >= 0 ? "+" : "-"}${ncg >= 0 ? "+" : "-"}${st >= 0 ? "+" : "-"}`;
+  return { "+-+": ["I · Excelente", "positivo"], "+++": ["II · Sólida", "positivo"], "++-": ["III · Insatisfatória", "negativo"],
+    "-+-": ["IV · Péssima", "negativo"], "---": ["V · Muito ruim", "negativo"], "--+": ["VI · Alto risco", "negativo"] }[s] || ["—", ""];
+}
+
 function desenharGraficosEmpresa(emp) {
   const area = document.getElementById("graficos-empresa");
+  const global = document.getElementById("visao");  // botão geral antigo (página das empresas do exterior): agora cada gráfico tem o seu
+  if (global) global.remove();
   graficos.splice(0).forEach((g) => g.dispose());
-  const v = emp[VISAO], S = v.series;
-  const rot = v.periodos.map((p) => rotuloPeriodo(p, VISAO, emp.mes_fim_exercicio || 12));
-  const neg = (arr) => arr.map((x) => (x == null ? null : -x));
+  const mesFim = emp.mes_fim_exercicio || 12;
+  const vazio = (n) => Array(n).fill(null);
+  const serieDe = (S, k, n) => S[k] || vazio(n);
   const soma = (a, b) => a.map((x, i) => (x == null && b[i] == null ? null : (x || 0) + (b[i] || 0)));
-  const defs = [
-    ["Receita líquida", { series: [{ nome: "Receita", valores: S.receita, cor: COR.azul }, { nome: "Crescimento a/a", valores: S.cresc_receita, tipo: "line", eixo: "dir", cor: COR.ambar }], eixoDir: "pct" }],
-    ["Lucro bruto e margem bruta", { series: [{ nome: "Lucro bruto", valores: S.lucro_bruto, cor: COR.azul }, { nome: "Margem bruta", valores: S.m_bruta, tipo: "line", eixo: "dir", cor: COR.ambar }], eixoDir: "pct" }],
-    ["EBITDA e margem EBITDA", { series: [{ nome: "EBITDA", valores: S.ebitda, cor: COR.azul }, { nome: "Margem EBITDA", valores: S.m_ebitda, tipo: "line", eixo: "dir", cor: COR.ambar }], eixoDir: "pct" }],
-    ["EBIT e margem EBIT", { series: [{ nome: "EBIT", valores: S.ebit, cor: COR.azul }, { nome: "Margem EBIT", valores: S.m_ebit, tipo: "line", eixo: "dir", cor: COR.ambar }], eixoDir: "pct" }],
-    ["Lucro líquido e margem líquida", { series: [{ nome: "Lucro líquido", valores: S.lucro_liquido, cor: COR.verde }, { nome: "Margem líquida", valores: S.m_liquida, tipo: "line", eixo: "dir", cor: COR.ambar }], eixoDir: "pct" }],
-    ["Resultado financeiro", { series: [{ nome: "Receitas financeiras", valores: S.rec_fin, cor: COR.verde, pilha: "fin" }, { nome: "Despesas financeiras", valores: S.desp_fin, cor: COR.vermelho, pilha: "fin" }, { nome: "Resultado financeiro", valores: S.res_fin, tipo: "line", cor: COR.ambar }] }],
-    ["Retorno (LTM)", { series: [{ nome: "ROE", valores: S.roe, tipo: "line", cor: COR.ambar }, { nome: "ROIC", valores: S.roic, tipo: "line", cor: COR.ciano }], eixoEsq: "pct" }],
-  ];
-  area.innerHTML = defs.map((d, i) => `<div class="painel" data-info="${INFO_EMPRESA[d[0]] || ""}"><h2>${d[0]}</h2><div class="grafico" id="ge-${i}"></div></div>`).join("")
-    + `<div class="painel" data-info="fluxo_caixa"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Fluxo de caixa (DFC)</h2>
-        <div class="seletor" id="sel-fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${k === FC_SEL ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
-        <div class="grafico" id="ge-fc"></div>
-        <div class="nota">FCO = operacional · FCI = investimento · FCFi = financiamento · Soma = FCO + FCI + FCFi (variação do caixa, antes da variação cambial).</div></div>
-      <div class="painel" data-info="endividamento"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Endividamento</h2>
-        <div class="seletor" id="sel-div"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button><button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div></div>
-        <div class="grafico" id="ge-div"></div>
-        <div class="nota">Sem IFRS 16: empréstimos, financiamentos e debêntures. Com IFRS 16: soma os passivos de arrendamento (aluguéis, frota, aeronaves) identificados no balanço. Dív. líq./EBITDA usa o EBITDA dos últimos 12 meses.</div></div>`;
-  defs.forEach((d, i) => grafico(document.getElementById(`ge-${i}`), { rotulos: rot, ...d[1] }));
-  const vazio = S.receita.map(() => null);
-  const fco = S.fco || vazio, fci = S.fci || vazio, fcfin = S.fcfin || vazio;
-  const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
-  const seriesFc = {
-    fco: { nome: "FCO", valores: fco, cor: COR.azul }, fci: { nome: "FCI", valores: fci, cor: COR.vermelho },
-    fcfin: { nome: "FCFi", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCI+FCFi)", valores: somaFc, cor: COR.verde },
-  };
-  let gFc = null;
-  const desenharFc = () => {
-    if (gFc) { gFc.dispose(); graficos.splice(graficos.indexOf(gFc), 1); }
-    const escolhidas = FC_SEL === "todos" ? [seriesFc.fco, seriesFc.fci, seriesFc.fcfin] : [seriesFc[FC_SEL]];
-    gFc = grafico(document.getElementById("ge-fc"), { rotulos: rot, series: escolhidas, janela: 12 });
-  };
-  document.getElementById("sel-fc").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    FC_SEL = b.dataset.k;
-    document.querySelectorAll("#sel-fc button").forEach((x) => x.classList.toggle("ativo", x === b));
-    desenharFc();
-  });
-  desenharFc();
+  const neg = (a) => a.map((x) => (x == null ? null : -x));
 
-  let gDiv = null;
-  const caixaTotal = soma(S.caixa, S.aplicacoes);
-  const desenharDiv = () => {
-    if (gDiv) { gDiv.dispose(); graficos.splice(graficos.indexOf(gDiv), 1); }
-    const com = DIV_IFRS16 && S.divida_bruta_ifrs16;
-    gDiv = grafico(document.getElementById("ge-div"), { rotulos: rot, eixoDir: "vezes", janela: 16, series: [
-      { nome: "Dívida bruta (empréstimos)", valores: S.divida_bruta, cor: COR.vermelho, pilha: "divida" },
-      ...(com ? [{ nome: "Arrendamentos (IFRS 16)", valores: S.arrendamentos, cor: COR.roxo, pilha: "divida" }] : []),
-      { nome: "Caixa + aplicações", valores: caixaTotal, cor: COR.verde },
-      { nome: com ? "Dívida líquida c/ arrend." : "Dívida líquida", valores: com ? S.divida_liquida_ifrs16 : S.divida_liquida, cor: COR.azul },
-      { nome: com ? "Dív. líq./EBITDA c/ arrend." : "Dív. líq./EBITDA", valores: com ? S.dl_ebitda_ifrs16 : S.dl_ebitda, tipo: "line", eixo: "dir", cor: COR.ambar }] });
+  // Cada gráfico: [id, título, info, monta(S, n, visao) -> opções do grafico(), extra?]
+  const G = {
+    resultado: [
+      ["receita", "Receita líquida", (S, n) => ({ series: [{ nome: "Receita", valores: serieDe(S, "receita", n), cor: COR.azul }] })],
+      ["bruto", "Lucro bruto e margem bruta", (S, n) => ({ eixoDir: "pct", series: [{ nome: "Lucro bruto", valores: serieDe(S, "lucro_bruto", n), cor: COR.azul },
+        { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
+      ["ebitda", "EBITDA e margem EBITDA", (S, n) => ({ eixoDir: "pct", series: [{ nome: "EBITDA", valores: serieDe(S, "ebitda", n), cor: COR.azul },
+        { nome: "Margem EBITDA", valores: serieDe(S, "m_ebitda", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
+      ["ebit", "EBIT e margem EBIT", (S, n) => ({ eixoDir: "pct", series: [{ nome: "EBIT", valores: serieDe(S, "ebit", n), cor: COR.azul },
+        { nome: "Margem EBIT", valores: serieDe(S, "m_ebit", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
+      ["lucro", "Lucro líquido e margem líquida", (S, n) => ({ eixoDir: "pct", series: [{ nome: "Lucro líquido", valores: serieDe(S, "lucro_liquido", n), cor: COR.verde },
+        { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
+      ["fin", "Resultado financeiro", (S, n) => ({ series: [{ nome: "Receitas financeiras", valores: serieDe(S, "rec_fin", n), cor: COR.verde, pilha: "fin" },
+        { nome: "Despesas financeiras", valores: serieDe(S, "desp_fin", n), cor: COR.vermelho, pilha: "fin" },
+        { nome: "Resultado financeiro", valores: serieDe(S, "res_fin", n), tipo: "line", cor: COR.ambar }] })],
+      ["retorno", "Retorno (LTM)", (S, n) => ({ eixoEsq: "pct", series: [{ nome: "ROE", valores: serieDe(S, "roe", n), tipo: "line", cor: COR.ambar },
+        { nome: "ROIC", valores: serieDe(S, "roic", n), tipo: "line", cor: COR.ciano }] })],
+      ["fc", "Fluxo de caixa (DFC)", (S, n) => {
+        const fco = serieDe(S, "fco", n), fci = serieDe(S, "fci", n), fcfin = serieDe(S, "fcfin", n);
+        const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
+        const s = { fco: { nome: "FCO", valores: fco, cor: COR.azul }, fci: { nome: "FCI", valores: fci, cor: COR.vermelho },
+          fcfin: { nome: "FCFi", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCI+FCFi)", valores: somaFc, cor: COR.verde } };
+        return { series: FC_SEL === "todos" ? [s.fco, s.fci, s.fcfin] : [s[FC_SEL]] };
+      }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${k === FC_SEL ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
+        aoEscolher: (k) => { FC_SEL = k; },
+        nota: "FCO = operacional · FCI = investimento · FCFi = financiamento · Soma = FCO + FCI + FCFi (variação do caixa, antes da variação cambial)." }],
+    ],
+    endividamento: [
+      ["div", "Endividamento", (S, n) => {
+        const com = DIV_IFRS16 && S.divida_bruta_ifrs16;
+        return { eixoDir: "vezes", series: [
+          { nome: "Dívida bruta (empréstimos)", valores: serieDe(S, "divida_bruta", n), cor: COR.vermelho, pilha: "divida" },
+          ...(com ? [{ nome: "Arrendamentos (IFRS 16)", valores: serieDe(S, "arrendamentos", n), cor: COR.roxo, pilha: "divida" }] : []),
+          { nome: "Caixa + aplicações", valores: soma(serieDe(S, "caixa", n), serieDe(S, "aplicacoes", n)), cor: COR.verde },
+          { nome: com ? "Dívida líquida c/ arrend." : "Dívida líquida", valores: serieDe(S, com ? "divida_liquida_ifrs16" : "divida_liquida", n), cor: COR.azul },
+          { nome: com ? "Dív. líq./EBITDA c/ arrend." : "Dív. líq./EBITDA", valores: serieDe(S, com ? "dl_ebitda_ifrs16" : "dl_ebitda", n), tipo: "line", eixo: "dir", cor: COR.ambar }] };
+      }, { seletor: () => `<div class="seletor" data-extra="div"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button>
+          <button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div>`,
+        aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
+        nota: "Sem IFRS 16: empréstimos, financiamentos e debêntures. Com IFRS 16: soma os passivos de arrendamento (aluguéis, frota, aeronaves) identificados no balanço. Dív. líq./EBITDA usa o EBITDA dos últimos 12 meses." }],
+      ["prazo", "Dívida bruta por prazo (curto e longo prazo)", (S, n) => ({ series: [
+        { nome: "Curto prazo", valores: serieDe(S, "emprest_cp", n), cor: COR.vermelho, pilha: "p" },
+        { nome: "Longo prazo", valores: serieDe(S, "emprest_lp", n), cor: COR.azul, pilha: "p" }] }),
+        { nota: "Empréstimos, financiamentos e debêntures do passivo circulante (vence em até 12 meses) e não circulante, como no balanço (inclui arrendamentos quando a empresa os classifica nessa conta)." }],
+    ],
+    indicadores: [
+      ["liquidez", "Liquidez", (S, n) => ({ eixoEsq: "vezes", series: [
+        { nome: "Imediata", valores: serieDe(S, "liquidez_imediata", n), tipo: "line", cor: COR.verde },
+        { nome: "Seca", valores: serieDe(S, "liquidez_seca", n), tipo: "line", cor: COR.azul },
+        { nome: "Corrente", valores: serieDe(S, "liquidez_corrente", n), tipo: "line", cor: COR.ambar }] }),
+        { nota: "Imediata = (caixa + aplicações) / passivo circulante · Seca = (ativo circulante − estoques) / passivo circulante · Corrente = ativo circulante / passivo circulante.", semCresc: true }],
+      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", series: [
+        { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
+        { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
+        { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
+      ["alav", "Alavancagem", (S, n) => ({ eixoEsq: "vezes", eixoDir: "pct", series: [
+        { nome: "Dív. líq./PL", valores: serieDe(S, "dl_pl", n), tipo: "line", cor: COR.azul },
+        { nome: "Dív. líq./EBITDA", valores: serieDe(S, "dl_ebitda", n), tipo: "line", cor: COR.ambar },
+        { nome: "Dív. líq./EBIT", valores: serieDe(S, "dl_ebit", n), tipo: "line", cor: COR.vermelho },
+        { nome: "Dív. líq./capital total (eixo dir.)", valores: serieDe(S, "dl_capital", n), tipo: "line", eixo: "dir", cor: COR.roxo, tracejado: true }] }),
+        { nota: "Capital total = dívida líquida + patrimônio líquido. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo.", semCresc: true }],
+      ["cobertura", "Índice de cobertura de juros", (S, n) => ({ eixoEsq: "vezes", series: [
+        { nome: "EBITDA / despesa financeira", valores: serieDe(S, "cobertura_juros_ebitda", n), tipo: "line", cor: COR.azul },
+        { nome: "EBIT / despesa financeira", valores: serieDe(S, "cobertura_juros", n), tipo: "line", cor: COR.ambar }] }),
+        { nota: "Quantas vezes o resultado operacional dos últimos 12 meses cobre a despesa financeira do mesmo período (quanto maior, mais folga).", semCresc: true }],
+      ["giro", "Capital de giro: prazos médios e ciclo financeiro (dias)", (S, n) => ({ eixoEsq: "dias", series: [
+        { nome: "PME (estoques)", valores: serieDe(S, "pme", n), cor: COR.azul },
+        { nome: "PMR (recebimento)", valores: serieDe(S, "pmr", n), cor: COR.verde },
+        { nome: "PMP (pagamento)", valores: serieDe(S, "pmp", n), cor: COR.vermelho },
+        { nome: "Ciclo financeiro", valores: serieDe(S, "ciclo_fin", n), tipo: "line", cor: COR.ambar }] }),
+        { nota: "PME = estoques / custo dos produtos vendidos × dias · PMR = contas a receber / receita × dias · PMP = fornecedores / custo × dias, com os dias do período (91 no trimestre, 182 no semestre, 365 no ano). Ciclo financeiro = PME + PMR − PMP.", semCresc: true }],
+      ["ncg", "NCG, CG e saldo de tesouraria (ST)", (S, n) => ({ series: [
+        { nome: "NCG", valores: serieDe(S, "ncg", n), cor: COR.vermelho },
+        { nome: "CG", valores: serieDe(S, "cg", n), cor: COR.azul },
+        { nome: "ST", valores: serieDe(S, "st", n), cor: COR.verde }] }),
+        { nota: "Modelo Fleuriet. NCG (necessidade de capital de giro) = ativo circulante operacional (sem caixa e aplicações) − passivo circulante operacional (sem empréstimos). CG (capital de giro) = ativo circulante − passivo circulante. ST = CG − NCG." }],
+      ["tesoura", "Efeito tesoura (Fleuriet)", (S, n) => ({ series: [
+        { nome: "Saldo de tesouraria (ST)", valores: serieDe(S, "st", n), cor: COR.verde },
+        { nome: "NCG", valores: serieDe(S, "ncg", n), tipo: "line", cor: COR.vermelho },
+        { nome: "CG", valores: serieDe(S, "cg", n), tipo: "line", cor: COR.azul }] }),
+        { tabela: true, nota: "Efeito tesoura: a NCG cresce mais rápido que o CG e o saldo de tesouraria fica cada vez mais negativo, ou seja, a empresa financia o giro com dívida de curto prazo. Tipos de estrutura (sinal de CG, NCG e ST): I Excelente (+ − +), II Sólida (+ + +), III Insatisfatória (+ + −), IV Péssima (− + −), V Muito ruim (− − −), VI Alto risco (− − +)." }],
+    ],
   };
-  document.getElementById("sel-div").addEventListener("click", (ev) => {
+
+  const aba = G[SUBABA_GRAFICOS] ? SUBABA_GRAFICOS : "resultado";
+  const lista = G[aba];
+  area.className = "grade grade-empilhada";
+  area.innerHTML = `<div class="seletor seletor-editoria" id="subabas-graf" style="margin-bottom:4px">${SUBABAS_GRAFICOS.map(([k, n]) =>
+      `<button data-k="${k}" class="${k === aba ? "ativo" : ""}">${n}</button>`).join("")}</div>`
+    + lista.map(([id, titulo, , extra = {}]) => `<div class="painel" data-info="${INFO_EMPRESA[titulo] || (id === "fc" ? "fluxo_caixa" : id === "div" ? "endividamento" : "")}">
+      <div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${extra.seletor ? extra.seletor() : ""}
+        <div class="seletor" data-visao="${id}">${VISOES_GRAF.map(([v, r]) => `<button data-v="${v}" class="${v === (VISAO_GRAF[id] || "trimestral") ? "ativo" : ""}">${r}</button>`).join("")}</div></div></div>
+      <div class="grafico" id="ge-${id}"></div>${extra.tabela ? `<div class="rolagem" id="ge-${id}-tab" style="margin-top:10px"></div>` : ""}
+      ${extra.nota ? `<div class="nota">${extra.nota}</div>` : ""}</div>`).join("");
+
+  const inst = {};
+  const desenhar = (id) => {
+    const [, , monta, extra = {}] = lista.find((d) => d[0] === id);
+    const visao = VISAO_GRAF[id] || "trimestral", v = emp[visao];
+    if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
+    const el = document.getElementById(`ge-${id}`);
+    if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
+    const n = v.periodos.length, rot = v.periodos.map((p) => rotuloPeriodo(p, visao, mesFim));
+    const op = monta(v.series, n, visao);
+    inst[id] = grafico(el, { rotulos: rot, janela: { trimestral: 16, semestral: 12, anual: 10 }[visao], ...op,
+      crescimento: extra.semCresc ? null : { trimestral: 4, semestral: 2, anual: 1 }[visao] });
+    if (extra.tabela) {
+      const S = v.series, cg = serieDe(S, "cg", n), ncg = serieDe(S, "ncg", n), st = serieDe(S, "st", n), rec = serieDe(S, "receita", n);
+      const idx = rot.map((_, i) => i).filter((i) => cg[i] != null || ncg[i] != null).slice(-12).reverse();
+      document.getElementById(`ge-${id}-tab`).innerHTML = idx.length ? `<table class="tabela"><tr><th style="text-align:left">Período</th><th>CG</th><th>NCG</th>
+        <th>ST</th><th>ST / NCG</th><th>NCG / receita</th><th style="text-align:left">Estrutura (Fleuriet)</th></tr>
+        ${idx.map((i) => { const [t, c] = tipoFleuriet(cg[i], ncg[i], st[i]);
+          return `<tr><td style="text-align:left">${rot[i]}</td><td>${reais(cg[i])}</td><td>${reais(ncg[i])}</td><td class="${classeSinal(st[i])}">${reais(st[i])}</td>
+            <td>${ncg[i] > 0 && st[i] != null ? pct(st[i] / ncg[i], 0) : "—"}</td>
+            <td>${rec[i] > 0 && ncg[i] != null ? pct(ncg[i] / (rec[i] * ({ trimestral: 4, semestral: 2 }[visao] || 1)), 0) : "—"}</td>
+            <td style="text-align:left" class="${c}">${t}</td></tr>`; }).join("")}</table>
+        <div class="sub" style="margin-top:4px">NCG / receita usa a receita anualizada do período. ST / NCG negativo e caindo ao longo do tempo é o sinal do efeito tesoura.</div>`
+        : '<p class="sub">Sem dados de balanço para o modelo Fleuriet.</p>';
+    }
+  };
+  lista.forEach(([id]) => desenhar(id));
+
+  area.querySelectorAll("[data-visao]").forEach((sel) => sel.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
-    DIV_IFRS16 = b.dataset.k === "com";
-    document.querySelectorAll("#sel-div button").forEach((x) => x.classList.toggle("ativo", x === b));
-    desenharDiv();
+    VISAO_GRAF[sel.dataset.visao] = b.dataset.v;
+    sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenhar(sel.dataset.visao);
+  }));
+  area.querySelectorAll("[data-extra]").forEach((sel) => sel.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const id = sel.dataset.extra, extra = lista.find((d) => d[0] === id)[3];
+    extra.aoEscolher(b.dataset.k);
+    sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenhar(id);
+  }));
+  document.getElementById("subabas-graf").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    SUBABA_GRAFICOS = b.dataset.k;
+    desenharGraficosEmpresa(emp);
   });
-  desenharDiv();
   redesenharDividendos();
 }
 
