@@ -102,8 +102,8 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
   const rotuloAnt = { 4: "t/t", 2: "s/s" }[crescimento];
   const g = echarts.init(el, null, { renderer: "canvas" });
   graficos.push(g);
-  const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false } : {}) }];
-  if (eixoDir) eixosY.push({ ...eixoValor(eixoDir, "right"), ...(limitesDir ? { min: limitesDir[0], max: limitesDir[1], scale: false } : {}) });
+  const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false, ...(limitesEsq[2] ? { interval: limitesEsq[2] } : {}) } : {}) }];
+  if (eixoDir) eixosY.push({ ...eixoValor(eixoDir, "right"), ...(limitesDir ? { min: limitesDir[0], max: limitesDir[1], scale: false, ...(limitesDir[2] ? { interval: limitesDir[2] } : {}) } : {}) });
   g.setOption({
     backgroundColor: "transparent",
     textStyle: { fontFamily: "Montserrat" },
@@ -3190,7 +3190,7 @@ function desenharGraficosEmpresa(emp) {
   // Margens em escala fixa de 0 a 100% (abaixo de 0 só quando há margem negativa; acima de 100% só se passar disso)
   const escalaMargem = (...ss) => {
     const v = ss.flat().filter((x) => x != null && isFinite(x));
-    return [Math.min(0, Math.floor(Math.min(...v, 0) * 10) / 10), Math.max(1, Math.ceil(Math.max(...v, 0) * 10) / 10)];
+    return [Math.min(0, Math.floor(Math.min(...v, 0) * 10) / 10), Math.max(1, Math.ceil(Math.max(...v, 0) * 10) / 10), 0.1];  // linhas de 10 em 10%
   };
 
   // Cada gráfico: [id, título, info, monta(S, n, visao) -> opções do grafico(), extra?]
