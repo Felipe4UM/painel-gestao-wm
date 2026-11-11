@@ -96,7 +96,8 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
   janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, limitesDir = null, crescimento = null }) {
   // crescimento: períodos por ano (4 trimestral, 2 semestral, 1 anual); as barras mostram na dica a variação a/a e contra o período anterior
   const variacao = (s, i, passo) => {
-    const a = s.valores[i], b = i - passo >= 0 ? s.valores[i - passo] : null;
+    const ltmAnt = crescimento === 1 && i === s.valores.length - 1 && "ltmAnoAnterior" in s.valores;  // LTM no fim da visão anual
+    const a = s.valores[i], b = ltmAnt ? s.valores.ltmAnoAnterior : i - passo >= 0 ? s.valores[i - passo] : null;
     return a == null || b == null || b === 0 ? null : (a - b) / Math.abs(b);
   };
   const rotuloAnt = { 4: "t/t", 2: "s/s" }[crescimento];
@@ -3302,14 +3303,31 @@ function desenharGraficosEmpresa(emp) {
       <div class="grafico" id="ge-${id}"></div>${extra.tabela ? `<div class="rolagem" id="ge-${id}-tab" style="margin-top:10px"></div>` : ""}
       ${extra.nota ? `<div class="nota">${extra.nota}</div>` : ""}</div>`).join("");
 
+  // Visão anual: anos fechados + o LTM (soma dos últimos 4 trimestres das contas da DRE e do fluxo de caixa; balanço na data) como último ponto,
+  // quando o último trimestre é posterior ao último ano fechado. O a/a do LTM compara com o LTM de um ano antes (guardado no próprio array).
+  const anualComLtm = () => {
+    const a = emp.anual, l = emp.ltm;
+    if (!a || !l || !l.periodos || !l.periodos.length) return a;
+    const nl = l.periodos.length - 1, ult = l.periodos[nl];
+    if (a.periodos.length && ult <= a.periodos[a.periodos.length - 1]) return a;
+    const umAnoAntes = l.periodos.indexOf(`${+ult.slice(0, 4) - 1}${ult.slice(4, 7)}`) >= 0 ? l.periodos.indexOf(`${+ult.slice(0, 4) - 1}${ult.slice(4, 7)}`)
+      : l.periodos.findIndex((p) => p.slice(0, 7) === `${+ult.slice(0, 4) - 1}${ult.slice(4, 7)}`);
+    const series = {};
+    Object.keys(l.series).forEach((k) => {
+      const arr = [...(a.series[k] || a.periodos.map(() => null)), l.series[k][nl]];
+      arr.ltmAnoAnterior = umAnoAntes >= 0 ? l.series[k][umAnoAntes] : null;
+      series[k] = arr;
+    });
+    return { periodos: [...a.periodos, ult], series, ltm: true };
+  };
   const inst = {};
   const desenhar = (id) => {
     const [, , monta, extra = {}] = lista.find((d) => d[0] === id);
-    const visao = VISAO_GRAF[id] || "trimestral", v = emp[visao];
+    const visao = VISAO_GRAF[id] || "trimestral", v = visao === "anual" ? anualComLtm() : emp[visao];
     if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
     const el = document.getElementById(`ge-${id}`);
     if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
-    const n = v.periodos.length, rot = v.periodos.map((p) => rotuloPeriodo(p, visao, mesFim));
+    const n = v.periodos.length, rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
     const op = monta(v.series, n, visao);
     inst[id] = grafico(el, { rotulos: rot, janela: { trimestral: 16, semestral: 12, anual: 10 }[visao], ...op,
       crescimento: extra.semCresc ? null : { trimestral: 4, semestral: 2, anual: 1 }[visao] });
