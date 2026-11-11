@@ -3238,17 +3238,6 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Longo prazo", valores: serieDe(S, "emprest_lp", n), cor: COR.azul, pilha: "p" },  // embaixo
         { nome: "Curto prazo", valores: serieDe(S, "emprest_cp", n), cor: COR.vermelho, pilha: "p" }] }),  // em cima
         { nota: "Empréstimos, financiamentos e debêntures do passivo circulante (vence em até 12 meses) e não circulante, como no balanço (inclui arrendamentos quando a empresa os classifica nessa conta)." }],
-    ],
-    indicadores: [
-      ["liquidez", "Liquidez", (S, n) => ({ eixoEsq: "vezes", series: [
-        { nome: "Imediata", valores: serieDe(S, "liquidez_imediata", n), tipo: "line", cor: COR.verde },
-        { nome: "Seca", valores: serieDe(S, "liquidez_seca", n), tipo: "line", cor: COR.azul },
-        { nome: "Corrente", valores: serieDe(S, "liquidez_corrente", n), tipo: "line", cor: COR.ambar }] }),
-        { nota: "Imediata = (caixa + aplicações) / passivo circulante · Seca = (ativo circulante − estoques) / passivo circulante · Corrente = ativo circulante / passivo circulante.", semCresc: true }],
-      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", limitesEsq: escalaMargem(serieDe(S, "m_bruta", n), serieDe(S, "m_ebit", n), serieDe(S, "m_liquida", n)), series: [
-        { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
-        { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
-        { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
       ["alav", "Alavancagem: dívida líquida / EBITDA e EBIT", (S, n) => {
         const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
         return { eixoEsq: "vezes", limitesEsq: [-5, 5, 1], series: [  // eixo fixo de -5x a 5x, de 1 em 1
@@ -3271,6 +3260,17 @@ function desenharGraficosEmpresa(emp) {
         { nome: "EBITDA / despesa financeira", valores: serieDe(S, "cobertura_juros_ebitda", n), tipo: "line", cor: COR.azul },
         { nome: "EBIT / despesa financeira", valores: serieDe(S, "cobertura_juros", n), tipo: "line", cor: COR.ambar }] }),
         { nota: "Quantas vezes o resultado operacional dos últimos 12 meses cobre a despesa financeira do mesmo período (quanto maior, mais folga).", semCresc: true }],
+    ],
+    indicadores: [
+      ["liquidez", "Liquidez", (S, n) => ({ eixoEsq: "vezes", series: [
+        { nome: "Imediata", valores: serieDe(S, "liquidez_imediata", n), tipo: "line", cor: COR.verde },
+        { nome: "Seca", valores: serieDe(S, "liquidez_seca", n), tipo: "line", cor: COR.azul },
+        { nome: "Corrente", valores: serieDe(S, "liquidez_corrente", n), tipo: "line", cor: COR.ambar }] }),
+        { nota: "Imediata = (caixa + aplicações) / passivo circulante · Seca = (ativo circulante − estoques) / passivo circulante · Corrente = ativo circulante / passivo circulante.", semCresc: true }],
+      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", limitesEsq: escalaMargem(serieDe(S, "m_bruta", n), serieDe(S, "m_ebit", n), serieDe(S, "m_liquida", n)), series: [
+        { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
+        { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
+        { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
       ["conversao", "Conversão de caixa", (S, n) => ({ eixoEsq: "pct", series: [
         { nome: "FCO / EBITDA", valores: serieDe(S, "conv_caixa", n), tipo: "line", cor: COR.azul },
         { nome: "FCF / lucro líquido", valores: serieDe(S, "conv_lucro", n), tipo: "line", cor: COR.verde }] }),
