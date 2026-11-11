@@ -480,7 +480,12 @@ function desenharMenuLateral(lado, secao) {
       <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
         ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
       <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
-        ${[["on", "Brasil"], ["off", "Mundo"]].map(([l, s]) => `<a href="#/${l}/empresas" class="lateral-item ${emEmpresas && l === lado ? "ativo" : ""}">${s}</a>`).join("")}</div>
+        ${(() => {  // Empresas › Brasil com as seções da página (Informações, Notícias e fatos relevantes, não financeiras e financeiras); Mundo
+          const abaEmp = ABAS_EMPRESAS.some(([k]) => k === location.hash.split("/")[3]) ? location.hash.split("/")[3] : "noticias";
+          return `<a href="#/on/empresas" class="lateral-item lateral-pais ${emEmpresas && lado === "on" ? "ativo" : ""}">Brasil</a>
+            ${ABAS_EMPRESAS.map(([k, n]) => `<a href="#/on/empresas/${k}" class="lateral-subitem ${emEmpresas && lado === "on" && abaEmp === k ? "ativo" : ""}">${n}</a>`).join("")}
+            <a href="#/off/empresas" class="lateral-item ${emEmpresas && lado === "off" ? "ativo" : ""}">Mundo</a>`;
+        })()}</div>
       ${(() => {  // Real Estate › Brasil e EUA, cada um com País, Regiões e Fontes
         const h = location.hash.split("/"), emRe = lado === "produtos" && secao === "realestate";
         const pais = h[3] === "br" ? "br" : "eua", sub = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
