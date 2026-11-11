@@ -3044,14 +3044,10 @@ async function paginaEmpresa(id) {
       desenharGraficosEmpresa(emp);
     },
     resultados: () => {
-      // Espaço do painel de indicadores (em montagem) em cima; DRE e balanço resumidos com análise vertical embaixo
+      // DRE e balanço resumidos com análise vertical (o painel de indicadores saiu; os indicadores ficam em Gráficos › Indicadores)
       document.getElementById("aba-empresa").innerHTML = `<div class="grade grade-empilhada">
-        <div class="painel" id="painel-indicadores"><h2>Painel de indicadores</h2>
-          <p class="sub">Espaço reservado para o painel de indicadores (em montagem).</p>
-          <details><summary class="sub" style="cursor:pointer">Tabela de indicadores atual (anos fechados e LTM)</summary><div class="rolagem" id="tab-ind"></div></details></div>
         <div class="painel" data-info="dre_resumida"><h2>DRE · R$ milhões e análise vertical (% da receita)</h2><div class="rolagem" id="tab-dre"></div></div>
         <div class="painel" data-info="balanco_resumido"><h2>Balanço patrimonial · R$ milhões e análise vertical (% do ativo total)</h2><div class="rolagem" id="tab-bp"></div></div></div>`;
-      desenharIndicadores(emp);
       desenharDreBalanco(emp);
     },
     cotacao: () => {
@@ -3248,16 +3244,29 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
         { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
-      ["alav", "Alavancagem", (S, n) => ({ eixoEsq: "vezes", eixoDir: "pct", series: [
-        { nome: "Dív. líq./PL", valores: serieDe(S, "dl_pl", n), tipo: "line", cor: COR.azul },
-        { nome: "Dív. líq./EBITDA", valores: serieDe(S, "dl_ebitda", n), tipo: "line", cor: COR.ambar },
-        { nome: "Dív. líq./EBIT", valores: serieDe(S, "dl_ebit", n), tipo: "line", cor: COR.vermelho },
-        { nome: "Dív. líq./capital total (eixo dir.)", valores: serieDe(S, "dl_capital", n), tipo: "line", eixo: "dir", cor: COR.roxo, tracejado: true }] }),
-        { nota: "Capital total = dívida líquida + patrimônio líquido. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo.", semCresc: true }],
+      ["alav", "Alavancagem", (S, n) => {
+        const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
+        return { eixoEsq: "vezes", eixoDir: "pct", series: [
+          { nome: `Dív. líq./PL${r}`, valores: serieDe(S, `dl_pl${c}`, n), tipo: "line", cor: COR.azul },
+          { nome: `Dív. líq./EBITDA${r}`, valores: serieDe(S, `dl_ebitda${c}`, n), tipo: "line", cor: COR.ambar },
+          { nome: `Dív. líq./EBIT${r}`, valores: serieDe(S, `dl_ebit${c}`, n), tipo: "line", cor: COR.vermelho },
+          { nome: `Dív. líq./capital total${r} (eixo dir.)`, valores: serieDe(S, `dl_capital${c}`, n), tipo: "line", eixo: "dir", cor: COR.roxo, tracejado: true }] };
+      }, { seletor: () => `<div class="seletor" data-extra="alav"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button>
+          <button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div>`,
+        aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
+        nota: "Sem IFRS 16: dívida de empréstimos, financiamentos e debêntures; com IFRS 16: soma os arrendamentos. Capital total = dívida líquida + patrimônio líquido. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo.", semCresc: true }],
       ["cobertura", "Índice de cobertura de juros", (S, n) => ({ eixoEsq: "vezes", series: [
         { nome: "EBITDA / despesa financeira", valores: serieDe(S, "cobertura_juros_ebitda", n), tipo: "line", cor: COR.azul },
         { nome: "EBIT / despesa financeira", valores: serieDe(S, "cobertura_juros", n), tipo: "line", cor: COR.ambar }] }),
         { nota: "Quantas vezes o resultado operacional dos últimos 12 meses cobre a despesa financeira do mesmo período (quanto maior, mais folga).", semCresc: true }],
+      ["conversao", "Conversão de caixa", (S, n) => ({ eixoEsq: "pct", series: [
+        { nome: "FCO / EBITDA", valores: serieDe(S, "conv_caixa", n), tipo: "line", cor: COR.azul },
+        { nome: "FCF / lucro líquido", valores: serieDe(S, "conv_lucro", n), tipo: "line", cor: COR.verde }] }),
+        { nota: "Últimos 12 meses. FCO / EBITDA = quanto do EBITDA virou caixa operacional · FCF / lucro líquido = fluxo de caixa livre (FCO − capex) sobre o lucro. Sem valor quando o denominador é negativo.", semCresc: true }],
+      ["capex", "Capex", (S, n) => ({ eixoEsq: "vezes", eixoDir: "pct", series: [
+        { nome: "Capex / D&A", valores: serieDe(S, "capex_da", n), tipo: "line", cor: COR.azul },
+        { nome: "Capex / receita (eixo dir.)", valores: serieDe(S, "capex_receita", n), tipo: "line", eixo: "dir", cor: COR.ambar }] }),
+        { nota: "Capex / D&A acima de 1x = a empresa investe mais do que a depreciação (expansão); abaixo = só repõe ou encolhe a base de ativos. Do próprio período.", semCresc: true }],
       ["giro", "Capital de giro: prazos médios e ciclo financeiro (dias)", (S, n) => ({ eixoEsq: "dias", series: [
         { nome: "PME (estoques)", valores: serieDe(S, "pme", n), cor: COR.azul },
         { nome: "PMR (recebimento)", valores: serieDe(S, "pmr", n), cor: COR.verde },
@@ -3326,8 +3335,9 @@ function desenharGraficosEmpresa(emp) {
     const b = ev.target.closest("button"); if (!b) return;
     const id = sel.dataset.extra, extra = lista.find((d) => d[0] === id)[3];
     extra.aoEscolher(b.dataset.k);
-    sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
-    desenhar(id);
+    // Sem/com IFRS 16 vale para todos os gráficos de dívida da página (Endividamento e Alavancagem)
+    const alvos = ["sem", "com"].includes(b.dataset.k) ? [...area.querySelectorAll("[data-extra]")].filter((s) => s.querySelector('[data-k="com"]')) : [sel];
+    alvos.forEach((s) => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x.dataset.k === b.dataset.k)); desenhar(s.dataset.extra); });
   }));
   document.getElementById("subabas-graf").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;

@@ -306,6 +306,7 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["liquidez_imediata"] = _div(caixa_total, v["passivo_circ"])
         v["liquidez_seca"] = _div(v["ativo_circ"] - v["estoques"].fillna(0), v["passivo_circ"])
         v["dl_capital"] = _div_pos(v["divida_liquida"], v["divida_liquida"] + v["pl"])
+        v["dl_capital_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], v["divida_liquida_ifrs16"] + v["pl"])
         # Prazos médios em dias do próprio período (trimestre 91, semestre 182, ano e LTM 365): estoques e fornecedores sobre o
         # custo dos produtos vendidos, clientes sobre a receita; ciclo financeiro = PME + PMR - PMP
         dias = {"trimestral": 91.25, "semestral": 182.5}.get(nome, 365.0)
@@ -330,6 +331,7 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["cobertura_juros"] = _div_pos(base["ebit"], -base["desp_fin"])
         v["cobertura_juros_ebitda"] = _div_pos(base["ebitda"], -base["desp_fin"])
         v["dl_ebit"] = _div_pos(v["divida_liquida"], base["ebit"])
+        v["dl_ebit_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebit"])
         v["conv_caixa"] = _div_pos(base["fco"], base["ebitda"])
         v["conv_lucro"] = _div_pos(base["fcf"], base["lucro_liquido"])
     return visoes
