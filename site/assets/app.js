@@ -93,7 +93,7 @@ function formatar(tipo, v) {
  * eixoEsq/eixoDir: "reais" | "pct" | "pctPronto" | "vezes" | "preco"
  */
 function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTempo = false, xNome = null, degrau = false,
-  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, crescimento = null }) {
+  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, limitesDir = null, crescimento = null }) {
   // crescimento: períodos por ano (4 trimestral, 2 semestral, 1 anual); as barras mostram na dica a variação a/a e contra o período anterior
   const variacao = (s, i, passo) => {
     const a = s.valores[i], b = i - passo >= 0 ? s.valores[i - passo] : null;
@@ -103,7 +103,7 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
   const g = echarts.init(el, null, { renderer: "canvas" });
   graficos.push(g);
   const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false } : {}) }];
-  if (eixoDir) eixosY.push(eixoValor(eixoDir, "right"));
+  if (eixoDir) eixosY.push({ ...eixoValor(eixoDir, "right"), ...(limitesDir ? { min: limitesDir[0], max: limitesDir[1], scale: false } : {}) });
   g.setOption({
     backgroundColor: "transparent",
     textStyle: { fontFamily: "Montserrat" },
@@ -3187,19 +3187,23 @@ function desenharGraficosEmpresa(emp) {
   const vazio = (n) => Array(n).fill(null);
   const serieDe = (S, k, n) => S[k] || vazio(n);
   const soma = (a, b) => a.map((x, i) => (x == null && b[i] == null ? null : (x || 0) + (b[i] || 0)));
-  const neg = (a) => a.map((x) => (x == null ? null : -x));
+  // Margens em escala fixa de 0 a 100% (abaixo de 0 só quando há margem negativa; acima de 100% só se passar disso)
+  const escalaMargem = (...ss) => {
+    const v = ss.flat().filter((x) => x != null && isFinite(x));
+    return [Math.min(0, Math.floor(Math.min(...v, 0) * 10) / 10), Math.max(1, Math.ceil(Math.max(...v, 0) * 10) / 10)];
+  };
 
   // Cada gráfico: [id, título, info, monta(S, n, visao) -> opções do grafico(), extra?]
   const G = {
     resultado: [
       ["receita", "Receita líquida", (S, n) => ({ series: [{ nome: "Receita", valores: serieDe(S, "receita", n), cor: COR.azul }] })],
-      ["bruto", "Lucro bruto e margem bruta", (S, n) => ({ eixoDir: "pct", series: [{ nome: "Lucro bruto", valores: serieDe(S, "lucro_bruto", n), cor: COR.azul },
+      ["bruto", "Lucro bruto e margem bruta", (S, n) => ({ eixoDir: "pct", limitesDir: escalaMargem(serieDe(S, "m_bruta", n)), series: [{ nome: "Lucro bruto", valores: serieDe(S, "lucro_bruto", n), cor: COR.azul },
         { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
-      ["ebitda", "EBITDA e margem EBITDA", (S, n) => ({ eixoDir: "pct", series: [{ nome: "EBITDA", valores: serieDe(S, "ebitda", n), cor: COR.azul },
+      ["ebitda", "EBITDA e margem EBITDA", (S, n) => ({ eixoDir: "pct", limitesDir: escalaMargem(serieDe(S, "m_ebitda", n)), series: [{ nome: "EBITDA", valores: serieDe(S, "ebitda", n), cor: COR.azul },
         { nome: "Margem EBITDA", valores: serieDe(S, "m_ebitda", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
-      ["ebit", "EBIT e margem EBIT", (S, n) => ({ eixoDir: "pct", series: [{ nome: "EBIT", valores: serieDe(S, "ebit", n), cor: COR.azul },
+      ["ebit", "EBIT e margem EBIT", (S, n) => ({ eixoDir: "pct", limitesDir: escalaMargem(serieDe(S, "m_ebit", n)), series: [{ nome: "EBIT", valores: serieDe(S, "ebit", n), cor: COR.azul },
         { nome: "Margem EBIT", valores: serieDe(S, "m_ebit", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
-      ["lucro", "Lucro líquido e margem líquida", (S, n) => ({ eixoDir: "pct", series: [{ nome: "Lucro líquido", valores: serieDe(S, "lucro_liquido", n), cor: COR.verde },
+      ["lucro", "Lucro líquido e margem líquida", (S, n) => ({ eixoDir: "pct", limitesDir: escalaMargem(serieDe(S, "m_liquida", n)), series: [{ nome: "Lucro líquido", valores: serieDe(S, "lucro_liquido", n), cor: COR.verde },
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", eixo: "dir", cor: COR.ambar }] })],
       ["fin", "Resultado financeiro", (S, n) => ({ series: [{ nome: "Receitas financeiras", valores: serieDe(S, "rec_fin", n), cor: COR.verde, pilha: "fin" },
         { nome: "Despesas financeiras", valores: serieDe(S, "desp_fin", n), cor: COR.vermelho, pilha: "fin" },
@@ -3240,7 +3244,7 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Seca", valores: serieDe(S, "liquidez_seca", n), tipo: "line", cor: COR.azul },
         { nome: "Corrente", valores: serieDe(S, "liquidez_corrente", n), tipo: "line", cor: COR.ambar }] }),
         { nota: "Imediata = (caixa + aplicações) / passivo circulante · Seca = (ativo circulante − estoques) / passivo circulante · Corrente = ativo circulante / passivo circulante.", semCresc: true }],
-      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", series: [
+      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", limitesEsq: escalaMargem(serieDe(S, "m_bruta", n), serieDe(S, "m_ebit", n), serieDe(S, "m_liquida", n)), series: [
         { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
         { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
