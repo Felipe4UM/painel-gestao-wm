@@ -2921,13 +2921,12 @@ async function desenharRating(emp) {
       const centro = 'style="text-align:center;padding:9px 14px"';
       document.getElementById("rating-quadro").innerHTML = `<table class="tabela tabela-criterios"><thead><tr><th ${centro}>Critério</th><th ${centro}>Indicador</th>
         <th ${centro}>Pontos</th><th ${centro}>Máximo</th></tr></thead><tbody>
-        ${CRITERIOS_RATING.map((c) => `<tr><td ${centro}>${c.nome.split(" (")[0]}
+        ${CRITERIOS_RATING.map((c) => `<tr><td class="nome-criterio" ${centro}>${c.nome.split(" (")[0]}
             <button type="button" class="info-criterio" data-k="${c.k}" title="Ver como é calculado" aria-label="Explicação do critério">i</button></td>
             <td ${centro}>${fmtR(c, r.v[c.k])}</td><td ${centro}><b>${r.pts[c.k]}</b></td><td class="sub" ${centro}>${c.max}</td></tr>
-          <tr class="explica-criterio" data-k="${c.k}" hidden><td colspan="4" class="sub" style="text-align:center;white-space:normal;padding:6px 14px 10px">
-            ${EXPLICA_RATING[c.k]}<br>Faixas de nota: ${c.faixas}</td></tr>`).join("")}
-        <tr><td ${centro}><b>Total</b></td><td ${centro}><b style="color:${CORES_RATING[r.classe]}">${r.classe}</b></td><td ${centro}><b>${num(r.total, 0)}</b></td>
-          <td class="sub" ${centro}>100</td></tr></tbody></table>`;
+`).join("")}
+        <tr class="total-rating"><td ${centro}>Total</td><td ${centro}>${r.classe}</td><td ${centro}>${num(r.total, 0)}</td>
+          <td ${centro}>100</td></tr></tbody></table>`;
     };
     // a marcação vale para a empresa (todos os períodos); com o servidor local, salva e faz o commit
     document.getElementById("rating-cartoes").addEventListener("change", async (ev) => {
@@ -2938,13 +2937,27 @@ async function desenharRating(emp) {
         if (r.ok) previs.marcas = (await r.json()).marcas;
       } catch (e) { alert("Não foi possível salvar a marcação (servidor local desligado?)."); }
     });
-    // bolinha "i" ao lado do critério: abre ou fecha a explicação logo abaixo
+    // bolinha "i" ao lado do critério: abre uma caixinha flutuante com o cálculo e a tabela de faixas; fecha ao clicar fora ou de novo
+    const fecharCaixa = () => { document.querySelectorAll(".caixa-criterio").forEach((x) => x.remove()); document.querySelectorAll(".info-criterio.ativo").forEach((x) => x.classList.remove("ativo")); };
     document.getElementById("rating-quadro").addEventListener("click", (ev) => {
       const b = ev.target.closest(".info-criterio"); if (!b) return;
-      const linha = document.querySelector(`#rating-quadro tr.explica-criterio[data-k="${b.dataset.k}"]`);
-      linha.hidden = !linha.hidden;
-      b.classList.toggle("ativo", !linha.hidden);
+      ev.stopPropagation();
+      const aberta = b.classList.contains("ativo");
+      fecharCaixa();
+      if (aberta) return;
+      const c = CRITERIOS_RATING.find((x) => x.k === b.dataset.k);
+      const faixas = c.faixas.split(" · ").map((f) => { const i = f.lastIndexOf(":"); return [f.slice(0, i), f.slice(i + 1).trim()]; });
+      const caixa = document.createElement("div");
+      caixa.className = "caixa-criterio";
+      caixa.innerHTML = `<div class="caixa-titulo">${c.nome.split(" (")[0]}</div><p>${EXPLICA_RATING[c.k]}</p>
+        <table class="tabela"><tr><th>Faixa</th><th>Pontos</th></tr>${faixas.map(([f, p]) => `<tr><td>${esc(f)}</td><td>${esc(p)}</td></tr>`).join("")}</table>`;
+      document.body.appendChild(caixa);
+      const r = b.getBoundingClientRect(), w = caixa.offsetWidth;
+      caixa.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX - w / 2 + 6))}px`;
+      caixa.style.top = `${r.bottom + window.scrollY + 6}px`;
+      b.classList.add("ativo");
     });
+    document.addEventListener("click", (ev) => { if (!ev.target.closest(".caixa-criterio")) fecharCaixa(); });
     const sel = document.getElementById("rating-periodo");
     sel.addEventListener("change", () => quadro(+sel.value));
     quadro(hist.length - 1);
