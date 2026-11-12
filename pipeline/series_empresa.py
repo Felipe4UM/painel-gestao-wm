@@ -286,6 +286,12 @@ def _um_ano_antes(serie):
 
 def adicionar_indicadores(visoes, aliquota=0.34):
     ltm = visoes["ltm"]
+    # Alíquota efetiva de 3 anos em cada data: soma do IR e do LAIR dos 3 LTM (a data, um e dois anos antes) = 12 trimestres
+    if ltm.empty:
+        efetiva_3anos = pd.Series(dtype=float)
+    else:
+        soma3 = lambda s: s + _um_ano_antes(s) + _um_ano_antes(_um_ano_antes(s))
+        efetiva_3anos = _div_pos(-soma3(ltm["ir"]), soma3(ltm["lair"]))
     for nome, v in visoes.items():
         if v.empty:
             continue
@@ -329,11 +335,19 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["dl_ebitda_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebitda"])
         v["roe"] = _div_pos(base["lucro_liquido"], v["pl"])
         v["roa"] = _div_pos(base["lucro_liquido"], v["ativo_total"])
-        # ROIC com a alíquota efetiva de IR/CSLL dos últimos 12 meses (IR ÷ LAIR); quando ela não tem leitura (LAIR negativo,
-        # ou fora de 0% a 60% por efeitos pontuais), usa a alíquota nominal (34% no Brasil)
-        efetiva = _div_pos(-base["ir"], base["lair"])
-        efetiva = efetiva.where((efetiva >= 0) & (efetiva <= 0.6), aliquota)
+        # Alíquota do ROIC (aliquota_regra diz qual foi usada):
+        # 1 = efetiva dos últimos 12 meses (IR ÷ LAIR), se entre 0% e 60%;
+        # 2 = senão, efetiva dos últimos 3 anos (soma do IR ÷ soma do LAIR de 12 trimestres), se entre 0% e 60%;
+        # 3 = senão, a nominal (34% no Brasil); 0 = EBIT negativo: alíquota 0% (sem benefício fiscal sobre o prejuízo operacional)
+        ok = lambda s: (s >= 0) & (s <= 0.6)
+        ef12 = _div_pos(-base["ir"], base["lair"])
+        ef36 = efetiva_3anos.reindex(v.index)
+        efetiva = ef12.where(ok(ef12), ef36.where(ok(ef36), aliquota))
+        regra = pd.Series(3.0, index=v.index).where(~ok(ef36), 2.0).where(~ok(ef12), 1.0)
+        negativo = base["ebit"] < 0
+        efetiva, regra = efetiva.where(~negativo, 0.0), regra.where(~negativo, 0.0)
         v["aliquota_roic"] = efetiva
+        v["aliquota_regra"] = regra
         v["roic"] = _div_pos(base["ebit"] * (1 - efetiva), v["divida_liquida"] + v["pl"])
         v["cobertura_juros"] = _div_pos(base["ebit"], -base["desp_fin"])
         v["cobertura_juros_ebitda"] = _div_pos(base["ebitda"], -base["desp_fin"])

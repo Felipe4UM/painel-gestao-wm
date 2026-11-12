@@ -2818,7 +2818,7 @@ const CRITERIOS_RATING = [
 const EXPLICA_RATING = {
   alav: "Ativo total ÷ patrimônio líquido, no balanço da data. Quanto do ativo é financiado por capital de terceiros.",
   dl_ebitda: "Dívida líquida (empréstimos, financiamentos e debêntures, sem arrendamentos, menos caixa e aplicações) ÷ EBITDA dos últimos 12 meses.",
-  roic: "EBIT dos últimos 12 meses × (1 − alíquota efetiva de IR) ÷ (dívida líquida + patrimônio líquido).",
+  roic: "EBIT dos últimos 12 meses × (1 − alíquota) ÷ (dívida líquida + patrimônio líquido). Alíquota: a efetiva de IR dos últimos 12 meses, se entre 0% e 60%; senão, a efetiva dos últimos 3 anos; senão, 34%. Com EBIT negativo, 0%.",
   m_ebitda: "EBITDA ÷ receita líquida, nos últimos 12 meses.",
   cobertura: "EBITDA ÷ resultado financeiro líquido (despesas menos receitas financeiras), nos últimos 12 meses. Resultado financeiro positivo recebe a nota máxima.",
   liq_imediata: "Caixa e aplicações financeiras ÷ passivo circulante.",
@@ -3197,7 +3197,7 @@ async function paginaEmpresa(id) {
       ${cartao("P/L", vezes(mc && pos(L("lucro_liquido")) ? mc / L("lucro_liquido") : null), "LTM")}
       ${cartao("P/VP", vezes(mc && pos(L("pl")) ? mc / L("pl") : null), "")}
       ${cartao("EV/EBITDA", vezes(ev && pos(L("ebitda")) ? ev / L("ebitda") : null), "LTM")}
-      ${cartao("ROIC", pct(L("roic")), `LTM · alíquota efetiva ${L("aliquota_roic") != null ? pct(L("aliquota_roic"), 0) : "—"}`)}
+      ${cartao("ROIC", pct(L("roic")), `LTM · ${L("aliquota_roic") == null ? "alíquota —" : ({ 1: "alíquota efetiva 12m", 2: "alíquota efetiva 3 anos", 3: "alíquota nominal", 0: "EBIT negativo: alíquota" })[L("aliquota_regra")] || "alíquota"} ${L("aliquota_roic") != null ? pct(L("aliquota_roic"), 0) : ""}`)}
     </div>
     <div class="abas" id="abas-empresa">${ABAS_EMPRESA.map(([k, r]) => `<button data-k="${k}" class="${k === ABA_EMPRESA ? "ativo" : ""}">${r}</button>`).join("")}</div>
     <div id="aba-empresa"></div>`;
