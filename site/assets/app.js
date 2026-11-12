@@ -2814,6 +2814,17 @@ const CRITERIOS_RATING = [
     faixas: "≥ 8.000: 15 · ≥ 4.000: 12 · ≥ 2.000: 9 · ≥ 1.000: 6 · abaixo: 3",
     pontos: (x) => (x == null ? 3 : x >= 8000 ? 15 : x >= 4000 ? 12 : x >= 2000 ? 9 : x >= 1000 ? 6 : 3) },
 ];
+// Explicação de cada critério (bolinha "i" na tabela de critérios do rating)
+const EXPLICA_RATING = {
+  alav: "Ativo total ÷ patrimônio líquido, no balanço da data. Quanto do ativo é financiado por capital de terceiros.",
+  dl_ebitda: "Dívida líquida (empréstimos, financiamentos e debêntures, sem arrendamentos, menos caixa e aplicações) ÷ EBITDA dos últimos 12 meses.",
+  roic: "EBIT dos últimos 12 meses × (1 − alíquota efetiva de IR) ÷ (dívida líquida + patrimônio líquido).",
+  m_ebitda: "EBITDA ÷ receita líquida, nos últimos 12 meses.",
+  cobertura: "EBITDA ÷ resultado financeiro líquido (despesas menos receitas financeiras), nos últimos 12 meses. Resultado financeiro positivo recebe a nota máxima.",
+  liq_imediata: "Caixa e aplicações financeiras ÷ passivo circulante.",
+  liq_corrente: "Ativo circulante ÷ passivo circulante.",
+  escala: "Receita líquida dos últimos 12 meses, em R$ milhões.",
+};
 const classeRating = (p) => (p >= 80 ? "CORP.1" : p >= 70 ? "CORP.2" : p >= 60 ? "CORP.3" : p >= 50 ? "CORP.4" : "CORP.5");
 const CORES_RATING = { "CORP.1": COR.verde, "CORP.2": COR.ambar, "CORP.3": COR.ciano, "CORP.4": COR.roxo, "CORP.5": COR.vermelho };
 
@@ -2875,7 +2886,7 @@ async function desenharRating(emp) {
   if (sub === "historico") {
     el.innerHTML = `${abas}<div class="grade grade-empilhada">
       <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
-        <div class="nota">Pontuação de cada trimestre com 12 meses completos. Faixas de fundo: CORP.1 (80 a 100), CORP.2 (70 a 79), CORP.3 (60 a 69), CORP.4 (50 a 59) e CORP.5 (abaixo de 50).</div></div>
+        <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas pretas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50); abaixo de 50, CORP.5.</div></div>
       <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
         ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
         ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
@@ -2883,15 +2894,14 @@ async function desenharRating(emp) {
           <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
         <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres. ${notaCalculo}</div></div>
     </div>`;
-    // Pontuação em linha sobre faixas de fundo, uma cor por rating (CORP.5 embaixo, CORP.1 em cima), com o nome da faixa à direita
+    // Pontuação em barras verdes; limites de cada rating em linhas pretas tracejadas, com o nome à direita (fora da área do gráfico)
     const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 60,
-      series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), tipo: "line", cor: COR.azul }] });
-    const faixas = [[0, 50, "CORP.5"], [50, 60, "CORP.4"], [60, 70, "CORP.3"], [70, 80, "CORP.2"], [80, 100, "CORP.1"]];
-    g.setOption({ grid: { right: 70 }, series: [{ symbolSize: 6, lineStyle: { width: 2.5 }, z: 5,
-      itemStyle: { color: (p) => CORES_RATING[hist[p.dataIndex].classe], borderColor: "#FFFFFF", borderWidth: 1 },
-      markArea: { silent: true, data: faixas.map(([a, b, n]) => [
-        { yAxis: a, name: n, itemStyle: { color: CORES_RATING[n], opacity: 0.13 },
-          label: { show: true, position: "right", color: CORES_RATING[n], fontWeight: 700, fontSize: 11, distance: 8 } }, { yAxis: b }]) } }] });
+      series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.ambar }] });
+    g.setOption({ grid: { right: 76 }, series: [{ markLine: { symbol: "none", silent: true,
+      lineStyle: { type: "dashed", color: "#1A1A1A", width: 1.5 },
+      label: { position: "end", distance: 8, color: "#1A1A1A", fontWeight: 700, fontSize: 11,
+        formatter: (p) => ({ 80: "CORP.1", 70: "CORP.2", 60: "CORP.3", 50: "CORP.4" })[p.value] },
+      data: [80, 70, 60, 50].map((y) => ({ yAxis: y })) } }] });
   } else {
     el.innerHTML = `${abas}<div id="rating-cartoes"></div>
       <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Critérios</h2>
@@ -2908,12 +2918,16 @@ async function desenharRating(emp) {
               ${Object.entries(ROTULO_PREVIS).map(([k, n]) => `<option value="${k}" ${previs.marcas[emp.id] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`
           : esc(ROTULO_PREVIS[previs.marcas[emp.id]] || "—"), "marcada à mão · não soma pontos")}
       </div>`;
-      document.getElementById("rating-quadro").innerHTML = `<table class="tabela"><thead><tr><th style="text-align:left">Critério</th><th>Indicador</th>
-        <th>Pontos</th><th>Máximo</th><th style="text-align:left">Faixas</th></tr></thead><tbody>
-        ${CRITERIOS_RATING.map((c) => `<tr><td style="text-align:left">${c.nome}</td><td>${fmtR(c, r.v[c.k])}</td><td><b>${r.pts[c.k]}</b></td>
-          <td class="sub">${c.max}</td><td class="sub" style="text-align:left;white-space:normal">${c.faixas}</td></tr>`).join("")}
-        <tr><td style="text-align:left"><b>Total</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td><td><b>${num(r.total, 0)}</b></td>
-          <td class="sub">100</td><td></td></tr></tbody></table>`;
+      const centro = 'style="text-align:center;padding:9px 14px"';
+      document.getElementById("rating-quadro").innerHTML = `<table class="tabela tabela-criterios"><thead><tr><th ${centro}>Critério</th><th ${centro}>Indicador</th>
+        <th ${centro}>Pontos</th><th ${centro}>Máximo</th></tr></thead><tbody>
+        ${CRITERIOS_RATING.map((c) => `<tr><td ${centro}>${c.nome.split(" (")[0]}
+            <button type="button" class="info-criterio" data-k="${c.k}" title="Ver como é calculado" aria-label="Explicação do critério">i</button></td>
+            <td ${centro}>${fmtR(c, r.v[c.k])}</td><td ${centro}><b>${r.pts[c.k]}</b></td><td class="sub" ${centro}>${c.max}</td></tr>
+          <tr class="explica-criterio" data-k="${c.k}" hidden><td colspan="4" class="sub" style="text-align:center;white-space:normal;padding:6px 14px 10px">
+            ${EXPLICA_RATING[c.k]}<br>Faixas de nota: ${c.faixas}</td></tr>`).join("")}
+        <tr><td ${centro}><b>Total</b></td><td ${centro}><b style="color:${CORES_RATING[r.classe]}">${r.classe}</b></td><td ${centro}><b>${num(r.total, 0)}</b></td>
+          <td class="sub" ${centro}>100</td></tr></tbody></table>`;
     };
     // a marcação vale para a empresa (todos os períodos); com o servidor local, salva e faz o commit
     document.getElementById("rating-cartoes").addEventListener("change", async (ev) => {
@@ -2923,6 +2937,13 @@ async function desenharRating(emp) {
         const r = await fetch("/api/previsibilidade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: emp.id, valor }) });
         if (r.ok) previs.marcas = (await r.json()).marcas;
       } catch (e) { alert("Não foi possível salvar a marcação (servidor local desligado?)."); }
+    });
+    // bolinha "i" ao lado do critério: abre ou fecha a explicação logo abaixo
+    document.getElementById("rating-quadro").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".info-criterio"); if (!b) return;
+      const linha = document.querySelector(`#rating-quadro tr.explica-criterio[data-k="${b.dataset.k}"]`);
+      linha.hidden = !linha.hidden;
+      b.classList.toggle("ativo", !linha.hidden);
     });
     const sel = document.getElementById("rating-periodo");
     sel.addEventListener("change", () => quadro(+sel.value));

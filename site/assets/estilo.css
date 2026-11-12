@@ -348,3 +348,9 @@ body.sem-rolagem { overflow: hidden; }
 .cal-ev { font-size: 11px; line-height: 1.25; border-left: 3px solid; padding: 1px 0 1px 4px; margin-bottom: 3px; white-space: normal; word-break: break-word; cursor: default; }
 #mes-ag button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 700px) { .cal-dia { min-height: 60px; padding: 2px; } .cal-ev { font-size: 9.5px; } .cal-cab { font-size: 9.5px; } }
+
+/* tabela de critérios do rating: bolinha "i" que abre a explicação */
+.info-criterio { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--borda-forte); background: var(--painel); color: var(--texto-fraco); font: 700 10px/1 var(--fonte);
+  cursor: pointer; vertical-align: middle; }
+.info-criterio:hover, .info-criterio.ativo { background: #8CC63F; border-color: #8CC63F; color: #1A1A1A; }
