@@ -5,7 +5,7 @@ da lista de Monitoramento feitas na página (fundos e empresas).
 A cada mudança na lista:
 1. valida os CNPJs contra a base de fundos gerada pelo pipeline (fundos em geral e estruturados);
 2. grava config/monitoramento.csv e site/dados/monitoramento/lista.json;
-3. faz o commit e o push do config/monitoramento.csv na branch `frederico` (só nela: em outra branch não grava no git;
+3. faz o commit e o push do config/monitoramento.csv na branch `ajuste-produto` (só nela: em outra branch não grava no git;
    a branch muda pela variável MONITORAMENTO_BRANCH);
 4. dispara em segundo plano o histórico completo dos fundos (pipeline/monitoramento.py).
 
@@ -33,8 +33,11 @@ RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "site"
 ARQ_LISTA = RAIZ / "config" / "monitoramento.csv"
 ARQ_LISTA_SITE = SITE / "dados" / "monitoramento" / "lista.json"
-# Branch em que a lista é salva (hoje a frederico; quando o projeto migrar, basta definir MONITORAMENTO_BRANCH)
-BRANCH = __import__("os").environ.get("MONITORAMENTO_BRANCH", "frederico")
+# Branch em que a lista é salva (hoje a ajuste-produto, antiga frederico; para outra, basta definir MONITORAMENTO_BRANCH)
+BRANCH = __import__("os").environ.get("MONITORAMENTO_BRANCH", "ajuste-produto")
+# Previsibilidade da receita de cada empresa (aba Rating), marcada à mão na página: {ticker: "previsivel" | "nao_previsivel"}.
+# Fica em site/config (versionado, ao contrário de site/dados), então vale também no site publicado (só leitura lá)
+ARQ_PREVIS = SITE / "config" / "previsibilidade.json"
 ARQ_EMPRESAS = RAIZ / "config" / "monitoramento_empresas.csv"
 ARQ_EMPRESAS_SITE = SITE / "dados" / "monitoramento" / "empresas.json"
 PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
@@ -100,6 +103,13 @@ def base_fundos():
     return out
 
 
+def ler_previs():
+    try:
+        return json.loads(ARQ_PREVIS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def _git(*args):
     return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
@@ -111,7 +121,7 @@ def salvar_no_git(mensagem, arq=ARQ_LISTA):
         _estado["git"] = f"lista salva só neste computador: a branch atual é '{branch}', não '{BRANCH}'"
         return
     _git("add", str(arq.relative_to(RAIZ)))
-    c = _git("commit", "-m", f"{mensagem}\n\nAtualizado pela página de Monitoramento (pipeline/servidor_local.py).",
+    c = _git("commit", "-m", f"{mensagem}\n\nAtualizado pela página do painel (pipeline/servidor_local.py).",
              "--", str(arq.relative_to(RAIZ)))
     if c.returncode != 0 and "nothing to commit" not in (c.stdout + c.stderr):
         _estado["git"] = f"commit não feito: {(c.stderr or c.stdout).strip()[:200]}"
@@ -168,6 +178,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/api/previsibilidade"):
+            return self._json({"marcas": ler_previs(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_empresas"):
             return self._json({"lista": ler_empresas(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento"):
@@ -176,6 +188,24 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        if self.path.startswith("/api/previsibilidade"):
+            try:
+                corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
+            except ValueError:
+                return self._json({"erro": "pedido inválido"}, 400)
+            ticker, valor = str(corpo.get("ticker", "")).strip().upper(), corpo.get("valor")
+            if not ticker or valor not in ("previsivel", "nao_previsivel", None):
+                return self._json({"erro": "pedido inválido"}, 400)
+            with _trava:
+                marcas = ler_previs()
+                if valor:
+                    marcas[ticker] = valor
+                else:
+                    marcas.pop(ticker, None)
+                ARQ_PREVIS.write_text(json.dumps(dict(sorted(marcas.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+            rotulo = {"previsivel": "receita previsível", "nao_previsivel": "receita não previsível", None: "sem marcação"}[valor]
+            threading.Thread(target=salvar_no_git, args=(f"Rating: {ticker} com {rotulo}", ARQ_PREVIS), daemon=True).start()
+            return self._json({"marcas": marcas})
         if not self.path.startswith("/api/monitoramento"):
             return self._json({"erro": "endereço desconhecido"}, 404)
         try:

@@ -2841,7 +2841,23 @@ function calcularRating(emp) {
   }).filter((r) => g("receita", L.periodos.indexOf(r.data)) != null);
 }
 
-function desenharRating(emp) {
+// Previsibilidade da receita: marcada à mão por empresa. Com o servidor local, a marcação é salva em site/config/previsibilidade.json
+// (commit na branch); no site publicado, só leitura do mesmo arquivo.
+const ROTULO_PREVIS = { previsivel: "Receita previsível", nao_previsivel: "Receita não previsível" };
+async function lerPrevisibilidade() {
+  try {
+    const r = await fetch("/api/previsibilidade", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) return { marcas: (await r.json()).marcas || {}, editavel: true };
+  } catch (e) { /* sem servidor local */ }
+  try {
+    const r = await fetch("config/previsibilidade.json", { cache: "no-cache" });
+    if (r.ok) return { marcas: await r.json(), editavel: false };
+  } catch (e) { /* sem arquivo */ }
+  return { marcas: {}, editavel: false };
+}
+
+async function desenharRating(emp) {
+  const previs = await lerPrevisibilidade();
   const el = document.getElementById("aba-empresa");
   const hist = calcularRating(emp);
   if (!hist.length) { el.innerHTML = '<div class="painel"><p class="sub">Sem dados de 12 meses para calcular o rating.</p></div>'; return; }
@@ -2871,12 +2887,24 @@ function desenharRating(emp) {
     const r = hist[i], ant = i >= 4 ? hist[i - 4] : null;
     document.getElementById("rating-quadro").innerHTML = `<table class="tabela tabela-rating">
       <tr><th>INDICADOR</th><th>MÉTRICA</th><th>NOTA</th></tr>
-      <tr><td>Previsibilidade</td><td>—</td><td></td></tr>
+      <tr><td>Previsibilidade</td><td>${previs.editavel
+        ? `<select id="rating-previs" class="filtro" style="width:auto;padding:2px 6px"><option value="">— marcar —</option>
+            ${Object.entries(ROTULO_PREVIS).map(([k, n]) => `<option value="${k}" ${previs.marcas[emp.id] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`
+        : esc(ROTULO_PREVIS[previs.marcas[emp.id]] || "—")}</td><td></td></tr>
       ${CRITERIOS_RATING.map((c) => `<tr><td title="${esc(c.faixas)}">${CURTO[c.k]}</td><td>${fmtR(c, r.v[c.k])}</td><td>${r.pts[c.k]}</td></tr>`).join("")}
       <tr class="total"><td>TOTAL</td><td>${r.classe}</td><td>${num(r.total, 0)}</td></tr></table>
       ${ant ? `<div class="sub" style="margin-top:6px">Um ano antes (LTM ${rot(ant.data)}): ${num(ant.total, 0)} pontos, ${ant.classe}.</div>` : ""}`;
   };
   const sel = document.getElementById("rating-periodo");
+  // a marcação vale para a empresa (todos os períodos); com o servidor local, salva e faz o commit
+  document.getElementById("rating-quadro").addEventListener("change", async (ev) => {
+    if (ev.target.id !== "rating-previs") return;
+    const valor = ev.target.value || null;
+    try {
+      const r = await fetch("/api/previsibilidade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: emp.id, valor }) });
+      if (r.ok) previs.marcas = (await r.json()).marcas;
+    } catch (e) { alert("Não foi possível salvar a marcação (servidor local desligado?)."); }
+  });
   sel.addEventListener("change", () => quadro(+sel.value));
   quadro(hist.length - 1);
   const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 40,
