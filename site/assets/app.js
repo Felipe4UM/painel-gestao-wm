@@ -3394,6 +3394,12 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Resultado financeiro", valores: serieDe(S, "res_fin", n), tipo: "line", cor: COR.ambar }] })],
       ["retorno", "Retorno (LTM)", (S, n) => ({ eixoEsq: "pct", series: [{ nome: "ROE", valores: serieDe(S, "roe", n), tipo: "line", cor: COR.ambar },
         { nome: "ROIC", valores: serieDe(S, "roic", n), tipo: "line", cor: COR.ciano }] })],
+      ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
+        { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
+        { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
+        { nome: "Outros", valores: serieDe(S, "fco_outros", n), cor: COR.roxo, pilha: "fco" },
+        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }),
+        { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Outros = linhas que a empresa lança à parte no FCO (em geral IR e juros pagos; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
       ["fc", "Fluxo de caixa (DFC)", (S, n) => {
         const fco = serieDe(S, "fco", n), fci = serieDe(S, "fci", n), fcfin = serieDe(S, "fcfin", n);
         const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
