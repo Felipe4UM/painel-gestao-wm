@@ -140,6 +140,12 @@ def montar_trimestral(blocos, fator, base):
         q[nome] = linha(dfc if cd.startswith("6") else dre, cd)
     for nome, cd in SALDOS.items():
         q[nome] = linha(bp, cd)
+    # Empréstimos, financiamentos e debêntures lançados fora das contas padrão (ex.: em "Outras obrigações"): somados à dívida
+    fora_conta = {datetime.strptime(r, "%d/%m/%y").date(): v
+                  for r, v in por_titulo["Balanço Patrimonial"].attrs.get("emprestimos_fora", {}).items()}
+    for nome, k in (("emprest_cp", "cp"), ("emprest_lp", "lp")):
+        extra = pd.Series({d: fora_conta.get(d, {}).get(k, 0.0) * fator for d in q.index})
+        q[nome] = q[nome].fillna(0) + extra if extra.any() else q[nome]
 
     linhas = linhas_dfc(base)
     notas = {}

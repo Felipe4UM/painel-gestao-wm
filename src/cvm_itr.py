@@ -843,6 +843,34 @@ def arrendamentos_no_passivo(bpp: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"dentro": soma(dentro), "fora": soma(fora)}).fillna(0.0)
 
 
+# Dívida lançada fora de 2.01.04/2.02.01 (ex.: Allos em "Outras obrigações > Outros > Empréstimos, financiamentos e debêntures")
+_PADRAO_EMPRESTIMO = re.compile(r"empr[eé]stimo|financiament|deb[eê]nture|c[eé]dula de cr[eé]dito|notas? (?:promiss|comerc)|bonds?|senior notes", re.I)
+_EXCLUI_EMPRESTIMO = re.compile(r"arrendament|leasing|direito de uso|receb|a apropriar|custo|incentiv|subven|parcelament|fornecedor|risco sacado", re.I)
+
+
+def emprestimos_fora_da_conta(bpp: pd.DataFrame) -> pd.DataFrame:
+    """
+    Empréstimos, financiamentos e debêntures que a empresa lançou fora das contas padrão de dívida (2.01.04 e 2.02.01),
+    em geral em "Outras obrigações", identificados pela descrição em qualquer nível. Conta só a linha mais alta de cada ramo.
+    Retorna DataFrame com colunas "cp" (passivo circulante) e "lp" (não circulante), indexado pela data (como no BP).
+    """
+    if bpp is None or bpp.empty:
+        return pd.DataFrame()
+    cods = bpp.index.get_level_values("CD_CONTA")
+    descs = bpp.index.get_level_values("DS_CONTA")
+    casam = [
+        i for i, (cd, desc) in enumerate(zip(cods, descs))
+        if cd.startswith(("2.01.", "2.02.")) and not cd.startswith(_CONTAS_DIVIDA) and cd.count(".") >= 2
+        and _PADRAO_EMPRESTIMO.search(str(desc)) and not _EXCLUI_EMPRESTIMO.search(str(desc))
+    ]
+    base = {cods[i].split("~")[0] for i in casam}
+    topo = [i for i in casam
+            if not any(cods[i].split("~")[0].startswith(outro + ".") for outro in base if outro != cods[i].split("~")[0])]
+    soma = lambda idx: bpp.iloc[idx].sum() if idx else pd.Series(0.0, index=bpp.columns)
+    return pd.DataFrame({"cp": soma([i for i in topo if cods[i].startswith("2.01.")]),
+                         "lp": soma([i for i in topo if cods[i].startswith("2.02.")])}).fillna(0.0)
+
+
 def filtrar_nivel(tabela: pd.DataFrame, nivel_maximo: int) -> pd.DataFrame:
     """
     Mantém só as contas até um nível hierárquico (nível = nº de pontos em
@@ -930,6 +958,7 @@ def montar_documento_padrao(
     dfc = _sem_linhas_proprias_vazias(dfc, "DFC_MI")
 
     arrendamentos = arrendamentos_no_passivo(demonstracoes.get("Balanço Patrimonial Passivo", pd.DataFrame()))
+    emprestimos_fora = emprestimos_fora_da_conta(demonstracoes.get("Balanço Patrimonial Passivo", pd.DataFrame()))
 
     dre = preparar_bloco(dre, CLASSIFICACAO_DRE, modo_data="fim")
     colunas_balanco = list(balanco.columns)
@@ -940,6 +969,10 @@ def montar_documento_padrao(
         rotulo: {k: float(arrendamentos[k].get(c, 0.0)) for k in ("dentro", "fora")}
         for c, rotulo in zip(colunas_balanco, balanco.columns)
     } if not arrendamentos.empty else {}
+    balanco.attrs["emprestimos_fora"] = {
+        rotulo: {k: float(emprestimos_fora[k].get(c, 0.0)) for k in ("cp", "lp")}
+        for c, rotulo in zip(colunas_balanco, balanco.columns)
+    } if not emprestimos_fora.empty else {}
     colunas_dfc = list(dfc.columns)
     dfc = preparar_bloco(dfc, CLASSIFICACAO_DFC, modo_data="fim")
     # Séries calculadas por descrição (D&A, capex, dividendos), por rótulo de coluna
