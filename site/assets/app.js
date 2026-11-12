@@ -3437,8 +3437,9 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Seca", valores: serieDe(S, "liquidez_seca", n), tipo: "line", cor: COR.azul },
         { nome: "Corrente", valores: serieDe(S, "liquidez_corrente", n), tipo: "line", cor: COR.ambar }] }),
         { nota: "Imediata = (caixa + aplicações) / passivo circulante · Seca = (ativo circulante − estoques) / passivo circulante · Corrente = ativo circulante / passivo circulante.", semCresc: true }],
-      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", limitesEsq: escalaMargem(serieDe(S, "m_bruta", n), serieDe(S, "m_ebit", n), serieDe(S, "m_liquida", n)), series: [
+      ["margens", "Margens", (S, n) => ({ eixoEsq: "pct", limitesEsq: escalaMargem(serieDe(S, "m_bruta", n), serieDe(S, "m_ebitda", n), serieDe(S, "m_ebit", n), serieDe(S, "m_liquida", n)), series: [
         { nome: "Margem bruta", valores: serieDe(S, "m_bruta", n), tipo: "line", cor: COR.azul },
+        { nome: "Margem EBITDA", valores: serieDe(S, "m_ebitda", n), tipo: "line", cor: COR.roxo },
         { nome: "Margem operacional (EBIT)", valores: serieDe(S, "m_ebit", n), tipo: "line", cor: COR.ambar },
         { nome: "Margem líquida", valores: serieDe(S, "m_liquida", n), tipo: "line", cor: COR.verde }] }), { semCresc: true }],
       ["conversao", "Conversão de caixa", (S, n) => ({ eixoEsq: "pct", series: [
