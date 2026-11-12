@@ -3139,6 +3139,7 @@ async function paginaEmpresas(aba) {
 /* ============ Empresa ============ */
 let VISAO = "trimestral";
 let FC_SEL = "todos";
+let RET_SEL = "roe";  // gráfico de retorno: ROE ou ROIC
 let DIV_IFRS16 = false;
 let ABA_EMPRESA = "negocio";
 let NOTICIAS_CACHE = null;
@@ -3394,8 +3395,23 @@ function desenharGraficosEmpresa(emp) {
       ["fin", "Resultado financeiro", (S, n) => ({ series: [{ nome: "Receitas financeiras", valores: serieDe(S, "rec_fin", n), cor: COR.verde, pilha: "fin" },
         { nome: "Despesas financeiras", valores: serieDe(S, "desp_fin", n), cor: COR.vermelho, pilha: "fin" },
         { nome: "Resultado financeiro", valores: serieDe(S, "res_fin", n), tipo: "line", cor: COR.ambar }] })],
-      ["retorno", "Retorno (LTM)", (S, n) => ({ eixoEsq: "pct", series: [{ nome: "ROE", valores: serieDe(S, "roe", n), tipo: "line", cor: COR.ambar },
-        { nome: "ROIC", valores: serieDe(S, "roic", n), tipo: "line", cor: COR.ciano }] })],
+      ["retorno", "Retorno (LTM)", (S, n, visao, v) => {
+        // fluxos dos últimos 12 meses na data de cada período (o LTM da mesma data); saldos do próprio período
+        const L = emp.ltm || { periodos: [], series: {} }, pos = Object.fromEntries(L.periodos.map((p, i) => [p, i]));
+        const ltm = (k) => v.periodos.map((p) => (pos[p] != null && L.series[k] ? L.series[k][pos[p]] : null));
+        if (RET_SEL === "roic") {
+          const ebit = ltm("ebit"), aliq = serieDe(S, "aliquota_roic", n);
+          const nopat = ebit.map((x, i) => (x == null || aliq[i] == null ? null : x * (1 - aliq[i])));
+          const capital = soma(serieDe(S, "divida_liquida", n), serieDe(S, "pl", n));
+          return { eixoDir: "pct", series: [{ nome: "NOPAT (LTM)", valores: nopat, cor: COR.ambar }, { nome: "Capital investido", valores: capital, cor: COR.roxo },
+            { nome: "ROIC", valores: serieDe(S, "roic", n), tipo: "line", eixo: "dir", cor: COR.azul }] };
+        }
+        return { eixoDir: "pct", series: [{ nome: "Lucro líquido (LTM)", valores: ltm("lucro_liquido"), cor: COR.ambar }, { nome: "Patrimônio líquido", valores: serieDe(S, "pl", n), cor: COR.roxo },
+          { nome: "ROE", valores: serieDe(S, "roe", n), tipo: "line", eixo: "dir", cor: COR.azul }] };
+      }, { seletor: () => `<div class="seletor" data-extra="retorno">${[["roe", "ROE"], ["roic", "ROIC"]].map(([k, r]) => `<button data-k="${k}" class="${k === RET_SEL ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
+        aoEscolher: (k) => { RET_SEL = k; },
+        nota: "ROE = lucro líquido dos últimos 12 meses ÷ patrimônio líquido. ROIC = NOPAT ÷ capital investido, com NOPAT = EBIT dos últimos 12 meses × (1 − alíquota de IR) e capital investido = dívida líquida + patrimônio líquido. Barras no eixo da esquerda (R$), retorno em linha no eixo da direita (%).",
+        semCresc: true }],
       ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
         { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
         { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
@@ -3527,7 +3543,7 @@ function desenharGraficosEmpresa(emp) {
     const el = document.getElementById(`ge-${id}`);
     if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
     const n = v.periodos.length, rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
-    const op = monta(v.series, n, visao);
+    const op = monta(v.series, n, visao, v);
     inst[id] = grafico(el, { rotulos: rot, janela: { trimestral: 16, semestral: 12, anual: 10 }[visao], ...op,
       crescimento: extra.semCresc ? null : { trimestral: 4, semestral: 2, anual: 1 }[visao] });
     if (extra.tabela) {
