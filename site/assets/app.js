@@ -3138,7 +3138,7 @@ async function paginaEmpresas(aba) {
 
 /* ============ Empresa ============ */
 let VISAO = "trimestral";
-let FC_SEL = "todos";
+let FC_SEL = new Set(["fco", "fci", "fcfin"]);  // fluxo de caixa: séries marcadas (dá para escolher mais de uma)
 let RET_SEL = "roe";  // gráfico de retorno: ROE ou ROIC
 let DIV_IFRS16 = false;
 let ABA_EMPRESA = "negocio";
@@ -3417,9 +3417,15 @@ function desenharGraficosEmpresa(emp) {
         const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
         const s = { fco: { nome: "FCO", valores: fco, cor: COR.azul }, fci: { nome: "FCI", valores: fci, cor: COR.vermelho },
           fcfin: { nome: "FCFi", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCI+FCFi)", valores: somaFc, cor: COR.verde } };
-        return { series: FC_SEL === "todos" ? [s.fco, s.fci, s.fcfin] : [s[FC_SEL]] };
-      }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${k === FC_SEL ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
-        aoEscolher: (k) => { FC_SEL = k; },
+        return { series: ["fco", "fci", "fcfin", "soma"].filter((k) => FC_SEL.has(k)).map((k) => s[k]) };
+      }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${(k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)) ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
+        // cada botão liga ou desliga a sua série (fica pelo menos uma); "Todos" volta para FCO + FCI + FCFi
+        aoEscolher: (k) => {
+          if (k === "todos") FC_SEL = new Set(["fco", "fci", "fcfin"]);
+          else if (FC_SEL.has(k)) { if (FC_SEL.size > 1) FC_SEL.delete(k); }
+          else FC_SEL.add(k);
+        },
+        ativos: (k) => (k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)),
         nota: "FCO = operacional · FCI = investimento · FCFi = financiamento · Soma = FCO + FCI + FCFi (variação do caixa, antes da variação cambial)." }],
       ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
         { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
@@ -3574,7 +3580,7 @@ function desenharGraficosEmpresa(emp) {
     extra.aoEscolher(b.dataset.k);
     // Sem/com IFRS 16 vale para todos os gráficos de dívida da página (Endividamento e Alavancagem)
     const alvos = ["sem", "com"].includes(b.dataset.k) ? [...area.querySelectorAll("[data-extra]")].filter((s) => s.querySelector('[data-k="com"]')) : [sel];
-    alvos.forEach((s) => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x.dataset.k === b.dataset.k)); desenhar(s.dataset.extra); });
+    alvos.forEach((s) => { s.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", extra.ativos ? extra.ativos(x.dataset.k) : x.dataset.k === b.dataset.k)); desenhar(s.dataset.extra); });
   }));
   document.getElementById("subabas-graf").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
