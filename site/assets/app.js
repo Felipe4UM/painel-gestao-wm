@@ -3412,12 +3412,6 @@ function desenharGraficosEmpresa(emp) {
         aoEscolher: (k) => { RET_SEL = k; },
         nota: "ROE = lucro líquido dos últimos 12 meses ÷ patrimônio líquido. ROIC = NOPAT ÷ capital investido, com NOPAT = EBIT dos últimos 12 meses × (1 − alíquota de IR) e capital investido = dívida líquida + patrimônio líquido. Barras no eixo da esquerda (R$), retorno em linha no eixo da direita (%).",
         semCresc: true }],
-      ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
-        { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
-        { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
-        { nome: "Outros", valores: serieDe(S, "fco_outros", n), cor: COR.roxo, pilha: "fco" },
-        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }),
-        { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Outros = linhas que a empresa lança à parte no FCO (em geral IR e juros pagos; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
       ["fc", "Fluxo de caixa (DFC)", (S, n) => {
         const fco = serieDe(S, "fco", n), fci = serieDe(S, "fci", n), fcfin = serieDe(S, "fcfin", n);
         const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
@@ -3427,6 +3421,12 @@ function desenharGraficosEmpresa(emp) {
       }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${k === FC_SEL ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
         aoEscolher: (k) => { FC_SEL = k; },
         nota: "FCO = operacional · FCI = investimento · FCFi = financiamento · Soma = FCO + FCI + FCFi (variação do caixa, antes da variação cambial)." }],
+      ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
+        { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
+        { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
+        { nome: "Outros", valores: serieDe(S, "fco_outros", n), cor: COR.roxo, pilha: "fco" },
+        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }),
+        { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Outros = linhas que a empresa lança à parte no FCO (em geral IR e juros pagos; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
     ],
     endividamento: [
       ["div", "Endividamento", (S, n) => {
