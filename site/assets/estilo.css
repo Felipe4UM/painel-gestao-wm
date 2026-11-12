@@ -361,3 +361,6 @@ table.tabela-criterios tr.total-rating td { background: #1A1A1A; color: #FFFFFF;
 .caixa-criterio .caixa-titulo { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; margin-bottom: 6px; color: var(--texto-forte); }
 .caixa-criterio p { margin: 0 0 8px; line-height: 1.45; }
 .caixa-criterio table.tabela td, .caixa-criterio table.tabela th { padding: 4px 8px; text-align: center; }
+
+/* Produtos (Monitoramento, Índices, Fundos, Empresas e Real Estate): todas as tabelas com o texto centralizado */
+body[data-produtos="sim"] table.tabela th, body[data-produtos="sim"] table.tabela td { text-align: center !important; }

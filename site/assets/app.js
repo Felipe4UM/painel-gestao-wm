@@ -467,6 +467,8 @@ const ROTAS_ANTIGAS = { agenda: "noticias" };  // endereços de antes da divisã
 // A navegação fica só no menu lateral (o topo tem apenas a marca, que abre o menu, e a busca)
 function desenharNav(lado, secao) {
   document.body.dataset.lado = lado || "";
+  // Produtos no menu (Monitoramento, Índices, Fundos, Empresas, Real Estate): tabelas com o texto centralizado (estilo.css)
+  document.body.dataset.produtos = lado === "produtos" || secao === "empresas" ? "sim" : "";
   desenharMenuLateral(lado, secao);
 }
 
