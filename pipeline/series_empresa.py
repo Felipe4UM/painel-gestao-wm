@@ -327,7 +327,12 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["dl_ebitda_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebitda"])
         v["roe"] = _div_pos(base["lucro_liquido"], v["pl"])
         v["roa"] = _div_pos(base["lucro_liquido"], v["ativo_total"])
-        v["roic"] = _div_pos(base["ebit"] * (1 - aliquota), v["divida_liquida"] + v["pl"])
+        # ROIC com a alíquota efetiva de IR/CSLL dos últimos 12 meses (IR ÷ LAIR); quando ela não tem leitura (LAIR negativo,
+        # ou fora de 0% a 60% por efeitos pontuais), usa a alíquota nominal (34% no Brasil)
+        efetiva = _div_pos(-base["ir"], base["lair"])
+        efetiva = efetiva.where((efetiva >= 0) & (efetiva <= 0.6), aliquota)
+        v["aliquota_roic"] = efetiva
+        v["roic"] = _div_pos(base["ebit"] * (1 - efetiva), v["divida_liquida"] + v["pl"])
         v["cobertura_juros"] = _div_pos(base["ebit"], -base["desp_fin"])
         v["cobertura_juros_ebitda"] = _div_pos(base["ebitda"], -base["desp_fin"])
         v["dl_ebit"] = _div_pos(v["divida_liquida"], base["ebit"])

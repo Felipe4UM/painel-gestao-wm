@@ -3011,9 +3011,7 @@ async function paginaEmpresa(id) {
       ${cartao("P/L", vezes(mc && pos(L("lucro_liquido")) ? mc / L("lucro_liquido") : null), "LTM")}
       ${cartao("P/VP", vezes(mc && pos(L("pl")) ? mc / L("pl") : null), "")}
       ${cartao("EV/EBITDA", vezes(ev && pos(L("ebitda")) ? ev / L("ebitda") : null), "LTM")}
-      ${cartao("FCF yield", pct(mc && L("fcf") != null ? L("fcf") / mc : null), "FCF LTM ÷ market cap")}
-      ${cartao("DY 12m", pct(m.dy_12m, 2), "proventos B3 (data-com 12m) ÷ preço atual")}
-      ${cartao("ROE / ROIC", `${pct(L("roe"))} / ${pct(L("roic"))}`, "LTM")}
+      ${cartao("ROIC", pct(L("roic")), `LTM · alíquota efetiva ${L("aliquota_roic") != null ? pct(L("aliquota_roic"), 0) : "—"}`)}
     </div>
     <div class="abas" id="abas-empresa">${ABAS_EMPRESA.map(([k, r]) => `<button data-k="${k}" class="${k === ABA_EMPRESA ? "ativo" : ""}">${r}</button>`).join("")}</div>
     <div id="aba-empresa"></div>`;
