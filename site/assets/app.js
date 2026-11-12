@@ -2785,6 +2785,100 @@ function cartao(rotulo, valor, det = "") {
   return `<div class="cartao"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div><div class="det">${det}</div></div>`;
 }
 
+// ---------- Rating interno da empresa (aba Rating) ----------
+// 8 critérios, 100 pontos, sobre os últimos 12 meses (LTM) de cada trimestre; dívida sem arrendamentos (IFRS 16).
+// Recalculado a cada ITR/DFP novo, porque usa as séries LTM do próprio JSON da empresa.
+const CRITERIOS_RATING = [
+  { k: "alav", nome: "Alavancagem (ativo / PL)", max: 10, fmt: "vezes",
+    faixas: "≤ 1,5x: 10 · até 2x: 8 · até 3x: 6 · até 5x: 4 · > 5x: 2",
+    pontos: (x) => (x == null ? 2 : x <= 1.5 ? 10 : x <= 2 ? 8 : x <= 3 ? 6 : x <= 5 ? 4 : 2) },
+  { k: "dl_ebitda", nome: "Dívida líquida / EBITDA", max: 20, fmt: "vezes",
+    faixas: "≤ 0x: 20 · até 0,75x: 16 · até 1,5x: 12 · até 2,25x: 8 · acima: 4",
+    pontos: (x) => (x == null ? 4 : x <= 0 ? 20 : x <= 0.75 ? 16 : x <= 1.5 ? 12 : x <= 2.25 ? 8 : 4) },
+  { k: "roic", nome: "ROIC", max: 10, fmt: "pct",
+    faixas: "≥ 15%: 10 · ≥ 12,5%: 8 · ≥ 10%: 6 · ≥ 7,5%: 4 · abaixo: 2",
+    pontos: (x) => (x == null ? 2 : x >= 0.15 ? 10 : x >= 0.125 ? 8 : x >= 0.1 ? 6 : x >= 0.075 ? 4 : 2) },
+  { k: "m_ebitda", nome: "Margem EBITDA", max: 20, fmt: "pct",
+    faixas: "≥ 25%: 20 · ≥ 17,5%: 16 · ≥ 12,5%: 12 · ≥ 7,5%: 8 · abaixo: 4",
+    pontos: (x) => (x == null ? 4 : x >= 0.25 ? 20 : x >= 0.175 ? 16 : x >= 0.125 ? 12 : x >= 0.075 ? 8 : 4) },
+  { k: "cobertura", nome: "Cobertura de juros (EBITDA / resultado financeiro)", max: 15, fmt: "vezes",
+    faixas: "≥ 2,75x: 15 · ≥ 2,5x: 12 · ≥ 2,25x: 9 · ≥ 2x: 6 · abaixo: 3 (resultado financeiro positivo: 15)",
+    pontos: (x) => (x == null ? 3 : x >= 2.75 ? 15 : x >= 2.5 ? 12 : x >= 2.25 ? 9 : x >= 2 ? 6 : 3) },
+  { k: "liq_imediata", nome: "Liquidez imediata", max: 5, fmt: "vezes",
+    faixas: "≥ 1x: 5 · ≥ 0,8x: 4 · ≥ 0,6x: 3 · ≥ 0,4x: 2 · abaixo: 1",
+    pontos: (x) => (x == null ? 1 : x >= 1 ? 5 : x >= 0.8 ? 4 : x >= 0.6 ? 3 : x >= 0.4 ? 2 : 1) },
+  { k: "liq_corrente", nome: "Liquidez corrente", max: 5, fmt: "vezes",
+    faixas: "≥ 3x: 5 · ≥ 2x: 4 · ≥ 1,5x: 3 · ≥ 1x: 2 · abaixo: 1",
+    pontos: (x) => (x == null ? 1 : x >= 3 ? 5 : x >= 2 ? 4 : x >= 1.5 ? 3 : x >= 1 ? 2 : 1) },
+  { k: "escala", nome: "Escala (receita líquida LTM, R$ milhões)", max: 15, fmt: "milhoes",
+    faixas: "≥ 8.000: 15 · ≥ 4.000: 12 · ≥ 2.000: 9 · ≥ 1.000: 6 · abaixo: 3",
+    pontos: (x) => (x == null ? 3 : x >= 8000 ? 15 : x >= 4000 ? 12 : x >= 2000 ? 9 : x >= 1000 ? 6 : 3) },
+];
+const classeRating = (p) => (p >= 80 ? "CORP.1" : p >= 70 ? "CORP.2" : p >= 60 ? "CORP.3" : p >= 50 ? "CORP.4" : "CORP.5");
+const CORES_RATING = { "CORP.1": COR.verde, "CORP.2": COR.ambar, "CORP.3": COR.ciano, "CORP.4": COR.roxo, "CORP.5": COR.vermelho };
+
+// Indicadores e pontuação de cada data com LTM completo
+function calcularRating(emp) {
+  const L = emp.ltm;
+  if (!L || !L.periodos || !L.periodos.length) return [];
+  const S = L.series, g = (k, i) => (S[k] ? S[k][i] : null);
+  return L.periodos.map((p, i) => {
+    const pl = g("pl", i), ebitda = g("ebitda", i), rf = g("res_fin", i), pc = g("passivo_circ", i), dl = g("divida_liquida", i);
+    const caixa = (g("caixa", i) || 0) + (g("aplicacoes", i) || 0);
+    const v = {
+      alav: pl > 0 && g("ativo_total", i) != null ? g("ativo_total", i) / pl : null,
+      dl_ebitda: dl != null && ebitda > 0 ? dl / ebitda : null,
+      roic: g("roic", i),
+      m_ebitda: ebitda != null && g("receita", i) > 0 ? ebitda / g("receita", i) : null,
+      cobertura: ebitda == null || rf == null ? null : rf >= 0 ? Infinity : ebitda / -rf,
+      liq_imediata: pc > 0 ? caixa / pc : null,
+      liq_corrente: pc > 0 && g("ativo_circ", i) != null ? g("ativo_circ", i) / pc : null,
+      escala: g("receita", i) != null ? g("receita", i) / 1e6 : null,
+    };
+    const pts = Object.fromEntries(CRITERIOS_RATING.map((c) => [c.k, c.pontos(v[c.k])]));
+    const total = Object.values(pts).reduce((a, b) => a + b, 0);
+    return { data: p, v, pts, total, classe: classeRating(total) };
+  }).filter((r) => g("receita", L.periodos.indexOf(r.data)) != null);
+}
+
+function desenharRating(emp) {
+  const el = document.getElementById("aba-empresa");
+  const hist = calcularRating(emp);
+  if (!hist.length) { el.innerHTML = '<div class="painel"><p class="sub">Sem dados de 12 meses para calcular o rating.</p></div>'; return; }
+  const ult = hist[hist.length - 1], ant = hist.length > 4 ? hist[hist.length - 5] : null;
+  const fmtR = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x) : c.fmt === "milhoes" ? `R$ ${num(x, 0)} mi` : vezes(x));
+  const rot = (d) => `${MESES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}`;
+  el.innerHTML = `<div class="grade grade-empilhada">
+    <div class="painel" data-info=""><h2>Rating · LTM ${rot(ult.data)}</h2>
+      <div class="grade-cartoes" style="margin-bottom:12px">
+        ${cartao("Rating", `<span style="color:${CORES_RATING[ult.classe]}">${ult.classe}</span>`, "CORP.1 (melhor) a CORP.5")}
+        ${cartao("Pontuação", `${num(ult.total, 0)} / 100`, ant ? `há 1 ano: ${num(ant.total, 0)} (${ant.classe})` : "")}
+      </div>
+      <div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Critério</th><th>Indicador</th><th>Pontos</th><th>Máximo</th>
+        <th style="text-align:left">Faixas</th></tr>
+        ${CRITERIOS_RATING.map((c) => `<tr><td style="text-align:left">${c.nome}</td><td>${fmtR(c, ult.v[c.k])}</td>
+          <td><b>${ult.pts[c.k]}</b></td><td class="sub">${c.max}</td><td style="text-align:left;white-space:normal" class="sub">${c.faixas}</td></tr>`).join("")}
+        <tr><td style="text-align:left"><b>Total</b></td><td></td><td><b>${num(ult.total, 0)}</b></td><td class="sub">100</td>
+          <td style="text-align:left" class="sub">≥ 80: CORP.1 · ≥ 70: CORP.2 · ≥ 60: CORP.3 · ≥ 50: CORP.4 · abaixo: CORP.5</td></tr></table></div>
+      <div class="nota">Últimos 12 meses (soma dos 4 trimestres) para as contas de resultado e balanço na data. Dívida sem arrendamentos (IFRS 16).
+        ROIC com a alíquota efetiva de IR. Indicador sem leitura (PL ou EBITDA negativo) recebe a menor nota do critério.
+        Atualiza a cada ITR/DFP entregue à CVM.</div></div>
+    <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
+      <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas tracejadas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50).</div></div>
+    <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
+      ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
+      ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
+        ${CRITERIOS_RATING.map((c) => `<td title="${esc(fmtR(c, r.v[c.k]))}">${r.pts[c.k]}</td>`).join("")}
+        <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
+      <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres.</div></div>
+  </div>`;
+  const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 40,
+    series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.azul }] });
+  g.setOption({ series: [{ itemStyle: { color: (p) => CORES_RATING[hist[p.dataIndex].classe] },
+    markLine: { symbol: "none", silent: true, label: { position: "insideEndTop", formatter: (p) => ({ 80: "CORP.1", 70: "CORP.2", 60: "CORP.3", 50: "CORP.4" })[p.value], color: COR.eixo, fontSize: 10 },
+      lineStyle: { type: "dashed", color: COR.eixo }, data: [80, 70, 60, 50].map((y) => ({ yAxis: y })) } }] });
+}
+
 async function paginaInicio() {
   const [macro, tesouro, di, agenda, noticias] = await Promise.all([
     dados("dados/macro.json").catch(() => null), dados("dados/tesouro.json").catch(() => null),
@@ -2954,7 +3048,7 @@ let FC_SEL = "todos";
 let DIV_IFRS16 = false;
 let ABA_EMPRESA = "negocio";
 let NOTICIAS_CACHE = null;
-const ABAS_EMPRESA = [["negocio", "Negócio"], ["eventos", "Eventos e notícias"], ["cotacao", "Cotação"], ["resultados", "Resultados"], ["graficos", "Gráficos"], ["dividendos", "Dividendos"], ["ajustes", "Histórico de ajustes"]];
+const ABAS_EMPRESA = [["negocio", "Negócio"], ["rating", "Rating"], ["eventos", "Eventos e notícias"], ["cotacao", "Cotação"], ["resultados", "Resultados"], ["graficos", "Gráficos"], ["dividendos", "Dividendos"], ["ajustes", "Histórico de ajustes"]];
 let JANELA_COTACAO = 5;
 const INFO_EMPRESA = {
   "Receita líquida": "receita", "Lucro bruto e margem bruta": "lucro_bruto", "EBITDA e margem EBITDA": "ebitda",
@@ -3060,6 +3154,7 @@ async function paginaEmpresa(id) {
       const val = await dados("dados/validacao.json").catch(() => null);
       desenharAjustes(emp, val);
     },
+    rating: () => desenharRating(emp),
     negocio: () => {
       document.getElementById("aba-empresa").innerHTML = `<div id="resumo-aprofundado"></div>
         <div class="grade grade-empilhada"><div class="painel" id="ficha"></div><div class="painel" id="negocio"></div></div>`;
