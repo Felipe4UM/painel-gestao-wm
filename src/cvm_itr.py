@@ -845,7 +845,10 @@ def arrendamentos_no_passivo(bpp: pd.DataFrame) -> pd.DataFrame:
 
 # Dívida lançada fora de 2.01.04/2.02.01 (ex.: Allos em "Outras obrigações > Outros > Empréstimos, financiamentos e debêntures")
 _PADRAO_EMPRESTIMO = re.compile(r"empr[eé]stimo|financiament|deb[eê]nture|c[eé]dula de cr[eé]dito|notas? (?:promiss|comerc)|bonds?|senior notes", re.I)
-_EXCLUI_EMPRESTIMO = re.compile(r"arrendament|leasing|direito de uso|receb|a apropriar|custo|incentiv|subven|parcelament|fornecedor|risco sacado", re.I)
+# fora: arrendamentos (tratados à parte), valores a receber, custos de captação, impostos (COFINS = "Contribuição para o
+# Financiamento da Seguridade Social"), empréstimo compulsório da Eletrobras e debêntures participativas da Vale (não são dívida financeira)
+_EXCLUI_EMPRESTIMO = re.compile(r"arrendament|leasing|direito de uso|receb|a apropriar|custo|incentiv|subven|parcelament|fornecedor|risco sacado"
+                                r"|seguridade|cofins|contribui[cç]|compuls[oó]ri|participativ", re.I)
 
 
 def emprestimos_fora_da_conta(bpp: pd.DataFrame) -> pd.DataFrame:
