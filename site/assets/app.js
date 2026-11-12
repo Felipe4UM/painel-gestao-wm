@@ -2935,16 +2935,14 @@ async function paginaEmpresas(aba) {
   app.innerHTML = `${cab}${abas}
     <div class="cabecalho"><h2 style="margin:0">Empresas não financeiras</h2><input class="filtro" id="filtro" placeholder="filtrar por nome, ticker ou setor"></div>
     <div class="painel"><div class="rolagem"><table class="tabela" id="tab">
-      <thead><tr><th>Papel</th><th>Empresa</th><th>Setor</th><th>Market cap</th><th>Receita LTM</th><th>Lucro LTM</th>
-      <th>Margem líq.</th><th>ROE</th><th>DL/EBITDA</th><th>DL/EBITDA c/ IFRS16</th><th>P/L</th><th>DY 12m</th></tr></thead><tbody></tbody></table></div></div>`;
+      <thead><tr><th style="text-align:center">Papel</th><th style="text-align:center">Empresa</th><th style="text-align:center">Setor</th></tr></thead><tbody></tbody></table></div></div>`;
   const corpo = app.querySelector("tbody");
   function desenhar(f = "") {
     const q = f.trim().toUpperCase();
     corpo.innerHTML = linhas.filter((e) => !q || e.nome.toUpperCase().includes(q) || e.tickers.some((t) => t.includes(q)) || (e.setor || "").toUpperCase().includes(q))
       .map((e) => `<tr class="clicavel" onclick="location.hash='#/on/empresa/${esc(e.id)}'">
-        <td>${esc(e.tickers.join(" / "))}</td><td>${esc(e.nome.slice(0, 38))}</td><td class="sub">${esc((e.setor || "").slice(0, 30))}</td>
-        <td>${reais(e.mc)}</td><td>${reais(e.receita_ltm)}</td><td class="${classeSinal(e.lucro_ltm)}">${reais(e.lucro_ltm)}</td>
-        <td>${pct(e.m_liquida_ltm)}</td><td>${pct(e.roe)}</td><td>${vezes(e.dl_ebitda)}</td><td>${vezes(e.dl_ebitda_ifrs16)}</td><td>${vezes(e.pl)}</td><td>${pct(e.dy, 2)}</td></tr>`).join("");
+        <td style="text-align:center">${esc(e.tickers.join(" / "))}</td><td style="text-align:center;white-space:normal">${esc(e.nome)}</td>
+        <td class="sub" style="text-align:center;white-space:normal">${esc(e.setor || "—")}</td></tr>`).join("");
   }
   desenhar();
   document.getElementById("filtro").addEventListener("input", (ev) => desenhar(ev.target.value));
