@@ -2856,63 +2856,86 @@ async function lerPrevisibilidade() {
   return { marcas: {}, editavel: false };
 }
 
+let SUBABA_RATING = "rating";
 async function desenharRating(emp) {
   const previs = await lerPrevisibilidade();
   const el = document.getElementById("aba-empresa");
   const hist = calcularRating(emp);
   if (!hist.length) { el.innerHTML = '<div class="painel"><p class="sub">Sem dados de 12 meses para calcular o rating.</p></div>'; return; }
   const rot = (d) => `${MESES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}`;
-  const fmtR = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x, 2) : num(x, 2));
-  const fmtHist = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x) : c.fmt === "milhoes" ? `R$ ${num(x, 0)} mi` : vezes(x));
-  const CURTO = { alav: "ALAVANCAGEM", dl_ebitda: "DÍV. LÍQUIDA / EBITDA", roic: "ROIC", m_ebitda: "MARGEM EBITDA", cobertura: "COBERTURA DE JUROS",
-    liq_imediata: "LIQUIDEZ IMEDIATA", liq_corrente: "LIQUIDEZ CORRENTE", escala: "ESCALA (milhões)" };
-  el.innerHTML = `<div class="grade grade-empilhada">
-    <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Rating</h2>
-        <select class="filtro" id="rating-periodo" style="width:auto">${[...hist].reverse().map((r, i) => `<option value="${hist.length - 1 - i}">LTM ${rot(r.data)}</option>`).join("")}</select></div>
-      <div id="rating-quadro"></div>
-      <div class="nota">Últimos 12 meses (soma dos 4 trimestres) para as contas de resultado e balanço na data. Alavancagem = ativo total / PL.
-        Dívida sem arrendamentos (IFRS 16). ROIC com a alíquota efetiva de IR. Cobertura de juros = EBITDA / resultado financeiro líquido.
-        Indicador sem leitura (PL ou EBITDA negativo) recebe a menor nota do critério. Passe o mouse sobre o indicador para ver as faixas de nota.
-        Rating: ≥ 80 CORP.1 · ≥ 70 CORP.2 · ≥ 60 CORP.3 · ≥ 50 CORP.4 · abaixo CORP.5. Atualiza a cada ITR/DFP entregue à CVM.</div></div>
-    <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
-      <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas tracejadas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50).</div></div>
-    <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
-      ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
-      ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
-        ${CRITERIOS_RATING.map((c) => `<td title="${esc(fmtHist(c, r.v[c.k]))}">${r.pts[c.k]}</td>`).join("")}
-        <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
-      <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres.</div></div>
-  </div>`;
-  const quadro = (i) => {
-    const r = hist[i], ant = i >= 4 ? hist[i - 4] : null;
-    document.getElementById("rating-quadro").innerHTML = `<table class="tabela tabela-rating">
-      <tr><th>INDICADOR</th><th>MÉTRICA</th><th>NOTA</th></tr>
-      <tr><td>Previsibilidade</td><td>${previs.editavel
-        ? `<select id="rating-previs" class="filtro" style="width:auto;padding:2px 6px"><option value="">— marcar —</option>
-            ${Object.entries(ROTULO_PREVIS).map(([k, n]) => `<option value="${k}" ${previs.marcas[emp.id] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`
-        : esc(ROTULO_PREVIS[previs.marcas[emp.id]] || "—")}</td><td></td></tr>
-      ${CRITERIOS_RATING.map((c) => `<tr><td title="${esc(c.faixas)}">${CURTO[c.k]}</td><td>${fmtR(c, r.v[c.k])}</td><td>${r.pts[c.k]}</td></tr>`).join("")}
-      <tr class="total"><td>TOTAL</td><td>${r.classe}</td><td>${num(r.total, 0)}</td></tr></table>
-      ${ant ? `<div class="sub" style="margin-top:6px">Um ano antes (LTM ${rot(ant.data)}): ${num(ant.total, 0)} pontos, ${ant.classe}.</div>` : ""}`;
-  };
-  const sel = document.getElementById("rating-periodo");
-  // a marcação vale para a empresa (todos os períodos); com o servidor local, salva e faz o commit
-  document.getElementById("rating-quadro").addEventListener("change", async (ev) => {
-    if (ev.target.id !== "rating-previs") return;
-    const valor = ev.target.value || null;
-    try {
-      const r = await fetch("/api/previsibilidade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: emp.id, valor }) });
-      if (r.ok) previs.marcas = (await r.json()).marcas;
-    } catch (e) { alert("Não foi possível salvar a marcação (servidor local desligado?)."); }
+  const fmtR = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x) : c.fmt === "milhoes" ? `R$ ${num(x, 0)} mi` : vezes(x));
+  const sub = SUBABAS_RATING.some(([k]) => k === SUBABA_RATING) ? SUBABA_RATING : "rating";
+  const abas = `<div class="seletor seletor-editoria" id="subabas-rating" style="margin-bottom:12px">${SUBABAS_RATING.map(([k, n]) =>
+    `<button data-k="${k}" class="${k === sub ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
+  const notaCalculo = `Últimos 12 meses (soma dos 4 trimestres) para as contas de resultado e balanço na data. Alavancagem = ativo total / PL.
+    Dívida sem arrendamentos (IFRS 16). ROIC com a alíquota efetiva de IR. Cobertura de juros = EBITDA / resultado financeiro líquido.
+    Indicador sem leitura (PL ou EBITDA negativo) recebe a menor nota do critério. Rating: ≥ 80 CORP.1 · ≥ 70 CORP.2 · ≥ 60 CORP.3 · ≥ 50 CORP.4 · abaixo CORP.5.
+    Atualiza a cada ITR/DFP entregue à CVM.`;
+
+  if (sub === "historico") {
+    el.innerHTML = `${abas}<div class="grade grade-empilhada">
+      <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
+        <div class="nota">Pontuação de cada trimestre com 12 meses completos. Faixas de fundo: CORP.1 (80 a 100), CORP.2 (70 a 79), CORP.3 (60 a 69), CORP.4 (50 a 59) e CORP.5 (abaixo de 50).</div></div>
+      <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
+        ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
+        ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
+          ${CRITERIOS_RATING.map((c) => `<td title="${esc(fmtR(c, r.v[c.k]))}">${r.pts[c.k]}</td>`).join("")}
+          <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
+        <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres. ${notaCalculo}</div></div>
+    </div>`;
+    // Pontuação em linha sobre faixas de fundo, uma cor por rating (CORP.5 embaixo, CORP.1 em cima), com o nome da faixa à direita
+    const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 60,
+      series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), tipo: "line", cor: COR.azul }] });
+    const faixas = [[0, 50, "CORP.5"], [50, 60, "CORP.4"], [60, 70, "CORP.3"], [70, 80, "CORP.2"], [80, 100, "CORP.1"]];
+    g.setOption({ grid: { right: 70 }, series: [{ symbolSize: 6, lineStyle: { width: 2.5 }, z: 5,
+      itemStyle: { color: (p) => CORES_RATING[hist[p.dataIndex].classe], borderColor: "#FFFFFF", borderWidth: 1 },
+      markArea: { silent: true, data: faixas.map(([a, b, n]) => [
+        { yAxis: a, name: n, itemStyle: { color: CORES_RATING[n], opacity: 0.13 },
+          label: { show: true, position: "right", color: CORES_RATING[n], fontWeight: 700, fontSize: 11, distance: 8 } }, { yAxis: b }]) } }] });
+  } else {
+    el.innerHTML = `${abas}<div id="rating-cartoes"></div>
+      <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Critérios</h2>
+          <select class="filtro" id="rating-periodo" style="width:auto">${[...hist].reverse().map((r, i) => `<option value="${hist.length - 1 - i}">LTM ${rot(r.data)}</option>`).join("")}</select></div>
+        <div class="rolagem" id="rating-quadro"></div>
+        <div class="nota">${notaCalculo}</div></div>`;
+    const quadro = (i) => {
+      const r = hist[i], ant = i >= 4 ? hist[i - 4] : null;
+      document.getElementById("rating-cartoes").innerHTML = `<div class="grade-cartoes" style="margin-bottom:14px">
+        ${cartao("Rating", `<span style="color:${CORES_RATING[r.classe]}">${r.classe}</span>`, `LTM ${rot(r.data)} · CORP.1 (melhor) a CORP.5`)}
+        ${cartao("Pontuação", `${num(r.total, 0)} / 100`, ant ? `um ano antes: ${num(ant.total, 0)} (${ant.classe})` : "")}
+        ${cartao("Previsibilidade", previs.editavel
+          ? `<select id="rating-previs" class="filtro" style="width:auto;font-size:13px;padding:3px 6px"><option value="">— marcar —</option>
+              ${Object.entries(ROTULO_PREVIS).map(([k, n]) => `<option value="${k}" ${previs.marcas[emp.id] === k ? "selected" : ""}>${n}</option>`).join("")}</select>`
+          : esc(ROTULO_PREVIS[previs.marcas[emp.id]] || "—"), "marcada à mão · não soma pontos")}
+      </div>`;
+      document.getElementById("rating-quadro").innerHTML = `<table class="tabela"><thead><tr><th style="text-align:left">Critério</th><th>Indicador</th>
+        <th>Pontos</th><th>Máximo</th><th style="text-align:left">Faixas</th></tr></thead><tbody>
+        ${CRITERIOS_RATING.map((c) => `<tr><td style="text-align:left">${c.nome}</td><td>${fmtR(c, r.v[c.k])}</td><td><b>${r.pts[c.k]}</b></td>
+          <td class="sub">${c.max}</td><td class="sub" style="text-align:left;white-space:normal">${c.faixas}</td></tr>`).join("")}
+        <tr><td style="text-align:left"><b>Total</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td><td><b>${num(r.total, 0)}</b></td>
+          <td class="sub">100</td><td></td></tr></tbody></table>`;
+    };
+    // a marcação vale para a empresa (todos os períodos); com o servidor local, salva e faz o commit
+    document.getElementById("rating-cartoes").addEventListener("change", async (ev) => {
+      if (ev.target.id !== "rating-previs") return;
+      const valor = ev.target.value || null;
+      try {
+        const r = await fetch("/api/previsibilidade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: emp.id, valor }) });
+        if (r.ok) previs.marcas = (await r.json()).marcas;
+      } catch (e) { alert("Não foi possível salvar a marcação (servidor local desligado?)."); }
+    });
+    const sel = document.getElementById("rating-periodo");
+    sel.addEventListener("change", () => quadro(+sel.value));
+    quadro(hist.length - 1);
+  }
+  document.getElementById("subabas-rating").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    SUBABA_RATING = b.dataset.k;
+    graficos.splice(0).forEach((g) => g.dispose());
+    desenharRating(emp);
   });
-  sel.addEventListener("change", () => quadro(+sel.value));
-  quadro(hist.length - 1);
-  const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 40,
-    series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.azul }] });
-  g.setOption({ series: [{ itemStyle: { color: (p) => CORES_RATING[hist[p.dataIndex].classe] },
-    markLine: { symbol: "none", silent: true, label: { position: "insideEndTop", formatter: (p) => ({ 80: "CORP.1", 70: "CORP.2", 60: "CORP.3", 50: "CORP.4" })[p.value], color: COR.eixo, fontSize: 10 },
-      lineStyle: { type: "dashed", color: COR.eixo }, data: [80, 70, 60, 50].map((y) => ({ yAxis: y })) } }] });
 }
+const SUBABAS_RATING = [["rating", "Rating"], ["historico", "Histórico"]];
 
 async function paginaInicio() {
   const [macro, tesouro, di, agenda, noticias] = await Promise.all([

@@ -348,11 +348,3 @@ body.sem-rolagem { overflow: hidden; }
 .cal-ev { font-size: 11px; line-height: 1.25; border-left: 3px solid; padding: 1px 0 1px 4px; margin-bottom: 3px; white-space: normal; word-break: break-word; cursor: default; }
 #mes-ag button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 700px) { .cal-dia { min-height: 60px; padding: 2px; } .cal-ev { font-size: 9.5px; } .cal-cab { font-size: 9.5px; } }
-
-/* quadro do rating da empresa (aba Rating) */
-.tabela-rating { width: auto; min-width: 420px; max-width: 640px; margin: 0 auto; border-collapse: collapse; }
-.tabela-rating th, .tabela-rating td { text-align: center !important; border: 1px solid var(--borda-forte); padding: 5px 14px; }
-.tabela-rating th { background: #8CC63F !important; color: var(--texto-forte) !important; font-weight: 800; }
-.tabela-rating td:first-child { background: var(--painel-2); font-weight: 600; }
-.tabela-rating tr.total td { background: #8CC63F; font-weight: 800; color: var(--texto-forte); }
-.tabela-rating tr.total td:last-child { background: var(--painel); font-size: 15px; }
