@@ -2845,33 +2845,40 @@ function desenharRating(emp) {
   const el = document.getElementById("aba-empresa");
   const hist = calcularRating(emp);
   if (!hist.length) { el.innerHTML = '<div class="painel"><p class="sub">Sem dados de 12 meses para calcular o rating.</p></div>'; return; }
-  const ult = hist[hist.length - 1], ant = hist.length > 4 ? hist[hist.length - 5] : null;
-  const fmtR = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x) : c.fmt === "milhoes" ? `R$ ${num(x, 0)} mi` : vezes(x));
   const rot = (d) => `${MESES[+d.slice(5, 7) - 1]}/${d.slice(2, 4)}`;
+  const fmtR = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x, 2) : num(x, 2));
+  const fmtHist = (c, x) => (x == null ? "—" : x === Infinity ? "resultado fin. positivo" : c.fmt === "pct" ? pct(x) : c.fmt === "milhoes" ? `R$ ${num(x, 0)} mi` : vezes(x));
+  const CURTO = { alav: "ALAVANCAGEM", dl_ebitda: "DÍV. LÍQUIDA / EBITDA", roic: "ROIC", m_ebitda: "MARGEM EBITDA", cobertura: "COBERTURA DE JUROS",
+    liq_imediata: "LIQUIDEZ IMEDIATA", liq_corrente: "LIQUIDEZ CORRENTE", escala: "ESCALA (milhões)" };
   el.innerHTML = `<div class="grade grade-empilhada">
-    <div class="painel" data-info=""><h2>Rating · LTM ${rot(ult.data)}</h2>
-      <div class="grade-cartoes" style="margin-bottom:12px">
-        ${cartao("Rating", `<span style="color:${CORES_RATING[ult.classe]}">${ult.classe}</span>`, "CORP.1 (melhor) a CORP.5")}
-        ${cartao("Pontuação", `${num(ult.total, 0)} / 100`, ant ? `há 1 ano: ${num(ant.total, 0)} (${ant.classe})` : "")}
-      </div>
-      <div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Critério</th><th>Indicador</th><th>Pontos</th><th>Máximo</th>
-        <th style="text-align:left">Faixas</th></tr>
-        ${CRITERIOS_RATING.map((c) => `<tr><td style="text-align:left">${c.nome}</td><td>${fmtR(c, ult.v[c.k])}</td>
-          <td><b>${ult.pts[c.k]}</b></td><td class="sub">${c.max}</td><td style="text-align:left;white-space:normal" class="sub">${c.faixas}</td></tr>`).join("")}
-        <tr><td style="text-align:left"><b>Total</b></td><td></td><td><b>${num(ult.total, 0)}</b></td><td class="sub">100</td>
-          <td style="text-align:left" class="sub">≥ 80: CORP.1 · ≥ 70: CORP.2 · ≥ 60: CORP.3 · ≥ 50: CORP.4 · abaixo: CORP.5</td></tr></table></div>
-      <div class="nota">Últimos 12 meses (soma dos 4 trimestres) para as contas de resultado e balanço na data. Dívida sem arrendamentos (IFRS 16).
-        ROIC com a alíquota efetiva de IR. Indicador sem leitura (PL ou EBITDA negativo) recebe a menor nota do critério.
-        Atualiza a cada ITR/DFP entregue à CVM.</div></div>
+    <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Rating</h2>
+        <select class="filtro" id="rating-periodo" style="width:auto">${[...hist].reverse().map((r, i) => `<option value="${hist.length - 1 - i}">LTM ${rot(r.data)}</option>`).join("")}</select></div>
+      <div id="rating-quadro"></div>
+      <div class="nota">Últimos 12 meses (soma dos 4 trimestres) para as contas de resultado e balanço na data. Alavancagem = ativo total / PL.
+        Dívida sem arrendamentos (IFRS 16). ROIC com a alíquota efetiva de IR. Cobertura de juros = EBITDA / resultado financeiro líquido.
+        Indicador sem leitura (PL ou EBITDA negativo) recebe a menor nota do critério. Passe o mouse sobre o indicador para ver as faixas de nota.
+        Rating: ≥ 80 CORP.1 · ≥ 70 CORP.2 · ≥ 60 CORP.3 · ≥ 50 CORP.4 · abaixo CORP.5. Atualiza a cada ITR/DFP entregue à CVM.</div></div>
     <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
       <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas tracejadas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50).</div></div>
     <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
       ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
       ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
-        ${CRITERIOS_RATING.map((c) => `<td title="${esc(fmtR(c, r.v[c.k]))}">${r.pts[c.k]}</td>`).join("")}
+        ${CRITERIOS_RATING.map((c) => `<td title="${esc(fmtHist(c, r.v[c.k]))}">${r.pts[c.k]}</td>`).join("")}
         <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
       <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres.</div></div>
   </div>`;
+  const quadro = (i) => {
+    const r = hist[i], ant = i >= 4 ? hist[i - 4] : null;
+    document.getElementById("rating-quadro").innerHTML = `<table class="tabela tabela-rating">
+      <tr><th>INDICADOR</th><th>MÉTRICA</th><th>NOTA</th></tr>
+      <tr><td>Previsibilidade</td><td>—</td><td></td></tr>
+      ${CRITERIOS_RATING.map((c) => `<tr><td title="${esc(c.faixas)}">${CURTO[c.k]}</td><td>${fmtR(c, r.v[c.k])}</td><td>${r.pts[c.k]}</td></tr>`).join("")}
+      <tr class="total"><td>TOTAL</td><td>${r.classe}</td><td>${num(r.total, 0)}</td></tr></table>
+      ${ant ? `<div class="sub" style="margin-top:6px">Um ano antes (LTM ${rot(ant.data)}): ${num(ant.total, 0)} pontos, ${ant.classe}.</div>` : ""}`;
+  };
+  const sel = document.getElementById("rating-periodo");
+  sel.addEventListener("change", () => quadro(+sel.value));
+  quadro(hist.length - 1);
   const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 40,
     series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.azul }] });
   g.setOption({ series: [{ itemStyle: { color: (p) => CORES_RATING[hist[p.dataIndex].classe] },
