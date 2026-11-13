@@ -127,10 +127,12 @@ def _numero(s):
 
 def _limpo(v):
     """Valor pronto para JSON: sem NaN, números curtos, textos sem espaços nas pontas."""
-    if v is None or (isinstance(v, float) and not math.isfinite(v)):
+    if v is None or v is pd.NA or v is pd.NaT:
         return None
     if isinstance(v, (np.floating, float)):
-        v = float(v)
+        v = float(v)   # np.float32 não é float do Python: o NaN dele passava direto e quebrava o JSON no navegador
+        if not math.isfinite(v):
+            return None
         return round(v, 6) if abs(v) < 1000 else round(v, 2)
     if isinstance(v, (np.integer,)):
         return int(v)
