@@ -5161,23 +5161,25 @@ const COLUNAS_MUNDO = [
   ["roe", "ROE", pct],
 ];
 const usd = (v) => { const m = MOEDA; MOEDA = "US$"; const t = reais(v); MOEDA = m; return t; };
-const ABAS_EMPRESAS_MUNDO = [["sp500", "S&P 500"], ["empresas", "Empresas"]];
+const ABAS_EMPRESAS_MUNDO = [["sp500", "S&P 500"], ["valuation", "Valuation S&P 500"], ["smallcaps", "Small caps"], ["empresas", "Empresas"]];
 let ABA_EMPRESAS_MUNDO = "sp500";
 const PERIODO_SP = {};  // botão Anual / Trimestral de cada gráfico do S&P 500
 
 async function paginaEmpresasMundo() {
   MOEDA = "US$";
-  const [idx, sp] = await Promise.all([dados("dados/mundo_empresas.json").catch(() => null), dados("dados/sp500.json").catch(() => null)]);
-  if (!idx || !idx.empresas || !idx.empresas.length) {
-    app.innerHTML = `<div class="cabecalho"><div><h1>Mundo · Empresas</h1></div></div><p class="sub">As empresas do S&P 500 entram na próxima atualização.</p>`;
-    return;
-  }
+  const [idx, sp, val] = await Promise.all([dados("dados/mundo_empresas.json").catch(() => null), dados("dados/sp500.json").catch(() => null),
+    ["valuation", "smallcaps"].includes(ABA_EMPRESAS_MUNDO) ? dados("dados/valuation_eua.json").catch(() => null) : null]);
   const abas = `<div class="seletor seletor-editoria" id="sub-sp" style="margin:0 0 12px">${ABAS_EMPRESAS_MUNDO.map(([k, n]) =>
     `<button data-k="${k}" class="${k === ABA_EMPRESAS_MUNDO ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
   const ligarAbas = () => document.getElementById("sub-sp").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     ABA_EMPRESAS_MUNDO = b.dataset.k; limparGraficos(); paginaEmpresasMundo();
   });
+  if (["valuation", "smallcaps"].includes(ABA_EMPRESAS_MUNDO)) { desenharValuationEUA(val, abas, ABA_EMPRESAS_MUNDO); ligarAbas(); return; }
+  if (!idx || !idx.empresas || !idx.empresas.length) {
+    app.innerHTML = `<div class="cabecalho"><div><h1>Mundo · Empresas</h1></div></div>${abas}<p class="sub">As empresas do S&P 500 entram na próxima atualização.</p>`;
+    ligarAbas(); return;
+  }
   if (ABA_EMPRESAS_MUNDO === "sp500") { desenharSP500(sp, idx, abas); ligarAbas(); return; }
 
   const setorDe = (e) => ((sp && sp.setores) || {})[e.id] || e.setor || "";
@@ -5208,6 +5210,119 @@ async function paginaEmpresasMundo() {
   });
   ligarAbas();
   desenhar();
+}
+
+// ---------- Mundo → Empresas → Valuation do S&P 500 e Small caps (pipeline/valuation_eua.py) ----------
+// Cada série de um provedor só, com fonte e data; o que não tem fonte aberta aparece como pendente (sem estimar).
+const VISAO_TRAILING = { v: "anual" };
+function desenharValuationEUA(V, abas, aba) {
+  const cab = (t, s) => `<div class="cabecalho"><div><h1>Mundo · Empresas</h1><div class="sub">${s}</div></div></div>${abas}`;
+  if (!V) { app.innerHTML = `${cab("", "")}<p class="sub">Os dados de valuation entram na próxima atualização.</p>`; return; }
+  const T = V.trailing_sp500 || {}, F = V.forward_sp500 || {}, I = V.ishares || {}, S6 = V.sp600_forward || {};
+  const fmtPE = (v) => (v == null ? "—" : `${num(v, 1)}x`);
+  const mesAnoISO = (d) => (d ? `${MESES[Number(d.slice(5, 7)) - 1]}/${d.slice(2, 4)}` : "—");
+  const pendente = (txt) => `<div class="painel"><p class="sub" style="margin:0"><b>Pendente:</b> ${esc(txt)}</p></div>`;
+  const erro = (o, nome) => (o && o.erro ? pendente(`${nome} fora do ar na última atualização (${o.erro}).`) : "");
+  const notas = `<div class="nota" style="margin-top:12px">
+      <b>Notas metodológicas.</b> <b>Trailing (GAAP / as reported)</b>: lucro contábil dos últimos 12 meses, com baixas contábeis e itens não recorrentes;
+      <b>forward (operating)</b>: lucro operacional estimado pelos analistas para os próximos 12 meses, sem esses itens — por isso o forward fica sistematicamente abaixo do trailing.
+      Em recessões o lucro GAAP despenca e o P/E trailing explode sem que o preço tenha subido: 2001–02, 2008–09 e 2020 (veja os picos do gráfico de trailing). O Russell 2000 tem perto de 40% das empresas sem lucro: o P/E muda muito conforme a fonte inclui ou exclui essas empresas, por isso
+      a série usada aqui (iShares) declara que as exclui, e não é misturada com outras fontes.</div>`;
+
+  if (aba === "valuation") {
+    const U = F.ultimo || {}, ultT = T.anual && T.anual.datas ? T.anual.datas.length - 1 : -1, triT = T.trimestral || {};
+    const ultTri = triT.datas ? triT.datas.length - 1 : -1;
+    const cartoes = [
+      cartao("P/E forward S&P 500", fmtPE(U.pe_fwd), `FactSet · ${dataBR(U.data)}`),
+      cartao("Média de 5 / 10 anos", `${fmtPE(U.media_5a)} / ${fmtPE(U.media_10a)}`, `FactSet · ${dataBR(U.data)}`),
+      cartao("EPS forward 12 meses", U.eps_fwd_calc ? `US$ ${num(U.eps_fwd_calc, 2)}` : "—", `calculado: preço ${num(U.preco, 2)} ÷ P/E · FactSet ${dataBR(U.data)}`),
+      cartao("P/E trailing (GAAP)", ultTri >= 0 ? fmtPE(triT.pe[ultTri]) : "—", ultTri >= 0 ? `Shiller · ${mesAnoISO(triT.datas[ultTri] + "-01")} (último EPS da série)` : ""),
+      cartao("P/E trailing FactSet", fmtPE(U.pe_trailing_factset), `FactSet · ${dataBR(U.data)} · lucro operacional, não GAAP`),
+    ];
+    const vis = VISAO_TRAILING.v, Sx = T[vis] || {};
+    app.innerHTML = `${cab("", `S&P 500 · P/E trailing (Shiller) e forward (FactSet Earnings Insight) · atualizado em ${dataHoraBR(V.gerado_em)}`)}
+      <div class="grade-cartoes">${cartoes.join("")}</div>
+      <div class="grade grade-empilhada">
+        <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">P/E trailing do S&P 500 (GAAP)</h2>
+            <div class="seletor" id="vis-trailing">${[["anual", "Anual"], ["trimestral", "Trimestral"]].map(([k, r]) => `<button data-k="${k}" class="${k === vis ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+          <div class="grafico" id="g-trailing-pe" style="height:300px"></div>
+          <div class="sub" style="margin:4px 0 0 8px">EPS de 12 meses (US$)</div>
+          <div class="grafico" id="g-trailing-eps" style="height:200px"></div>
+          <div class="nota">Fonte: ${esc(T.fonte || "—")}. ${esc(T.metodo || "")} ${vis === "anual" ? "Anual: dezembro de cada ano." : "Trimestral: março, junho, setembro e dezembro."}
+            Série do Shiller até ${esc(T.shiller_ate || "—")}. Emenda com a S&P DJI: EPS de dez/2022 no Shiller = ${num((T.emenda || {}).eps_dez22_shiller, 2)} (esperado 172,75 — ${(T.emenda || {}).ok ? "confere" : "não confere"}).</div></div>
+        ${T.pendente ? pendente(T.pendente) : ""}${erro(T, "Shiller")}
+        <div class="painel"><h2>P/E forward 12 meses do S&P 500</h2><div class="grafico" id="g-forward" style="height:340px"></div>
+          <div class="nota">Fonte: ${esc(F.fonte || "—")}. ${esc(F.metodo || "")} As médias de 5 e 10 anos são as que a FactSet publica em cada relatório
+            (tracejadas). ${esc(F.historico_obs || "")} Último relatório: <a href="${esc(U.url || "#")}" target="_blank" rel="noopener">${dataBR(U.data)}</a>.</div></div>
+        ${erro(F, "FactSet")}
+      </div>${notas}`;
+    decorarPaineis();
+    if (Sx.datas) {
+      const rot = Sx.datas.map((d) => (vis === "anual" ? d : mesAnoISO(d + "-01")));
+      grafico(document.getElementById("g-trailing-pe"), { rotulos: rot, eixoEsq: "vezes", janela: 200,
+        series: [{ nome: "P/E trailing", valores: Sx.pe, tipo: "line", cor: COR.azul }] });
+      grafico(document.getElementById("g-trailing-eps"), { rotulos: rot, eixoEsq: "preco", janela: 200, crescimento: vis === "anual" ? 1 : 4,
+        series: [{ nome: "EPS 12 meses (US$)", valores: Sx.eps, cor: COR.ambar }] });
+      echarts.connect(graficos.slice(-2));
+    }
+    if (F.datas) {
+      const rot = F.datas.map((d) => mesAnoISO(d));
+      grafico(document.getElementById("g-forward"), { rotulos: rot, eixoEsq: "vezes", janela: 200,
+        series: [{ nome: "P/E forward", valores: F.pe_fwd, tipo: "line", cor: COR.azul },
+          { nome: "Média de 5 anos", valores: F.media_5a, tipo: "line", cor: COR.ambar, tracejado: true },
+          { nome: "Média de 10 anos", valores: F.media_10a, tipo: "line", cor: COR.roxo, tracejado: true }] });
+    }
+    document.getElementById("vis-trailing").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return; VISAO_TRAILING.v = b.dataset.k; limparGraficos(); paginaEmpresasMundo();
+    });
+    return;
+  }
+
+  // ---- Small caps ----
+  const A = I.atual || {}, ivv = A.IVV || {}, ijr = A.IJR || {}, iwm = A.IWM || {}, U = F.ultimo || {};
+  const premio = ivv.pe && ijr.pe ? ivv.pe / ijr.pe - 1 : null;
+  const cartoes = [
+    cartao("P/E forward S&P 500", fmtPE(U.pe_fwd), `FactSet · ${dataBR(U.data)}`),
+    cartao("P/E forward S&P 600", S6.pe_fwd ? fmtPE(S6.pe_fwd[S6.pe_fwd.length - 1]) : "pendente", S6.pe_fwd ? `${esc(S6.fonte)} · ${dataBR(S6.datas[S6.datas.length - 1])}` : "sem fonte aberta: falta o arquivo"),
+    cartao("P/E trailing S&P 600 (IJR)", fmtPE(ijr.pe), `iShares · ${dataBR(ijr.data)}`),
+    cartao("P/E trailing Russell 2000 (IWM)", fmtPE(iwm.pe), `iShares · ${dataBR(iwm.data)} · exclui prejuízo`),
+    cartao("P/E trailing S&P 500 (IVV)", fmtPE(ivv.pe), `iShares · ${dataBR(ivv.data)}`),
+    cartao("Prêmio large vs small", premio == null ? "—" : `<span class="${premio >= 0 ? "pos" : "neg"}">${premio >= 0 ? "+" : ""}${num(premio * 100, 1)}%</span>`, `trailing iShares: IVV ÷ IJR − 1 · ${dataBR(ivv.data)}`),
+  ];
+  const H = I.historico || {}, datasH = [...new Set(Object.values(H).flatMap((h) => h.datas))].sort();
+  const valorEm = (etf) => datasH.map((d) => { const h = H[etf]; const i = h ? h.datas.indexOf(d) : -1; return i >= 0 ? h.pe[i] : null; });
+  app.innerHTML = `${cab("", `Small caps · S&P SmallCap 600 (principal) e Russell 2000 (secundário) · atualizado em ${dataHoraBR(V.gerado_em)}`)}
+    <div class="grade-cartoes">${cartoes.join("")}</div>
+    <div class="grade grade-empilhada">
+      ${S6.pendente ? pendente(`Gráfico de P/E forward S&P 500 vs S&P 600 e prêmio do large cap: ${S6.pendente}`) : `
+      <div class="painel"><h2>P/E forward: S&P 500 vs S&P 600</h2><div class="grafico" id="g-fwd-600" style="height:300px"></div>
+        <div class="sub" style="margin:4px 0 0 8px">Prêmio do large cap (%)</div><div class="grafico" id="g-premio-600" style="height:180px"></div>
+        <div class="nota">S&P 500: FactSet. S&P 600: ${esc(S6.fonte || "")}. Provedores diferentes: comparar o nível com cautela.</div></div>`}
+      <div class="painel"><h2>P/E trailing iShares: S&P 500, S&P 600 e Russell 2000</h2><div class="grafico" id="g-ishares" style="height:300px"></div>
+        <div class="sub" style="margin:4px 0 0 8px">Prêmio do S&P 500 sobre o S&P 600 (%)</div><div class="grafico" id="g-premio-ish" style="height:180px"></div>
+        <div class="nota">Fonte: ${esc(I.fonte || "—")}. ${esc(I.metodo || "")}. ${esc(I.historico_obs || "")}
+          Primeira leitura: ${dataBR(datasH[0])}; ${datasH.length} ${datasH.length === 1 ? "ponto" : "pontos"} até agora.</div></div>
+      ${erro(I, "iShares")}
+    </div>${notas}`;
+  decorarPaineis();
+  const rotH = datasH.map(dataBR);
+  grafico(document.getElementById("g-ishares"), { rotulos: rotH, eixoEsq: "vezes", janela: 400,
+    series: [["IVV", "S&P 500 (IVV)", COR.azul], ["IJR", "S&P 600 (IJR)", COR.ambar], ["IWM", "Russell 2000 (IWM)", COR.roxo]]
+      .map(([k, n, c]) => ({ nome: n, valores: valorEm(k), tipo: datasH.length > 1 ? "line" : "bar", cor: c })) });
+  const pv = valorEm("IVV"), pj = valorEm("IJR");
+  grafico(document.getElementById("g-premio-ish"), { rotulos: rotH, eixoEsq: "pctPronto", janela: 400,
+    series: [{ nome: "Prêmio S&P 500 / S&P 600", valores: pv.map((v, i) => (v && pj[i] ? Math.round((v / pj[i] - 1) * 1000) / 10 : null)), tipo: datasH.length > 1 ? "line" : "bar", cor: COR.verde }] });
+  echarts.connect(graficos.slice(-2));
+  if (!S6.pendente && S6.datas && F.datas) {
+    const datas = [...new Set([...F.datas, ...S6.datas])].sort();
+    const v5 = datas.map((d) => { const i = F.datas.indexOf(d); return i >= 0 ? F.pe_fwd[i] : null; });
+    const v6 = datas.map((d) => { const i = S6.datas.indexOf(d); return i >= 0 ? S6.pe_fwd[i] : null; });
+    grafico(document.getElementById("g-fwd-600"), { rotulos: datas.map(dataBR), eixoEsq: "vezes", janela: 400,
+      series: [{ nome: "S&P 500", valores: v5, tipo: "line", cor: COR.azul }, { nome: "S&P 600", valores: v6, tipo: "line", cor: COR.ambar }] });
+    grafico(document.getElementById("g-premio-600"), { rotulos: datas.map(dataBR), eixoEsq: "pctPronto", janela: 400,
+      series: [{ nome: "Prêmio", valores: v5.map((a, i) => (a && v6[i] ? Math.round((a / v6[i] - 1) * 1000) / 10 : null)), tipo: "line", cor: COR.verde }] });
+    echarts.connect(graficos.slice(-2));
+  }
 }
 
 // ---------- Mundo → Empresas → S&P 500: soma das empresas do índice (pipeline/sp500.py) ----------
@@ -6230,6 +6345,7 @@ const NOMES_ETAPAS = {
   mercado: "Cotações e proventos (B3)", noticias: "Notícias", planilhas: "Planilhas de Macro e Juros", eventos: "Eventos (CVM)",
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
+  valuation_eua: "Mundo — valuation do S&P 500 e small caps (Shiller, FactSet, iShares)",
   offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", monitoramento: "Produtos — histórico dos fundos monitorados (CVM)", real_estate: "Produtos — Real Estate EUA (FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB, Zillow)", real_estate_br: "Produtos — Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)", eventos_intradia: "Fatos relevantes — ENET da CVM (4x ao dia)",
 };
 

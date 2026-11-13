@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, credito, curva_di, eleicoes, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500, valuation_eua,
                           offshore, planilhas, real_estate, real_estate_br, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -117,6 +117,7 @@ def main(tudo=False):
     _etapa("mundo", mundo.gerar, status)
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
+    _etapa("valuation_eua", valuation_eua.gerar, status)  # Mundo › Empresas: P/E do S&P 500 (Shiller, FactSet) e small caps (iShares)
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)
     _etapa("fundos", fundos.gerar, status)  # Produtos: pesquisa de fundos da CVM
