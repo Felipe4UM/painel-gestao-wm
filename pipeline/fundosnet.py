@@ -1,6 +1,6 @@
 """
 Produtos › Monitoramento: documentos do Fundos.NET (CVM e B3) dos fundos estruturados em monitoramento
-(FII, FIDC, FIP e Fiagro de config/monitoramento.csv).
+(FII, FIDC, FIP e Fiagro de config/monitoramento.csv), e da B3 dos FI-Infras listados e dos ETFs.
 
 Todo dia:
 - lista os documentos do fundo no Fundos.NET e fica só com os ATIVOS (versões substituídas e canceladas saem);
@@ -485,7 +485,7 @@ def gerar():
     monitorados = [x["cnpj"] for x in ler_lista()]
     fundos = [c for c in monitorados if tipos.get(c) in TIPOS_ESTRUTURADOS]
     # FI-Infras listados (ex.: JURO11, KDIF11) entregam os documentos na B3, não no Fundos.NET
-    s_b3, cods_b3 = None, {}
+    s_b3, cods_b3, tipos_b3 = None, {}, {}
     resto = [c for c in monitorados if c not in fundos]
     if resto:
         from pipeline import b3fundos
@@ -497,6 +497,10 @@ def gerar():
             print(f"  B3 (FI-Infras listados) indisponível: {e!r}"[:300], flush=True)
         for c in cods_b3:
             tipos[c] = "fi-infra"
+        # ETFs (renda variável e renda fixa): também entregam os documentos na B3 (base de pipeline/etfs.py)
+        from pipeline.etfs import codigos_monitorados
+        for c, (sigla, tipo_b3) in codigos_monitorados(set(resto) - set(cods_b3)).items():
+            cods_b3[c], tipos_b3[c], tipos[c] = sigla, tipo_b3, "etf"
         fundos += list(cods_b3)
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     for arq in DIR_SAIDA.glob("*.json.gz"):
@@ -508,8 +512,14 @@ def gerar():
     avisos = {}
     for cnpj in fundos:
         try:
-            if cnpj in cods_b3:
-                todos, fonte = b3fundos.listar(s_b3, cods_b3[cnpj]), "B3"
+            if tipos[cnpj] == "etf":
+                # ETFs: o Fundos.NET tem tudo (inclusive os de renda fixa, que não estão na B3); sem os informes diários e
+                # balancetes (milhares por ETF), que não são novidade para o monitoramento
+                todos, fonte = [d for d in _listar(s, cnpj) if _nome_tipo(d) not in ("Informe Diário", "Balancete")], "Fundos.NET"
+                if not todos:
+                    todos, fonte = b3fundos.listar(s_b3, cods_b3[cnpj], tipos_b3[cnpj]), "B3"
+            elif cnpj in cods_b3:
+                todos, fonte = b3fundos.listar(s_b3, cods_b3[cnpj], tipos_b3.get(cnpj, "FI-INFRA")), "B3"
             else:
                 todos, fonte = _listar(s, cnpj), "Fundos.NET"
             if not todos:   # fundo que entrega pelo CVMWeb (ex.: muitos FIPs)

@@ -807,18 +807,23 @@ function categoriaDocumento(tipo) {
 }
 
 async function paginaMonitoramento() {
-  const [geral, est] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null), dadosGz("dados/estruturados/indice.json.gz").catch(() => null)]);
+  const [geral, est, etf] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null), dadosGz("dados/estruturados/indice.json.gz").catch(() => null),
+    dadosGz("dados/etfs/indice.json.gz").catch(() => null)]);   // ETFs listados na B3 (pipeline/etfs.py)
   const base = {};   // cnpj -> {grupo: "geral" | "est", linha, C}
-  for (const [grupo, ind] of [["geral", geral], ["est", est]]) {
+  for (const [grupo, ind] of [["geral", geral], ["est", est], ["etf", etf]]) {
     if (!ind) continue;
     const C = Object.fromEntries(ind.meta.colunas.map((c, i) => [c, i]));
     // FI-Infras aparecem na pesquisa de estruturados, mas na CVM são fundos líquidos: ficam no grupo "geral"
-    ind.fundos.forEach((l) => { if (!(grupo === "est" && l[C.tipo] === "fiinfra" && base[l[C.cnpj]])) base[l[C.cnpj]] = { grupo, linha: l, C }; });
+    ind.fundos.forEach((l) => { if (!((grupo === "est" && l[C.tipo] === "fiinfra" || grupo === "etf") && base[l[C.cnpj]])) base[l[C.cnpj]] = { grupo, linha: l, C }; });
   }
   const nome = (c) => (base[c] ? base[c].linha[base[c].C.nome] : null);
-  const linkFundo = (c) => (c.startsWith("emp:") ? `#/on/empresa/${c.slice(4)}` : `#/produtos/${base[c] && base[c].grupo === "est" ? "estruturado" : "fundo"}/${c}`);
+  // ETF não tem página própria no painel (a CVM não publica informe diário nem carteira deles): o link fica no Monitoramento
+  const linkFundo = (c) => (c.startsWith("emp:") ? `#/on/empresa/${c.slice(4)}` : base[c] && base[c].grupo === "etf" ? "#/produtos/monitoramento"
+    : `#/produtos/${base[c] && base[c].grupo === "est" ? "estruturado" : "fundo"}/${c}`);
+  const tipoEtf = (b) => (b.linha[b.C.tipo] === "ETF-RF" ? "ETF de renda fixa" : "ETF de renda variável");
   const curto = (c) => {
     if (c.startsWith("emp:")) return c.slice(4);   // empresa: o ticker
+    if (base[c] && base[c].grupo === "etf") return base[c].linha[base[c].C.codigo] || cnpjBR(c);   // ETF: o código de negociação
     let s = String(nome(c) || cnpjBR(c)).replace(/\s*-?\s*RESP(ONSABILIDADE)?\.?\s+LIMITADA\.?/i, "").trim();
     const corte = s.search(/\s-?\s?(FUNDO|FIF|FIC|FII|FIDC|FIP|FIAGRO|FIA)\b/);
     if (corte > 3) s = s.slice(0, corte);
@@ -841,7 +846,7 @@ async function paginaMonitoramento() {
       area().innerHTML = `<p class="carregando">Carregando os fundos…</p>`;
       // detalhe de cada fundo (arquivos agrupados pelos 3 primeiros dígitos do CNPJ)
       const det = {}, metaGeral = {};
-      await Promise.all([...new Set(lista.map((x) => `${base[x.cnpj].grupo === "est" ? "estruturados" : "fundos"}/f/${x.cnpj.slice(0, 3)}`))]
+      await Promise.all([...new Set(lista.filter((x) => base[x.cnpj].grupo !== "etf").map((x) => `${base[x.cnpj].grupo === "est" ? "estruturados" : "fundos"}/f/${x.cnpj.slice(0, 3)}`))]
         .map((p) => dadosGz(`dados/${p}.json.gz`).then((g) => { Object.assign(det, g.fundos); if (p.startsWith("fundos")) Object.assign(metaGeral, g.meta); }).catch(() => null)));
       // estruturados: documentos do Fundos.NET (pipeline/fundosnet.py), mais completos que os eventuais da CVM
       // empresas: fatos relevantes, comunicados e avisos da CVM (pipeline/eventos.py, 4x ao dia)
@@ -897,9 +902,9 @@ async function paginaMonitoramento() {
         const f = (evEmp[t] || []).filter((d) => d.categoria === "fato" && diasAtras(d.data) <= 30);
         if (f.length) alertas.push([`emp:${t}`, `${f.length === 1 ? "Fato relevante" : `${f.length} fatos relevantes`} nos últimos 30 dias (último em ${dataBR(f[0].data)}: ${esc(f[0].assunto)})`]);
       });
-      const gerais = lista.filter((x) => base[x.cnpj].grupo === "geral").length;
+      const gerais = lista.filter((x) => base[x.cnpj].grupo === "geral").length, nEtf = lista.filter((x) => base[x.cnpj].grupo === "etf").length;
       area().innerHTML = `<div class="grade-cartoes">
-          ${cartao("Fundos monitorados", num(lista.length, 0), `${gerais} em geral · ${lista.length - gerais} estruturados`)}
+          ${cartao("Fundos monitorados", num(lista.length, 0), `${gerais} em geral · ${lista.length - gerais - nEtf} estruturados${nEtf ? ` · ${nEtf} ETFs` : ""}`)}
           ${cartao("Empresas monitoradas", num(empresas.length, 0), "fatos, comunicados, avisos e resultados")}
           ${cartao("Informações em 7 dias", num(em(7), 0), "documentos novos e mudanças")}
           ${cartao("Fatos relevantes", num(em(30, "fato"), 0), "nos últimos 30 dias")}
@@ -930,6 +935,9 @@ async function paginaMonitoramento() {
             <tr><th style="text-align:left">Fundo</th><th style="text-align:left">Tipo / classe</th><th style="text-align:left">Gestor</th><th>Patrimônio</th><th>Cotistas</th>
               <th>Dados até</th><th>Novidades em 30 dias</th></tr>
             ${lista.map(({ cnpj: c }) => { const f = det[c] || {}, b = base[c], est_ = b.grupo === "est";
+              if (b.grupo === "etf") return `<tr><td style="text-align:left">${esc(nome(c))} <b>${esc(b.linha[b.C.codigo] || "")}</b><div class="sub">${cnpjBR(c)}</div></td>
+                <td style="text-align:left">${tipoEtf(b)}</td><td style="text-align:left">${esc(b.linha[b.C.administrador] || "—")} <span class="sub">(administrador)</span></td>
+                <td>—</td><td>—</td><td>—</td><td>${(() => { const n = novidades.filter((n) => n.c === c && diasAtras(n.data) <= 30).length; return n ? `<b>${n}</b>` : "—"; })()}</td></tr>`;
               const pl = est_ ? (f.m || {}).pl : (f.ind || {}).pl, cot = est_ ? (f.m || {}).cotistas : (f.ind || {}).cotst;
               const ate = est_ ? (f.ref ? mesAno(f.ref) : "—") : dataBR((f.ind || {}).data);
               const tipo = est_ ? `${NOME_TIPO_EST[f.tipo] || ""} · ${f.categoria || ""}` : ((f.classe || {}).Classificacao_Anbima || (f.classe || {}).Classificacao || "");
@@ -982,7 +990,7 @@ async function paginaMonitoramento() {
         local: "Lista salva neste navegador (o servidor local do projeto não está rodando). Use Exportar e Importar para levá-la a outra pessoa ou computador.",
       }[MODO_MONIT];
       area().innerHTML = `${editavel ? `<div class="painel" style="margin-bottom:14px"><h2>Adicionar fundos</h2>
-          <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos líquidos e estruturados.</p>
+          <p class="sub" style="margin-top:0">Cole um ou mais CNPJs (com ou sem pontuação), separados por vírgula, espaço ou um por linha. Vale para fundos líquidos, estruturados e ETFs listados na B3.</p>
           <textarea id="monit-cnpjs" class="filtro monit-texto" rows="4" placeholder="Cole aqui os CNPJs"></textarea>
           <div class="seletor" style="margin-top:10px"><button id="monit-adicionar" class="ativo">Adicionar ao monitoramento</button></div>
           <div id="monit-resultado" style="margin-top:10px"></div></div>` : ""}
@@ -992,7 +1000,7 @@ async function paginaMonitoramento() {
             ${editavel ? '<button id="monit-importar">Importar lista</button><input type="file" id="monit-arquivo" accept=".csv,.txt" hidden>' : ""}</div></div>
         ${lista.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Tipo</th><th>Monitorado desde</th><th></th></tr>
           ${lista.map((x) => { const b = base[x.cnpj];
-            const tipo = !b ? "—" : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe];
+            const tipo = !b ? "—" : b.grupo === "etf" ? tipoEtf(b) : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe];
             return `<tr><td style="text-align:left">${b ? `<a href="${linkFundo(x.cnpj)}">${esc(nome(x.cnpj))}</a>` : '<span class="sub">sem dados na base atual</span>'}</td>
               <td style="white-space:nowrap">${cnpjBR(x.cnpj)}</td><td>${esc(tipo || "—")}</td><td>${dataBR(x.desde)}</td>
               <td>${editavel ? `<button class="botao-remover" data-cnpj="${x.cnpj}">Remover</button>` : ""}</td></tr>`; }).join("")}</table></div>`
@@ -6346,6 +6354,7 @@ const NOMES_ETAPAS = {
   ficha: "Ficha da empresa (FRE/FCA)", fre_textos: "Trechos do Formulário de Referência", resumos: "Resumos aprofundados",
   cvm_base: "Base de demonstrações (CVM)", empresas: "Empresas (JSON e Excel)", indice: "Índice de empresas",
   valuation_eua: "Mundo — valuation do S&P 500 e small caps (Shiller, FactSet, iShares)",
+  etfs: "Produtos — ETFs listados na B3 (base do Monitoramento)",
   offshore: "Mundo (Tesouro dos EUA, Fed, BLS, BCE, Eurostat)", bancos: "Instituições financeiras (IF.data)", fundos: "Produtos — fundos (CVM)", estruturados: "Produtos — fundos estruturados (CVM)", monitoramento: "Produtos — histórico dos fundos monitorados (CVM)", real_estate: "Produtos — Real Estate EUA (FHFA, Redfin, Realtor.com, Census, Freddie Mac, CFPB, Zillow)", real_estate_br: "Produtos — Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)", eleicoes: "Eleições 2026 (TSE)", calendario_resultados: "Calendário de resultados (CVM)", tesouro_intradia: "Tesouro Direto — tempo real (3x ao dia)", eventos_intradia: "Fatos relevantes — ENET da CVM (4x ao dia)",
 };
 

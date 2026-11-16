@@ -3,7 +3,7 @@ Servidor local do site (substitui o `python -m http.server`): serve a pasta site
 da lista de Monitoramento feitas na página (fundos e empresas).
 
 A cada mudança na lista:
-1. valida os CNPJs contra a base de fundos gerada pelo pipeline (fundos em geral e estruturados);
+1. valida os CNPJs contra a base de fundos gerada pelo pipeline (fundos em geral, estruturados e ETFs da B3);
 2. grava config/monitoramento.csv e site/dados/monitoramento/lista.json;
 3. faz o commit e o push do config/monitoramento.csv na branch `ajuste-produto` (só nela: em outra branch não grava no git;
    a branch muda pela variável MONITORAMENTO_BRANCH);
@@ -93,9 +93,10 @@ def base_empresas():
 
 
 def base_fundos():
-    """{cnpj: nome} das classes da pesquisa (fundos em geral e estruturados)."""
+    """{cnpj: nome} das classes da pesquisa (fundos em geral, estruturados e ETFs)."""
     out = {}
-    for arq in (SITE / "dados" / "fundos" / "indice.json.gz", SITE / "dados" / "estruturados" / "indice.json.gz"):
+    for arq in (SITE / "dados" / "fundos" / "indice.json.gz", SITE / "dados" / "estruturados" / "indice.json.gz",
+                SITE / "dados" / "etfs" / "indice.json.gz"):   # ETFs listados na B3 (pipeline/etfs.py)
         if arq.exists():
             d = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
             i_c, i_n = d["meta"]["colunas"].index("cnpj"), d["meta"]["colunas"].index("nome")
