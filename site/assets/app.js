@@ -690,7 +690,7 @@ const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPO
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
 const CHAVE_MONITORAMENTO = "monitoramento_fundos";
-const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Ativos sob monitoramento"]];
+const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
 const SUBS_MONIT = [["fundos", "Fundos monitorados"], ["etfs", "ETFs"], ["empresas", "Empresas"]];
 let SUB_MONIT = "fundos";
@@ -867,7 +867,7 @@ async function paginaMonitoramento() {
     <div class="abas" id="abas-monit">${ABAS_MONITORAMENTO.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_MONITORAMENTO ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-monit"></div>`;
   const area = () => document.getElementById("aba-monit");
-  const vazio = `<div class="painel"><p class="sub">Nenhum fundo ou empresa em monitoramento. Adicione CNPJs ou tickers na aba <b>Ativos sob monitoramento</b>.</p></div>`;
+  const vazio = `<div class="painel"><p class="sub">Nenhum fundo ou empresa em monitoramento. Adicione CNPJs ou tickers na aba <b>Cadastro de ativos</b>.</p></div>`;
 
   const desenhar = {
     carteira: async () => desenhar.monitoramento("carteira"),   // tabelas de fundos, ETFs e empresas
