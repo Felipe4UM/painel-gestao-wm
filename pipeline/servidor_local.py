@@ -50,7 +50,8 @@ def ler_lista():
     if not ARQ_LISTA.exists():
         return []
     with ARQ_LISTA.open(encoding="utf-8-sig", newline="") as f:
-        return [{"cnpj": r["cnpj"].strip(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip()}
+        return [{"cnpj": r["cnpj"].strip(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip(),
+                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip()}
                 for r in csv.DictReader(f, delimiter=";") if r.get("cnpj", "").strip().isdigit()]
 
 
@@ -58,9 +59,9 @@ def gravar_lista(lista):
     ARQ_LISTA.parent.mkdir(parents=True, exist_ok=True)
     with ARQ_LISTA.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["cnpj", "nome", "desde"])
+        w.writerow(["cnpj", "nome", "desde", "prazo", "objetivo"])
         for x in sorted(lista, key=lambda x: (x["desde"], x["nome"])):
-            w.writerow([x["cnpj"], x["nome"], x["desde"]])
+            w.writerow([x["cnpj"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", "")])
     ARQ_LISTA_SITE.parent.mkdir(parents=True, exist_ok=True)
     ARQ_LISTA_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
 
@@ -69,16 +70,17 @@ def ler_empresas():
     if not ARQ_EMPRESAS.exists():
         return []
     with ARQ_EMPRESAS.open(encoding="utf-8-sig", newline="") as f:
-        return [{"ticker": r["ticker"].strip().upper(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip()}
+        return [{"ticker": r["ticker"].strip().upper(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip(),
+                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip()}
                 for r in csv.DictReader(f, delimiter=";") if r.get("ticker", "").strip()]
 
 
 def gravar_empresas(lista):
     with ARQ_EMPRESAS.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["ticker", "nome", "desde"])
+        w.writerow(["ticker", "nome", "desde", "prazo", "objetivo"])
         for x in sorted(lista, key=lambda x: (x["desde"], x["ticker"])):
-            w.writerow([x["ticker"], x["nome"], x["desde"]])
+            w.writerow([x["ticker"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", "")])
     ARQ_EMPRESAS_SITE.parent.mkdir(parents=True, exist_ok=True)
     ARQ_EMPRESAS_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
 
@@ -159,6 +161,23 @@ def disparar_historico():
     threading.Thread(target=esperar, args=(_job["proc"],), daemon=True).start()
 
 
+def _editar(lista, editar, chave):
+    """Prazo e objetivo do acompanhamento, editados na página: {id: {"prazo": ..., "objetivo": ...}}. Devolve os ids alterados."""
+    alterados = []
+    for x in lista:
+        novo = (editar or {}).get(x[chave])
+        if not isinstance(novo, dict):
+            continue
+        mudou = False
+        for k in ("prazo", "objetivo"):
+            if k in novo and str(novo[k] or "").strip()[:300] != x.get(k, ""):
+                x[k] = str(novo[k] or "").strip()[:300]
+                mudou = True
+        if mudou:
+            alterados.append(x[chave])
+    return alterados
+
+
 class Servidor(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=str(SITE), **k)
@@ -225,12 +244,13 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             recusados = [c for c in adicionar if c not in base and c not in ja]
             repetidos = [c for c in adicionar if c in ja]
             removidos = [x["cnpj"] for x in lista if x["cnpj"] in remover]
-            if novos or removidos:
+            editados = _editar(lista, corpo.get("editar"), "cnpj")
+            if novos or removidos or editados:
                 hoje = date.today().isoformat()
-                lista = [x for x in lista if x["cnpj"] not in remover] + [{"cnpj": c, "nome": base[c], "desde": hoje} for c in novos]
+                lista = [x for x in lista if x["cnpj"] not in remover] + [{"cnpj": c, "nome": base[c], "desde": hoje, "prazo": "", "objetivo": ""} for c in novos]
                 gravar_lista(lista)
-        if novos or removidos:
-            partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else [])
+        if novos or removidos or editados:
+            partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else []) + ([f"edita {len(editados)}"] if editados else [])
             threading.Thread(target=salvar_no_git, args=(f"Monitoramento: {' e '.join(partes)} fundo(s)",), daemon=True).start()
             if novos:
                 disparar_historico()
@@ -248,12 +268,13 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             recusados = [t for t in adicionar if t not in base and t not in ja]
             repetidos = [t for t in adicionar if t in ja]
             removidos = [x["ticker"] for x in lista if x["ticker"] in remover]
-            if novos or removidos:
+            editados = _editar(lista, corpo.get("editar"), "ticker")
+            if novos or removidos or editados:
                 hoje = date.today().isoformat()
-                lista = [x for x in lista if x["ticker"] not in remover] + [{"ticker": t, "nome": base[t], "desde": hoje} for t in novos]
+                lista = [x for x in lista if x["ticker"] not in remover] + [{"ticker": t, "nome": base[t], "desde": hoje, "prazo": "", "objetivo": ""} for t in novos]
                 gravar_empresas(lista)
-        if novos or removidos:
-            partes = ([f"adiciona {', '.join(novos)}"] if novos else []) + ([f"remove {', '.join(removidos)}"] if removidos else [])
+        if novos or removidos or editados:
+            partes = ([f"adiciona {', '.join(novos)}"] if novos else []) + ([f"remove {', '.join(removidos)}"] if removidos else []) + ([f"edita {', '.join(editados)}"] if editados else [])
             threading.Thread(target=salvar_no_git, args=(f"Monitoramento de empresas: {' e '.join(partes)}", ARQ_EMPRESAS), daemon=True).start()
         return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
 
