@@ -690,7 +690,7 @@ const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPO
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
 const CHAVE_MONITORAMENTO = "monitoramento_fundos";
-const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["ativos", "Ativos sob monitoramento"]];
+const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Ativos sob monitoramento"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
 const SUBS_MONIT = [["fundos", "Fundos monitorados"], ["etfs", "ETFs"], ["empresas", "Empresas"]];
 let SUB_MONIT = "fundos";
@@ -870,7 +870,8 @@ async function paginaMonitoramento() {
   const vazio = `<div class="painel"><p class="sub">Nenhum fundo ou empresa em monitoramento. Adicione CNPJs ou tickers na aba <b>Ativos sob monitoramento</b>.</p></div>`;
 
   const desenhar = {
-    monitoramento: async () => {
+    carteira: async () => desenhar.monitoramento("carteira"),   // tabelas de fundos, ETFs e empresas
+    monitoramento: async (modo = "geral") => {
       const [todos, empresas, desemp] = await Promise.all([listaMonitorados(), listaEmpresasMonit(), dados("dados/monitoramento/etfs.json").catch(() => null)]);
       const lista = todos.filter((x) => base[x.cnpj]);
       if (!todos.length && !empresas.length) { area().innerHTML = vazio; return; }
@@ -939,7 +940,7 @@ async function paginaMonitoramento() {
           <div class="painel largo"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Informações relevantes</h2>
               <div class="seletor" id="nov-dias">${[[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [400, "Tudo"]].map(([d, r]) =>
                 `<button data-d="${d}" class="${d === FILTRO_NOVIDADES.dias ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
-            <div class="filtros-fundos" style="margin-bottom:10px;justify-content:center">
+            <div class="filtros-fundos" style="margin-bottom:10px;justify-content:flex-start">
               <select class="filtro" id="nov-fundo"><option value="">Todos os fundos e empresas</option>${lista.length ? `<optgroup label="Fundos">${lista.map(({ cnpj: c }) =>
                 `<option value="${c}" ${FILTRO_NOVIDADES.fundo === c ? "selected" : ""}>${esc(curto(c))}</option>`).join("")}</optgroup>` : ""}
                 ${empresas.length ? `<optgroup label="Empresas">${empresas.map(({ ticker: t }) =>
@@ -981,12 +982,16 @@ async function paginaMonitoramento() {
                 <td style="text-align:left">${esc(setorEmp[t] || "—")}</td>
                 <td style="text-align:left;white-space:normal">${fato ? `${dataBR(fato.data)} · ${fato.link ? `<a href="${esc(fato.link)}" target="_blank" rel="noopener">${esc(fato.assunto)}</a>` : esc(fato.assunto)}` : "—"}</td>
                 <td>${n30 ? `<b>${n30}</b>` : "—"}</td></tr>`; }).join("")}</table></div>` : '<p class="sub">Nenhuma empresa em monitoramento.</p>'}</div></div></div>`;
+      // aba Monitoramento: pontos de atenção acima das informações relevantes; aba Ativos monitorados: só as sub-abas
+      const paineis = [...area().querySelectorAll(".grade > .painel")];
+      const [pInfo, pPontos, pSub] = paineis;
+      if (modo === "carteira") { pInfo.remove(); pPontos.remove(); } else { pSub.remove(); pInfo.before(pPontos); }
       const mostrarSub = () => {
         document.querySelectorAll("[data-sub]").forEach((d) => { d.style.display = d.dataset.sub === SUB_MONIT ? "" : "none"; });
         document.querySelectorAll("#sub-monit button").forEach((b) => b.classList.toggle("ativo", b.dataset.k === SUB_MONIT));
       };
       mostrarSub();
-      document.getElementById("sub-monit").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { SUB_MONIT = b.dataset.k; mostrarSub(); } });
+      if (modo === "carteira") { document.getElementById("sub-monit").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { SUB_MONIT = b.dataset.k; mostrarSub(); } }); return; }
 
       const desenharNovidades = () => {
         const F = FILTRO_NOVIDADES;
