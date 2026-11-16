@@ -806,6 +806,34 @@ function categoriaDocumento(tipo) {
   return "outros";
 }
 
+// Monitoramento: rentabilidade e tracking error dos ETFs monitorados (pipeline/etf_desempenho.py)
+function painelEtfs(etfs, D) {
+  if (!etfs.length) return "";
+  const E = (D && D.etfs) || {};
+  const pp = (x) => (x == null ? "—" : `<span class="${x >= 0 ? "pos" : "neg"}">${x >= 0 ? "+" : ""}${num(x * 100, 2)} p.p.</span>`);
+  const cel = (m) => (!m || m.etf == null ? "—" : `<b>${pct(m.etf, 2)}</b>${m.indice != null ? `<div class="sub">índice ${pct(m.indice, 2)} · ${pp(m.dif)}</div>` : ""}`);
+  const linhas = etfs.map(({ cnpj: c }) => {
+    const x = E[c];
+    if (!x) return `<tr><td style="text-align:left">${cnpjBR(c)}</td><td colspan="9" class="sub" style="text-align:left">Cálculo entra na próxima atualização.</td></tr>`;
+    const a = x.atual || {};
+    return `<tr><td style="text-align:left"><b>${esc(x.sigla)}11</b><div class="sub">${esc(x.indice || "índice não mapeado")}</div>
+        ${x.pendente_indice ? `<div class="sub neg" title="${esc(x.pendente_indice)}">sem série do índice ⓘ</div>` : ""}</td>
+      <td>${cel(x.mes)}<div class="sub">${x.ultimo_mes ? mesAno(x.ultimo_mes + "-01") : ""}</div></td><td>${cel(x.ano)}</td><td>${cel(x.m12)}</td><td>${cel(x.m36)}</td>
+      <td>${x.te12 != null ? `${num(x.te12 * 100, 2)}%` : "—"}</td><td>${x.te36 != null ? `${num(x.te36 * 100, 2)}%` : "—"}</td>
+      <td>${reais(a.pl)}</td><td>${num(a.cotistas, 0)}</td><td>${a.data ? dataBR(a.data) : "—"}</td></tr>
+`;
+  }).join("");
+  return `<div class="painel largo"><h2>ETFs monitorados: rentabilidade e tracking error</h2><div class="rolagem"><table class="tabela tabela-fundos">
+    <tr><th style="text-align:left">ETF / índice</th><th>Último mês</th><th>No ano</th><th>12 meses</th><th>36 meses</th><th>Tracking error 12m</th><th>Tracking error 36m</th>
+      <th>Patrimônio</th><th>Cotistas</th><th>Cota em</th></tr>${linhas}</table></div>
+    <div class="nota">Rentabilidade pela cota patrimonial do informe diário de cada ETF no Fundos.NET (sem o prêmio ou desconto da bolsa), nos meses completos.
+      Índices: Ibovespa e Small Cap da B3; S&P 500 do FRED convertido pelo dólar PTAX do Banco Central; IMA-B 5+ da ANBIMA. Diferença em pontos percentuais (ETF − índice):
+      negativa mostra o custo da taxa e da replicação. Tracking error: desvio-padrão anualizado da diferença mensal de retornos (√12), em 12 e 36 meses.
+      Sem série aberta do índice (só a rentabilidade do ETF): ${[...new Set(etfs.map(({ cnpj: c }) => E[c]).filter((x) => x && x.pendente_indice)
+        .map((x) => `${x.sigla}11 (${x.pendente_indice.replace(/^[^:]*:\s*/, "")})`))].join("; ") || "nenhum"}.
+      Só os ETFs da lista de monitoramento. ${D && D.gerado_em ? `Calculado em ${dataHoraBR(D.gerado_em)}.` : ""}</div></div>`;
+}
+
 async function paginaMonitoramento() {
   const [geral, est, etf] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null), dadosGz("dados/estruturados/indice.json.gz").catch(() => null),
     dadosGz("dados/etfs/indice.json.gz").catch(() => null)]);   // ETFs listados na B3 (pipeline/etfs.py)
@@ -840,7 +868,7 @@ async function paginaMonitoramento() {
 
   const desenhar = {
     monitoramento: async () => {
-      const [todos, empresas] = await Promise.all([listaMonitorados(), listaEmpresasMonit()]);
+      const [todos, empresas, desemp] = await Promise.all([listaMonitorados(), listaEmpresasMonit(), dados("dados/monitoramento/etfs.json").catch(() => null)]);
       const lista = todos.filter((x) => base[x.cnpj]);
       if (!todos.length && !empresas.length) { area().innerHTML = vazio; return; }
       area().innerHTML = `<p class="carregando">Carregando os fundos…</p>`;
@@ -945,6 +973,7 @@ async function paginaMonitoramento() {
               return `<tr><td style="text-align:left"><a href="${linkFundo(c)}">${esc(nome(c))}</a><div class="sub">${cnpjBR(c)}</div></td>
                 <td style="text-align:left">${esc(tipo)}</td><td style="text-align:left">${esc((f.fundo || {}).Gestor || "—")}</td><td>${reais(pl)}</td><td>${num(cot, 0)}</td>
                 <td>${ate}</td><td>${n30 ? `<b>${n30}</b>` : "—"}</td></tr>`; }).join("")}</table></div></div>
+          ${painelEtfs(lista.filter((x) => base[x.cnpj].grupo === "etf"), desemp)}
           ${empresas.length ? `<div class="painel largo"><h2>Empresas monitoradas (${empresas.length})</h2><div class="rolagem"><table class="tabela tabela-fundos">
             <tr><th style="text-align:left">Empresa</th><th style="text-align:left">Setor</th><th style="text-align:left">Último fato relevante</th><th>Novidades em 30 dias</th></tr>
             ${empresas.map(({ ticker: t, nome: n }) => { const ev = evEmp[t] || [], fato = ev.find((d) => d.categoria === "fato");

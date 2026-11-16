@@ -341,6 +341,11 @@ def gerar():
         fundosnet.gerar()
     except Exception as e:
         print(f"  Fundos.NET: {e!r}"[:400], flush=True)
+    from pipeline import etf_desempenho   # ETFs da lista: rentabilidade e tracking error contra o índice
+    try:
+        etf_desempenho.gerar()
+    except Exception as e:
+        print(f"  ETFs (desempenho): {e!r}"[:400], flush=True)
     lista = ler_lista()
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     (DIR_SAIDA / "lista.json").write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
