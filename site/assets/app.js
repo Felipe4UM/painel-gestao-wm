@@ -69,7 +69,7 @@ function eixoValor(tipo, posicao) {
     reais: (v) => (v === 0 ? "0" : reais(v, 0).replace(`${MOEDA} `, "")),
     pct: (v) => `${num(v * 100, 0)}%`,
     pctPronto: (v) => `${num(v, 1)}%`,
-    pp: (v) => num(v, 3),
+    pp: (v) => `${num(v, 2)}%`,
     vezes: (v) => `${num(v, 1)}x`,
     preco: (v) => num(v, 2),
     numero: (v) => num(v, 2),
@@ -779,9 +779,9 @@ async function paginaEtf(cnpj) {
           ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "line", cor: COR.azul, valores: acum(X.indice_mensal) }] : [])] });
     } else if (aba === "rentabilidade") {
       const dif = temIdx() ? X.etf_mensal.map((e, i) => (e != null && X.indice_mensal[i] != null ? +((e - X.indice_mensal[i]) * 100).toFixed(3) : null)) : null;
-      el.innerHTML = `${notaTE}<div class="painel"><h2>Retorno mensal${dif ? " e diferença para o índice" : ""}</h2><div id="g-etf-mes" class="grafico"></div>
-        ${dif ? `<div class="nota">Linha cinza (eixo da direita, em pontos percentuais): diferença mensal ETF − índice, base do tracking error (12 meses ${X.te12 != null ? `${num(X.te12 * 100, 2)}%` : "—"} · 36 meses ${X.te36 != null ? `${num(X.te36 * 100, 2)}%` : "—"}, anualizado).</div>` : ""}</div>`;
-      grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", eixoDir: dif ? "pp" : null, janela: 1000,
+      el.innerHTML = `${notaTE}<div class="painel"><h2>Retorno mensal${dif ? " e diferença para o índice" : ""}</h2><div id="g-etf-mes" class="grafico" style="height:max(480px, calc(100vh - 290px))"></div>
+        ${dif ? `<div class="nota">Linha cinza (eixo da direita, de −0,5% a 0,5%): diferença mensal ETF − índice, base do tracking error (12 meses ${X.te12 != null ? `${num(X.te12 * 100, 2)}%` : "—"} · 36 meses ${X.te36 != null ? `${num(X.te36 * 100, 2)}%` : "—"}, anualizado).</div>` : ""}</div>`;
+      grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", eixoDir: dif ? "pp" : null, limitesDir: [-0.5, 0.5, 0.25], janela: 1000,
         series: [{ nome: f[C.codigo], tipo: "bar", cor: COR.ambar, valores: X.etf_mensal },
           ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: X.indice_mensal },
             { nome: "Diferença ETF − índice", tipo: "line", cor: COR.roxo, eixo: "dir", valores: dif }] : [])] });
