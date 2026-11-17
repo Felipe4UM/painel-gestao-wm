@@ -62,7 +62,7 @@ def _filtrar(abrir, cnpjs):
     enc, partes = _codificacao(abrir), []
     with abrir() as f:
         leitor = pd.read_csv(io.TextIOWrapper(f, encoding=enc, errors="replace"), sep=";", dtype=str, chunksize=300_000,
-                             on_bad_lines="skip", low_memory=False)
+                             on_bad_lines="skip", low_memory=False, quoting=3)  # sem aspas: texto com aspas abertas no CDA da CVM quebrava a leitura
         for bloco in leitor:
             cols = [c for c in bloco.columns if "CNPJ" in c.upper()]
             if not cols:
@@ -198,6 +198,20 @@ def _carteira_hist(cnpjs):
         if outros is not None:
             tipos["Outros"] = _lista(outros)
         out[c] = {"meses": list(p.index), "tipos": tipos}
+    # ativos de cada mês (últimos 36 meses), para o seletor de período da aba Carteira: os 40 maiores por valor
+    nomes = [c for c in ("DS_ATIVO", "CD_ATIVO", "NM_FUNDO_CLASSE_SUBCLASSE_COTA", "NM_FUNDO_COTA", "TP_TITPUB", "EMISSOR", "DS_SWAP") if c in df.columns]
+    nome = df[nomes].replace("", np.nan).bfill(axis=1).iloc[:, 0] if nomes else pd.Series(np.nan, index=df.index)
+    sigilo = df[_col(df, "DT_CONFID_APLIC")].notna() if _col(df, "DT_CONFID_APLIC") else pd.Series(False, index=df.index)
+    a = pd.DataFrame({"cnpj": df["cnpj"], "mes": t["mes"], "tipo": t["tipo"], "nome": nome.where(~sigilo, "🔒 ativo sob sigilo"),
+                      "venc": df["DT_VENC"] if "DT_VENC" in df.columns else None, "v": t["v"]})
+    a = a[a["mes"] >= sorted(a["mes"].dropna().unique())[-36:][0]] if len(a) else a
+    for (c, m), g in a.groupby(["cnpj", "mes"]):
+        g = g.groupby(["tipo", "nome", "venc"], dropna=False, as_index=False)["v"].sum().sort_values("v", ascending=False)
+        tot = float(g["v"].clip(lower=0).sum())
+        out.setdefault(c, {"meses": [], "tipos": {}}).setdefault("ativos_mes", {})[m] = {
+            "total": _limpo(tot), "n": int(len(g)),
+            "ativos": [[_limpo(r.tipo), _limpo(r.nome) if isinstance(r.nome, str) else None, r.venc if isinstance(r.venc, str) else None, _limpo(float(r.v))]
+                       for r in g.head(40).itertuples()]}
     return out
 
 

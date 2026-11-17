@@ -690,6 +690,7 @@ const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPO
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
 const CHAVE_MONITORAMENTO = "monitoramento_fundos";
+let MES_CARTEIRA = "";   // página do fundo: mês escolhido na carteira (fundos monitorados)
 const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
 const SUBS_MONIT = [["fundos", "Fundos monitorados"], ["etfs", "ETFs"], ["empresas", "Empresas"]];
@@ -1970,6 +1971,24 @@ async function paginaFundoCvm(cnpj) {
         grafico(document.getElementById("g-carteira-hist"), { rotulos: CH.meses.map((m) => rotuloPeriodo(`${m}-01`, "mensal")), eixoEsq: "reais", janela: 1000,
           series: Object.entries(CH.tipos).map(([t, v], i) => ({ nome: t, tipo: "bar", pilha: "c", cor: PALETA_GRAF[i % PALETA_GRAF.length], valores: v })) });
       }
+      // fundo monitorado: carteira de qualquer mês dos últimos 3 anos (seletor de período)
+      const AM = CH && CH.ativos_mes;
+      if (AM && Object.keys(AM).length) {
+        const meses = Object.keys(AM).sort().reverse();
+        if (!AM[MES_CARTEIRA]) MES_CARTEIRA = meses[0];
+        const pintar = () => {
+          const X = AM[MES_CARTEIRA];
+          document.getElementById("cart-mes-tab").innerHTML = `<div class="sub" style="margin-bottom:8px">${num(X.n, 0)} posições · total ${reais(X.total)}${X.n > X.ativos.length ? ` · mostrando as ${X.ativos.length} maiores` : ""}</div>
+            <div class="rolagem rolagem-y" style="max-height:560px"><table class="tabela"><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>Vencimento</th><th>Valor</th><th>% da carteira</th></tr>
+            ${X.ativos.map(([t, n, ve, v]) => `<tr><td style="text-align:left">${esc(n || "—")}</td><td style="text-align:left" class="sub">${esc(t || "")}</td><td>${ve ? dataBR(String(ve).slice(0, 10)) : "—"}</td>
+              <td>${reais(v)}</td><td>${X.total ? pct(v / X.total, 2) : "—"}</td></tr>`).join("")}</table></div>`;
+        };
+        area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Carteira por mês</h2>
+            <select class="filtro" id="cart-mes">${meses.map((m) => `<option value="${m}" ${m === MES_CARTEIRA ? "selected" : ""}>${mesAno(`${m}-01`)}</option>`).join("")}</select></div>
+          <div id="cart-mes-tab"></div><div class="sub" style="margin-top:6px">Composição (CDA) entregue à CVM em cada mês. Ativos sob sigilo aparecem só com o tipo.</div></div>`);
+        pintar();
+        document.getElementById("cart-mes").addEventListener("change", (ev) => { MES_CARTEIRA = ev.target.value; pintar(); });
+      }
     },
     condicoes: () => {
       const L = f.lamina;
@@ -1999,8 +2018,14 @@ async function paginaFundoCvm(cnpj) {
         <div class="painel"><h2>Entregas à CVM (últimos meses)</h2>
           ${ent.reap_diario ? `<div class="sub" style="margin-bottom:8px">Informe diário reapresentado ${num(ent.reap_diario, 0)} vez(es) no período.</div>` : ""}
           ${ent.docs.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Documento</th><th>Competência</th><th>Entregue em</th><th>Apresentação</th></tr>
-          ${ent.docs.map(([t, c, e, a]) => `<tr><td style="text-align:left">${esc(t)}</td><td>${dataBR(c)}</td><td>${esc(e ? `${dataBR(e.slice(0, 10))} ${e.slice(11)}` : "—")}</td><td>${esc(a)}</td></tr>`).join("")}</table></div>`
+          ${ent.docs.map(([t, c, e, a]) => `<tr><td style="text-align:left">${/CDA/.test(t) && hist && hist.carteira_hist && hist.carteira_hist.ativos_mes && hist.carteira_hist.ativos_mes[String(c).slice(0, 7)]
+            ? `<a href="#" class="ver-cda" data-mes="${String(c).slice(0, 7)}">${esc(t)} ↗</a>` : esc(t)}</td><td>${dataBR(c)}</td><td>${esc(e ? `${dataBR(e.slice(0, 10))} ${e.slice(11)}` : "—")}</td><td>${esc(a)}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">Nenhuma entrega além do informe diário.</p>'}</div></div>`;
+      area().querySelectorAll(".ver-cda").forEach((l) => l.addEventListener("click", (ev) => {
+        ev.preventDefault(); MES_CARTEIRA = l.dataset.mes; ABA_FUNDO = "carteira";
+        document.querySelectorAll("#abas-fundo button").forEach((x) => x.classList.toggle("ativo", x.dataset.k === "carteira"));
+        limparGraficos(); desenhar.carteira();
+      }));
     },
   };
   desenhar[ABA_FUNDO]();
