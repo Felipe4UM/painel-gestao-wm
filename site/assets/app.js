@@ -783,7 +783,7 @@ async function paginaEtf(cnpj) {
           `<tr><td style="text-align:left">${mesAno(m + "-01")}</td><td>${pct(e, 2)}</td>${XM ? `<td>${pct(ix, 2)}</td><td>${ix != null ? pp(e - ix) : "—"}</td>` : ""}</tr>`).join("")}</table></div></div>`;
       grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", janela: 1000,
         series: [{ nome: f[C.codigo], tipo: "bar", cor: COR.ambar, valores: X.etf_mensal },
-          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "line", cor: COR.azul, valores: X.indice_mensal }] : [])] });
+          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: X.indice_mensal }] : [])] });
     } else if (aba === "carteira") {
       const cda = docs.filter((d) => /CDA|Carteira/i.test(d.tipo || ""));
       el.innerHTML = `<div class="painel"><h2>Composição da carteira (CDA)</h2>${cda.length ? `<div class="rolagem"><table class="tabela"><tr><th>Referência</th><th>Entrega</th><th>Documento</th></tr>
