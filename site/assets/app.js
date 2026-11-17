@@ -751,7 +751,7 @@ async function paginaEtf(cnpj) {
         ["Tracking error em 12 meses (anualizado)", X.te12 != null ? `${num(X.te12 * 100, 2)}%` : X.pendente_indice ? "sem série aberta do índice" : "—"]] : [])];
   };
   const cadastro = () => `<div class="painel"><h2>Informações</h2><table class="tabela tabela-info">
-      <thead><tr><th style="text-align:left;background:${COR.ambar};color:#fff">Item</th><th style="text-align:left;background:${COR.ambar};color:#fff">Valor</th></tr></thead><tbody>
+      <thead><tr><th style="text-align:left;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px">Item</th><th style="text-align:left;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px">Valor</th></tr></thead><tbody>
       ${[["Código de negociação", f[C.codigo]], ["Nome", f[C.nome]], ["CNPJ", cnpjBR(cnpj)], ["Tipo", tipoNome], ["Administrador", f[C.administrador]],
         ["Cotas emitidas", num(f[C.cotas], 0)], ["Índice de referência", X ? X.indice || "ainda não mapeado no painel" : "—"],
         ["No monitoramento", monit ? "Sim" : "Não"], ...dadosFundo(), ...taxasEtf()].map(([k, v]) => `<tr><td style="text-align:left" class="sub">${k}</td>
