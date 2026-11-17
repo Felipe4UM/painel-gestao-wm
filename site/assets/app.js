@@ -739,7 +739,7 @@ async function paginaEtf(cnpj) {
   const RG = FI && FI.regulamento;
   const NOME_TAXA = { global: "Taxa global (administração + gestão)", administracao: "Taxa de administração", gestao: "Taxa de gestão", custodia: "Taxa máxima de custódia" };
   const taxasEtf = () => !RG ? [] : Object.keys(RG.taxas || {}).length
-    ? Object.entries(RG.taxas).map(([k, v]) => [NOME_TAXA[k] || k, `${num(v, v < 0.1 ? 4 : 2)}% a.a.`])
+    ? Object.entries(RG.taxas).map(([k, v]) => [NOME_TAXA[k] || k, `${String(v).replace(".", ",")}% a.a.`])
     : [["Taxas", RG.erro || "não encontradas no texto do regulamento"]];
   const cadastro = () => `<div class="painel"><h2>Cadastro</h2><table class="tabela"><tbody>
       ${[["Código de negociação", f[C.codigo]], ["Nome", f[C.nome]], ["CNPJ", cnpjBR(cnpj)], ["Tipo", tipoNome], ["Administrador", f[C.administrador]],
