@@ -488,36 +488,44 @@ function desenharMenuLateral(lado, secao) {
     <div class="lateral-topo"><span class="marca-nome">Painel de <b>Gestão</b></span>
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
     <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
-    <nav class="lateral-secao"><h3>Produtos</h3>
-      <div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado ${lado === "produtos" && secao === "monitoramento" ? "ativo" : ""}">Monitoramento</a></div>
-      <div class="lateral-grupo"><a href="#/produtos/indices" class="lateral-lado ${lado === "produtos" && secao === "indices" ? "ativo" : ""}">Índices</a></div>
-      <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos líquidos</a>
-        ${CLASSES_PRODUTOS.map(([k, s]) => `<a href="#/produtos/${k}" class="lateral-item ${lado === "produtos" && k === secao ? "ativo" : ""}">${s}</a>`).join("")}</div>
-      <div class="lateral-grupo"><a href="#/produtos/estruturados" class="lateral-lado ${lado === "produtos" && (secao === "estruturados" || secao === "estruturado") ? "ativo" : ""}">Fundos estruturados</a>
-        ${TIPOS_ESTRUTURADOS.map(([k, s]) => `<a href="#/produtos/estruturados/${k}" class="lateral-item">${s}</a>`).join("")}</div>
-      <div class="lateral-grupo"><a href="#/on/empresas" class="lateral-lado ${emEmpresas ? "ativo" : ""}">Empresas</a>
-        ${(() => {  // Empresas › Brasil com as seções da página (Informações, Notícias e fatos relevantes, não financeiras e financeiras); Mundo
-          const abaEmp = ABAS_EMPRESAS.some(([k]) => k === location.hash.split("/")[3]) ? location.hash.split("/")[3] : "noticias";
-          return `<a href="#/on/empresas" class="lateral-item lateral-pais ${emEmpresas && lado === "on" ? "ativo" : ""}">Brasil</a>
-            ${ABAS_EMPRESAS.map(([k, n]) => `<a href="#/on/empresas/${k}" class="lateral-subitem ${emEmpresas && lado === "on" && abaEmp === k ? "ativo" : ""}">${n}</a>`).join("")}
-            <a href="#/off/empresas" class="lateral-item ${emEmpresas && lado === "off" ? "ativo" : ""}">Mundo</a>`;
-        })()}</div>
-      ${(() => {  // Real Estate › Brasil e EUA, cada um com País, Regiões e Fontes
-        const h = location.hash.split("/"), emRe = lado === "produtos" && secao === "realestate";
-        const pais = h[3] === "br" ? "br" : "eua", sub = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
-        return `<div class="lateral-grupo"><a href="#/produtos/realestate/br" class="lateral-lado ${emRe ? "ativo" : ""}">Real Estate</a>
-          ${[["br", "Brasil", "Regiões (cidades)"], ["eua", "EUA", "Regiões (MSAs)"]].map(([p, n, reg]) =>
-            `<a href="#/produtos/realestate/${p}" class="lateral-item lateral-pais ${emRe && pais === p ? "ativo" : ""}">${n}</a>
-            ${[["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
-              class="lateral-subitem ${emRe && pais === p && sub === k ? "ativo" : ""}">${t}</a>`).join("")}`).join("")}</div>`;
-      })()}
-    </nav>
+    <nav class="lateral-secao"><h3>Produtos</h3>${menuProdutos(lado, secao, emEmpresas)}</nav>
     <nav class="lateral-rodape">
       <a href="#/status" class="${location.hash.startsWith("#/status") ? "ativo" : ""}">status dos dados</a>
       <a href="#/on/downloads" class="${lado === "on" && secao === "downloads" ? "ativo" : ""}">downloads · brasil</a>
       <a href="#/off/downloads" class="${lado === "off" && secao === "downloads" ? "ativo" : ""}">downloads · mundo</a>
     </nav>`;
   recolherSubtopicos(document.getElementById("menu-lateral"));
+}
+
+// Produtos › Onshore (Monitoramento, Índices, Fundos líquidos, Fundos estruturados, Empresas Brasil, Real Estate Brasil)
+// e Offshore (Monitoramento, Índices, Empresas S&P 500, Real Estate EUA)
+function menuProdutos(lado, secao, emEmpresas) {
+  const h = location.hash.split("/"), off = h[2] === "off";
+  const emRe = lado === "produtos" && secao === "realestate";
+  const pais = h[3] === "br" ? "br" : "eua", subRe = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
+  const re = (p, reg) => [["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
+      class="lateral-subitem ${emRe && pais === p && subRe === k ? "ativo" : ""}">${t}</a>`).join("");
+  const item = (href, nome, ativo, cls = "lateral-item") => `<a href="${href}" class="${cls} ${ativo ? "ativo" : ""}">${nome}</a>`;
+  const abaEmp = ABAS_EMPRESAS.some(([k]) => k === h[3]) ? h[3] : "noticias";
+  const P = lado === "produtos";
+  const onshore = `<div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado">Onshore</a>
+      ${item("#/produtos/monitoramento", "Monitoramento", P && secao === "monitoramento")}
+      ${item("#/produtos/indices", "Índices", P && secao === "indices")}
+      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || CLASSES_PRODUTOS.some(([k]) => k === secao)))}
+      ${CLASSES_PRODUTOS.map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem")).join("")}
+      ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado"))}
+      ${TIPOS_ESTRUTURADOS.map(([k, s]) => item(`#/produtos/estruturados/${k}`, s, false, "lateral-subitem")).join("")}
+      ${item("#/on/empresas", "Empresas (Brasil)", emEmpresas && lado === "on")}
+      ${ABAS_EMPRESAS.map(([k, n]) => item(`#/on/empresas/${k}`, n, emEmpresas && lado === "on" && abaEmp === k, "lateral-subitem")).join("")}
+      ${item("#/produtos/realestate/br", "Real Estate (Brasil)", emRe && pais === "br")}
+      ${re("br", "Regiões (cidades)")}</div>`;
+  const offshore = `<div class="lateral-grupo"><a href="#/produtos/off/monitoramento" class="lateral-lado">Offshore</a>
+      ${item("#/produtos/off/monitoramento", "Monitoramento", P && off && h[3] === "monitoramento")}
+      ${item("#/produtos/off/indices", "Índices", P && off && h[3] === "indices")}
+      ${item("#/off/empresas", "Empresas (S&P 500)", emEmpresas && lado === "off")}
+      ${item("#/produtos/realestate/eua", "Real Estate (EUA)", emRe && pais === "eua")}
+      ${re("eua", "Regiões (MSAs)")}</div>`;
+  return onshore + offshore;
 }
 
 // Subtópicos ficam recolhidos embaixo do tópico; clicar no tópico abre ou fecha (fica aberto o que contém a página atual)
@@ -2791,6 +2799,7 @@ async function rotear() {
     if (secao === "fundo") return executar(paginaFundo, parametro);
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "indices") return executar(paginaIndices);
+    if (secao === "off") return executar(paginaOffshorePendente, parametro === "indices" ? "indices" : "monitoramento");
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA
@@ -4494,6 +4503,13 @@ const GRUPOS_INDICES = {
   di: { nome: "CDI+", indices: ["IDA-DI", "CDI"], bases: [["nominal", "Nominal"], ["cdi", "Acima do CDI"]], spreads: [["IDA-DI", "IDA-DI (CDI + spread)"]] },
 };
 let GRUPO_INDICES = "ipca";
+
+// Produtos › Offshore › Monitoramento e Índices: estrutura criada, conteúdo a definir (sem fonte escolhida ainda)
+async function paginaOffshorePendente(qual) {
+  const t = qual === "indices" ? "Índices · Offshore" : "Monitoramento · Offshore";
+  app.innerHTML = `<div class="cabecalho"><div><h1>${t}</h1><div class="sub">Produtos › Offshore</div></div></div>
+    <div class="painel"><p class="sub">Seção criada. O conteúdo ainda não foi definido: falta escolher os ativos e as fontes de dados.</p></div>`;
+}
 
 async function paginaIndices() {
   const R = await dados("dados/indices_rf.json").catch(() => null);
