@@ -782,6 +782,8 @@ async function paginaEtf(cnpj) {
       el.innerHTML = `${notaTE}<div class="painel"><h2>Retorno mensal${dif ? " e diferença para o índice" : ""}</h2><div id="g-etf-mes" class="grafico" style="height:max(480px, calc(100vh - 290px))"></div>
         ${dif ? `<div class="nota">Linha cinza (eixo da direita, de −0,5% a 0,5%): diferença mensal ETF − índice, base do tracking error (12 meses ${X.te12 != null ? `${num(X.te12 * 100, 2)}%` : "—"} · 36 meses ${X.te36 != null ? `${num(X.te36 * 100, 2)}%` : "—"}, anualizado).</div>` : ""}</div>`;
       grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", eixoDir: dif ? "pp" : null, limitesDir: [-0.5, 0.5, 0.25], janela: 1000,
+        // eixo da esquerda simétrico, com 4 intervalos como o da direita: o zero dos dois fica na mesma altura
+        limitesEsq: dif ? (() => { const m = Math.ceil(Math.max(...[...X.etf_mensal, ...X.indice_mensal].filter((v) => v != null).map(Math.abs)) * 50) / 50; return [-m, m, m / 2]; })() : null,
         series: [{ nome: f[C.codigo], tipo: "bar", cor: COR.ambar, valores: X.etf_mensal },
           ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: X.indice_mensal },
             { nome: "Diferença ETF − índice", tipo: "line", cor: COR.roxo, eixo: "dir", valores: dif }] : [])] });
