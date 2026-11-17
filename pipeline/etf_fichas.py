@@ -129,6 +129,56 @@ def carteiras(s, cnpj):
     return dict(sorted(out.items()))
 
 
+_PCT = r"(\d{1,2}(?:,\d{1,4})?) ?%"
+# (rótulo, regex): procurados no texto do regulamento mais recente; o primeiro que achar vale
+PADROES_TAXA = [
+    ("global", r"TAXA (?:M[ÁA]XIMA )?GLOBAL Valor da Taxa: ?" + _PCT),
+    ("administracao", r"TAXA (?:M[ÁA]XIMA )?DE ADMINISTRA[ÇC][ÃA]O Valor da Taxa: ?" + _PCT),
+    ("gestao", r"TAXA (?:M[ÁA]XIMA )?DE GEST[ÃA]O Valor da Taxa: ?" + _PCT),
+    ("custodia", r"TAXA M[ÁA]XIMA DE CUST[ÓO]DIA Valor da Taxa: ?" + _PCT),
+    # quadro "Taxas % Valor Mínimo (R$) ... Administração 0,008 0 Gestão 0,192 0" (Bradesco)
+    ("administracao", r"Taxas % Valor M[íi]nimo.{0,40}?Administra[çc][ãa]o (\d+,\d+)"),
+    ("gestao", r"Taxas % Valor M[íi]nimo.{0,80}?Gest[ãa]o (\d+,\d+)"),
+    # quadro/texto direto: "Taxa de Administração 0,0081% a.a." ou "A taxa de administração é 0,04% ... ao ano"
+    ("administracao", r"(?i)taxa de administra[çc][ãa]o (?:é (?:de )?|ser[áa] de |de )?" + _PCT + r" ?(?:a\.a\.|ao ano|\()"),
+    ("gestao", r"(?i)taxa de gest[ãa]o (?:é (?:de )?|ser[áa] de |de )?" + _PCT + r" ?(?:a\.a\.|ao ano|\()"),
+    ("custodia", r"(?i)taxa m[áa]xima,? (?:anual, )?de cust[óo]dia[^.%]{0,60}?" + _PCT),
+    # texto corrido: "taxa de administração ... de 0,30% ... ao ano"
+    ("global", r"(?i)taxa global[^.%]{0,120}?" + _PCT + r"[^.]{0,60}?ao ano"),
+    ("administracao", r"(?i)taxa de administra[çc][ãa]o[^.%]{0,160}?(?:de|equivalente a|correspondente a) " + _PCT + r"[^.]{0,60}?ao ano"),
+    ("gestao", r"(?i)taxa de gest[ãa]o[^.%]{0,160}?(?:de|equivalente a|correspondente a) " + _PCT + r"[^.]{0,60}?ao ano"),
+]
+
+
+def taxas(s, cnpj):
+    """Taxas do regulamento mais recente no Fundos.NET: {taxas: {rótulo: % a.a.}, trechos, documento, entrega}."""
+    import logging
+    from pipeline import fundosnet as fn
+    logging.getLogger("fontTools").setLevel(logging.ERROR)
+    docs = [d for d in fn._listar(s, cnpj) if fn._nome_tipo(d) == "Regulamento"]
+    if not docs:
+        return None
+    d = max(docs, key=fn._data)
+    out = {"documento": f"{fn.BASE}exibirDocumento?id={d['id']}&cvm=true", "entrega": d.get("dataEntrega"), "taxas": {}, "trechos": {}}
+    try:
+        arq = fn._baixar(s, cnpj, d)
+        texto = re.sub(r"\s+", " ", fn._texto_pdf(arq)) if arq.suffix == ".pdf" else ""
+    except Exception as e:
+        out["erro"] = repr(e)[:200]
+        return out
+    if len(texto) < 3000:
+        out["erro"] = "PDF sem texto legível (documento escaneado)"
+        return out
+    for rotulo, rx in PADROES_TAXA:
+        if rotulo in out["taxas"]:
+            continue
+        m = re.search(rx, texto)
+        if m:
+            out["taxas"][rotulo] = float(m.group(1).replace(",", "."))
+            out["trechos"][rotulo] = texto[max(0, m.start() - 60):m.end() + 60]
+    return out
+
+
 def _ficha(s, cnpj):
     from pipeline import fundosnet as fn
     cotas = cotas_etf(s, cnpj)
@@ -139,6 +189,7 @@ def _ficha(s, cnpj):
         # fim de cada mês: patrimônio e cotistas; criação/resgate só do dia do informe (não é o total do mês)
         out["serie"] = {"datas": [c["data"] for c in cotas], "pl": [c["pl"] for c in cotas], "cotistas": [c["cotistas"] for c in cotas]}
     out["carteiras"] = carteiras(s, cnpj)
+    out["regulamento"] = taxas(s, cnpj)
     docs = [d for d in fn._listar(s, cnpj) if fn._nome_tipo(d) not in ("Informe Diário", "Balancete")]
     docs.sort(key=fn._data, reverse=True)
     out["documentos"] = [{"id": d["id"], "categoria": d.get("categoriaDocumento"), "tipo": fn._nome_tipo(d),
