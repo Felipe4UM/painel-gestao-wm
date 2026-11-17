@@ -507,23 +507,23 @@ function menuProdutos(lado, secao, emEmpresas) {
       class="lateral-subitem ${emRe && pais === p && subRe === k ? "ativo" : ""}">${t}</a>`).join("");
   const item = (href, nome, ativo, cls = "lateral-item") => `<a href="${href}" class="${cls} ${ativo ? "ativo" : ""}">${nome}</a>`;
   const abaEmp = ABAS_EMPRESAS.some(([k]) => k === h[3]) ? h[3] : "noticias";
-  const P = lado === "produtos";
+  const P = lado === "produtos", PAI = "lateral-item lateral-pais";
   const onshore = `<div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado">Onshore</a>
       ${item("#/produtos/monitoramento", "Monitoramento", P && secao === "monitoramento")}
       ${item("#/produtos/indices", "Índices", P && secao === "indices")}
-      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || CLASSES_PRODUTOS.some(([k]) => k === secao)))}
+      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || CLASSES_PRODUTOS.some(([k]) => k === secao)), PAI)}
       ${CLASSES_PRODUTOS.map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem")).join("")}
-      ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado"))}
+      ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado"), PAI)}
       ${TIPOS_ESTRUTURADOS.map(([k, s]) => item(`#/produtos/estruturados/${k}`, s, false, "lateral-subitem")).join("")}
-      ${item("#/on/empresas", "Empresas (Brasil)", emEmpresas && lado === "on")}
+      ${item("#/on/empresas", "Empresas (Brasil)", emEmpresas && lado === "on", PAI)}
       ${ABAS_EMPRESAS.map(([k, n]) => item(`#/on/empresas/${k}`, n, emEmpresas && lado === "on" && abaEmp === k, "lateral-subitem")).join("")}
-      ${item("#/produtos/realestate/br", "Real Estate (Brasil)", emRe && pais === "br")}
+      ${item("#/produtos/realestate/br", "Real Estate (Brasil)", emRe && pais === "br", PAI)}
       ${re("br", "Regiões (cidades)")}</div>`;
   const offshore = `<div class="lateral-grupo"><a href="#/produtos/off/monitoramento" class="lateral-lado">Offshore</a>
       ${item("#/produtos/off/monitoramento", "Monitoramento", P && off && h[3] === "monitoramento")}
       ${item("#/produtos/off/indices", "Índices", P && off && h[3] === "indices")}
       ${item("#/off/empresas", "Empresas (S&P 500)", emEmpresas && lado === "off")}
-      ${item("#/produtos/realestate/eua", "Real Estate (EUA)", emRe && pais === "eua")}
+      ${item("#/produtos/realestate/eua", "Real Estate (EUA)", emRe && pais === "eua", PAI)}
       ${re("eua", "Regiões (MSAs)")}</div>`;
   return onshore + offshore;
 }
