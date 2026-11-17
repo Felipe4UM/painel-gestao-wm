@@ -511,8 +511,8 @@ function menuProdutos(lado, secao, emEmpresas) {
   const onshore = `<div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado">Onshore</a>
       ${item("#/produtos/monitoramento", "Monitoramento", P && secao === "monitoramento")}
       ${item("#/produtos/indices", "Índices", P && secao === "indices")}
-      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || CLASSES_PRODUTOS.some(([k]) => k === secao)), PAI)}
-      ${CLASSES_PRODUTOS.map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem")).join("")}
+      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || secao === "etf" || CLASSES_PRODUTOS.some(([k]) => k === secao)), PAI)}
+      ${[...CLASSES_PRODUTOS, ["etf", "ETFs"]].map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem")).join("")}
       ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado"), PAI)}
       ${TIPOS_ESTRUTURADOS.map(([k, s]) => item(`#/produtos/estruturados/${k}`, s, false, "lateral-subitem")).join("")}
       ${item("#/on/empresas", "Empresas (Brasil)", emEmpresas && lado === "on", PAI)}
@@ -596,7 +596,7 @@ async function dadosGz(caminho) {
 
 // Fundos em geral por classe CVM (sem Cambial e FGTS); a classe ANBIMA subdivide cada seção
 const CLASSES_PRODUTOS = [["rf", "Renda Fixa"], ["multi", "Multimercado"], ["acoes", "Ações"]];
-const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["estruturados", "Fundos estruturados"]];
+const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["etf", "ETFs"], ["estruturados", "Fundos estruturados"]];
 const abasProdutos = (ativa) => `<div class="abas">${SECOES_PRODUTOS.map(([k, n]) =>
   `<a href="#/produtos${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
 const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
@@ -678,6 +678,41 @@ async function paginaProdutos(secao = "") {
     FILTRO_FUNDOS.limite = 100;
     desenhar();
   });
+}
+
+/* ---------- Fundos líquidos › ETFs: ETFs listados na B3 (pipeline/etfs.py) ---------- */
+const FILTRO_ETF = { q: "", tipo: "", ordem: "codigo" };
+async function paginaEtfs() {
+  const E = await dadosGz("dados/etfs/indice.json.gz").catch(() => null);
+  if (!E) { app.innerHTML = `<p class="erro">Lista de ETFs ainda não gerada (pipeline/etfs.py).</p>`; return; }
+  const C = Object.fromEntries(E.meta.colunas.map((c, i) => [c, i])), T = E.meta.tipos || {};
+  const normal = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  app.innerHTML = `<div class="cabecalho"><div><h1>ETFs</h1>
+      <div class="sub">Fundos de índice listados na B3 · ${num(E.fundos.length, 0)} ETFs · fonte: ${esc(E.meta.fonte || "B3")} · atualizado em ${dataBR(String(E.meta.gerado_em || "").slice(0, 10))}</div></div></div>
+    ${abasProdutos("etf")}
+    <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos" id="filtros-etf">
+      <input class="filtro" id="q" type="search" placeholder="Código, nome, CNPJ ou administrador" value="${esc(FILTRO_ETF.q)}">
+      <select class="filtro" id="tipo"><option value="">Tipo: todos</option>${Object.entries(T).map(([k, n]) => `<option value="${k}" ${FILTRO_ETF.tipo === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <select class="filtro" id="ordem">${[["codigo", "Código (A-Z)"], ["cotas", "Mais cotas emitidas"], ["administrador", "Administrador"]].map(([k, n]) =>
+        `<option value="${k}" ${FILTRO_ETF.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="painel"><h2 id="titulo-etf">ETFs</h2><div class="rolagem"><table class="tabela"><thead><tr>
+      <th style="text-align:left">Código</th><th style="text-align:left">Fundo</th><th>CNPJ</th><th style="text-align:left">Tipo</th>
+      <th style="text-align:left">Administrador</th><th>Cotas emitidas</th></tr></thead><tbody id="corpo-etf"></tbody></table></div>
+      <div class="sub" style="margin-top:8px">Cotas, carteira e documentos de cada ETF ficam disponíveis ao adicioná-lo ao Monitoramento.</div></div>`;
+  const desenhar = () => {
+    const F = FILTRO_ETF, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
+    const lista = E.fundos.filter((f) => (!F.tipo || f[C.tipo] === F.tipo)
+      && q.every((p) => normal(`${f[C.codigo]} ${f[C.nome]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])} ${f[C.administrador]}`).includes(p)));
+    const k = { codigo: C.codigo, administrador: C.administrador }[F.ordem];
+    lista.sort(F.ordem === "cotas" ? (a, b) => (b[C.cotas] ?? 0) - (a[C.cotas] ?? 0) : (a, b) => String(a[k] || "").localeCompare(String(b[k] || ""), "pt-BR"));
+    document.getElementById("titulo-etf").textContent = `ETFs (${num(lista.length, 0)})`;
+    document.getElementById("corpo-etf").innerHTML = lista.map((f) => `<tr><td style="text-align:left"><b>${esc(f[C.codigo] || f[C.sigla] || "—")}</b></td>
+      <td style="text-align:left">${esc(f[C.nome])}</td><td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td>
+      <td style="text-align:left">${esc(T[f[C.tipo]] || f[C.tipo] || "—")}</td><td style="text-align:left">${esc(f[C.administrador] || "—")}</td>
+      <td>${num(f[C.cotas], 0)}</td></tr>`).join("") || `<tr><td colspan="6" class="sub">Nenhum ETF com esses filtros.</td></tr>`;
+  };
+  desenhar();
+  document.getElementById("filtros-etf").addEventListener("input", (ev) => { FILTRO_ETF[ev.target.id] = ev.target.value; desenhar(); });
 }
 
 /* ---------- Fundos estruturados (FII, FIDC, FIP, Fiagro) — pipeline/estruturados.py ---------- */
@@ -2799,6 +2834,7 @@ async function rotear() {
     if (secao === "fundo") return executar(paginaFundo, parametro);
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "indices") return executar(paginaIndices);
+    if (secao === "etf") return executar(paginaEtfs);
     if (secao === "off") return executar(paginaOffshorePendente, parametro === "indices" ? "indices" : "monitoramento");
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
