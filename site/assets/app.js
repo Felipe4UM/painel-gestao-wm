@@ -69,6 +69,7 @@ function eixoValor(tipo, posicao) {
     reais: (v) => (v === 0 ? "0" : reais(v, 0).replace(`${MOEDA} `, "")),
     pct: (v) => `${num(v * 100, 0)}%`,
     pctPronto: (v) => `${num(v, 1)}%`,
+    pp: (v) => num(v, 3),
     vezes: (v) => `${num(v, 1)}x`,
     preco: (v) => num(v, 2),
     numero: (v) => num(v, 2),
@@ -84,7 +85,7 @@ function eixoValor(tipo, posicao) {
 }
 
 function formatar(tipo, v) {
-  return { reais: reais, pct: pct, pctPronto: pctPronto, vezes: vezes, preco: (x) => num(x, 2), numero: (x) => num(x, 2), qtd: (x) => qtd(x),
+  return { reais: reais, pct: pct, pctPronto: pctPronto, pp: (x) => (x == null ? "—" : `${num(x, 2)} p.p.`), vezes: vezes, preco: (x) => num(x, 2), numero: (x) => num(x, 2), qtd: (x) => qtd(x),
     dias: (x) => (x == null ? "—" : `${num(x, 0)} dias`) }[tipo](v);
 }
 
@@ -777,13 +778,13 @@ async function paginaEtf(cnpj) {
         series: [{ nome: f[C.codigo], tipo: "line", cor: COR.ambar, valores: acum(X.etf_mensal) },
           ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "line", cor: COR.azul, valores: acum(X.indice_mensal) }] : [])] });
     } else if (aba === "rentabilidade") {
-      el.innerHTML = `${notaTE}${tabelaRent()}<div class="painel"><h2>Retorno mensal</h2><div id="g-etf-mes" class="grafico"></div></div>
-        <div class="painel"><h2>Mês a mês</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Mês</th><th>ETF</th>${XM ? "<th>Índice</th><th>Diferença</th>" : ""}</tr>
-        ${X.meses.map((m, i) => [m, X.etf_mensal[i], (X.indice_mensal || [])[i]]).reverse().map(([m, e, ix]) =>
-          `<tr><td style="text-align:left">${mesAno(m + "-01")}</td><td>${pct(e, 2)}</td>${XM ? `<td>${pct(ix, 2)}</td><td>${ix != null ? pp(e - ix) : "—"}</td>` : ""}</tr>`).join("")}</table></div></div>`;
-      grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", janela: 1000,
+      const dif = temIdx() ? X.etf_mensal.map((e, i) => (e != null && X.indice_mensal[i] != null ? +((e - X.indice_mensal[i]) * 100).toFixed(3) : null)) : null;
+      el.innerHTML = `${notaTE}<div class="painel"><h2>Retorno mensal${dif ? " e diferença para o índice" : ""}</h2><div id="g-etf-mes" class="grafico"></div>
+        ${dif ? `<div class="nota">Linha cinza (eixo da direita, em pontos percentuais): diferença mensal ETF − índice, base do tracking error (12 meses ${X.te12 != null ? `${num(X.te12 * 100, 2)}%` : "—"} · 36 meses ${X.te36 != null ? `${num(X.te36 * 100, 2)}%` : "—"}, anualizado).</div>` : ""}</div>`;
+      grafico(document.getElementById("g-etf-mes"), { rotulos: rot(), eixoEsq: "pct", eixoDir: dif ? "pp" : null, janela: 1000,
         series: [{ nome: f[C.codigo], tipo: "bar", cor: COR.ambar, valores: X.etf_mensal },
-          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: X.indice_mensal }] : [])] });
+          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: X.indice_mensal },
+            { nome: "Diferença ETF − índice", tipo: "line", cor: COR.roxo, eixo: "dir", valores: dif }] : [])] });
     } else if (aba === "carteira") {
       const cda = docs.filter((d) => /CDA|Carteira/i.test(d.tipo || ""));
       el.innerHTML = `<div class="painel"><h2>Composição da carteira (CDA)</h2>${cda.length ? `<div class="rolagem"><table class="tabela"><tr><th>Referência</th><th>Entrega</th><th>Documento</th></tr>
