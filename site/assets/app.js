@@ -1583,7 +1583,7 @@ function graficosFip(f) {
       { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: q.cotistas }] });
 }
 
-function desenharFnet(area, FN, tipo, f = {}) {
+function desenharFnet(area, FN, tipo, f = {}, opts = {}) {
   const A = FN.mensal_atual || {}, S = FN.serie_mensal, docs = FN.documentos || [];
   const porCat = (cat) => docs.filter((d) => categoriaFnet(d) === cat);
   const rotS = S ? S.meses.map((m) => (m && /^\d{2}\/\d{4}$/.test(m) ? rotuloPeriodo(`${m.slice(3)}-${m.slice(0, 2)}-01`, "mensal") : m)) : [];
@@ -1605,7 +1605,10 @@ function desenharFnet(area, FN, tipo, f = {}) {
   const gerenciais = docs.filter((d) => /Gerencial/.test(d.tipo || ""));
   const fip = tipo === "fip";
   area.innerHTML = `
-    ${fii ? htmlFii(FN, A, S, codPrincipal, provPrincipal, dy12) : fip ? htmlFip(FN, f) : ""}
+    ${fii && opts.soDocs ? (provPrincipal.length ? `<div class="painel"><h2>Rendimentos por cota (${esc(codPrincipal)})</h2><div class="rolagem rolagem-y" style="max-height:360px">
+        ${tabelaPares(provPrincipal.slice().reverse().map(([dc, , v, pg]) => [dataBR(dc), `R$ ${num(v, 2)}`, dataBR(pg)]), ["Data-com", "Valor por cota", "Pagamento"])}</div>
+        <div class="nota">Avisos de rendimentos no Fundos.NET (B3).</div></div>` : "")
+      : fii ? htmlFii(FN, A, S, codPrincipal, provPrincipal, dy12) : fip ? htmlFip(FN, f) : ""}
     ${fidc ? `<div class="grade-cartoes">
       ${cartao("Patrimônio", reais(A.pl), `informe mensal de ${esc(A.competencia)}`)}${cartao("Direitos creditórios", reais(A.direitos_creditorios), `${reais(A.a_vencer)} a vencer`)}
       ${cartao("Inadimplência", pct(A.inadimplencia, 2), `${reais(A.vencidos)} vencidos e não pagos`)}
@@ -1669,6 +1672,7 @@ function desenharFnet(area, FN, tipo, f = {}) {
     <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : FN.fonte === "B3" ? "documentos publicados na B3 (FI-Infra listado)" : "Fundos.NET (CVM e B3)"},
       só documentos ativos; de regulamento e alteração do regulamento, só o mais recente.
       ${FN.ativos != null ? `${FN.ativos} ativos de ${FN.total_documentos} publicados.` : ""} Lido em ${dataHoraCompleta(FN.gerado_em)}.</div>`;
+  if (fii && opts.soDocs) return;
   if (fii && S) { graficosFii(FN, A, S, rotS, provPrincipal); return; }
   if (fip) { graficosFip(f); return; }
   if (!(S && fidc)) return;
@@ -1767,7 +1771,7 @@ async function paginaEstruturado(cnpj) {
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
   if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
-    ...(FN ? [["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : "Relatórios (Fundos.NET)"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
+    ...(FN ? [["fnet", "Relatórios e rendimentos"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
     ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
   const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist || H ? 1000 : 40;
@@ -1799,10 +1803,20 @@ async function paginaEstruturado(cnpj) {
         : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
     <div class="nota">${nota}</div></div>`;
   // imóveis do informe trimestral (sem as linhas repetidas sem classe)
+  // fonte única por dado: informes da CVM (banco da 4UM); do Fundos.NET só o que a CVM não traz (setor dos inquilinos)
   const imoveisFii = () => {
     if (!f.imoveis) return null;
     const lista = f.imoveis.lista.filter((x) => x[1]);
-    return lista.length ? { ...f.imoveis, lista, n: Math.min(f.imoveis.n, lista.length < f.imoveis.lista.length ? lista.length : f.imoveis.n) } : null;
+    if (!lista.length) return null;
+    const out = { ...f.imoveis, lista, n: Math.min(f.imoveis.n, lista.length < f.imoveis.lista.length ? lista.length : f.imoveis.n) };
+    const T = FN && FN.trimestral_atual;
+    if ((!out.setores || !out.setores.length) && T && T.imoveis) {
+      const ac = {};
+      T.imoveis.forEach((i) => (i.inquilinos || []).forEach(([s, , pf]) => { if (s && pf) ac[s] = (ac[s] || 0) + pf; }));
+      out.setores = Object.entries(ac).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      out.setores_fonte = "Fundos.NET";
+    }
+    return out;
   };
   const fii = {
     informacoes: () => {
@@ -1895,7 +1909,7 @@ async function paginaEstruturado(cnpj) {
           ${im.n > im.lista.length ? `<div class="sub">Mostrando os ${im.lista.length} imóveis de maior receita, de ${im.n}.</div>` : ""}
           ${im.setores && im.setores.length ? `<h2 style="margin-top:14px">Receita por setor dos inquilinos</h2><table class="tabela"><tr><th style="text-align:left">Setor</th><th>% das receitas</th></tr>
             ${im.setores.map(([s, p]) => `<tr><td style="text-align:left">${esc(s)}</td><td>${pct(p, 1)}</td></tr>`).join("")}</table>` : ""}
-          <div class="nota">Informe trimestral de FII da CVM.</div></div>` : ""}
+          <div class="nota">Informe trimestral de FII da CVM${im.setores_fonte ? "; setor dos inquilinos do informe trimestral no Fundos.NET (a CVM não traz o setor deste fundo)" : ""}.</div></div>` : ""}
         ${!comp.length && !im ? '<div class="painel"><p class="sub">Sem composição de ativos nos informes da CVM.</p></div>' : ""}`;
       if (!comp.length) return;
       const g2 = echarts.init(document.getElementById("g-fii-pizza"), null, { renderer: "canvas" });
@@ -1971,7 +1985,7 @@ async function paginaEstruturado(cnpj) {
   const desenhar = {
     ...(tipo === "fii" ? fii : {}),
     resumo: () => resumo[tipo](),
-    fnet: () => desenharFnet(area(), FN, tipo, f),
+    fnet: () => desenharFnet(area(), FN, tipo, f, { soDocs: tipo === "fii" }),
     carteira,
     cadastro: () => {
       area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
