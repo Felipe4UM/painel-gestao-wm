@@ -1688,7 +1688,8 @@ function desenharFnet(area, FN, tipo, f = {}, opts = {}) {
     <div class="sub" style="margin-top:8px">Fonte: ${FN.fonte === "CVM" ? "documentos entregues à CVM pelo CVMWeb (este fundo não publica no Fundos.NET)" : FN.fonte === "B3" ? "documentos publicados na B3 (FI-Infra listado)" : "Fundos.NET (CVM e B3)"},
       só documentos ativos; de regulamento e alteração do regulamento, só o mais recente.
       ${FN.ativos != null ? `${FN.ativos} ativos de ${FN.total_documentos} publicados.` : ""} Lido em ${dataHoraCompleta(FN.gerado_em)}.</div>`;
-  if (fii && opts.soDocs) return;
+  // aba Relatórios (só documentos): quadros empilhados com espaço entre eles
+  if (opts.soDocs) { area.innerHTML = `<div style="display:grid;gap:14px">${area.innerHTML}</div>`; return; }
   if (fii && S) { graficosFii(FN, A, S, rotS, provPrincipal); return; }
   if (fip && !opts.soDocs) { graficosFip(f); return; }
   if (!(S && fidc)) return;
