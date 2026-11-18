@@ -948,8 +948,8 @@ function gestorCurto(g) {
 const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
 const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda", "Verificar"];
-const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Repetido", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
-  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral"];   // só estes (definição do usuário)
+const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
+  "Acompanhamento da finalização", "Carta mensal/Call semestral", "Observação"];   // só estes (definição do usuário)
 // lista de opções; um valor antigo que não está na lista continua aparecendo para não se perder
 const selecaoMonit = (cls, opcoes, atual, estilo, campo = "") => `<select class="filtro ${cls}" data-campo="${campo}" style="${estilo}"><option value="">—</option>
   ${opcoes.map((o) => `<option ${o === atual ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
