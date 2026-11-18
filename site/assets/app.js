@@ -1107,6 +1107,7 @@ async function paginaMonitoramento() {
         (fnet[c] ? [] : f.documentos || []).forEach(([receb, comp, tipo, link]) => novidades.push({ data: receb, c, cat: categoriaDocumento(tipo),
           texto: `${nomeDocumento(tipo)}${comp && comp !== receb ? ` <span class="sub">· competência ${dataBR(comp)}</span>` : ""}`, link }));
         (f.mudancas || []).forEach(([data, campo, antes, depois]) => novidades.push({ data, c, cat: "cadastro",
+          interno: base[c] && base[c].grupo === "geral" ? [`#/produtos/fundo/${c}`, "informacoes"] : [`#/produtos/estruturado/${c}`, ""],
           texto: `${esc(campo)}: <span class="sub">${esc(antes ?? "—")}</span> → <b>${esc(depois ?? "—")}</b>` }));
         ((f.entregas || {}).docs || []).filter((d) => String(d[3] || "").startsWith("Rea")).forEach(([tipo, comp, entregue]) =>
           novidades.push({ data: (entregue || "").slice(0, 10), c, cat: "entregas", texto: `Reapresentou ${nomeDocumento(tipo)}${comp ? ` <span class="sub">· competência ${dataBR(comp)}</span>` : ""}`,
@@ -1212,7 +1213,7 @@ async function paginaMonitoramento() {
           <tr><th>Data</th><th style="text-align:left">Fundo / empresa</th><th style="text-align:left">Tipo</th><th style="text-align:left">Novidade</th><th></th></tr>
           ${itens.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="text-align:left"><a href="${linkFundo(x.c)}">${esc(curto(x.c))}</a></td>
             <td style="text-align:left"><span class="etiqueta etiqueta-${x.cat}">${NOME_CATEGORIA_NOVIDADE[x.cat]}</span>${diasAtras(x.data) <= 7 ? ' <span class="etiqueta etiqueta-novo">novo</span>' : ""}</td>
-            <td style="text-align:left">${x.texto}</td><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">ver no painel</a>` : ""}</td></tr>`).join("")}</table></div>`
+            <td style="text-align:left">${x.texto}</td><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
           : `<p class="sub">Nenhuma novidade no período para ${F.fundo ? (F.fundo.startsWith("emp:") ? "esta empresa" : "este fundo") : "os fundos e empresas monitorados"}.</p>`;
       };
       desenharNovidades();
