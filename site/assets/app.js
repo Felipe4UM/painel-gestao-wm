@@ -898,6 +898,40 @@ const CHAVE_MONITORAMENTO = "monitoramento_fundos";
 let MES_CARTEIRA = "";   // página do fundo: mês escolhido na carteira (fundos monitorados)
 const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };
+// ordenar uma tabela clicando no cabeçalho: texto de A a Z (e Z a A), números e datas do maior para o menor (e o inverso).
+// Lê o valor dos seletores e campos de data da célula; "—" e vazio ficam sempre no fim.
+function ordenavel(tabela) {
+  if (!tabela) return;
+  const cab = tabela.querySelector("tr"), estado = { col: -1, asc: true };
+  const valor = (td) => {
+    const el = td.querySelector("select, input:not([type=checkbox])");
+    const t = (el ? el.value : td.innerText).trim();
+    if (!t || t === "—") return null;
+    let m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return +new Date(`${m[3]}-${m[2]}-${m[1]}`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return +new Date(t);
+    m = t.replace(/R\$\s*/, "").replace(/\./g, "").replace(",", ".").match(/^-?\d+(\.\d+)?/);
+    if (m && /^[-R$\s\d.,%]+(bi|mi|mil)?$/.test(t)) return +m[0] * (/bi$/.test(t) ? 1e9 : /mi$/.test(t) ? 1e6 : /mil$/.test(t) ? 1e3 : 1);
+    return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  };
+  [...cab.children].forEach((th, i) => {
+    if (!th.textContent.trim()) return;
+    th.style.cursor = "pointer"; th.title = "Clique para ordenar";
+    th.addEventListener("click", () => {
+      estado.asc = estado.col === i ? !estado.asc : true; estado.col = i;
+      const linhas = [...tabela.querySelectorAll("tr")].slice(1), vals = linhas.map((tr) => [tr, valor(tr.children[i])]);
+      const numerica = vals.some(([, v]) => typeof v === "number");
+      vals.sort(([, a], [, b]) => {
+        if (a == null) return 1; if (b == null) return -1;
+        const c = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "pt-BR");
+        return (numerica ? -c : c) * (estado.asc ? 1 : -1);   // números: maior primeiro; texto: A a Z
+      });
+      const pai = linhas[0] ? linhas[0].parentNode : tabela;
+      vals.forEach(([tr]) => pai.appendChild(tr));
+      [...cab.children].forEach((x, j) => { x.dataset.seta = j === i ? (estado.asc ? "▾" : "▴") : ""; x.textContent = x.textContent.replace(/ [▾▴]$/, "") + (j === i ? ` ${estado.asc ? "▾" : "▴"}` : ""); });
+    });
+  });
+}
 // dias desde a última atualização de um ativo monitorado
 const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
@@ -1293,6 +1327,7 @@ async function paginaMonitoramento() {
             <td style="text-align:left">${editavel ? selecaoMonit("ativos-campo", OBJETIVOS_MONIT, a.objetivo, "min-width:280px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">A lista está vazia. Adicione fundos ou empresas na caixa acima.</p>'}</div>`;
       ESTADO_ATIVOS.resultado = "";
+      ordenavel(document.getElementById("tab-ativos"));
       const el = document.getElementById("monit-estado");
       if (el && MODO_MONIT === "servidor") el.textContent = [ESTADO_MONIT.git, ESTADO_MONIT.historico].filter(Boolean).join(" · ");
       document.getElementById("monit-exportar").addEventListener("click", () => {
