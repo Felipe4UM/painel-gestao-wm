@@ -293,6 +293,35 @@ def fred(codigo, desde):
     return {str(d)[:10]: float(v) for d, v in r[1] if v is not None}
 
 
+def anbima_indice(nome, desde):
+    """{AAAA-MM: (data, número-índice no último dia útil do mês)} de um índice ANBIMA no banco (IMA_RESULTADOS ou IDKA_RESULTADOS), ou None."""
+    for sql in ("SELECT data_referencia, numero_indice FROM [4UM_ANBIMA].dbo.IMA_RESULTADOS WHERE indice = ? AND data_referencia >= ? ORDER BY data_referencia",
+                "SELECT data_referencia, numero_indice FROM [4UM_ANBIMA].dbo.IDKA_RESULTADOS WHERE nome = ? AND data_referencia >= ? ORDER BY data_referencia"):
+        r = consulta(sql, nome, desde.isoformat())
+        if r and r[1]:
+            registrar(f"ANBIMA {nome}", "banco")
+            return {str(d)[:7]: (str(d)[:10], float(v)) for d, v in r[1] if v is not None}
+    return None
+
+
+def liquidez_b3(tickers):
+    """{ticker: {data, preco, vol21, neg21}}: último fechamento e volume médio diário dos últimos 21 pregões (COTAHIST no banco)."""
+    if conexao() is None or not tickers:
+        return {}
+    _, dias = consulta("SELECT DISTINCT TOP 21 data_pregao FROM [4UM_B3].dbo.cotacoes_vista ORDER BY data_pregao DESC")
+    d0 = min(str(d[0])[:10] for d in dias)
+    lista = ",".join(f"'{t}'" for t in tickers)
+    _, rec = consulta(f"SELECT codneg, data_pregao, preult, voltot FROM [4UM_B3].dbo.cotacoes_vista WHERE codneg IN ({lista}) AND tpmerc = '010' AND data_pregao >= ?", d0)
+    out = {}
+    for t, d, p, v in rec:
+        o = out.setdefault(t, {"data": None, "preco": None, "vol": []})
+        if o["data"] is None or str(d)[:10] > o["data"]:
+            o["data"], o["preco"] = str(d)[:10], float(p)
+        o["vol"].append(float(v or 0))
+    registrar("B3 liquidez de ETFs", "banco")
+    return {t: {"data": o["data"], "preco": o["preco"], "vol21": round(sum(o["vol"]) / 21), "neg21": len(o["vol"])} for t, o in out.items()}
+
+
 def sgs(codigo, inicio):
     """Série SGS do Banco Central (4UM_MERCADO.bcb.raw_indices_bcb) como pandas.Series indexada por data, ou None."""
     r = consulta("SELECT data, valor FROM [4UM_MERCADO].bcb.raw_indices_bcb WHERE indice = ? AND data >= ? ORDER BY data",

@@ -46,8 +46,9 @@ INDICES = {
     "IVVB": ("S&P 500 em reais", "sp500_brl", None),
     "B5MB": ("IMA-B 5+", "anbima", "IMA-B 5+"),
     "IB5M": ("IMA-B 5+", "anbima", "IMA-B 5+"),
-    "IRFM": ("IRF-M P2", None, "a ANBIMA não abre a série histórica do IRF-M P2"),
-    "IDKA": ("IDkA Pré 3 anos", None, "a ANBIMA só abre os últimos dias do IDkA, sem a série histórica"),
+    # IRF-M P2 e IDkA Pré 3A: série histórica no banco da 4UM (4UM_ANBIMA); a ANBIMA não abre essas séries no site
+    "IRFM": ("IRF-M P2", "anbima_banco", "IRF-M P2"),
+    "IDKA": ("IDkA Pré 3 anos", "anbima_banco", "IDkA Pré 3A"),
     "DEBB": ("Teva Debêntures DI", None, "a Teva Índices não publica a série em dado aberto"),
     "NTNS": ("Teva Tesouro IPCA+ 0 a 4 anos", None, "a Teva Índices não publica a série em dado aberto"),
 }
@@ -247,7 +248,7 @@ def gerar(forcar=False):
     cache_idx, saida, avisos = {}, {}, {}
     for cnpj, (sigla, _tipo) in sorted(etfs.items(), key=lambda x: x[1][0]):
         nome_idx, fonte, cod = INDICES.get(sigla, (None, None, "índice de referência ainda não mapeado no painel"))
-        item = {"sigla": sigla, "indice": nome_idx, "fonte_indice": {"b3": "B3", "anbima": "ANBIMA", "sp500_brl": "FRED (S&P 500) × Banco Central (PTAX)"}.get(fonte)}
+        item = {"sigla": sigla, "indice": nome_idx, "fonte_indice": {"b3": "B3", "anbima": "ANBIMA", "anbima_banco": "ANBIMA (banco da 4UM)", "sp500_brl": "FRED (S&P 500) × Banco Central (PTAX)"}.get(fonte)}
         try:
             cotas = cotas_etf(s, cnpj)
         except Exception as e:
@@ -258,7 +259,8 @@ def gerar(forcar=False):
             chave = (fonte, cod)
             try:
                 if chave not in cache_idx:
-                    cache_idx[chave] = (indice_b3(cod, desde) if fonte == "b3" else indice_anbima(cod) if fonte == "anbima" else indice_sp500_brl(desde))
+                    cache_idx[chave] = (indice_b3(cod, desde) if fonte == "b3" else indice_anbima(cod) if fonte == "anbima"
+                                           else banco.anbima_indice(cod, desde) if fonte == "anbima_banco" else indice_sp500_brl(desde))
                 indice = cache_idx[chave]
             except Exception as e:
                 pendente = f"índice indisponível nesta atualização: {e}"[:200]
@@ -270,6 +272,11 @@ def gerar(forcar=False):
             item["atual"] = {k: u[k] for k in ("data", "cota", "pl", "cotistas")}
         item["pendente_indice"] = pendente
         saida[cnpj] = item
+    # liquidez na B3 (COTAHIST no banco da 4UM): último fechamento e volume médio diário em 21 pregões
+    liq = banco.liquidez_b3([f"{x['sigla']}11" for x in saida.values()])
+    for x in saida.values():
+        if f"{x['sigla']}11" in liq:
+            x["mercado"] = liq[f"{x['sigla']}11"]
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(json.dumps({"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "etfs": saida, "avisos": avisos},
                                 ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
