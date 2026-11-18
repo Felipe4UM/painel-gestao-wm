@@ -2191,7 +2191,7 @@ async function paginaEstruturado(cnpj) {
         sec("Prestadores de serviço"), ["Gestor", fu.Gestor || G.Nome_Gestor], ["Administrador", fu.Administrador || G.Nome_Administrador], ["Custodiante", cl.Custodiante], ["Auditor", cl.Auditor],
         sec("Condições"),
         ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})`
-          : desp.length ? `${desp.map(([k, v]) => `${k} ${num(v * (v < 1 ? 100 : 1), 3)}%`).join(" · ")} do patrimônio no mês (despesas do informe mensal)` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
+          : desp.length ? `${desp.map(([k, v]) => `${k} ${num(v, 3)}%`).join(" · ")} do patrimônio no mês (despesas do informe mensal)` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
         ["Cotas emitidas", n("Cotas_Emitidas") != null ? num(n("Cotas_Emitidas"), 0) : null],
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Valor patrimonial da cota", m.vp != null ? `R$ ${num(m.vp, 2)}` : null],
         ["Cotistas", num(m.cotistas, 0)], ["Dividend yield em 12 meses", S.r.length >= 12 ? pct(m.dy12, 2) : `${pct(m.dy12, 2)} (desde ${mesAno(S.meses[0] + "-01")})`],
