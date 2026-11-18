@@ -272,6 +272,8 @@ def _desempenho(cnpjs):
             "p": [None if pd.isna(v) else round(float(v)) for v in g["pl"]],
             "n": [None if pd.isna(v) else int(v) for v in g["cotst"]],
             "l": [None if pd.isna(a) else round(float(a - (b if pd.notna(b) else 0))) for a, b in zip(g["capt"], g["resg"])],
+            "a": [None if pd.isna(v) else round(float(v)) for v in g["capt"]],   # captações do mês
+            "r": [None if pd.isna(v) else round(float(v)) for v in g["resg"]],   # resgates do mês
         }
     return ind, series, rot, ultima
 

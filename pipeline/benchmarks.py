@@ -16,7 +16,7 @@ from pipeline.etf_desempenho import FUSO_BR, _retornos, indice_b3
 
 SAIDA = DIR_DADOS_SITE / "benchmarks.json"
 INICIO = date(2015, 12, 1)
-INDICES = {"IBOV": "Ibovespa", "SMLL": "Índice Small Cap"}
+INDICES = {"IBOV": "Ibovespa", "SMLL": "Índice Small Cap", "IFIX": "IFIX"}
 
 
 def gerar():

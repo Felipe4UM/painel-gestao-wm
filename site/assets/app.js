@@ -1766,7 +1766,10 @@ async function paginaEstruturado(cnpj) {
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
-  if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = "resumo";
+  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
+    ...(FN ? [["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : "Relatórios (Fundos.NET)"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
+    ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
+  if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
   const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist || H ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
@@ -1781,6 +1784,127 @@ async function paginaEstruturado(cnpj) {
     <div id="aba-est"></div>`;
   const area = () => document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
+  // ---------- FII: padrão aprovado (Informações, Rentabilidade × IFIX, Carteira, Documentos), sem cartões ----------
+  const [BM, TK] = tipo === "fii" ? await Promise.all([dados("dados/benchmarks.json").catch(() => null), dados("dados/estruturados/tickers.json").catch(() => null)]) : [null, null];
+  const ifix = {};
+  if (BM && BM.retornos.IFIX) BM.meses.forEach((mm, i) => { ifix[mm] = BM.retornos.IFIX[i]; });
+  const serieFii = () => {
+    const s = f.serie || {}, out = { meses: [], r: [], dy: [] };
+    meses.forEach((mm, i) => { if (s.rent && s.rent[i] != null) { out.meses.push(mm); out.r.push(s.rent[i]); out.dy.push(s.dy ? s.dy[i] : null); } });
+    return out;
+  };
+  const tabInfo = (linhas, nota) => `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0"><thead><tr>
+      <th colspan="2" style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0">Informações</th></tr></thead><tbody>
+      ${linhas.map(([k, v]) => (k === null ? `<tr><td colspan="2" style="text-align:center;font-weight:700;background:${COR.azul};color:#fff;padding:8px 12px">${esc(v)}</td></tr>`
+        : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
+    <div class="nota">${nota}</div></div>`;
+  // imóveis do informe trimestral (sem as linhas repetidas sem classe)
+  const imoveisFii = () => {
+    if (!f.imoveis) return null;
+    const lista = f.imoveis.lista.filter((x) => x[1]);
+    return lista.length ? { ...f.imoveis, lista, n: Math.min(f.imoveis.n, lista.length < f.imoveis.lista.length ? lista.length : f.imoveis.n) } : null;
+  };
+  const fii = {
+    informacoes: () => {
+      const G = f.geral || {}, im = imoveisFii(), tx = f.anbima && (f.anbima["Taxa global"] || Object.values(f.anbima)[0]);
+      const desp = f.despesas && f.despesas.Percentual_Despesas_Taxa_Administracao;
+      const S = serieFii(), u12 = S.meses.slice(-12), r12f = S.r.slice(-12).reduce((a, v) => a * (1 + v), 1) - 1;
+      const r12i = u12.length === 12 && u12.every((mm) => ifix[mm] != null) ? u12.reduce((a, mm) => a * (1 + ifix[mm]), 1) - 1 : null;
+      const pond = (k) => { const l = (im ? im.lista : []).filter((x) => x[k] != null && x[5]); const p = l.reduce((a, x) => a + x[5], 0); return p ? l.reduce((a, x) => a + x[k] * x[5], 0) / p : null; };
+      const cot = Object.entries(f.cotistas_tipo || {}).sort((a, b) => b[1] - a[1])[0];
+      const ntot = Object.values(f.cotistas_tipo || {}).reduce((a, v) => a + v, 0);
+      const sec = (t) => [null, t];
+      const linhas = [
+        sec("Identificação"), ["Nome", cl.Denominacao_Social], ["CNPJ", cnpjBR(cnpj)], ["Ticker (B3)", (TK && (TK.tickers || TK)[cnpj]) || "não listado"],
+        ["Segmento", G.Segmento_Atuacao || f.categoria], ["Tipo de gestão", G.Tipo_Gestao], ["Público-alvo", G.Publico_Alvo || cl.Publico_Alvo],
+        ["Prazo de duração", G.Prazo_Duracao], ["Início do funcionamento", dataBR(G.Data_Funcionamento || fu.Data_Constituicao)], ["Situação", cl.Situacao],
+        sec("Prestadores de serviço"), ["Gestor", fu.Gestor], ["Administrador", fu.Administrador || G.Nome_Administrador], ["Custodiante", cl.Custodiante], ["Auditor", cl.Auditor],
+        sec("Condições"),
+        ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})`
+          : desp != null ? `${num(desp * 100, 3)}% do patrimônio no mês (despesa do informe mensal)` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
+        ["Cotas emitidas", G.Quantidade_Cotas_Emitidas ? num(+G.Quantidade_Cotas_Emitidas, 0) : null],
+        sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Valor patrimonial da cota", m.vp != null ? `R$ ${num(m.vp, 2)}` : null],
+        ["Cotistas", num(m.cotistas, 0)], ["Dividend yield em 12 meses", pct(m.dy12, 2)],
+        ["Rentabilidade efetiva em 12 meses", S.r.length >= 12 ? `${pct(r12f, 2)}${r12i != null ? ` · IFIX ${pct(r12i, 2)}` : ""}` : pct(m.rent12, 2)],
+        ["Principal tipo de cotista", cot && ntot ? `${cot[0].replace(/_/g, " ").toLowerCase()} (${num((cot[1] / ntot) * 100, 1)}% dos cotistas)` : null],
+        sec("Portfólio de imóveis"),
+        ["Imóveis", im ? `${num(im.n, 0)} (informe trimestral de ${dataBR(im.ref)})` : "sem imóveis no informe trimestral"],
+        ...(im ? [["Vacância média", pond(3) != null ? `${pct(pond(3), 1)} (ponderada pela receita)` : null],
+          ["Inadimplência média", pond(4) != null ? `${pct(pond(4), 1)} (ponderada pela receita)` : null],
+          ...(im.setores && im.setores.length ? [["Principal setor dos inquilinos", `${im.setores[0][0]} (${pct(im.setores[0][1], 1)} das receitas)`]] : [])] : []),
+      ];
+      area().innerHTML = tabInfo(linhas, `Fontes: cadastro e informes mensal e trimestral de FII da CVM; taxa do cadastro ANBIMA; ticker da B3; IFIX da B3.`);
+    },
+    rentabilidade: () => {
+      const S = serieFii();
+      if (!S.meses.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem informe mensal suficiente para a rentabilidade.</p></div>'; return; }
+      const nT = S.meses.length, ano = S.meses[nT - 1].slice(0, 4);
+      const opc = [["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(S.meses[0] + "-01")})`]];
+      if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "36";
+      const ini = JANELA_FUNDO === "ytd" ? S.meses.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
+      const ms = S.meses.slice(ini), rf = S.r.slice(ini), ri = ms.map((x) => ifix[x] ?? null), dy = S.dy.slice(ini);
+      const acum = (rs) => { let a = 1; return rs.map((r) => (r == null ? null : (a *= 1 + r) - 1)); };
+      const ac = MODO_RENT_FUNDO === "acumulada", tem = ri.some((v) => v != null);
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${ac ? "Rentabilidade acumulada: fundo × IFIX" : "Rentabilidade mensal: fundo × IFIX"}</h2>
+          <div style="display:flex;gap:8px;align-items:center"><select class="filtro" id="fii-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <div class="seletor" id="fii-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_RENT_FUNDO ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
+        <div id="g-fii-rent" class="grafico" style="height:max(460px, calc(100vh - 300px))"></div>
+        <div class="nota">Rentabilidade efetiva do mês informada pelo administrador (informe mensal da CVM: variação da cota mais rendimentos distribuídos). IFIX: B3, retorno mensal pelo fechamento.
+          ${ac ? "" : "Linha cinza (eixo da direita): dividend yield do mês."}</div></div>`;
+      document.getElementById("fii-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fii.rentabilidade(); });
+      document.getElementById("fii-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_RENT_FUNDO = b.dataset.k; limparGraficos(); fii.rentabilidade(); });
+      const rot2 = ms.map((x) => mesAno(`${x}-01`));
+      if (ac) grafico(document.getElementById("g-fii-rent"), { rotulos: rot2, eixoEsq: "pct", janela: 1000,
+        series: [{ nome: "Fundo", tipo: "line", cor: COR.ambar, valores: acum(rf) }, ...(tem ? [{ nome: "IFIX", tipo: "line", cor: COR.azul, valores: acum(ri) }] : [])] });
+      else {
+        const mx = Math.ceil(Math.max(...[...rf, ...ri].filter((v) => v != null).map(Math.abs)) * 100) / 100 || 0.01;
+        const dyp = dy.map((v) => (v == null ? null : +(v * 100).toFixed(3))), md = Math.ceil(Math.max(0.1, ...dyp.filter((v) => v != null)) * 10) / 10;
+        grafico(document.getElementById("g-fii-rent"), { rotulos: rot2, eixoEsq: "pct", eixoDir: "pp", limitesEsq: [-mx, mx, mx / 2], limitesDir: [-md, md, md / 2], janela: 1000,
+          series: [{ nome: "Fundo", tipo: "bar", cor: COR.ambar, valores: rf }, ...(tem ? [{ nome: "IFIX", tipo: "bar", cor: COR.azul, valores: ri }] : []),
+            { nome: "Dividend yield do mês", tipo: "line", cor: COR.roxo, eixo: "dir", valores: dyp }] });
+      }
+    },
+    patrimonio: () => {
+      const s = f.serie || {}, idx = meses.map((x, i) => i).filter((i) => s.pl && s.pl[i] != null);
+      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem informe mensal para o patrimônio.</p></div>'; return; }
+      const ms = idx.map((i) => meses[i]), nT = ms.length, ano = ms[nT - 1].slice(0, 4);
+      const opc = [["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(ms[0] + "-01")})`]];
+      if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "36";
+      const ini = JANELA_FUNDO === "ytd" ? ms.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
+      const sel = idx.slice(ini), v = (k) => sel.map((i) => (s[k] ? s[k][i] : null)), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e cotistas</h2>
+          <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div id="g-pat" class="grafico" style="height:380px"></div></div>
+        <div class="painel" style="margin-top:14px"><h2>Valor patrimonial da cota</h2><div id="g-vp" class="grafico" style="height:340px"></div>
+          <div class="nota">Informe mensal de FII da CVM. FII não tem captação e resgate diários: o patrimônio muda por emissões de cotas, resultado e amortizações.</div></div>`;
+      document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fii.patrimonio(); });
+      grafico(document.getElementById("g-pat"), { rotulos: rot2, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
+        series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: v("cotistas") }] });
+      grafico(document.getElementById("g-vp"), { rotulos: rot2, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: v("vp") }] });
+    },
+    carteiraFii: () => {
+      const comp = (f.composicao || []).filter((x) => x[1] > 0), im = imoveisFii();
+      const tot = comp.reduce((a, x) => a + x[1], 0);
+      area().innerHTML = `${comp.length ? `<div class="painel" style="margin-bottom:14px"><h2>Composição dos ativos (${f.ref ? mesAno(f.ref) : ""})</h2>
+          <div id="g-fii-pizza" class="grafico" style="height:420px"></div>
+          <div class="nota">Informe mensal de FII da CVM (ativo) · total ${reais(tot)}.</div></div>` : ""}
+        ${im ? `<div class="painel"><h2>Imóveis (informe trimestral de ${dataBR(im.ref)})</h2><div class="rolagem"><table class="tabela">
+          <tr><th style="text-align:left">Imóvel</th><th style="text-align:left">Classe</th><th>Área (m²)</th><th>Vacância</th><th>Inadimplência</th><th>% das receitas</th></tr>
+          ${im.lista.map(([n, c, a, v, i, r]) => `<tr><td style="text-align:left;white-space:normal;min-width:240px">${esc(n || "—")}</td><td style="text-align:left" class="sub">${esc(c || "—")}</td>
+            <td>${a == null ? "—" : num(a, 0)}</td><td>${v == null ? "—" : pct(v, 1)}</td><td>${i == null ? "—" : pct(i, 1)}</td><td>${r == null ? "—" : pct(r, 1)}</td></tr>`).join("")}</table></div>
+          ${im.n > im.lista.length ? `<div class="sub">Mostrando os ${im.lista.length} imóveis de maior receita, de ${im.n}.</div>` : ""}
+          ${im.setores && im.setores.length ? `<h2 style="margin-top:14px">Receita por setor dos inquilinos</h2><table class="tabela"><tr><th style="text-align:left">Setor</th><th>% das receitas</th></tr>
+            ${im.setores.map(([s, p]) => `<tr><td style="text-align:left">${esc(s)}</td><td>${pct(p, 1)}</td></tr>`).join("")}</table>` : ""}
+          <div class="nota">Informe trimestral de FII da CVM.</div></div>` : ""}
+        ${!comp.length && !im ? '<div class="painel"><p class="sub">Sem composição de ativos nos informes da CVM.</p></div>' : ""}`;
+      if (!comp.length) return;
+      const g2 = echarts.init(document.getElementById("g-fii-pizza"), null, { renderer: "canvas" });
+      graficos.push(g2);
+      g2.setOption({ color: [...PALETA_DATAS, "#2E4A10", "#A8D46F", "#707070", "#D9EEC0", "#3A3A3A", "#7FA94A"], textStyle: { fontFamily: "Montserrat" },
+        tooltip: { trigger: "item", formatter: (q) => `${esc(q.name)}<br><b>${reais(q.value)}</b> · ${num(q.percent, 2)}%` },
+        series: [{ type: "pie", radius: ["35%", "70%"], data: comp.map(([t, v]) => ({ name: t, value: v })), label: { formatter: (q) => `${q.name}\n${num(q.percent, 1)}%`, color: COR.texto, fontSize: 11 } }] });
+    },
+  };
   const resumo = {
     fii: () => {
       area().innerHTML = `<div class="grade-cartoes">${cartao("Patrimônio", reais(m.pl))}${cartao("Valor patrimonial da cota", num(m.vp, 2))}
@@ -1845,6 +1969,7 @@ async function paginaEstruturado(cnpj) {
     area().innerHTML = `<div class="grade">${blocos[tipo]}</div>`;
   };
   const desenhar = {
+    ...(tipo === "fii" ? fii : {}),
     resumo: () => resumo[tipo](),
     fnet: () => desenharFnet(area(), FN, tipo, f),
     carteira,
@@ -1971,7 +2096,7 @@ function desenharDocumentosHist(el, H) {
 
 // ---------- página de um fundo ----------
 // padrão das páginas de fundo (aprovado em 18/11/2026): Informações, Rentabilidade, Carteira, Documentos; sem cartões
-const ABAS_FUNDO = [["informacoes", "Informações"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
+const ABAS_FUNDO = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
 let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal";
 const ROTULOS_FUNDO = {
   Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
@@ -2149,6 +2274,27 @@ async function paginaFundoCvm(cnpj) {
           : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
         <div class="nota">Fontes: cadastro de fundos, informe diário, perfil mensal (${mesCvm(M.perfil_mes)}), lâmina (${mesCvm(M.lamina_mes)}) e extrato de informações da CVM.
           Taxas pela lâmina; sem lâmina, pelo extrato (documento anual, pode trazer a taxa máxima).</div></div>`;
+    },
+    patrimonio: () => {
+      const s = H || f.serie, ms = H ? H.meses : M.meses;
+      if (!s || !s.p) { area().innerHTML = '<div class="painel"><p class="sub">Sem informe diário para o patrimônio.</p></div>'; return; }
+      const nT = ms.length, ano = ms[nT - 1].slice(0, 4);
+      const opc = [["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ...(H ? [["tudo", `Desde o início (${mesAno(ms[0] + "-01")})`]] : [])];
+      if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "36";
+      const ini = JANELA_FUNDO === "ytd" ? ms.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
+      const fat = (k) => (s[k] || []).slice(ini), rot = ms.slice(ini).map((x) => mesAno(`${x}-01`));
+      const temAR = s.a && s.r;
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e cotistas</h2>
+          <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div id="g-pat" class="grafico" style="height:380px"></div></div>
+        <div class="painel" style="margin-top:14px"><h2>Captações e resgates no mês</h2><div id="g-fluxo" class="grafico" style="height:380px"></div>
+          <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês${temAR ? "" : " (só a captação líquida nesta atualização)"}. O mês corrente é parcial.</div></div>`;
+      document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
+      grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
+        series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: fat("n") }] });
+      grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000,
+        series: [...(temAR ? [{ nome: "Captações", tipo: "bar", cor: COR.ambar, valores: fat("a") }, { nome: "Resgates", tipo: "bar", cor: COR.azul, valores: fat("r").map((v) => (v == null ? null : -v)) }] : []),
+          { nome: "Captação líquida", tipo: "line", cor: COR.roxo, valores: fat("l") }] });
     },
     rentabilidade: () => {
       const S = serieMensal(), B = bench();

@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from pipeline import DIR_DADOS_SITE
+from pipeline import banco
 from pipeline.fundos import (BASE, CAMPOS_CLASSE, CAMPOS_FUNDO, FUSO_BR, SITUACOES, _baixar, _documentos, _digitos, _entregas,
                              _gravar_gz, _horas_mes, _ler, _limpo, _meses, _mudancas_cadastro, _numero, _registro_sem_vazios)
 
@@ -128,7 +129,50 @@ def _fii(cnpjs, meses):
                  and _numero(pd.Series([u.get(k)])).iloc[0] > 0]
         out.setdefault(c, {"categoria": "Não informado"})["composicao"] = sorted(comp_, key=lambda x: -x[1])
         out[c]["ativo_passivo"] = _registro_sem_vazios(u, fora=("cnpj", "CNPJ_Fundo_Classe", "Versao", "Data_Referencia"))
+    _fii_imoveis(cnpjs, out)
+    for c, tx in banco.taxas_anbima(list(out)).items():   # taxa vigente do cadastro ANBIMA (banco da 4UM)
+        out[c]["anbima"] = tx
     return out
+
+
+def _fii_imoveis(cnpjs, out):
+    """Imóveis e inquilinos do informe trimestral mais recente de cada FII (área, vacância, inadimplência, % das receitas)."""
+    ano = date.today().year
+    imov, inq = [], []
+    for a in (ano - 1, ano):
+        try:
+            arq = _baixar(f"{DADOS}/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_{a}.zip", 20 if a == ano else 24 * 7)
+        except FileNotFoundError:
+            continue
+        for n, df in _ler(arq).items():
+            if re.search(r"_imovel_\d{4}\.csv$", n) or n.endswith(f"inquilino_{a}.csv"):
+                df["cnpj"] = _digitos(df["CNPJ_Fundo_Classe"])
+                (imov if "_imovel_" in n else inq).append(df[df["cnpj"].isin(cnpjs)])
+    if not imov:
+        return
+    imov = pd.concat(imov)
+    imov["Versao"] = pd.to_numeric(imov["Versao"], errors="coerce")
+    ult = imov.groupby("cnpj")["Data_Referencia"].transform("max")
+    imov = imov[imov["Data_Referencia"] == ult]
+    imov = imov[imov["Versao"] == imov.groupby("cnpj")["Versao"].transform("max")]
+    imov = imov[imov["Classe"].fillna("").str.strip().ne("")]   # linhas sem classe repetem imóveis já listados
+    num = lambda v: _limpo(float(_numero(pd.Series([v])).iloc[0])) if str(v or "").strip() not in ("", "-") else None   # noqa: E731
+    for c, g in imov.groupby("cnpj"):
+        if c not in out:
+            continue
+        lista = [[_limpo(r.Nome_Imovel), _limpo(r.Classe), num(r.Area), num(r.Percentual_Vacancia), num(r.Percentual_Inadimplencia),
+                  num(r.Percentual_Receitas_FII)] for r in g.itertuples()]
+        lista.sort(key=lambda x: -(x[5] or 0))
+        out[c]["imoveis"] = {"ref": _limpo(g["Data_Referencia"].iloc[0]), "lista": lista[:40], "n": len(lista)}
+    if inq:
+        inq = pd.concat(inq)
+        inq = inq[inq["Data_Referencia"] == inq.groupby("cnpj")["Data_Referencia"].transform("max")]
+        inq["p"] = _numero(inq["Percentual_Receitas_FII"])
+        inq = inq[inq["Setor_Atuacao"].fillna("-").str.strip().ne("-")]
+        for c, g in inq.groupby("cnpj"):
+            if c in out and "imoveis" in out[c]:
+                s = g.groupby("Setor_Atuacao")["p"].sum().sort_values(ascending=False)
+                out[c]["imoveis"]["setores"] = [[_limpo(k), _limpo(float(v))] for k, v in s.head(8).items() if v > 0]
 
 
 # ---------------- FIDC ----------------

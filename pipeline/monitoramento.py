@@ -175,6 +175,7 @@ def _diario(cnpjs):
         ret = fim["cota"] / ini["cota"] - 1
         pico = g["cota"].cummax()
         out[c] = {"meses": list(m.index), "c": _lista(m["cota"]), "p": _lista(m["pl"]), "n": _lista(m["cotst"]), "l": _lista(m["capt"] - m["resg"].fillna(0)),
+                  "a": _lista(m["capt"]), "r": _lista(m["resg"]),
                   "inicio": str(ini["data"].date()), "fim": str(fim["data"].date()), "ret_total": _limpo(ret),
                   "ret_anual": _limpo((1 + ret) ** (1 / anos) - 1) if anos >= 1 else None, "queda": _limpo((g["cota"] / pico - 1).min())}
     return out
