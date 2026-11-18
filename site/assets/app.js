@@ -2111,7 +2111,7 @@ function desenharDocumentosHist(el, H) {
 // ---------- página de um fundo ----------
 // padrão das páginas de fundo (aprovado em 18/11/2026): Informações, Rentabilidade, Carteira, Documentos; sem cartões
 const ABAS_FUNDO = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
-let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal", MODO_FLUXO = "bruta";
+let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal", MODO_FLUXO = "liquida";
 const ROTULOS_FUNDO = {
   Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
   Denominacao_Social: "Nome", Situacao: "Situação", Data_Inicio_Situacao: "Situação desde", Classificacao: "Classe CVM",
@@ -2302,17 +2302,19 @@ async function paginaFundoCvm(cnpj) {
           <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
           <div id="g-pat" class="grafico" style="height:380px"></div></div>
         <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${MODO_FLUXO === "liquida" ? "Captação líquida no mês" : "Captações e resgates no mês"}</h2>
-          <div class="seletor" id="fluxo-modo">${[["bruta", "Captações e resgates"], ["liquida", "Captação líquida"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_FLUXO ? "ativo" : ""}">${t}</button>`).join("")}</div></div>
+          <div class="seletor" id="fluxo-modo">${[["liquida", "Captação líquida"], ["bruta", "Captações e resgates"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_FLUXO ? "ativo" : ""}">${t}</button>`).join("")}</div></div>
           <div id="g-fluxo" class="grafico" style="height:380px"></div>
-          <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês${temAR ? "" : " (só a captação líquida nesta atualização)"}. O mês corrente é parcial.</div></div>`;
+          <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês. Mês sem movimentação fica em branco. O mês corrente é parcial.</div></div>`;
       document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
       document.getElementById("fluxo-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_FLUXO = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
       grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
         series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: fat("n") }] });
       grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000,
-        series: MODO_FLUXO === "bruta" && temAR
-          ? [{ nome: "Captações", tipo: "bar", cor: COR.ambar, valores: fat("a") }, { nome: "Resgates", tipo: "bar", cor: COR.azul, valores: fat("r").map((v) => (v == null ? null : -v)) }]
-          : [{ nome: "Captação líquida", tipo: "bar", cor: COR.ambar, valores: fat("l") }] });
+        // sem captação e resgate no mês (ou sem o dado), a barra fica em branco
+        series: MODO_FLUXO === "bruta"
+          ? [{ nome: "Captações", tipo: "bar", cor: COR.ambar, valores: temAR ? fat("a").map((v) => (v ? v : null)) : rot.map(() => null) },
+             { nome: "Resgates", tipo: "bar", cor: COR.azul, valores: temAR ? fat("r").map((v) => (v ? -v : null)) : rot.map(() => null) }]
+          : [{ nome: "Captação líquida", tipo: "bar", cor: COR.ambar, valores: fat("l").map((v) => (v ? v : null)) }] });
     },
     rentabilidade: () => {
       const S = serieMensal(), B = bench();
