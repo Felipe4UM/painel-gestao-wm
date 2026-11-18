@@ -106,6 +106,10 @@ function grafico(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTemp
   graficos.push(g);
   const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false, ...(limitesEsq[2] ? { interval: limitesEsq[2] } : {}) } : {}) }];
   if (eixoDir) eixosY.push({ ...eixoValor(eixoDir, "right"), ...(limitesDir ? { min: limitesDir[0], max: limitesDir[1], scale: false, ...(limitesDir[2] ? { interval: limitesDir[2] } : {}) } : {}) });
+  // eixo com barras sempre parte do zero (barra cortada engana); só linhas podem ter eixo ajustado aos dados
+  // nas páginas de Produtos todos os eixos partem do zero (pedido do usuário em 18/11/2026)
+  const produtos = /^#\/produtos/.test(location.hash);
+  eixosY.forEach((e, i) => { if (produtos || series.some((x) => (x.tipo || "bar") === "bar" && (x.eixo === "dir" ? 1 : 0) === i)) e.scale = false; });
   g.setOption({
     backgroundColor: "transparent",
     textStyle: { fontFamily: "Montserrat" },
