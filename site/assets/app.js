@@ -897,7 +897,14 @@ const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPO
 const CHAVE_MONITORAMENTO = "monitoramento_fundos";
 let MES_CARTEIRA = "";   // página do fundo: mês escolhido na carteira (fundos monitorados)
 const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
-const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
+const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };
+// opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
+const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda"];
+const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Repetido", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
+  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral"];
+// lista de opções; um valor antigo que não está na lista continua aparecendo para não se perder
+const selecaoMonit = (cls, opcoes, atual, estilo) => `<select class="filtro ${cls}" style="${estilo}"><option value="">—</option>
+  ${[...opcoes, ...(atual && !opcoes.includes(atual) ? [atual] : [])].map((o) => `<option ${o === atual ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
 const SUBS_MONIT = [["fundos", "Fundos monitorados"], ["etfs", "ETFs"], ["empresas", "Empresas"]];
 let SUB_MONIT = "fundos";
 let ABA_MONITORAMENTO = "monitoramento";
@@ -919,14 +926,14 @@ async function listaMonitorados() {
     const r = await fetch("/api/monitoramento", { cache: "no-store" });
     if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
       ESTADO_MONIT = await r.json(); MODO_MONIT = "servidor";
-      return ESTADO_MONIT.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde, prazo: x.prazo, objetivo: x.objetivo }));
+      return ESTADO_MONIT.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde, prazo: x.prazo, objetivo: x.objetivo, monitoramento: x.monitoramento, observacao: x.observacao }));
     }
   } catch (e) { /* sem servidor local */ }
   try {
     const r = await fetch("dados/monitoramento/lista.json", { cache: "no-cache" });
     if (r.ok) {
       const j = await r.json();
-      if ((j.lista || []).length) { MODO_MONIT = "publicado"; return j.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde, prazo: x.prazo, objetivo: x.objetivo })); }
+      if ((j.lista || []).length) { MODO_MONIT = "publicado"; return j.lista.map((x) => ({ cnpj: x.cnpj, desde: x.desde, prazo: x.prazo, objetivo: x.objetivo, monitoramento: x.monitoramento, observacao: x.observacao })); }
     }
   } catch (e) { /* sem lista publicada */ }
   MODO_MONIT = "local";
@@ -1245,9 +1252,9 @@ async function paginaMonitoramento() {
       const tipoFundo = (c) => { const b = base[c]; return !b ? "—" : b.grupo === "etf" ? tipoEtf(b) : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe]; };
       const ativos = [
         ...fundos.map((x) => ({ id: x.cnpj, grupo: "fundo", ativo: (base[x.cnpj] && base[x.cnpj].grupo === "etf" ? curto(x.cnpj) : TK[x.cnpj]) || curto(x.cnpj),
-          nomeLongo: nome(x.cnpj) || "", doc: cnpjBR(x.cnpj), tipo: tipoFundo(x.cnpj), link: linkFundo(x.cnpj), desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "" })),
+          nomeLongo: nome(x.cnpj) || "", doc: cnpjBR(x.cnpj), tipo: tipoFundo(x.cnpj), link: linkFundo(x.cnpj), desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "", monitoramento: x.monitoramento || "", observacao: x.observacao || "" })),
         ...empresas.map((x) => ({ id: x.ticker, grupo: "empresa", ativo: x.ticker, nomeLongo: x.nome || (porId[x.ticker] || {}).nome || "", doc: "—",
-          tipo: `Empresa${(porId[x.ticker] || {}).setor ? ` · ${porId[x.ticker].setor}` : ""}`, link: `#/on/empresa/${x.ticker}`, desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "" })),
+          tipo: `Empresa${(porId[x.ticker] || {}).setor ? ` · ${porId[x.ticker].setor}` : ""}`, link: `#/on/empresa/${x.ticker}`, desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "", monitoramento: x.monitoramento || "", observacao: x.observacao || "" })),
       ];
       const ed = ESTADO_ATIVOS.editando && editavel, modo = ESTADO_ATIVOS.modo;
       const origem = { servidor: "Lista do projeto (config/monitoramento.csv e config/monitoramento_empresas.csv), a mesma para todo o time; cada mudança é salva sozinha na branch.",
@@ -1268,18 +1275,22 @@ async function paginaMonitoramento() {
             <div class="sub">${origem}</div><div class="sub" id="monit-estado"></div></div>
           <div class="seletor"><button id="monit-exportar" ${ativos.length ? "" : "disabled"}>Exportar lista (CSV)</button></div></div>
         ${ativos.length ? `<div class="rolagem"><table class="tabela" id="tab-ativos"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>CNPJ</th>
-            <th>Início do monitoramento</th><th>Prazo de monitoramento</th><th style="text-align:left">Objetivo do acompanhamento</th></tr>
+            <th>Início do monitoramento</th><th>Prazo de monitoramento</th><th style="text-align:left">Objetivo do acompanhamento</th>
+            <th style="text-align:left">Monitoramento</th><th style="text-align:left">Observação</th></tr>
           ${ativos.map((a) => `<tr data-id="${esc(a.id)}" data-grupo="${a.grupo}">${ed ? `<td><input type="checkbox" class="ativos-sel"></td>` : ""}
             <td style="text-align:left"><a href="${a.link}" title="${esc(a.nomeLongo)}"><b>${esc(a.ativo)}</b></a></td><td style="text-align:left">${esc(a.tipo || "—")}</td>
             <td style="white-space:nowrap">${a.doc}</td><td>${dataBR(a.desde)}</td>
-            <td>${ed ? `<input class="filtro ativos-prazo" value="${esc(a.prazo)}" placeholder="ex.: 12 meses, até dez/27" style="min-width:150px">` : esc(a.prazo || "—")}</td>
-            <td style="text-align:left;white-space:normal">${ed ? `<input class="filtro ativos-objetivo" value="${esc(a.objetivo)}" placeholder="por que acompanhar" style="min-width:260px;width:100%">` : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
+            <td>${ed ? selecaoMonit("ativos-prazo", PRAZOS_MONIT, a.prazo, "min-width:170px") : esc(a.prazo || "—")}</td>
+            <td style="text-align:left;white-space:normal">${ed ? selecaoMonit("ativos-objetivo", OBJETIVOS_MONIT, a.objetivo, "min-width:260px") : esc(a.objetivo || "—")}</td>
+            <td style="text-align:left;white-space:normal">${ed ? `<input class="filtro ativos-monitoramento" value="${esc(a.monitoramento)}" placeholder="o que acompanhar" style="min-width:200px;width:100%">` : esc(a.monitoramento || "—")}</td>
+            <td style="text-align:left;white-space:normal">${ed ? `<input class="filtro ativos-observacao" value="${esc(a.observacao)}" placeholder="observação" style="min-width:200px;width:100%">` : esc(a.observacao || "—")}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">A lista está vazia. Adicione fundos ou empresas na caixa acima.</p>'}</div>`;
       ESTADO_ATIVOS.resultado = "";
       const el = document.getElementById("monit-estado");
       if (el && MODO_MONIT === "servidor") el.textContent = [ESTADO_MONIT.git, ESTADO_MONIT.historico].filter(Boolean).join(" · ");
       document.getElementById("monit-exportar").addEventListener("click", () => {
-        const linhas = [["ativo", "cnpj", "tipo", "inicio_monitoramento", "prazo", "objetivo"], ...ativos.map((a) => [a.ativo, a.doc, a.tipo, a.desde || "", a.prazo, a.objetivo])];
+        const linhas = [["ativo", "cnpj", "tipo", "inicio_monitoramento", "prazo", "objetivo", "monitoramento", "observacao"],
+          ...ativos.map((a) => [a.ativo, a.doc, a.tipo, a.desde || "", a.prazo, a.objetivo, a.monitoramento, a.observacao])];
         const csv = "﻿" + linhas.map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
         const lnk = document.createElement("a");
         lnk.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1322,15 +1333,16 @@ async function paginaMonitoramento() {
         const editar = { fundo: {}, empresa: {} };
         const orig = Object.fromEntries(ativos.map((a) => [`${a.grupo}:${a.id}`, a]));
         linhas().forEach((tr) => {
-          const a = orig[`${tr.dataset.grupo}:${tr.dataset.id}`], prazo = tr.querySelector(".ativos-prazo").value.trim(), objetivo = tr.querySelector(".ativos-objetivo").value.trim();
-          if (a && (prazo !== a.prazo || objetivo !== a.objetivo)) editar[tr.dataset.grupo][tr.dataset.id] = { prazo, objetivo };
+          const a = orig[`${tr.dataset.grupo}:${tr.dataset.id}`], v = (c) => tr.querySelector(`.ativos-${c}`).value.trim();
+          const novo = { prazo: v("prazo"), objetivo: v("objetivo"), monitoramento: v("monitoramento"), observacao: v("observacao") };
+          if (a && Object.keys(novo).some((k) => novo[k] !== (a[k] || ""))) editar[tr.dataset.grupo][tr.dataset.id] = novo;
         });
         ev.target.disabled = true;
         if (Object.keys(editar.fundo).length) await alterarMonitorados({ editar: editar.fundo }, base);
         if (Object.keys(editar.empresa).length) await alterarEmpresasMonit({ editar: editar.empresa });
         const n = Object.keys(editar.fundo).length + Object.keys(editar.empresa).length;
         ESTADO_ATIVOS.editando = false;
-        ESTADO_ATIVOS.resultado = n ? `<p class="pos">Prazo e objetivo salvos (${n} ativo(s)).</p>` : '<p class="sub">Nada mudou.</p>';
+        ESTADO_ATIVOS.resultado = n ? `<p class="pos">Alterações salvas (${n} ativo(s)).</p>` : '<p class="sub">Nada mudou.</p>';
         await desenhar.ativos();
       });
     },

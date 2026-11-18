@@ -51,7 +51,8 @@ def ler_lista():
         return []
     with ARQ_LISTA.open(encoding="utf-8-sig", newline="") as f:
         return [{"cnpj": r["cnpj"].strip(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip(),
-                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip()}
+                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip(),
+                 "monitoramento": (r.get("monitoramento") or "").strip(), "observacao": (r.get("observacao") or "").strip()}
                 for r in csv.DictReader(f, delimiter=";") if r.get("cnpj", "").strip().isdigit()]
 
 
@@ -59,9 +60,9 @@ def gravar_lista(lista):
     ARQ_LISTA.parent.mkdir(parents=True, exist_ok=True)
     with ARQ_LISTA.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["cnpj", "nome", "desde", "prazo", "objetivo"])
+        w.writerow(["cnpj", "nome", "desde", "prazo", "objetivo", "monitoramento", "observacao"])
         for x in sorted(lista, key=lambda x: (x["desde"], x["nome"])):
-            w.writerow([x["cnpj"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", "")])
+            w.writerow([x["cnpj"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", ""), x.get("monitoramento", ""), x.get("observacao", "")])
     ARQ_LISTA_SITE.parent.mkdir(parents=True, exist_ok=True)
     ARQ_LISTA_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
 
@@ -71,16 +72,17 @@ def ler_empresas():
         return []
     with ARQ_EMPRESAS.open(encoding="utf-8-sig", newline="") as f:
         return [{"ticker": r["ticker"].strip().upper(), "nome": r.get("nome", "").strip(), "desde": r.get("desde", "").strip(),
-                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip()}
+                 "prazo": (r.get("prazo") or "").strip(), "objetivo": (r.get("objetivo") or "").strip(),
+                 "monitoramento": (r.get("monitoramento") or "").strip(), "observacao": (r.get("observacao") or "").strip()}
                 for r in csv.DictReader(f, delimiter=";") if r.get("ticker", "").strip()]
 
 
 def gravar_empresas(lista):
     with ARQ_EMPRESAS.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["ticker", "nome", "desde", "prazo", "objetivo"])
+        w.writerow(["ticker", "nome", "desde", "prazo", "objetivo", "monitoramento", "observacao"])
         for x in sorted(lista, key=lambda x: (x["desde"], x["ticker"])):
-            w.writerow([x["ticker"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", "")])
+            w.writerow([x["ticker"], x["nome"], x["desde"], x.get("prazo", ""), x.get("objetivo", ""), x.get("monitoramento", ""), x.get("observacao", "")])
     ARQ_EMPRESAS_SITE.parent.mkdir(parents=True, exist_ok=True)
     ARQ_EMPRESAS_SITE.write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
 
@@ -162,14 +164,14 @@ def disparar_historico():
 
 
 def _editar(lista, editar, chave):
-    """Prazo e objetivo do acompanhamento, editados na página: {id: {"prazo": ..., "objetivo": ...}}. Devolve os ids alterados."""
+    """Prazo, objetivo, monitoramento e observação, editados na página: {id: {"prazo": ..., ...}}. Devolve os ids alterados."""
     alterados = []
     for x in lista:
         novo = (editar or {}).get(x[chave])
         if not isinstance(novo, dict):
             continue
         mudou = False
-        for k in ("prazo", "objetivo"):
+        for k in ("prazo", "objetivo", "monitoramento", "observacao"):
             if k in novo and str(novo[k] or "").strip()[:300] != x.get(k, ""):
                 x[k] = str(novo[k] or "").strip()[:300]
                 mudou = True
@@ -247,7 +249,7 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             editados = _editar(lista, corpo.get("editar"), "cnpj")
             if novos or removidos or editados:
                 hoje = date.today().isoformat()
-                lista = [x for x in lista if x["cnpj"] not in remover] + [{"cnpj": c, "nome": base[c], "desde": hoje, "prazo": "", "objetivo": ""} for c in novos]
+                lista = [x for x in lista if x["cnpj"] not in remover] + [{"cnpj": c, "nome": base[c], "desde": hoje, "prazo": "", "objetivo": "", "monitoramento": "", "observacao": ""} for c in novos]
                 gravar_lista(lista)
         if novos or removidos or editados:
             partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else []) + ([f"edita {len(editados)}"] if editados else [])
@@ -271,7 +273,7 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             editados = _editar(lista, corpo.get("editar"), "ticker")
             if novos or removidos or editados:
                 hoje = date.today().isoformat()
-                lista = [x for x in lista if x["ticker"] not in remover] + [{"ticker": t, "nome": base[t], "desde": hoje, "prazo": "", "objetivo": ""} for t in novos]
+                lista = [x for x in lista if x["ticker"] not in remover] + [{"ticker": t, "nome": base[t], "desde": hoje, "prazo": "", "objetivo": "", "monitoramento": "", "observacao": ""} for t in novos]
                 gravar_empresas(lista)
         if novos or removidos or editados:
             partes = ([f"adiciona {', '.join(novos)}"] if novos else []) + ([f"remove {', '.join(removidos)}"] if removidos else []) + ([f"edita {', '.join(editados)}"] if editados else [])
