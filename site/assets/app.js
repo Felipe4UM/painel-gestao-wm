@@ -947,9 +947,10 @@ function gestorCurto(g) {
 // dias desde a última atualização de um ativo monitorado
 const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
-const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda"];
+const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda", "Verificar"];
 const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Repetido", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
-  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral"];
+  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral", "Acompanhamento (carta) IA",
+  "Observação (não alocado, iremos acompanhar)", "Observação (conversa com a gestora - update de produtos)", "Simples"];
 // lista de opções; um valor antigo que não está na lista continua aparecendo para não se perder
 const selecaoMonit = (cls, opcoes, atual, estilo, campo = "") => `<select class="filtro ${cls}" data-campo="${campo}" style="${estilo}"><option value="">—</option>
   ${[...opcoes, ...(atual && !opcoes.includes(atual) ? [atual] : [])].map((o) => `<option ${o === atual ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
