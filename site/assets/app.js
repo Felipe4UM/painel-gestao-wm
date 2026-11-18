@@ -945,6 +945,17 @@ function gestorCurto(g) {
   return t || String(g);
 }
 // dias desde a última atualização de um ativo monitorado
+// dias até a próxima revisão: última atualização + periodicidade do prazo − hoje. Verde com folga, amarelo com 15 dias ou menos,
+// vermelho e negativo quando passou do prazo. Prazo combinado (ex.: Mensal/Semestral) usa o menor; Sob demanda e Verificar não têm data.
+const DIAS_PRAZO = { "Mensal": 30, "Trimestral": 91, "Semestral": 182, "Anual": 365, "Mensal/Trimestral": 30, "Mensal/Semestral": 30 };
+function diasRevisao(atualizacao, prazo) {
+  const n = DIAS_PRAZO[prazo];
+  if (!atualizacao || !n) return '<span class="sub">—</span>';
+  const prox = new Date(atualizacao); prox.setDate(prox.getDate() + n);
+  const d = Math.round((prox - new Date(new Date().toISOString().slice(0, 10))) / 86400000);
+  const cor = d < 0 ? "#C0392B" : d <= 15 ? "#D4A017" : "#5E9021";
+  return `<b style="color:${cor}" title="Próxima revisão: ${dataBR(prox.toISOString().slice(0, 10))}">${d}</b>`;
+}
 const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
 const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda", "Verificar"];
@@ -1335,12 +1346,12 @@ async function paginaMonitoramento() {
             <div class="sub">${origem}</div><div class="sub" id="monit-estado"></div></div>
           <div class="seletor"><button id="monit-exportar" ${ativos.length ? "" : "disabled"}>Exportar lista (CSV)</button></div></div>
         ${ativos.length ? `<div class="rolagem"><table class="tabela tabela-compacta" id="tab-ativos"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>CNPJ</th>
-            <th>Início do monitoramento</th><th>Última atualização</th><th>Dias</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
+            <th>Início do monitoramento</th><th>Última atualização</th><th>Dias até a revisão</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
           ${ativos.map((a) => `<tr data-id="${esc(a.id)}" data-grupo="${a.grupo}">${ed ? `<td><input type="checkbox" class="ativos-sel"></td>` : ""}
             <td style="text-align:left"><a href="${a.link}" title="${esc(a.nomeLongo)}"><b>${esc(a.ativo)}</b></a></td><td style="text-align:left">${esc(a.tipo || "—")}</td>
             <td style="white-space:nowrap">${a.doc}</td><td>${dataBR(a.desde)}</td>
             <td>${editavel ? `<input type="date" class="filtro ativos-campo compacto" data-campo="atualizacao" value="${esc(a.atualizacao)}" style="width:132px">` : dataBR(a.atualizacao) || "—"}</td>
-            <td class="ativos-dias">${diasDesde(a.atualizacao)}</td>
+            <td class="ativos-dias">${diasRevisao(a.atualizacao, a.prazo)}</td>
             <td>${editavel ? selecaoMonit("ativos-campo compacto", PRAZOS_MONIT, a.prazo, "width:150px", "prazo") : esc(a.prazo || "—")}</td>
             <td style="text-align:left">${editavel ? selecaoMonit("ativos-campo compacto", OBJETIVOS_MONIT, a.objetivo, "width:100%;min-width:220px;max-width:340px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">A lista está vazia. Adicione fundos ou empresas na caixa acima.</p>'}</div>`;
@@ -1363,7 +1374,7 @@ async function paginaMonitoramento() {
         const el = ev.target.closest(".ativos-campo"), tr = ev.target.closest("tr[data-id]");
         if (!el || !tr || !el.dataset.campo) return;
         const novo = { [el.dataset.campo]: el.value.trim() };
-        if (el.dataset.campo === "atualizacao") tr.querySelector(".ativos-dias").textContent = diasDesde(el.value);
+        { const v = (c) => (tr.querySelector(`[data-campo="${c}"]`) || {}).value || ""; tr.querySelector(".ativos-dias").innerHTML = diasRevisao(v("atualizacao"), v("prazo")); }
         el.disabled = true;
         const r = tr.dataset.grupo === "fundo" ? await alterarMonitorados({ editar: { [tr.dataset.id]: novo } }, base) : await alterarEmpresasMonit({ editar: { [tr.dataset.id]: novo } });
         el.disabled = false;
@@ -5484,12 +5495,12 @@ async function paginaMonitoramentoOffshore() {
         <div class="sub">${servidor ? "Lista do projeto (site/config/monitoramento_offshore.json); cada mudança é salva sozinha na branch." : "Lista do projeto, só para leitura no site publicado."}</div>
         <div class="sub" id="off-estado"></div></div></div>
       <div class="rolagem"><table class="tabela tabela-compacta" id="tab-off"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th>Tipo</th><th>Ticker / ISIN</th>
-          <th>Início do monitoramento</th><th>Última atualização</th><th>Dias</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
+          <th>Início do monitoramento</th><th>Última atualização</th><th>Dias até a revisão</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
         ${lista.map((a) => `<tr data-id="${esc(a.id)}">${ed ? '<td><input type="checkbox" class="off-sel"></td>' : ""}
           <td style="text-align:left;font-weight:600">${esc(a.nome)}</td><td>${esc(a.tipo || "—")}</td><td>${esc(a.identificador || "—")}</td>
           <td>${dataBR(a.desde)}</td>
           <td>${servidor ? `<input type="date" class="filtro ativos-campo compacto" data-campo="atualizacao" value="${esc(a.atualizacao || "")}" style="width:132px">` : dataBR(a.atualizacao) || "—"}</td>
-          <td class="ativos-dias">${diasDesde(a.atualizacao)}</td>
+          <td class="ativos-dias">${diasRevisao(a.atualizacao, a.prazo)}</td>
           <td>${servidor ? selecaoMonit("ativos-campo compacto", PRAZOS_MONIT, a.prazo, "width:150px", "prazo") : esc(a.prazo || "—")}</td>
           <td style="text-align:left">${servidor ? selecaoMonit("ativos-campo compacto", OBJETIVOS_MONIT, a.objetivo, "width:100%;min-width:220px;max-width:340px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}
       </table></div>
@@ -5500,7 +5511,7 @@ async function paginaMonitoramentoOffshore() {
   document.getElementById("tab-off").addEventListener("change", async (ev) => {
     const el = ev.target.closest(".ativos-campo"), tr = ev.target.closest("tr[data-id]");
     if (!el || !tr) return;
-    if (el.dataset.campo === "atualizacao") tr.querySelector(".ativos-dias").textContent = diasDesde(el.value);
+    { const v = (c) => (tr.querySelector(`[data-campo="${c}"]`) || {}).value || ""; tr.querySelector(".ativos-dias").innerHTML = diasRevisao(v("atualizacao"), v("prazo")); }
     el.disabled = true;
     await post({ editar: { [tr.dataset.id]: { [el.dataset.campo]: el.value.trim() } } });
     el.disabled = false;
