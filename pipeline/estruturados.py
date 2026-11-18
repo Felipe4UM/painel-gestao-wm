@@ -228,14 +228,25 @@ def _fidc(cnpjs, meses):
         # séries sênior já resgatadas informam rentabilidade 0: vale a mediana das séries com rentabilidade no mês
         rent_sen = rent[rent["senior"] & rent["r"].fillna(0).ne(0)].groupby("cnpj")["r"].median()
         cotst = _numero(t["X_1"]["TAB_X_NR_COTST"]).groupby(t["X_1"]["cnpj"]).sum() if "X_1" in t else pd.Series(dtype=float)
+        # rentabilidade por tipo de cota (mediana das séries com rentabilidade no mês)
+        rent["tipo"] = rent["TAB_X_CLASSE_SERIE"].map(_sem_acento).map(lambda x: "mez" if "MEZ" in x else "sen" if "SENIOR" in x else "sub")
+        rent_tipo = rent[rent["r"].fillna(0).ne(0)].groupby(["cnpj", "tipo"])["r"].median()
+        # movimento das cotas no mês (tabela X_4): captações, resgates pagos e amortizações
+        mov = pd.Series(dtype=float)
+        if "X_4" in t:
+            x4 = t["X_4"].assign(op=t["X_4"]["TAB_X_TP_OPER"].map(_sem_acento), v=_numero(t["X_4"]["TAB_X_VL_TOTAL"]))
+            x4["k"] = x4["op"].map(lambda o: "capt" if "CAPTA" in o else "resg" if "RESGATES NO" in o else "amort" if "AMORTIZ" in o else None)
+            mov = x4.dropna(subset=["k"]).groupby(["cnpj", "k"])["v"].sum()
         for c in I.index:
             h = hist.setdefault(c, {})
             h[mes] = {"pl": pl.get(c), "cotistas": cotst.get(c), "dc": float(dc.get(c, 0)) or None, "inad": float(venc.get(c, 0) / dc[c]) if dc.get(c) else None,
                       "sub": float(nao_sen.get(c, 0) / tot[c]) if tot.get(c) else None,
-                      "rent_sen": float(rent_sen[c]) / 100 if c in rent_sen.index and pd.notna(rent_sen[c]) else None}
+                      "rent_sen": float(rent_sen[c]) / 100 if c in rent_sen.index and pd.notna(rent_sen[c]) else None,
+                      **{f"rent_{k}": (float(rent_tipo[(c, k)]) / 100 if (c, k) in rent_tipo.index else None) for k in ("mez", "sub")},
+                      **{k: (float(mov[(c, k)]) if (c, k) in mov.index else None) for k in ("capt", "resg", "amort")}}
     rot = meses
     for c, h in hist.items():
-        s = {k: [_limpo(h.get(m, {}).get(k)) for m in rot] for k in ("pl", "cotistas", "dc", "inad", "sub", "rent_sen")}
+        s = {k: [_limpo(h.get(m, {}).get(k)) for m in rot] for k in ("pl", "cotistas", "dc", "inad", "sub", "rent_sen", "rent_mez", "rent_sub", "capt", "resg", "amort")}
         n = max((i for i, x in enumerate(s["pl"]) if x is not None), default=len(rot) - 1) + 1
         out[c] = {"serie": s, "m": {"pl": _ultimo(s["pl"]), "cotistas": _ultimo(s["cotistas"]), "inad": _ultimo(s["inad"]),
                                     "sub": _ultimo(s["sub"]), "rent12": _acum(s["rent_sen"][max(0, n - 12):n])}}
@@ -252,6 +263,11 @@ def _fidc(cnpjs, meses):
             o["setores"] = [x for x in setores if x[1] > 0]
             o["subsetores"] = [x for x in sub if x[1] > 0]
             o["ref"] = f"{am[:4]}-{am[4:]}-01"
+        if "V" in t:   # direitos creditórios a vencer por prazo
+            for rr in t["V"].to_dict("records"):
+                pr = [[k.split("PRAZO_VENC_")[1], _limpo(float(_numero(pd.Series([rr[k]])).iloc[0] or 0))] for k in rr if "_VL_PRAZO_VENC_" in k]
+                if any(v for _, v in pr):
+                    out.setdefault(rr["cnpj"], {})["prazos"] = pr
         for c in I.index:
             r = I.loc[c]
             ced = [[r.get(f"TAB_I2A12_CPF_CNPJ_CEDENTE_{i}"), _limpo(_numero(pd.Series([r.get(f"TAB_I2A12_PR_CEDENTE_{i}")])).iloc[0])]
@@ -271,6 +287,8 @@ def _fidc(cnpjs, meses):
                 out.setdefault(c, {})["classes"] = [[_limpo(x.TAB_X_CLASSE_SERIE), _limpo(_numero(pd.Series([x.TAB_X_QT_COTA])).iloc[0]),
                                                      _limpo(_numero(pd.Series([x.TAB_X_VL_COTA])).iloc[0]), _limpo(_numero(pd.Series([rr.get(x.TAB_X_CLASSE_SERIE)])).iloc[0])]
                                                     for x in g.itertuples()]
+    for c, tx in banco.taxas_anbima(list(out)).items():   # taxa vigente do cadastro ANBIMA (banco da 4UM)
+        out[c]["anbima"] = tx
     return out
 
 

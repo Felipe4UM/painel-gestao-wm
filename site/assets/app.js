@@ -618,10 +618,9 @@ async function paginaProdutos(secao = "") {
       <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas${nomeClasse ? "" : " de Renda Fixa, Multimercado e Ações"}
       · informe diário até ${dataBR(meta.diario_ate)} · fonte: dados abertos da CVM (cadastro, informe diário, perfil mensal, carteira, lâmina, extrato e documentos)</div></div></div>
     ${abasProdutos(secao)}
-    ${nomeClasse ? `<div class="seletor categorias-fundos" id="categorias" style="margin-bottom:12px"></div>` : ""}
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
       <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ ou gestor" value="${esc(FILTRO_FUNDOS.q)}">
-      ${nomeClasse ? "" : sel("anbima", "anbima", "Classe ANBIMA: todas")}${sel("publico", "publico", "Público-alvo: todos")}
+      <select class="filtro" id="anbima"></select>${sel("publico", "publico", "Público-alvo: todos")}
       <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["m12", "Maior rentabilidade em 12 meses"], ["ano", "Maior rentabilidade no ano"],
         ["cotistas", "Mais cotistas"], ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_FUNDOS.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_FUNDOS.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
@@ -640,13 +639,11 @@ async function paginaProdutos(secao = "") {
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
       && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
     let lista = base.filter((f) => !F.anbima || (F.anbima === "Sem classe ANBIMA" ? !f[C.anbima] : f[C.anbima] === F.anbima));
-    const cats = document.getElementById("categorias");
-    if (cats) {
+    {
       const n = {};
       base.forEach((f) => { const k = f[C.anbima] || "Sem classe ANBIMA"; n[k] = (n[k] || 0) + 1; });
-      cats.innerHTML = [`<button data-anbima="" class="${!F.anbima ? "ativo" : ""}">Todas (${num(base.length, 0)})</button>`,
-        ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) =>
-          `<button data-anbima="${esc(k)}" class="${F.anbima === k ? "ativo" : ""}">${esc(k)} (${num(c, 0)})</button>`)].join("");
+      document.getElementById("anbima").innerHTML = [`<option value="">Tipo: todos (${num(base.length, 0)})</option>`,
+        ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.anbima === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     }
     const k = { pl: C.pl, m12: C.m12, ano: C.ano, cotistas: C.cotistas }[F.ordem];
     lista.sort(F.ordem === "nome" ? (a, b) => String(a[C.nome]).localeCompare(String(b[C.nome]), "pt-BR")
@@ -1351,9 +1348,9 @@ async function paginaEstruturados(tipo = "") {
       <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas · fonte: dados abertos da CVM (cadastro, informes mensais
       e quadrimestrais, documentos)${!tipo || tipo === "fiinfra" ? "; FI-Infra: os listados na B3, com rendimentos e documentos da B3" : ""}.</div></div></div>
     ${abasProdutos("estruturados")}${abasEstruturados(tipo)}
-    <div class="seletor categorias-fundos" id="categorias" style="margin-bottom:12px"></div>
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
       <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ, gestor ou ticker" value="${esc(FILTRO_EST.q)}">
+      <select class="filtro" id="categoria"></select>
       <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
       <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
@@ -1376,8 +1373,8 @@ async function paginaEstruturados(tipo = "") {
     const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
     const n = {};
     base.forEach((f) => { const k = chaveCat(f) || "Não informado"; n[k] = (n[k] || 0) + 1; });
-    document.getElementById("categorias").innerHTML = [`<button data-cat="" class="${!F.categoria ? "ativo" : ""}">Todas (${num(base.length, 0)})</button>`,
-      ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<button data-cat="${esc(k)}" class="${F.categoria === k ? "ativo" : ""}">${esc(k)} (${num(c, 0)})</button>`)].join("");
+    document.getElementById("categoria").innerHTML = [`<option value="">${tipo ? "Categoria" : "Tipo"}: todas (${num(base.length, 0)})</option>`,
+      ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
     lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR") : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
@@ -1401,7 +1398,7 @@ async function paginaEstruturados(tipo = "") {
     desenhar();
   });
   document.getElementById("mais-fundos").addEventListener("click", (ev) => { if (ev.target.id === "botao-mais") { FILTRO_EST.limite += 100; desenhar(); } });
-  document.getElementById("categorias").addEventListener("click", (ev) => {
+  document.getElementById("categorias")?.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-cat]"); if (!b) return;
     FILTRO_EST.categoria = b.dataset.cat; FILTRO_EST.limite = 100; desenhar();
   });
@@ -1595,7 +1592,7 @@ function desenharFnet(area, FN, tipo, f = {}, opts = {}) {
     <td style="text-align:left">${esc(resumoFnet(d)) || '<span class="sub">—</span>'}</td><td><a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a></td></tr>`;
   const tabelaDocs = (lista, vazio) => (lista.length ? `<div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela tabela-novidades">
     <tr><th>Entregue</th><th style="text-align:left">Documento</th><th style="text-align:left">Destaques</th><th></th></tr>${lista.map(linhaDoc).join("")}</table></div>` : `<p class="sub">${vazio}</p>`);
-  const fidc = tipo === "fidc" && A.competencia;
+  const fidc = tipo === "fidc" && A.competencia && !opts.soDocs;
   const maiorCed = fidc && (A.cedentes || []).length ? Math.max(...A.cedentes.map((c) => c[1] || 0)) : null;
   const nSeries = fidc ? Object.values(A.series || {}).reduce((n, l) => n + l.length, 0) : 0;
   const regs = docs.filter((d) => categoriaFnet(d) === "regulamento");
@@ -1656,7 +1653,7 @@ function desenharFnet(area, FN, tipo, f = {}, opts = {}) {
           [esc({ CAPT_MES: "Captação", RESG_MES: "Resgate", RESG_SOLIC: "Resgate solicitado", AMORT: "Amortização" }[b] || b), esc(cls), esc(s), reais(v),
             vc ? `R$ ${num(vc, 4)}` : q ? num(q, 0) : "—"])), ["Movimento", "Classe", "Série", "Valor", "Por cota / cotas"])}</div></div>` : ""}
       ${fii ? `<div class="grupo-fnet"><h3>Relatórios e documentos</h3></div><div class="painel"><h2>Relatórios gerenciais (${gerenciais.length})</h2>${tabelaDocs(gerenciais, "Nenhum relatório gerencial.")}</div>` : ""}
-      ${!fidc && !fii && A && Object.keys(A).length > 2 ? `<div class="painel"><h2>Informe mensal estruturado (Fundos.NET)</h2>${tabelaCampos(Object.fromEntries(Object.entries(A).filter(([k]) => k !== "id")))}</div>` : ""}
+      ${!opts.soDocs && !fidc && !fii && A && Object.keys(A).length > 2 ? `<div class="painel"><h2>Informe mensal estruturado (Fundos.NET)</h2>${tabelaCampos(Object.fromEntries(Object.entries(A).filter(([k]) => k !== "id")))}</div>` : ""}
       ${trimestral ? `<div class="painel largo"><h2>Relatório trimestral do gestor (${esc(trimestral.referencia || "")})</h2>
         ${trimestral.resumo.lastro && Object.keys(trimestral.resumo.lastro).length ? `<p class="sub" style="margin-top:0">Verificação de lastro: ${[
           trimestral.resumo.lastro.adimplentes ? `${trimestral.resumo.lastro.adimplentes[3]}% da carteira adimplente (${num(Number(trimestral.resumo.lastro.adimplentes[0]), 0)} créditos)` : "",
@@ -1776,6 +1773,8 @@ async function paginaEstruturado(cnpj) {
   if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
     ...(FN ? [["fnet", "Relatórios e rendimentos"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
     ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
+  if (tipo === "fidc") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFidc", "Carteira"],
+    ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
   const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist || H ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
@@ -1792,7 +1791,7 @@ async function paginaEstruturado(cnpj) {
   const area = () => document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
   // ---------- FII: padrão aprovado (Informações, Rentabilidade × IFIX, Carteira, Documentos), sem cartões ----------
-  const [BM, TK] = tipo === "fii" ? await Promise.all([dados("dados/benchmarks.json").catch(() => null), dados("dados/estruturados/tickers.json").catch(() => null)]) : [null, null];
+  const [BM, TK] = tipo === "fii" || tipo === "fidc" ? await Promise.all([dados("dados/benchmarks.json").catch(() => null), dados("dados/estruturados/tickers.json").catch(() => null)]) : [null, null];
   const ifix = {};
   if (BM && BM.retornos.IFIX) BM.meses.forEach((mm, i) => { ifix[mm] = BM.retornos.IFIX[i]; });
   const serieFii = () => {
@@ -1922,6 +1921,111 @@ async function paginaEstruturado(cnpj) {
         series: [{ type: "pie", radius: ["35%", "70%"], data: comp.map(([t, v]) => ({ name: t, value: v })), label: { formatter: (q) => `${q.name}\n${num(q.percent, 1)}%`, color: COR.texto, fontSize: 11 } }] });
     },
   };
+  // ---------- FIDC: padrão aprovado (Informações, Patrimônio, Rentabilidade × CDI, Carteira, Documentos), sem cartões ----------
+  const RFX = tipo === "fidc" ? await dados("dados/indices_rf.json").catch(() => null) : null;
+  const cdiM = {};
+  if (RFX && RFX.retornos.CDI) RFX.meses.forEach((mm, i) => { cdiM[mm] = RFX.retornos.CDI[i]; });
+  const janelaSel = (id, ms) => {
+    const nT = ms.length, ano = ms[nT - 1].slice(0, 4);
+    const opc = [["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(ms[0] + "-01")})`]];
+    if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "24";
+    const ini = JANELA_FUNDO === "ytd" ? Math.max(0, ms.findIndex((x) => x.startsWith(ano))) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
+    return { ini, html: `<select class="filtro" id="${id}" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select>` };
+  };
+  const idxFidc = () => meses.map((x, i) => i).filter((i) => f.serie && f.serie.pl && f.serie.pl[i] != null);
+  const fidc = {
+    informacoes: () => {
+      const G = f.geral || {}, s = f.serie || {}, tx = f.anbima && (f.anbima["Taxa global"] || Object.values(f.anbima)[0]);
+      const idx = idxFidc(), u = idx[idx.length - 1];
+      const sen12 = idx.slice(-12).map((i) => s.rent_sen ? s.rent_sen[i] : null), ms12 = idx.slice(-12).map((i) => meses[i]);
+      const acm = (xs) => (xs.length === 12 && xs.every((v) => v != null) ? xs.reduce((a, v) => a * (1 + v), 1) - 1 : null);
+      const rs = acm(sen12), rc = acm(ms12.map((x) => cdiM[x] ?? null));
+      const gar = f.garantias && f.garantias.TAB_X_PR_GARANTIA_DIRCRED;
+      const ced = (f.cedentes || []).map((c) => c[1]).filter((v) => v != null);
+      const aberto = /ABERTO/i.test(G.CONDOM || "");
+      const prazo = (p, t) => (p != null && p !== "" ? `D+${num(+p, 0)}${t ? ` (${String(t).toLowerCase()})` : ""}` : null);
+      const sec = (t) => [null, t];
+      const linhas = [
+        sec("Identificação"), ["Nome", cl.Denominacao_Social], ["CNPJ", cnpjBR(cnpj)], ["Ticker (B3)", (TK && (TK.tickers || TK)[cnpj]) || "não listado"],
+        ["Setor predominante", f.categoria], ["Condomínio", G.CONDOM ? G.CONDOM.charAt(0) + G.CONDOM.slice(1).toLowerCase() : cl.Forma_Condominio],
+        ["Estrutura", G.CLASSE_UNICA === "S" ? "Classe única" : G.CLASSE_UNICA === "N" ? "Multiclasse" : null],
+        ["Exclusivo", G.FUNDO_EXCLUSIVO === "S" ? "Sim" : G.FUNDO_EXCLUSIVO === "N" ? "Não" : null], ["Público-alvo", cl.Publico_Alvo],
+        ["Início", dataBR(fu.Data_Constituicao || cl.Data_Constituicao)], ["Situação", cl.Situacao],
+        sec("Prestadores de serviço"), ["Gestor", fu.Gestor], ["Administrador", fu.Administrador || G.ADMIN], ["Custodiante", cl.Custodiante], ["Auditor", cl.Auditor],
+        sec("Condições"),
+        ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
+        ...(aberto ? [["Conversão do resgate", prazo(G.PRAZO_CONVERSAO_COTA, G.TP_PRAZO_CONVERSAO_COTA)], ["Pagamento do resgate", prazo(G.PRAZO_PAGTO_RESGATE, G.TP_PRAZO_PAGTO_RESGATE)]] : []),
+        sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Direitos creditórios", u != null && s.dc ? reais(s.dc[u]) : null],
+        ["Cotistas", num(m.cotistas, 0)], ["Rentabilidade da cota sênior em 12 meses", rs != null ? `${pct(rs, 2)}${rc ? ` · CDI ${pct(rc, 2)} · ${num((rs / rc) * 100, 0)}% do CDI` : ""}` : pct(m.rent12, 2)],
+        sec("Risco"), ["Inadimplência", m.inad != null ? `${pct(m.inad, 2)} dos direitos creditórios` : null], ["Subordinação", m.sub != null ? `${pct(m.sub, 2)} do patrimônio em cotas não sênior` : null],
+        ["Garantias", gar != null ? `${num(+gar, 1)}% dos direitos creditórios` : null], ["Maior cedente", ced.length ? `${num(Math.max(...ced), 1)}% dos direitos creditórios` : null],
+      ];
+      area().innerHTML = tabInfo(linhas, "Fontes: cadastro e informe mensal de FIDC da CVM (tabelas I a X); taxa do cadastro ANBIMA; CDI do Banco Central.");
+    },
+    patrimonio: () => {
+      const s = f.serie || {}, idx = idxFidc();
+      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem informe mensal para o patrimônio.</p></div>'; return; }
+      const J = janelaSel("pat-janela", idx.map((i) => meses[i])), sel = idx.slice(J.ini), v = (k) => sel.map((i) => (s[k] ? s[k][i] : null)), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e direitos creditórios</h2>${J.html}</div>
+          <div id="g-pat" class="grafico" style="height:380px"></div></div>
+        <div class="painel" style="margin-top:14px"><h2>Movimento das cotas no mês</h2><div id="g-mov" class="grafico" style="height:380px"></div>
+          <div class="nota">Informe mensal de FIDC da CVM (tabelas IV, I e X.4). Captações para cima; resgates pagos e amortizações para baixo. Mês sem movimento fica em branco.</div></div>`;
+      document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fidc.patrimonio(); });
+      grafico(document.getElementById("g-pat"), { rotulos: rot2, eixoEsq: "reais", janela: 1000,
+        series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") }, { nome: "Direitos creditórios", tipo: "bar", cor: COR.azul, valores: v("dc") }] });
+      grafico(document.getElementById("g-mov"), { rotulos: rot2, eixoEsq: "reais", janela: 1000,
+        series: [{ nome: "Captações", tipo: "bar", cor: COR.ambar, valores: v("capt").map((x) => x || null) },
+          { nome: "Resgates", tipo: "bar", cor: COR.azul, valores: v("resg").map((x) => (x ? -x : null)) },
+          { nome: "Amortizações", tipo: "bar", cor: COR.roxo, valores: v("amort").map((x) => (x ? -x : null)) }] });
+    },
+    rentabilidade: () => {
+      const s = f.serie || {}, idx = meses.map((x, i) => i).filter((i) => ["rent_sen", "rent_mez", "rent_sub"].some((k) => s[k] && s[k][i] != null));
+      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem rentabilidade das cotas no informe mensal.</p></div>'; return; }
+      const J = janelaSel("fidc-janela", idx.map((i) => meses[i])), sel = idx.slice(J.ini), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
+      const ser = [["rent_sen", "Cota sênior", COR.ambar], ["rent_mez", "Cota mezanino", COR.verde], ["rent_sub", "Cota subordinada", COR.roxo]]
+        .map(([k, n, c]) => [n, c, sel.map((i) => (s[k] ? s[k][i] : null))]).filter(([, , vs]) => vs.some((x) => x != null));
+      const cdi = sel.map((i) => cdiM[meses[i]] ?? null);
+      const acum = (rs) => { let a = 1; return rs.map((r) => (r == null ? null : (a *= 1 + r) - 1)); };
+      const ac = MODO_RENT_FUNDO === "acumulada";
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${ac ? "Rentabilidade acumulada das cotas × CDI" : "Rentabilidade mensal das cotas × CDI"}</h2>
+          <div style="display:flex;gap:8px;align-items:center">${J.html}
+          <div class="seletor" id="fidc-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_RENT_FUNDO ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
+        <div id="g-fidc-rent" class="grafico" style="height:max(460px, calc(100vh - 300px))"></div>
+        <div class="nota">Rentabilidade do mês de cada tipo de cota informada no informe mensal (tabela X.3); com várias séries do mesmo tipo, vale a mediana. CDI: Banco Central.</div></div>`;
+      document.getElementById("fidc-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fidc.rentabilidade(); });
+      document.getElementById("fidc-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_RENT_FUNDO = b.dataset.k; limparGraficos(); fidc.rentabilidade(); });
+      grafico(document.getElementById("g-fidc-rent"), { rotulos: rot2, eixoEsq: "pct", janela: 1000,
+        series: [...ser.map(([n, c, vs]) => ({ nome: n, tipo: ac ? "line" : "bar", cor: c, valores: ac ? acum(vs) : vs })),
+          { nome: "CDI", tipo: ac ? "line" : "bar", cor: COR.azul, valores: ac ? acum(cdi) : cdi }] });
+    },
+    carteiraFidc: () => {
+      const s = f.serie || {}, idx = idxFidc(), setores = (f.setores || []).filter((x) => x[1] > 0), tot = setores.reduce((a, x) => a + x[1], 0);
+      const rating = Object.entries(f.rating || {}).filter(([k]) => /SCR_RISCO_DEVEDOR_/.test(k)).map(([k, v]) => [k.split("DEVEDOR_")[1], +v]).filter(([, v]) => v > 0);
+      const NOME_PRAZO = { 30: "até 30 dias", 60: "31 a 60", 90: "61 a 90", 120: "91 a 120", 150: "121 a 150", 180: "151 a 180", 360: "181 a 360", 720: "361 a 720", 1080: "721 a 1.080", MAIOR_1080: "mais de 1.080" };
+      const prazos = (f.prazos || []).filter(([, v]) => v > 0);
+      area().innerHTML = `<div class="grade">
+        ${setores.length ? `<div class="painel"><h2>Direitos creditórios por setor (${f.ref ? mesAno(f.ref) : ""})</h2><div id="g-fidc-setor" class="grafico" style="height:380px"></div>
+          ${(f.subsetores || []).length ? tabelaPares(f.subsetores.map(([k, v]) => [esc(k), reais(v), pct(v / tot, 1)]), ["Segmento", "Valor", "% dos direitos creditórios"]) : ""}</div>` : ""}
+        <div class="painel"><h2>Inadimplência (% dos direitos creditórios)</h2><div id="g-fidc-inad" class="grafico" style="height:300px"></div></div>
+        <div class="painel"><h2>Subordinação (% em cotas não sênior)</h2><div id="g-fidc-sub" class="grafico" style="height:300px"></div></div>
+        ${prazos.length ? `<div class="painel"><h2>Créditos a vencer por prazo (dias)</h2><div id="g-fidc-prazo" class="grafico" style="height:300px"></div></div>` : ""}
+        ${rating.length ? `<div class="painel"><h2>Risco dos devedores (escala do Banco Central)</h2>${tabelaPares(rating.map(([k, v]) => [k, reais(v)]), ["Nível", "Valor"])}</div>` : ""}
+        ${(f.cedentes || []).length ? `<div class="painel"><h2>Maiores cedentes</h2>${tabelaPares(f.cedentes.map(([c, p]) => [esc(cnpjBR(String(c).replace(/\D/g, "").padStart(14, "0"))), p == null ? "—" : `${num(p, 2)}%`]), ["Cedente (CNPJ)", "% dos direitos creditórios"])}</div>` : ""}
+      </div><div class="nota">Informe mensal de FIDC da CVM (tabelas I, II, V e X).</div>`;
+      if (setores.length) {
+        const g2 = echarts.init(document.getElementById("g-fidc-setor"), null, { renderer: "canvas" });
+        graficos.push(g2);
+        g2.setOption({ color: [...PALETA_DATAS, "#2E4A10", "#A8D46F", "#707070"], textStyle: { fontFamily: "Montserrat" },
+          tooltip: { trigger: "item", formatter: (q) => `${esc(q.name)}<br><b>${reais(q.value)}</b> · ${num(q.percent, 2)}%` },
+          series: [{ type: "pie", radius: ["35%", "70%"], data: setores.map(([t, v]) => ({ name: t, value: v })), label: { formatter: (q) => `${q.name}\n${num(q.percent, 1)}%`, color: COR.texto, fontSize: 11 } }] });
+      }
+      const rot2 = idx.map((i) => mesAno(`${meses[i]}-01`));
+      grafico(document.getElementById("g-fidc-inad"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: idx.map((i) => s.inad ? s.inad[i] : null) }] });
+      grafico(document.getElementById("g-fidc-sub"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Subordinação", tipo: "line", cor: COR.azul, valores: idx.map((i) => s.sub ? s.sub[i] : null) }] });
+      if (prazos.length) grafico(document.getElementById("g-fidc-prazo"), { rotulos: prazos.map(([k]) => NOME_PRAZO[k] || k), eixoEsq: "reais",
+        series: [{ nome: "A vencer", tipo: "bar", cor: COR.ambar, valores: prazos.map(([, v]) => v) }] });
+    },
+  };
   const resumo = {
     fii: () => {
       area().innerHTML = `<div class="grade-cartoes">${cartao("Patrimônio", reais(m.pl))}${cartao("Valor patrimonial da cota", num(m.vp, 2))}
@@ -1986,9 +2090,9 @@ async function paginaEstruturado(cnpj) {
     area().innerHTML = `<div class="grade">${blocos[tipo]}</div>`;
   };
   const desenhar = {
-    ...(tipo === "fii" ? fii : {}),
+    ...(tipo === "fii" ? fii : tipo === "fidc" ? fidc : {}),
     resumo: () => resumo[tipo](),
-    fnet: () => desenharFnet(area(), FN, tipo, f, { soDocs: tipo === "fii" }),
+    fnet: () => desenharFnet(area(), FN, tipo, f, { soDocs: tipo === "fii" || tipo === "fidc" }),
     carteira,
     cadastro: () => {
       area().innerHTML = `<div class="grade"><div class="painel"><h2>Classe</h2>${tabelaCampos(cl)}</div><div class="painel"><h2>Fundo</h2>${tabelaCampos(fu)}</div>
