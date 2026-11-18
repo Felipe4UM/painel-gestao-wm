@@ -898,6 +898,8 @@ const CHAVE_MONITORAMENTO = "monitoramento_fundos";
 let MES_CARTEIRA = "";   // página do fundo: mês escolhido na carteira (fundos monitorados)
 const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };
+// dias desde a última atualização de um ativo monitorado
+const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
 const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda"];
 const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Repetido", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
@@ -1249,12 +1251,18 @@ async function paginaMonitoramento() {
       const editavel = MODO_MONIT !== "publicado";
       const porId = Object.fromEntries(INDICE.map((e) => [e.id, e]));
       // uma linha por ativo: fundos (ticker de negociação quando listado; senão o nome curto) e empresas (ticker)
-      const tipoFundo = (c) => { const b = base[c]; return !b ? "—" : b.grupo === "etf" ? tipoEtf(b) : b.grupo === "est" ? NOME_TIPO_EST[b.linha[b.C.tipo]] : b.linha[b.C.classe]; };
+      // tipo curto: FII, FIDC, FIP, Fiagro, FI-Infra, ETF RF/RV, RF, Multimercado, Ações
+      const CURTO_CLASSE = { "Renda Fixa": "RF", "Multimercado": "Multimercado", "Ações": "Ações" };
+      const INFRA = new Set(est ? est.fundos.filter((l) => l[est.meta.colunas.indexOf("tipo")] === "fiinfra").map((l) => l[est.meta.colunas.indexOf("cnpj")]) : []);
+      const tipoFundo = (c) => { const b = base[c]; if (!b) return "—"; if (INFRA.has(c)) return "FI-Infra";
+        if (b.grupo === "etf") return b.linha[b.C.tipo] === "ETF-RF" ? "ETF RF" : "ETF RV";
+        if (b.grupo === "est") return { fii: "FII", fidc: "FIDC", fip: "FIP", fiagro: "Fiagro", fiinfra: "FI-Infra" }[b.linha[b.C.tipo]] || b.linha[b.C.tipo];
+        return CURTO_CLASSE[b.linha[b.C.classe]] || b.linha[b.C.classe] || "—"; };
       const ativos = [
         ...fundos.map((x) => ({ id: x.cnpj, grupo: "fundo", ativo: (base[x.cnpj] && base[x.cnpj].grupo === "etf" ? curto(x.cnpj) : TK[x.cnpj]) || curto(x.cnpj),
           nomeLongo: nome(x.cnpj) || "", doc: cnpjBR(x.cnpj), tipo: tipoFundo(x.cnpj), link: linkFundo(x.cnpj), desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "", monitoramento: x.monitoramento || "", observacao: x.observacao || "", atualizacao: x.atualizacao || "" })),
         ...empresas.map((x) => ({ id: x.ticker, grupo: "empresa", ativo: x.ticker, nomeLongo: x.nome || (porId[x.ticker] || {}).nome || "", doc: "—",
-          tipo: `Empresa${(porId[x.ticker] || {}).setor ? ` · ${porId[x.ticker].setor}` : ""}`, link: `#/on/empresa/${x.ticker}`, desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "", monitoramento: x.monitoramento || "", observacao: x.observacao || "", atualizacao: x.atualizacao || "" })),
+          tipo: "Empresa", link: `#/on/empresa/${x.ticker}`, desde: x.desde, prazo: x.prazo || "", objetivo: x.objetivo || "", monitoramento: x.monitoramento || "", observacao: x.observacao || "", atualizacao: x.atualizacao || "" })),
       ];
       const ed = ESTADO_ATIVOS.editando && editavel, modo = ESTADO_ATIVOS.modo;
       const origem = { servidor: "Lista do projeto (config/monitoramento.csv e config/monitoramento_empresas.csv), a mesma para todo o time; cada mudança é salva sozinha na branch.",
@@ -1275,11 +1283,12 @@ async function paginaMonitoramento() {
             <div class="sub">${origem}</div><div class="sub" id="monit-estado"></div></div>
           <div class="seletor"><button id="monit-exportar" ${ativos.length ? "" : "disabled"}>Exportar lista (CSV)</button></div></div>
         ${ativos.length ? `<div class="rolagem"><table class="tabela" id="tab-ativos"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>CNPJ</th>
-            <th>Início do monitoramento</th><th>Última atualização</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
+            <th>Início do monitoramento</th><th>Última atualização</th><th>Dias</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
           ${ativos.map((a) => `<tr data-id="${esc(a.id)}" data-grupo="${a.grupo}">${ed ? `<td><input type="checkbox" class="ativos-sel"></td>` : ""}
             <td style="text-align:left"><a href="${a.link}" title="${esc(a.nomeLongo)}"><b>${esc(a.ativo)}</b></a></td><td style="text-align:left">${esc(a.tipo || "—")}</td>
             <td style="white-space:nowrap">${a.doc}</td><td>${dataBR(a.desde)}</td>
             <td>${editavel ? `<input type="date" class="filtro ativos-campo" data-campo="atualizacao" value="${esc(a.atualizacao)}" style="min-width:140px">` : dataBR(a.atualizacao) || "—"}</td>
+            <td class="ativos-dias">${diasDesde(a.atualizacao)}</td>
             <td>${editavel ? selecaoMonit("ativos-campo", PRAZOS_MONIT, a.prazo, "min-width:170px", "prazo") : esc(a.prazo || "—")}</td>
             <td style="text-align:left">${editavel ? selecaoMonit("ativos-campo", OBJETIVOS_MONIT, a.objetivo, "min-width:280px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">A lista está vazia. Adicione fundos ou empresas na caixa acima.</p>'}</div>`;
@@ -1301,6 +1310,7 @@ async function paginaMonitoramento() {
         const el = ev.target.closest(".ativos-campo"), tr = ev.target.closest("tr[data-id]");
         if (!el || !tr || !el.dataset.campo) return;
         const novo = { [el.dataset.campo]: el.value.trim() };
+        if (el.dataset.campo === "atualizacao") tr.querySelector(".ativos-dias").textContent = diasDesde(el.value);
         el.disabled = true;
         const r = tr.dataset.grupo === "fundo" ? await alterarMonitorados({ editar: { [tr.dataset.id]: novo } }, base) : await alterarEmpresasMonit({ editar: { [tr.dataset.id]: novo } });
         el.disabled = false;
