@@ -1173,10 +1173,15 @@ async function paginaMonitoramento() {
         (f.mudancas || []).forEach(([data, campo, antes, depois]) => novidades.push({ data, c, cat: "cadastro",
           interno: base[c] && base[c].grupo === "geral" ? [`#/produtos/fundo/${c}`, "informacoes"] : [`#/produtos/estruturado/${c}`, ""],
           texto: `${esc(campo)}: <span class="sub">${esc(antes ?? "—")}</span> → <b>${esc(depois ?? "—")}</b>` }));
-        ((f.entregas || {}).docs || []).filter((d) => String(d[3] || "").startsWith("Rea")).forEach(([tipo, comp, entregue]) =>
-          novidades.push({ data: (entregue || "").slice(0, 10), c, cat: "entregas", texto: `Reapresentou ${nomeDocumento(tipo)}${comp ? ` <span class="sub">· competência ${dataBR(comp)}</span>` : ""}`,
+        // mesmo documento e mesma competência reapresentados várias vezes: só a reapresentação mais recente
+        // (com o número de vezes e o período dos reenvios)
+        Object.values(((f.entregas || {}).docs || []).filter((d) => String(d[3] || "").startsWith("Rea"))
+          .reduce((u, d) => { const k = `${d[0]}|${d[1]}`, g = u[k] || (u[k] = { d, n: 0, ini: d[2] });
+            g.n += 1; if (String(d[2]) > String(g.d[2])) g.d = d; if (String(d[2]) < String(g.ini)) g.ini = d[2]; return u; }, {})).forEach(({ d: [tipo, comp, entregue], n, ini }) => {
+          const dm = (x) => `${String(x).slice(8, 10)}/${String(x).slice(5, 7)}`, per = dm(ini) === dm(entregue) ? dm(entregue) : `${dm(ini)}–${dm(entregue)}`;
+          novidades.push({ data: (entregue || "").slice(0, 10), c, cat: "entregas", texto: `Reapresentou ${nomeDocumento(tipo)}${comp ? ` <span class="sub">· competência ${dataBR(comp)}</span>` : ""}${n > 1 ? ` <span class="sub">· ${n} vezes (${per})</span>` : ""}`,
             // a CVM troca o arquivo pela versão reapresentada: o painel já mostra o documento corrigido na página do fundo
-            interno: base[c] && base[c].grupo === "geral" ? [`#/produtos/fundo/${c}`, /CDA|carteira/i.test(tipo) ? "carteiraNova" : "informacoes"] : [`#/produtos/estruturado/${c}`, ""] }));
+            interno: base[c] && base[c].grupo === "geral" ? [`#/produtos/fundo/${c}`, /CDA|carteira/i.test(tipo) ? "carteiraNova" : "informacoes"] : [`#/produtos/estruturado/${c}`, ""] }); });
       });
       empresas.forEach(({ ticker: t }) => (evEmp[t] || []).forEach((d) => novidades.push({ data: d.data, c: `emp:${t}`, cat: d.categoria, link: d.link,
         texto: `${esc(d.assunto)}${d.tipo && d.tipo !== d.assunto ? ` <span class="sub">(${esc(d.tipo)})</span>` : ""}` })));
