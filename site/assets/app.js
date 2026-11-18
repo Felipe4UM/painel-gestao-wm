@@ -2176,7 +2176,7 @@ async function paginaFundoCvm(cnpj) {
       }
     },
     carteiraNova: () => {
-      const ct = f.carteira || {}, tipos = (ct.tipos || []).filter((t) => t[1] > 0);
+      const ct = f.carteira || {}, tipos = (ct.tipos || []).filter((t) => t[1] > 0 && !/a pagar/i.test(t[0]));  // valores a pagar são passivo, não entram na pizza
       desenhar.carteira();
       // a pizza substitui a tabela de composição por tipo; "fundos que investem nele" não entra no padrão
       [...area().querySelectorAll(".painel")].filter((el) => /^(Composição por tipo|Fundos que investem nele)/.test(el.querySelector("h2")?.textContent || "")).forEach((el) => el.remove());
