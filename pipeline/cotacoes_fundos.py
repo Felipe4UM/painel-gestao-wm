@@ -70,11 +70,19 @@ def gerar():
             m = str(d)[:7]
             ult[t] = (str(d)[:10], mensal[t].get(m))
     # valor patrimonial da cota mais recente de cada estruturado (para o P/VP da lista)
-    vp = {}
+    vp, tipo = {}, {}
     for arq in (DIR_DADOS_SITE / "estruturados" / "f").glob("*.json.gz"):
         for c, d in json.loads(gzip.open(arq).read()).get("fundos", {}).items():
+            tipo[c] = d.get("tipo")
             if (d.get("m") or {}).get("vp"):
                 vp[c] = d["m"]["vp"]
+    # FI-Infra (classe FIF): cota patrimonial do informe diário (pesquisa de fundos líquidos)
+    for c in set(tk) - set(vp):
+        arq = DIR_DADOS_SITE / "fundos" / "f" / f"{c[:3]}.json.gz"
+        if arq.exists():
+            d = json.loads(gzip.open(arq).read()).get("fundos", {}).get(c)
+            if d and (d.get("ind") or {}).get("cota"):
+                vp[c] = d["ind"]["cota"]
     fundos = {}
     for t, c in por_ticker.items():
         if t not in mensal:
@@ -84,7 +92,7 @@ def gerar():
                      "ult": {"data": ult.get(t, (None, None))[0], "preco": ult.get(t, (None, None))[1]},
                      "vol21": round(sum(v) / 21) if v else 0, "neg21": len(v)}
         p = fundos[c]["ult"]["preco"]
-        if p and (vp.get(c) or 0) > 0:   # patrimônio negativo: P/VP sem sentido
+        if p and (vp.get(c) or 0) > 0 and tipo.get(c) not in ("fidc", "fip"):   # sem P/VP: patrimônio negativo, FIDC ou FIP
             fundos[c]["pvp"] = round(p / vp[c], 4)
     saida = {"gerado_em": datetime.now().isoformat(timespec="minutes"), "fonte": "B3, COTAHIST (banco da 4UM, 4UM_B3.dbo.cotacoes_vista)",
              "meses": meses, "fundos": fundos}

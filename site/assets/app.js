@@ -1345,7 +1345,9 @@ async function paginaEstruturados(tipo = "") {
   // ticker na B3 dos fundos listados (pipeline/tickers_fundos.py; FI-Infra também de pipeline/fiinfra.py)
   const [tk, fi] = await Promise.all([dados("dados/estruturados/tickers.json").catch(() => null), dadosGz("dados/estruturados/fiinfra.json.gz").catch(() => null)]);
   const TICKER = { ...Object.fromEntries(((fi || {}).fundos || []).map((x) => [x.cnpj, x.ticker])), ...((tk || {}).tickers || {}) };
-  const PVP = Object.fromEntries(Object.entries((await cotacoesFundos()).fundos).map(([c, x]) => [c, x.pvp]));
+  // P/VP não se aplica a FIDC nem a FIP (pedido do usuário)
+  const semPvp = tipo === "fidc" || tipo === "fip";
+  const PVP = semPvp ? {} : Object.fromEntries(Object.entries((await cotacoesFundos()).fundos).map(([c, x]) => [c, x.pvp]));
   if (FILTRO_EST.tipo !== tipo) { FILTRO_EST.tipo = tipo; FILTRO_EST.categoria = ""; FILTRO_EST.limite = 100; }
   const publicos = [...new Set(fundos.map((f) => f[C.publico]).filter(Boolean))].sort();
   const cols = tipo ? COLUNAS_EST[tipo] : null;
@@ -1358,13 +1360,13 @@ async function paginaEstruturados(tipo = "") {
       <select class="filtro" id="categoria"></select>
       <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
-      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ["pvp", "Menor P/VP (B3)"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
+      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(semPvp ? [] : [["pvp", "Menor P/VP (B3)"]]), ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
         ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_EST.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th><th>P/VP</th><th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
+      <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead><tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
@@ -1387,7 +1389,7 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
-      <td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td><td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td>
+      <td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>${semPvp ? "" : `<td>${PVP[f[C.cnpj]] != null && !["fidc", "fip"].includes(f[C.tipo]) ? num(PVP[f[C.cnpj]], 2) : "—"}</td>`}
       <td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td><td style="text-align:left">${esc(f[C.gestor] || "—")}</td>
       ${tipo ? "" : `<td>${NOME_TIPO_EST[f[C.tipo]]}</td>`}<td style="text-align:left">${esc(f[C.categoria] || "—")}</td>
       <td>${reais(f[C.pl])}</td><td>${num(f[C.cotistas], 0)}</td>
@@ -2101,7 +2103,7 @@ async function paginaEstruturado(cnpj) {
         sec("Condições"), ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${dataBR(f.ref)})` : ""}`], ["Valor patrimonial da cota", m.vp != null ? `R$ ${num(m.vp, 2)}` : null],
         ["Cotistas", num(m.cotistas, 0)], ["Principal tipo de cotista", cot && cot[1][1] != null ? `${cot[0].replace(/_/g, " ").toLowerCase()} (${num(cot[1][1], 1)}% das cotas)` : null],
-        ...linhasMercado(CT, m.vp, m.pl && m.vp ? m.pl / m.vp : null, null),
+        ...linhasMercado(CT, null, m.pl && m.vp ? m.pl / m.vp : null, null),
         sec("Capital"), ["Capital comprometido", reais(m.comprom)], ["Capital subscrito", reais(m.subscr)], ["Capital integralizado", m.integr != null ? `${reais(m.integr)}${m.integr_pct != null ? ` (${pct(m.integr_pct, 1)} do comprometido)` : ""}` : null],
         ["Capital a chamar", m.comprom != null && m.integr != null ? reais(Math.max(0, m.comprom - m.integr)) : null],
       ];
