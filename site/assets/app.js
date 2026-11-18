@@ -2275,15 +2275,20 @@ async function paginaFundoCvm(cnpj) {
       const total = (ct.tipos || []).reduce((a, t) => a + (t[1] > 0 ? t[1] : 0), 0);
       const linhaFundo = ([c, n, v]) => `<tr><td style="text-align:left">${c ? `<a href="#/produtos/fundo/${c}">${esc(n || cnpjBR(c))}</a>` : esc(n)}</td>
         <td class="sub">${cnpjBR(c)}</td><td>${reais(v)}</td></tr>`;
+      // cotas de fundos na carteira aberta: nome com link para a página do fundo e CNPJ (antes ficavam no quadro "Fundos em que investe")
+      const investidos = ct.investe_em || [];
+      const ativoAberto = (t, d) => {
+        const fi = /cota/i.test(t || "") && investidos.find(([c, n]) => n && d && (n === d || n.includes(d) || d.includes(n)));
+        return fi ? `<a href="#/produtos/fundo/${fi[0]}">${esc(fi[1])}</a><div class="sub">${cnpjBR(fi[0])}</div>` : esc(d || "—");
+      };
       area().innerHTML = !f.carteira ? `<div class="painel"><p class="sub">Sem carteira (CDA) de ${mesCvm(M.carteira_mes)} para este fundo.</p></div>` : `<div class="grade">
         <div class="painel"><h2>Composição por tipo de aplicação (${mesCvm(M.carteira_mes)})</h2>
           ${ct.sigilo_ate ? `<div class="sub" style="margin-bottom:8px">Parte dos ativos está sob sigilo até ${dataBR(ct.sigilo_ate)}: entra só no total do tipo (marcado com 🔒).</div>` : ""}
           <table class="tabela"><tr><th style="text-align:left">Tipo</th><th>Valor</th><th>% dos ativos</th></tr>
           ${(ct.tipos || []).map(([t, v, s]) => `<tr><td style="text-align:left">${esc(t)}${s ? " 🔒" : ""}</td><td>${reais(v)}</td><td>${v > 0 && total ? pct(v / total) : "—"}</td></tr>`).join("")}</table></div>
         <div class="painel"><h2>Maiores ativos abertos</h2>${(ct.ativos || []).length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>Vencimento</th><th>Valor</th></tr>
-          ${ct.ativos.map(([t, d, ve, v]) => `<tr><td style="text-align:left">${esc(d || "—")}</td><td style="text-align:left" class="sub">${esc(t)}</td><td>${dataBR(ve)}</td><td>${reais(v)}</td></tr>`).join("")}</table></div>`
+          ${ct.ativos.map(([t, d, ve, v]) => `<tr><td style="text-align:left;white-space:normal;min-width:260px">${ativoAberto(t, d)}</td><td style="text-align:left" class="sub">${esc(t)}</td><td>${dataBR(ve)}</td><td>${reais(v)}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">Nenhum ativo aberto (todos sob sigilo ou carteira vazia).</p>'}</div>
-        ${ct.investe_em ? `<div class="painel"><h2>Fundos em que investe</h2><table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Valor</th></tr>${ct.investe_em.map(linhaFundo).join("")}</table></div>` : ""}
         ${ct.investidores ? `<div class="painel"><h2>Fundos que investem nele (${num(ct.investidores.n, 0)} · ${reais(ct.investidores.total)})</h2>
           <table class="tabela"><tr><th style="text-align:left">Fundo</th><th>CNPJ</th><th>Valor</th></tr>${ct.investidores.lista.map(linhaFundo).join("")}</table></div>` : ""}</div>
         <div class="sub" style="margin-top:8px">Fonte: composição e diversificação das aplicações (CDA) da CVM, mensal.</div>`;
