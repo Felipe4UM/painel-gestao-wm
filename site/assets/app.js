@@ -2178,8 +2178,8 @@ async function paginaFundoCvm(cnpj) {
     carteiraNova: () => {
       const ct = f.carteira || {}, tipos = (ct.tipos || []).filter((t) => t[1] > 0);
       desenhar.carteira();
-      // a pizza substitui a tabela de composição por tipo
-      [...area().querySelectorAll(".painel")].filter((el) => /^Composição por tipo/.test(el.querySelector("h2")?.textContent || "")).forEach((el) => el.remove());
+      // a pizza substitui a tabela de composição por tipo; "fundos que investem nele" não entra no padrão
+      [...area().querySelectorAll(".painel")].filter((el) => /^(Composição por tipo|Fundos que investem nele)/.test(el.querySelector("h2")?.textContent || "")).forEach((el) => el.remove());
       if (!tipos.length) return;
       const tot = tipos.reduce((a, t) => a + t[1], 0);
       area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><h2>Carteira por tipo de ativo (${mesCvm(M.carteira_mes)})</h2>
