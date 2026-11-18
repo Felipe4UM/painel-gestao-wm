@@ -2011,8 +2011,8 @@ async function paginaEstruturado(cnpj) {
       const rating = Object.entries(f.rating || {}).filter(([k]) => /SCR_RISCO_DEVEDOR_/.test(k)).map(([k, v]) => [k.split("DEVEDOR_")[1], +v]).filter(([, v]) => v > 0);
       const NOME_PRAZO = { 30: "até 30 dias", 60: "31 a 60", 90: "61 a 90", 120: "91 a 120", 150: "121 a 150", 180: "151 a 180", 360: "181 a 360", 720: "361 a 720", 1080: "721 a 1.080", MAIOR_1080: "mais de 1.080" };
       const prazos = (f.prazos || []).filter(([, v]) => v > 0);
-      area().innerHTML = `<div class="grade">
-        ${setores.length ? `<div class="painel"><h2>Direitos creditórios por setor (${f.ref ? mesAno(f.ref) : ""})</h2><div id="g-fidc-setor" class="grafico" style="height:380px"></div>
+      area().innerHTML = `<div class="grade" style="align-items:start">
+        ${setores.length ? `<div class="painel largo"><h2>Direitos creditórios por setor (${f.ref ? mesAno(f.ref) : ""})</h2><div id="g-fidc-setor" class="grafico" style="height:380px"></div>
           ${(f.subsetores || []).length ? tabelaPares(f.subsetores.map(([k, v]) => [esc(k), reais(v), pct(v / tot, 1)]), ["Segmento", "Valor", "% dos direitos creditórios"]) : ""}</div>` : ""}
         <div class="painel"><h2>Inadimplência (% dos direitos creditórios)</h2><div id="g-fidc-inad" class="grafico" style="height:300px"></div></div>
         <div class="painel"><h2>Inadimplência por faixa de atraso (% dos direitos creditórios)</h2><div id="g-fidc-atraso" class="grafico" style="height:320px"></div></div>
