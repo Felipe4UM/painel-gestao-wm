@@ -1906,24 +1906,24 @@ async function paginaEstruturado(cnpj) {
       if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "36";
       const ini = JANELA_FUNDO === "ytd" ? ms.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
       const sel = idx.slice(ini), v = (k) => sel.map((i) => (s[k] ? s[k][i] : null)), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
-      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e cotistas</h2>
-          <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-          <div id="g-pat" class="grafico" style="height:380px"></div></div>
-        ${CT ? `<div class="painel" style="margin-top:14px"><h2>Valor de mercado × patrimônio líquido (B3 × CVM)</h2><div id="g-mkt" class="grafico" style="height:360px"></div>
-          <div class="nota">Valor de mercado: fechamento do último pregão do mês (B3) × cotas (patrimônio ÷ valor patrimonial da cota). Linha: P/VP (eixo da direita).</div></div>` : ""}
+      const visoes = [["pl", "Patrimônio líquido"], ["cotistas", "Cotistas"], ...(CT && tipo !== "fip" ? [["pvp", "P/VP"]] : [])];
+      if (!visoes.some(([k]) => k === MODO_PAT)) MODO_PAT = "pl";
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${visoes.find(([k]) => k === MODO_PAT)[1]}</h2>
+          <div style="display:flex;gap:8px;align-items:center"><select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <div class="seletor" id="pat-modo">${visoes.map(([k, t]) => `<button data-k="${k}" class="${k === MODO_PAT ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
+          <div id="g-pat" class="grafico" style="height:400px"></div>
+          ${MODO_PAT === "pvp" ? '<div class="nota">P/VP: fechamento do último pregão do mês (B3) ÷ valor patrimonial da cota do mesmo mês (informe da CVM). Abaixo de 1: deságio.</div>' : ""}</div>
         <div class="painel" style="margin-top:14px"><h2>Valor patrimonial da cota</h2><div id="g-vp" class="grafico" style="height:340px"></div>
           <div class="nota">Informe mensal da CVM. ${tipo === "fiagro" ? "Fiagro" : "FII"} não tem captação e resgate diários: o patrimônio muda por emissões de cotas, resultado e amortizações.</div></div>`;
       document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fii.patrimonio(); });
-      grafico(document.getElementById("g-pat"), { rotulos: rot2, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
-        series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: v("cotistas") }] });
+      document.getElementById("pat-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_PAT = b.dataset.k; limparGraficos(); fii.patrimonio(); });
+      const pos = CT ? Object.fromEntries(CTF.meses.map((x, i) => [x, i])) : {}, vpv = v("vp");
+      const pvp = sel.map((i, j) => { const x = meses[i] in pos ? CT.fech[pos[meses[i]]] : null; return x != null && vpv[j] ? +(x / vpv[j]).toFixed(3) : null; });
+      grafico(document.getElementById("g-pat"), MODO_PAT === "pvp"
+        ? { rotulos: rot2, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.ambar, valores: pvp }] }
+        : { rotulos: rot2, eixoEsq: MODO_PAT === "pl" ? "reais" : "qtd", janela: 1000,
+          series: [MODO_PAT === "pl" ? { nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") } : { nome: "Cotistas", tipo: "bar", cor: COR.ambar, valores: v("cotistas") }] });
       grafico(document.getElementById("g-vp"), { rotulos: rot2, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: v("vp") }] });
-      if (CT) {
-        const pos = Object.fromEntries(CTF.meses.map((x, i) => [x, i])), fe = sel.map((i) => (meses[i] in pos ? CT.fech[pos[meses[i]]] : null));
-        const vpv = v("vp"), plv = v("pl"), mk = fe.map((x, j) => (x != null && vpv[j] && plv[j] ? x * plv[j] / vpv[j] : null));
-        grafico(document.getElementById("g-mkt"), { rotulos: rot2, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
-          series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.azul, valores: plv }, { nome: "Valor de mercado", tipo: "bar", cor: COR.ambar, valores: mk },
-            { nome: "P/VP", tipo: "line", eixo: "dir", cor: COR.roxo, valores: fe.map((x, j) => (x != null && vpv[j] ? +(x / vpv[j]).toFixed(3) : null)) }] });
-      }
     },
     carteiraFii: () => {
       const comp = (f.composicao || []).filter((x) => x[1] > 0), im = imoveisFii();
@@ -2466,7 +2466,7 @@ function desenharDocumentosHist(el, H) {
 // ---------- página de um fundo ----------
 // padrão das páginas de fundo (aprovado em 18/11/2026): Informações, Rentabilidade, Carteira, Documentos; sem cartões
 const ABAS_FUNDO = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
-let JANELA_FIP = "tudo";
+let JANELA_FIP = "tudo", MODO_PAT = "pl";
 let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal", MODO_FLUXO = "liquida";
 const ROTULOS_FUNDO = {
   Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
@@ -2639,17 +2639,26 @@ async function paginaFundoCvm(cnpj, INF = null) {
       const ini = JANELA_FUNDO === "ytd" ? ms.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
       const fat = (k) => (s[k] || []).slice(ini), rot = ms.slice(ini).map((x) => mesAno(`${x}-01`));
       const temAR = s.a && s.r;
-      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e cotistas</h2>
-          <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-          <div id="g-pat" class="grafico" style="height:380px"></div></div>
+      const visoes = [["pl", "Patrimônio líquido"], ["cotistas", "Cotistas"], ...(CTI ? [["pvp", "P/VP"]] : [])];
+      if (!visoes.some(([k]) => k === MODO_PAT)) MODO_PAT = "pl";
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${visoes.find(([k]) => k === MODO_PAT)[1]}</h2>
+          <div style="display:flex;gap:8px;align-items:center"><select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <div class="seletor" id="pat-modo">${visoes.map(([k, t]) => `<button data-k="${k}" class="${k === MODO_PAT ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
+          <div id="g-pat" class="grafico" style="height:400px"></div>
+          ${MODO_PAT === "pvp" ? '<div class="nota">P/VP: fechamento do último pregão do mês (B3) ÷ cota patrimonial do último dia do mês (informe diário da CVM).</div>' : ""}</div>
         <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${MODO_FLUXO === "liquida" ? "Captação líquida no mês" : "Captações e resgates no mês"}</h2>
           <div class="seletor" id="fluxo-modo">${[["liquida", "Captação líquida"], ["bruta", "Captações e resgates"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_FLUXO ? "ativo" : ""}">${t}</button>`).join("")}</div></div>
           <div id="g-fluxo" class="grafico" style="height:380px"></div>
           <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês. Mês sem movimentação fica em branco. O mês corrente é parcial.</div></div>`;
       document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
       document.getElementById("fluxo-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_FLUXO = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
-      grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
-        series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: fat("n") }] });
+      document.getElementById("pat-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_PAT = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
+      const posC = CTI ? Object.fromEntries(COTACOES_FUNDOS.meses.map((x, i) => [x, i])) : {}, cotas = fat("c");
+      const pvpL = ms.slice(ini).map((x, j) => { const p = x in posC ? CTI.fech[posC[x]] : null; return p != null && cotas[j] ? +(p / cotas[j]).toFixed(3) : null; });
+      grafico(document.getElementById("g-pat"), MODO_PAT === "pvp"
+        ? { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.ambar, valores: pvpL }] }
+        : { rotulos: rot, eixoEsq: MODO_PAT === "pl" ? "reais" : "qtd", janela: 1000,
+          series: [MODO_PAT === "pl" ? { nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") } : { nome: "Cotistas", tipo: "bar", cor: COR.ambar, valores: fat("n") }] });
       grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000,
         // sem captação e resgate no mês (ou sem o dado), a barra fica em branco
         series: MODO_FLUXO === "bruta"
