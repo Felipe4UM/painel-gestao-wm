@@ -44,8 +44,8 @@ INDICES = {
     "BOVA": ("Ibovespa", "b3", "IBOV"),
     "SMAL": ("Índice Small Cap (SMLL)", "b3", "SMLL"),
     "IVVB": ("S&P 500 em reais", "sp500_brl", None),
-    "B5MB": ("IMA-B 5+", "anbima", "IMA-B 5+"),
-    "IB5M": ("IMA-B 5+", "anbima", "IMA-B 5+"),
+    "B5MB": ("IMA-B 5+", "anbima_banco", "IMA-B 5+"),   # série completa no banco da 4UM (antes: só desde 2019, páginas da ANBIMA)
+    "IB5M": ("IMA-B 5+", "anbima_banco", "IMA-B 5+"),
     # IRF-M P2 e IDkA Pré 3A: série histórica no banco da 4UM (4UM_ANBIMA); a ANBIMA não abre essas séries no site
     "IRFM": ("IRF-M P2", "anbima_banco", "IRF-M P2"),
     "IDKA": ("IDkA Pré 3 anos", "anbima_banco", "IDkA Pré 3A"),
@@ -87,14 +87,15 @@ def _ler_informe(arq, cnpj):
     return None
 
 
-def cotas_etf(s, cnpj):
+def cotas_etf(s, cnpj, meses=None):
+    """Cota de fim de mês do informe diário no Fundos.NET; meses=None: desde o início do ETF (histórico completo)."""
     from pipeline import fundosnet as fn
     docs = [d for d in fn._listar(s, cnpj) if fn._nome_tipo(d) == "Informe Diário" and d.get("situacaoDocumento") == "A"]
     ref = lambda d: datetime.strptime((d.get("dataReferencia") or "")[:10], "%d/%m/%Y").date() if re.match(r"\d{2}/\d{2}/\d{4}", d.get("dataReferencia") or "") else None
     docs = [(ref(d), d) for d in docs if ref(d)]
     if not docs:
         return []
-    corte = date.today().replace(day=1) - timedelta(days=31 * MESES_HIST)
+    corte = date.today().replace(day=1) - timedelta(days=31 * meses) if meses else date.min
     escolhidos, ultimo = {}, max(docs, key=lambda x: (x[0], fn._data(x[1])))
     for r, d in docs:   # último informe de cada mês (o reenviado mais recente vence)
         if r < corte:
@@ -244,7 +245,7 @@ def gerar(forcar=False):
     from pipeline.monitoramento import ler_lista
     etfs = codigos_monitorados({x["cnpj"] for x in ler_lista()})
     s = fn._sessao()
-    desde = date.today().replace(day=1) - timedelta(days=31 * MESES_HIST + 31)
+    desde = date(2005, 1, 1)   # índices desde antes do ETF mais antigo: o gráfico vai desde o início de cada ETF
     cache_idx, saida, avisos = {}, {}, {}
     for cnpj, (sigla, _tipo) in sorted(etfs.items(), key=lambda x: x[1][0]):
         nome_idx, fonte, cod = INDICES.get(sigla, (None, None, "índice de referência ainda não mapeado no painel"))
@@ -260,7 +261,8 @@ def gerar(forcar=False):
             try:
                 if chave not in cache_idx:
                     cache_idx[chave] = (indice_b3(cod, desde) if fonte == "b3" else indice_anbima(cod) if fonte == "anbima"
-                                           else banco.anbima_indice(cod, desde) if fonte == "anbima_banco" else indice_sp500_brl(desde))
+                                           else (banco.anbima_indice(cod, desde) or indice_anbima(cod) or None) if fonte == "anbima_banco"
+                                           else indice_sp500_brl(desde))   # sem o banco (nuvem): IMA-B pelas páginas da ANBIMA, desde 2019
                 indice = cache_idx[chave]
             except Exception as e:
                 pendente = f"índice indisponível nesta atualização: {e}"[:200]

@@ -364,3 +364,7 @@ table.tabela-criterios tr.total-rating td { background: #1A1A1A; color: #FFFFFF;
 
 /* Produtos (Monitoramento, Índices, Fundos, Empresas e Real Estate): todas as tabelas com o texto centralizado */
 body[data-produtos="sim"] table.tabela th, body[data-produtos="sim"] table.tabela td { text-align: center !important; }
+
+/* tabela de cadastro do Monitoramento: linhas baixas e campos compactos */
+.tabela-compacta td, .tabela-compacta th { padding: 4px 8px; }
+.tabela-compacta .compacto { padding: 3px 10px; font-size: 12px; height: 28px; min-height: 0; border-radius: 14px; }

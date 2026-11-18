@@ -800,7 +800,7 @@ async function paginaEtf(cnpj) {
         series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.ambar, valores: X.serie.pl }, { nome: "Cotistas", tipo: "line", cor: COR.azul, valores: X.serie.cotistas, eixo: "dir" }] });
     } else if (aba === "rentabilidade") {
       const nTot = X.meses.length, ano = X.meses[nTot - 1].slice(0, 4);
-      const ini = JANELA_ETF === "ytd" ? X.meses.findIndex((m) => m.startsWith(ano)) : Math.max(0, nTot - +JANELA_ETF);
+      const ini = JANELA_ETF === "ytd" ? X.meses.findIndex((m) => m.startsWith(ano)) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
       const Xj = { ...X, meses: X.meses.slice(ini), etf_mensal: X.etf_mensal.slice(ini), indice_mensal: (X.indice_mensal || []).slice(ini) };
       const rotJ = () => Xj.meses.map((m) => mesAno(m + "-01"));
       // tracking error de 12 meses em janela móvel (desvio-padrão das diferenças mensais × √12), em % para o eixo da direita
@@ -819,7 +819,7 @@ async function paginaEtf(cnpj) {
         const e = prod(Xj.etf_mensal), i = prod(Xj.indice_mensal), d = Xj.etf_mensal.map((v, k) => v - Xj.indice_mensal[k]).filter((v) => isFinite(v));
         const m = d.reduce((a, v) => a + v, 0) / d.length;
         const te = d.length > 2 ? Math.sqrt(d.reduce((a, v) => a + (v - m) ** 2, 0) / (d.length - 1)) * Math.sqrt(12) : null;
-        const nomeJ = { ytd: "no ano", 12: "em 12 meses", 24: "em 24 meses", 36: "em 36 meses" }[JANELA_ETF];
+        const nomeJ = { ytd: "no ano", 12: "em 12 meses", 24: "em 24 meses", 36: "em 36 meses", tudo: "desde o início" }[JANELA_ETF];
         return `<div class="grade-cartoes" style="margin-top:12px">${[["ETF " + nomeJ, pct(e, 2)], [`${esc(X.indice || "Índice")} ${nomeJ}`, pct(i, 2)],
           ["Tracking difference", pp(e - i)], ["Tracking error (anualizado)", te != null ? `${num(te * 100, 2)}%` : "—"]]
           .map(([t, v]) => `<div class="cartao"><div class="rotulo">${t}</div><div class="valor">${v}</div></div>`).join("")}</div>
@@ -828,7 +828,7 @@ async function paginaEtf(cnpj) {
       const dif = temIdx() ? Xj.etf_mensal.map((e, i) => (e != null && Xj.indice_mensal[i] != null ? +((e - Xj.indice_mensal[i]) * 100).toFixed(3) : null)) : null;
       const acumulada = MODO_RENT_ETF === "acumulada";
       el.innerHTML = `${notaTE}<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${acumulada ? `Rentabilidade acumulada${temIdx() ? ": ETF × índice" : " da cota"}` : `Retorno mensal${dif ? " e diferença para o índice" : ""}`}</h2>
-          <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center"><select class="filtro" id="etf-janela" title="Período" style="width:auto;min-width:0;flex:0 0 auto">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select><div class="seletor" id="etf-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, n]) => `<button data-k="${k}" class="${k === MODO_RENT_ETF ? "ativo" : ""}">${n}</button>`).join("")}</div></div></div><div id="g-etf-mes" class="grafico" style="height:max(480px, calc(100vh - 290px))"></div>
+          <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center"><select class="filtro" id="etf-janela" title="Período" style="width:auto;min-width:0;flex:0 0 auto">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(X.meses[0] + "-01")})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select><div class="seletor" id="etf-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, n]) => `<button data-k="${k}" class="${k === MODO_RENT_ETF ? "ativo" : ""}">${n}</button>`).join("")}</div></div></div><div id="g-etf-mes" class="grafico" style="height:max(480px, calc(100vh - 290px))"></div>
         ${dif && !acumulada ? `<div class="nota">Linha cinza (eixo da direita, de −0,5% a 0,5%): tracking difference de cada mês (ETF − índice), base do tracking error; linha verde: tracking error de 12 meses em janela móvel, anualizado (12 meses ${X.te12 != null ? `${num(X.te12 * 100, 2)}%` : "—"} · 36 meses ${X.te36 != null ? `${num(X.te36 * 100, 2)}%` : "—"}, anualizado).</div>` : ""}</div>`;
       document.getElementById("etf-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_RENT_ETF = b.dataset.k; desenhar(); });
       document.getElementById("etf-janela").addEventListener("change", (ev) => { JANELA_ETF = ev.target.value; desenhar(); });
@@ -931,6 +931,18 @@ function ordenavel(tabela) {
       [...cab.children].forEach((x, j) => { x.dataset.seta = j === i ? (estado.asc ? "▾" : "▴") : ""; x.textContent = x.textContent.replace(/ [▾▴]$/, "") + (j === i ? ` ${estado.asc ? "▾" : "▴"}` : ""); });
     });
   });
+}
+// nome-chave do gestor: tira razão social e termos genéricos ("GESTÃO DE RECURSOS LTDA" etc.); o nome completo fica no title
+function gestorCurto(g) {
+  if (!g) return "—";
+  let t = String(g).toUpperCase().replace(/\s+/g, " ").trim();
+  const fora = [/\bLTDA\.?/g, /\bS\.?\s?A\.?(?=\s|$)/g, /\bEIRELI\b/g, /\bME\b/g, /&\s*CORRETORA DE SEGUROS/g, /\bCORRETORA DE SEGUROS\b/g,
+    /\bDISTRIBUIDORA DE T[IÍ]TULOS E VALORES MOBILI[AÁ]RIOS\b/g, /\bDTVM\b/g, /\bGEST[AÃ]O DE RECURSOS\b/g, /\bGEST[AÃ]O E ADMINISTRA[CÇ][AÃ]O DE RECURSOS\b/g,
+    /\bADMINISTRADORA DE RECURSOS\b/g, /\bADMINISTRA[CÇ][AÃ]O DE RECURSOS\b/g, /\bGESTORA DE RECURSOS\b/g, /\bASSET MANAGEMENT\b/g, /\bGEST[AÃ]O DE INVESTIMENTOS\b/g,
+    /\bINVESTIMENTOS\b/g, /\bGESTORA\b/g, /\bGEST[AÃ]O\b/g, /\bBRASIL\b/g, /\bE\s*$/g];
+  for (const re of fora) t = t.replace(re, " ");
+  t = t.replace(/\s+[-–,.&]+\s*$/g, "").replace(/\s+/g, " ").trim();
+  return t || String(g);
 }
 // dias desde a última atualização de um ativo monitorado
 const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(d)) / 86400000)) : "—");
@@ -1220,7 +1232,7 @@ async function paginaMonitoramento() {
               `<button data-k="${k}" class="${k === SUB_MONIT ? "ativo" : ""}">${r} (${k === "fundos" ? lista.length - nEtf : k === "etfs" ? nEtf : empresas.length})</button>`).join("")}</div>
           <div data-sub="fundos">${lista.length - nEtf ? `<div class="rolagem"><table class="tabela tabela-fundos">
             <tr><th style="text-align:left">Nome</th><th style="text-align:left">Ticker</th><th style="text-align:left">Classe</th><th style="text-align:left">Gestor</th><th>Patrimônio</th>
-              <th>Dados até</th><th>Novidades em 30 dias</th></tr>
+              <th>Dados até</th><th>Novidades<br>(30 dias)</th></tr>
             ${lista.filter((x) => base[x.cnpj].grupo !== "etf").map(({ cnpj: c }) => { const f = det[c] || {}, b = base[c], est_ = b.grupo === "est";
               if (b.grupo === "etf") return `<tr><td style="text-align:left">${esc(nome(c))}<div class="sub">${cnpjBR(c)}</div></td><td style="text-align:left"><b>${esc(b.linha[b.C.codigo] || "—")}</b></td>
                 <td style="text-align:left">${tipoEtf(b)}</td><td style="text-align:left">${esc(b.linha[b.C.administrador] || "—")} <span class="sub">(administrador)</span></td>
@@ -1229,9 +1241,9 @@ async function paginaMonitoramento() {
               const ate = est_ ? (f.ref ? mesAno(f.ref) : "—") : dataBR((f.ind || {}).data);
               const tipo = est_ ? `${NOME_TIPO_EST[f.tipo] || ""} · ${f.categoria || ""}` : ((f.classe || {}).Classificacao_Anbima || (f.classe || {}).Classificacao || "");
               const n30 = novidades.filter((n) => n.c === c && diasAtras(n.data) <= 30).length;
-              return `<tr><td style="text-align:left"><a href="${linkFundo(c)}">${esc(nome(c))}</a><div class="sub">${cnpjBR(c)}</div></td>
+              return `<tr><td style="text-align:left;min-width:220px"><a href="${linkFundo(c)}" title="${esc(nome(c))}">${esc(curto(c))}</a><div class="sub">${cnpjBR(c)}</div></td>
                 <td style="text-align:left"><b>${esc(TICKERS_MONIT[c] || "—")}</b></td>
-                <td style="text-align:left">${esc(tipo)}</td><td style="text-align:left">${esc((f.fundo || {}).Gestor || "—")}</td><td>${reais(pl)}</td>
+                <td style="text-align:left;max-width:220px">${esc(tipo)}</td><td style="text-align:left;white-space:nowrap" title="${esc((f.fundo || {}).Gestor || "")}">${esc(gestorCurto((f.fundo || {}).Gestor))}</td><td style="white-space:nowrap">${reais(pl)}</td>
                 <td>${ate}</td><td>${n30 ? `<b>${n30}</b>` : "—"}</td></tr>`; }).join("")}</table></div>` : '<p class="sub">Nenhum fundo em monitoramento.</p>'}</div>
           <div data-sub="etfs">${painelEtfs(lista.filter((x) => base[x.cnpj].grupo === "etf"), desemp) || '<p class="sub">Nenhum ETF em monitoramento.</p>'}</div>
           <div data-sub="empresas">${empresas.length ? `<div class="rolagem"><table class="tabela tabela-fundos">
@@ -1316,15 +1328,15 @@ async function paginaMonitoramento() {
         <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><div><h2 style="margin:0">Ativos sob monitoramento (${ativos.length})</h2>
             <div class="sub">${origem}</div><div class="sub" id="monit-estado"></div></div>
           <div class="seletor"><button id="monit-exportar" ${ativos.length ? "" : "disabled"}>Exportar lista (CSV)</button></div></div>
-        ${ativos.length ? `<div class="rolagem"><table class="tabela" id="tab-ativos"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>CNPJ</th>
+        ${ativos.length ? `<div class="rolagem"><table class="tabela tabela-compacta" id="tab-ativos"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>CNPJ</th>
             <th>Início do monitoramento</th><th>Última atualização</th><th>Dias</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
           ${ativos.map((a) => `<tr data-id="${esc(a.id)}" data-grupo="${a.grupo}">${ed ? `<td><input type="checkbox" class="ativos-sel"></td>` : ""}
             <td style="text-align:left"><a href="${a.link}" title="${esc(a.nomeLongo)}"><b>${esc(a.ativo)}</b></a></td><td style="text-align:left">${esc(a.tipo || "—")}</td>
             <td style="white-space:nowrap">${a.doc}</td><td>${dataBR(a.desde)}</td>
-            <td>${editavel ? `<input type="date" class="filtro ativos-campo" data-campo="atualizacao" value="${esc(a.atualizacao)}" style="min-width:140px">` : dataBR(a.atualizacao) || "—"}</td>
+            <td>${editavel ? `<input type="date" class="filtro ativos-campo compacto" data-campo="atualizacao" value="${esc(a.atualizacao)}" style="width:132px">` : dataBR(a.atualizacao) || "—"}</td>
             <td class="ativos-dias">${diasDesde(a.atualizacao)}</td>
-            <td>${editavel ? selecaoMonit("ativos-campo", PRAZOS_MONIT, a.prazo, "min-width:170px", "prazo") : esc(a.prazo || "—")}</td>
-            <td style="text-align:left">${editavel ? selecaoMonit("ativos-campo", OBJETIVOS_MONIT, a.objetivo, "min-width:280px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
+            <td>${editavel ? selecaoMonit("ativos-campo compacto", PRAZOS_MONIT, a.prazo, "width:150px", "prazo") : esc(a.prazo || "—")}</td>
+            <td style="text-align:left">${editavel ? selecaoMonit("ativos-campo compacto", OBJETIVOS_MONIT, a.objetivo, "width:100%;min-width:220px;max-width:340px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}</table></div>`
           : '<p class="sub">A lista está vazia. Adicione fundos ou empresas na caixa acima.</p>'}</div>`;
       ESTADO_ATIVOS.resultado = "";
       ordenavel(document.getElementById("tab-ativos"));
