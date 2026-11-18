@@ -1085,14 +1085,14 @@ function painelEtfs(etfs, D) {
     return `<tr><td style="text-align:left"><a href="#/produtos/etf/${c}"><b>${esc(x.sigla)}11</b></a><div class="sub">${esc(x.indice || "índice não mapeado")}</div>
         ${x.pendente_indice ? `<div class="sub neg" title="${esc(x.pendente_indice)}">sem série do índice ⓘ</div>` : ""}</td>
       <td>${reais(a.pl)}</td>
-      <td>${cel(x.mes)}</td><td>${cel(x.ano)}</td><td>${cel(x.m12)}</td><td>${cel(x.m24)}</td>
       <td>${x.te12 != null ? `${num(x.te12 * 100, 2)}%` : "—"}</td>
+      <td>${cel(x.mes)}</td><td>${cel(x.ano)}</td><td>${cel(x.m12)}</td><td>${cel(x.m24)}</td>
       <td>${a.data ? dataBR(a.data) : "—"}</td>
       <td>${mk ? reais(mk.vol21) : "-"}</td></tr>
 `;
   }).join("");
   return `<div class="painel largo"><h2>ETFs monitorados: rentabilidade e tracking error</h2><div class="rolagem"><table class="tabela tabela-fundos">
-    <tr><th style="text-align:left">ETF / índice</th><th>Patrimônio</th><th>No mês</th><th>No ano</th><th>12 meses</th><th>24 meses</th><th>Tracking error (12m)</th>
+    <tr><th style="text-align:left">ETF / índice</th><th>Patrimônio</th><th>Tracking error (12m)</th><th>No mês</th><th>No ano</th><th>12 meses</th><th>24 meses</th>
       <th>Data da cota</th><th>Liquidez</th></tr>${linhas}</table></div>
     <div class="nota">Rentabilidade pela cota patrimonial do informe diário de cada ETF no Fundos.NET (sem o prêmio ou desconto da bolsa), nos meses completos.
       Índices: Ibovespa e Small Cap da B3; S&P 500 do FRED convertido pelo dólar PTAX do Banco Central; IMA-B 5+, IRF-M P2 e IDkA Pré 3 anos da ANBIMA (os dois últimos pelo banco da 4UM). Retornos do ETF pela cota; a comparação com o índice fica na página de cada ETF. Tracking error: desvio-padrão anualizado da diferença mensal de retornos (√12), em 12 meses.
