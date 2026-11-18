@@ -1176,17 +1176,18 @@ async function paginaMonitoramento() {
           <div class="painel largo"><div class="seletor seletor-editoria" id="sub-monit" style="margin-bottom:12px">${SUBS_MONIT.map(([k, r]) =>
               `<button data-k="${k}" class="${k === SUB_MONIT ? "ativo" : ""}">${r} (${k === "fundos" ? lista.length - nEtf : k === "etfs" ? nEtf : empresas.length})</button>`).join("")}</div>
           <div data-sub="fundos">${lista.length - nEtf ? `<div class="rolagem"><table class="tabela tabela-fundos">
-            <tr><th style="text-align:left">Fundo</th><th style="text-align:left">Tipo / classe</th><th style="text-align:left">Gestor</th><th>Patrimônio</th>
+            <tr><th style="text-align:left">Nome</th><th style="text-align:left">Ticker</th><th style="text-align:left">Classe</th><th style="text-align:left">Gestor</th><th>Patrimônio</th>
               <th>Dados até</th><th>Novidades em 30 dias</th></tr>
             ${lista.filter((x) => base[x.cnpj].grupo !== "etf").map(({ cnpj: c }) => { const f = det[c] || {}, b = base[c], est_ = b.grupo === "est";
-              if (b.grupo === "etf") return `<tr><td style="text-align:left">${esc(nome(c))} <b>${esc(b.linha[b.C.codigo] || "")}</b><div class="sub">${cnpjBR(c)}</div></td>
+              if (b.grupo === "etf") return `<tr><td style="text-align:left">${esc(nome(c))}<div class="sub">${cnpjBR(c)}</div></td><td style="text-align:left"><b>${esc(b.linha[b.C.codigo] || "—")}</b></td>
                 <td style="text-align:left">${tipoEtf(b)}</td><td style="text-align:left">${esc(b.linha[b.C.administrador] || "—")} <span class="sub">(administrador)</span></td>
                 <td>—</td><td>—</td><td>${(() => { const n = novidades.filter((n) => n.c === c && diasAtras(n.data) <= 30).length; return n ? `<b>${n}</b>` : "—"; })()}</td></tr>`;
               const pl = est_ ? (f.m || {}).pl : (f.ind || {}).pl, cot = est_ ? (f.m || {}).cotistas : (f.ind || {}).cotst;
               const ate = est_ ? (f.ref ? mesAno(f.ref) : "—") : dataBR((f.ind || {}).data);
               const tipo = est_ ? `${NOME_TIPO_EST[f.tipo] || ""} · ${f.categoria || ""}` : ((f.classe || {}).Classificacao_Anbima || (f.classe || {}).Classificacao || "");
               const n30 = novidades.filter((n) => n.c === c && diasAtras(n.data) <= 30).length;
-              return `<tr><td style="text-align:left"><a href="${linkFundo(c)}">${esc(nome(c))}</a>${TICKERS_MONIT[c] ? ` <b>${esc(TICKERS_MONIT[c])}</b>` : ""}<div class="sub">${cnpjBR(c)}</div></td>
+              return `<tr><td style="text-align:left"><a href="${linkFundo(c)}">${esc(nome(c))}</a><div class="sub">${cnpjBR(c)}</div></td>
+                <td style="text-align:left"><b>${esc(TICKERS_MONIT[c] || "—")}</b></td>
                 <td style="text-align:left">${esc(tipo)}</td><td style="text-align:left">${esc((f.fundo || {}).Gestor || "—")}</td><td>${reais(pl)}</td>
                 <td>${ate}</td><td>${n30 ? `<b>${n30}</b>` : "—"}</td></tr>`; }).join("")}</table></div>` : '<p class="sub">Nenhum fundo em monitoramento.</p>'}</div>
           <div data-sub="etfs">${painelEtfs(lista.filter((x) => base[x.cnpj].grupo === "etf"), desemp) || '<p class="sub">Nenhum ETF em monitoramento.</p>'}</div>
