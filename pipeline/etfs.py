@@ -5,7 +5,7 @@ nem a carteira dos fundos comuns, por isso eles ficam fora da pesquisa de fundos
 
 - lista os ETFs da B3 (tipos ETF e ETF-RF) e, de cada um, o detalhe: CNPJ, código de negociação, administrador e
   quantidade de cotas;
-- o detalhe de cada ETF fica guardado por 7 dias (data/pipeline/etfs/detalhes.json): só os ETFs novos ou vencidos são
+- o detalhe de cada ETF (cadastro) fica guardado por 90 dias (atualização trimestral) (data/pipeline/etfs/detalhes.json): só os ETFs novos ou vencidos são
   consultados de novo.
 
 Os documentos dos ETFs monitorados vêm da B3 pelo mesmo caminho dos FI-Infras listados (pipeline/fundosnet.py e
@@ -29,7 +29,7 @@ SAIDA = DIR_DADOS_SITE / "etfs" / "indice.json.gz"
 ARQ_DETALHES = DIR_INTERMEDIARIO / "etfs" / "detalhes.json"
 FUSO_BR = timezone(timedelta(hours=-3))
 TIPOS = {"ETF": "ETF de renda variável", "ETF-RF": "ETF de renda fixa"}
-VALIDADE = timedelta(days=7)
+VALIDADE = timedelta(days=90)
 COLUNAS = ["cnpj", "nome", "codigo", "tipo", "administrador", "cotas", "id_b3", "sigla"]
 
 

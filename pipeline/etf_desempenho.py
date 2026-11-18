@@ -214,8 +214,19 @@ def medidas(cotas, indice):
     return out
 
 
-def gerar():
+def gerar(forcar=False):
     from pipeline import fundosnet as fn
+    from pipeline.etf_fichas import corte_mensal
+    # atualização mensal (12º dia útil): mantém o arquivo se já foi gerado depois do último corte e a lista não mudou
+    if SAIDA.exists() and not forcar:
+        try:
+            atual = json.loads(SAIDA.read_text(encoding="utf-8"))
+            from pipeline.etfs import codigos_monitorados as _cm
+            from pipeline.monitoramento import ler_lista as _ll
+            if atual.get("gerado_em", "")[:10] >= corte_mensal().isoformat() and set(atual.get("etfs", {})) == set(_cm({x["cnpj"] for x in _ll()})):
+                return {"mantido": True, "gerado_em": atual["gerado_em"]}
+        except Exception:
+            pass
     from pipeline.etfs import codigos_monitorados
     from pipeline.monitoramento import ler_lista
     etfs = codigos_monitorados({x["cnpj"] for x in ler_lista()})

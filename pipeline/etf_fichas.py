@@ -8,7 +8,13 @@ Produtos › Fundos líquidos › ETFs: ficha de cada ETF listado na B3 (sem tra
 - Carteira de cada mês desde o início (XML da Composição da Carteira, CDA): ativo, tipo e valor de mercado; a diferença para
   o patrimônio fica como "Caixa e outros".
 
-Por enquanto roda para os ETFs de EXEMPLO e os do Monitoramento; para todos, chamar gerar(todos=True) (primeira carga longa: ~36 informes por ETF).
+Calendário (combinado com o time em 18/11/2026):
+- mensal, no 12º dia útil do mês (a CVM dá 10 dias úteis para a entrega da carteira; 95% dos ETFs entregam até lá,
+  levantamento de 3.045 entregas de 2025-26): cota, patrimônio, cotistas, rentabilidade, carteira e documentos;
+- trimestral (90 dias): regulamento e taxas.
+Uma ficha só é refeita quando não existe ou é anterior ao último corte mensal.
+
+Roda para todos os ETFs listados na B3; para todos, chamar gerar(todos=True) (primeira carga longa: ~36 informes por ETF).
 
 Saída: site/dados/etfs/f/{cnpj}.json.gz
 Uso: py -m pipeline.etf_fichas [--todos]
@@ -19,13 +25,15 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from pipeline import DIR_DADOS_SITE
 from pipeline.etf_desempenho import FUSO_BR, cotas_etf, medidas
 
 DIR_SAIDA = DIR_DADOS_SITE / "etfs" / "f"
 EXEMPLO = ["34606480000150"]   # BBOV11 (BB ETF Ibovespa)
+DIA_UTIL_ATUALIZACAO = 12      # 10 dias úteis de prazo da CVM para a carteira + 2
+VALIDADE_REGULAMENTO = 90      # dias
 
 
 SELIC = {"760199": "NTN-B", "950199": "NTN-F", "100000": "LTN", "210100": "LFT", "770100": "NTN-C"}
@@ -179,7 +187,7 @@ def taxas(s, cnpj):
     return out
 
 
-def _ficha(s, cnpj):
+def _ficha(s, cnpj, regulamento=None):
     from pipeline import fundosnet as fn
     cotas = cotas_etf(s, cnpj)
     out = {"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "fonte": "Fundos.NET"}
@@ -189,7 +197,7 @@ def _ficha(s, cnpj):
         # fim de cada mês: patrimônio e cotistas; criação/resgate só do dia do informe (não é o total do mês)
         out["serie"] = {"datas": [c["data"] for c in cotas], "pl": [c["pl"] for c in cotas], "cotistas": [c["cotistas"] for c in cotas]}
     out["carteiras"] = carteiras(s, cnpj)
-    out["regulamento"] = taxas(s, cnpj)
+    out["regulamento"] = regulamento or {**(taxas(s, cnpj) or {}), "lido_em": date.today().isoformat()}
     docs = [d for d in fn._listar(s, cnpj) if fn._nome_tipo(d) not in ("Informe Diário", "Balancete")]
     docs.sort(key=fn._data, reverse=True)
     out["documentos"] = [{"id": d["id"], "categoria": d.get("categoriaDocumento"), "tipo": fn._nome_tipo(d),
@@ -198,7 +206,35 @@ def _ficha(s, cnpj):
     return out
 
 
-def gerar(todos=False):
+def dia_util(ano, mes, n):
+    """n-ésimo dia útil (segunda a sexta) do mês; feriados não são descontados."""
+    d, k = date(ano, mes, 1), 0
+    while True:
+        if d.weekday() < 5:
+            k += 1
+            if k == n:
+                return d
+        d += timedelta(days=1)
+
+
+def corte_mensal(hoje=None):
+    """Data da atualização mensal vigente: 12º dia útil deste mês (se já passou) ou do mês anterior."""
+    hoje = hoje or date.today()
+    c = dia_util(hoje.year, hoje.month, DIA_UTIL_ATUALIZACAO)
+    if hoje >= c:
+        return c
+    a, m = (hoje.year, hoje.month - 1) if hoje.month > 1 else (hoje.year - 1, 12)
+    return dia_util(a, m, DIA_UTIL_ATUALIZACAO)
+
+
+def _ler(arq):
+    try:
+        return json.loads(gzip.open(arq).read())
+    except Exception:
+        return None
+
+
+def gerar(todos=True, forcar=False):
     from pipeline import fundosnet as fn
     if todos:
         idx = json.loads(gzip.open(DIR_DADOS_SITE / "etfs" / "indice.json.gz").read())
@@ -209,17 +245,25 @@ def gerar(todos=False):
         cnpjs = EXEMPLO + sorted(set(codigos_monitorados({x["cnpj"] for x in ler_lista()})) - set(EXEMPLO))
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     s = fn._sessao()
-    ok, avisos = 0, {}
+    ok, mantidos, avisos = 0, 0, {}
+    corte = corte_mensal()
     for c in cnpjs:
+        arq = DIR_SAIDA / f"{c}.json.gz"
+        antigo = _ler(arq) if arq.exists() else None
+        if antigo and not forcar and antigo.get("gerado_em", "")[:10] >= corte.isoformat():
+            mantidos += 1
+            continue
         try:
-            dados = _ficha(s, c)
+            rg = (antigo or {}).get("regulamento")
+            rg_ok = rg and rg.get("lido_em", "") >= (date.today() - timedelta(days=VALIDADE_REGULAMENTO)).isoformat()
+            dados = _ficha(s, c, rg if rg_ok else None)
             with gzip.open(DIR_SAIDA / f"{c}.json.gz", "wt", encoding="utf-8") as f:
                 json.dump(dados, f, ensure_ascii=False)
             ok += 1
         except Exception as e:
             avisos[c] = repr(e)[:200]
-    return {"etfs": ok, "avisos": avisos}
+    return {"etfs": ok, "mantidos": mantidos, "corte_mensal": corte.isoformat(), "avisos": avisos}
 
 
 if __name__ == "__main__":
-    print(json.dumps(gerar("--todos" in sys.argv), ensure_ascii=False))
+    print(json.dumps(gerar(forcar="--forcar" in sys.argv), ensure_ascii=False))

@@ -128,7 +128,7 @@ def main(tudo=False):
     _etapa("fundo_historico", fundo_historico.gerar, status)  # fundos estruturados escolhidos: informes e documentos desde o início
     _etapa("etfs", etfs.gerar, status)  # Produtos › Monitoramento: ETFs listados na B3 (base para a lista de monitoramento)
     from pipeline import etf_fichas
-    _etapa("etf_fichas", etf_fichas.gerar, status)  # Produtos › ETFs: ficha de cada ETF (por enquanto só o exemplo BBOV11)
+    _etapa("etf_fichas", etf_fichas.gerar, status)  # Produtos › ETFs: ficha de cada ETF (todos; mensal no 12º dia útil, regulamento trimestral)
     _etapa("monitoramento", monitoramento.gerar, status)  # histórico completo dos fundos de config/monitoramento.csv
     _etapa("real_estate", real_estate.gerar, status)  # Produtos: Real Estate EUA (FHFA, Redfin, Realtor, Census, CFPB, Zillow)
     _etapa("real_estate_br", real_estate_br.gerar, status)  # Produtos: Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)
