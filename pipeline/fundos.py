@@ -314,8 +314,24 @@ def _lamina(cnpjs):
 DESCRICAO_ATIVO = ("NM_FUNDO_CLASSE_SUBCLASSE_COTA", "DS_ATIVO", "CD_ATIVO", "EMISSOR", "TP_TITPUB", "DS_SWAP", "TP_ATIVO")
 
 
-def _carteira(cnpjs):
+def _carteira_completa():
+    """CDA mais recente que já está completa: a CVM publica o arquivo do mês aos poucos (no começo só com os poucos fundos
+    que já entregaram). Se o mais recente tiver menos da metade do tamanho do mês anterior, usa o anterior."""
     am, arq = _mensal_mais_recente("CDA", "cda_fi")
+    for k, am2 in enumerate(_meses(8)):
+        if am2 < am:
+            try:
+                arq2 = _baixar(f"{BASE}/DOC/CDA/DADOS/cda_fi_{am2}.zip", _horas_mes(am2))
+            except FileNotFoundError:
+                continue
+            if arq.stat().st_size < 0.5 * arq2.stat().st_size:
+                return am2, arq2
+            break
+    return am, arq
+
+
+def _carteira(cnpjs):
+    am, arq = _carteira_completa()
     partes = _ler(arq)
     abertas, confid = [], []
     for nome, df in partes.items():

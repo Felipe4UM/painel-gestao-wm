@@ -127,7 +127,8 @@ def main(tudo=False):
     _etapa("indices_rf", indices_rf.gerar, status)  # Produtos › Índices: IDA, IMA e IDkA (ANBIMA) vs CDI e IPCA
     _etapa("fundo_historico", fundo_historico.gerar, status)  # fundos estruturados escolhidos: informes e documentos desde o início
     _etapa("etfs", etfs.gerar, status)  # Produtos › Monitoramento: ETFs listados na B3 (base para a lista de monitoramento)
-    from pipeline import etf_fichas
+    from pipeline import benchmarks, etf_fichas
+    _etapa("benchmarks", benchmarks.gerar, status)  # Produtos › Fundos: Ibovespa e Small Cap mensais (B3)
     _etapa("etf_fichas", etf_fichas.gerar, status)  # Produtos › ETFs: ficha de cada ETF (todos; mensal no 12º dia útil, regulamento trimestral)
     _etapa("monitoramento", monitoramento.gerar, status)  # histórico completo dos fundos de config/monitoramento.csv
     _etapa("real_estate", real_estate.gerar, status)  # Produtos: Real Estate EUA (FHFA, Redfin, Realtor, Census, CFPB, Zillow)
