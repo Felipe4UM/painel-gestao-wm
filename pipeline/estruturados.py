@@ -360,7 +360,7 @@ def _categoria_fip(nome):
 def _fip(cnpjs, meses_):
     ano = date.today().year
     partes = []
-    for a in (ano - 2, ano - 1, ano):
+    for a in range(2017, ano + 1):   # histórico desde 2017 (informe quadrimestral é leve; vem do banco da 4UM)
         try:
             partes.append(next(iter(_ler(_baixar(f"{DADOS}/FIP/DOC/INF_QUADRIMESTRAL/DADOS/inf_quadrimestral_fip_{a}.csv",
                                                  20 if a == ano else 24 * 7 if a == ano - 1 else None)).values())))
@@ -380,6 +380,9 @@ def _fip(cnpjs, meses_):
                   "serie_q": {"datas": datas, "pl": [_limpo(x) for x in _numero(por_data["VL_PATRIM_LIQ"])],
                               "comprom": [_limpo(x) for x in _numero(por_data["VL_CAP_COMPROM"])],
                               "integr": [_limpo(x) for x in _numero(por_data["VL_CAP_INTEGR"])],
+                              "subscr": [_limpo(x) for x in _numero(por_data["VL_CAP_SUBSCR"])],
+                              "vp": [_limpo(x) for x in _numero(por_data["VL_PATRIM_COTA"])],
+                              "cotas": [_limpo(x) for x in _numero(por_data["QT_COTA"])],
                               "cotistas": [_limpo(x) for x in _numero(por_data["NR_TOTAL_COTST_SUBSCR"])]},
                   "classes": [[_limpo(x.CLASSE_COTA), _limpo(_numero(pd.Series([x.NR_COTST_SUBSCR_CLASSE])).iloc[0]),
                                _limpo(_numero(pd.Series([x.QT_COTA_INTEGR_CLASSE])).iloc[0]), _limpo(_numero(pd.Series([x.VL_QUOTA_CLASSE])).iloc[0]),
@@ -388,8 +391,11 @@ def _fip(cnpjs, meses_):
                                     for k in g.columns if k.startswith("NR_COTST_SUBSCR_") and k != "NR_COTST_SUBSCR_CLASSE" and (_numero(pd.Series([u[k]])).iloc[0] or 0) > 0},
                   "geral": {k: _limpo(u.get(k)) for k in ("ENTID_INVEST", "PUBLICO_ALVO")},
                   "m": {"pl": _limpo(_numero(pd.Series([u["VL_PATRIM_LIQ"]])).iloc[0]), "comprom": _limpo(comprom),
-                        "integr_pct": _limpo(integr / comprom) if comprom else None,
+                        "integr_pct": _limpo(integr / comprom) if comprom else None, "integr": _limpo(integr),
+                        "subscr": _limpo(_numero(pd.Series([u["VL_CAP_SUBSCR"]])).iloc[0]), "vp": _limpo(_numero(pd.Series([u["VL_PATRIM_COTA"]])).iloc[0]),
                         "cotistas": _limpo(_numero(pd.Series([u["NR_TOTAL_COTST_SUBSCR"]])).iloc[0])}}
+    for c, tx in banco.taxas_anbima(list(out)).items():   # taxa vigente do cadastro ANBIMA (banco da 4UM)
+        out[c]["anbima"] = tx
     return out
 
 
@@ -400,6 +406,23 @@ COMPOSICAO_FIAGRO = ["Imoveis_Rurais", "Participacoes_Societarias", "Acoes_Certi
                      "FIF", "FIDC", "FII", "FIP", "FIIM", "FIAGRO", "Fundos_Renda_Fixa", "Titulos_Renda_Fixa", "Creditos_Carbono_Agronegocio"]
 GRUPO_FIAGRO = {"Imoveis_Rurais": "Fiagro-FII (imóveis rurais)", "FII": "Fiagro-FII (imóveis rurais)", "Direitos_Creditorios_Imoveis_Rurais": "Fiagro-FII (imóveis rurais)",
                 "Participacoes_Societarias": "Fiagro-FIP (participações)", "Acoes_Certificados_Deposito": "Fiagro-FIP (participações)", "FIP": "Fiagro-FIP (participações)"}
+
+
+FAIXAS_FIAGRO = {"Vencidos_Ate30Dias": "a30", "Vencidos_31a60Dias": "a90", "Vencidos_61a90Dias": "a90", "Vencidos_91a120Dias": "a180",
+                 "Vencidos_121a180Dias": "a180", "Vencidos_181a360Dias": "a360", "Vencidos_361a720Dias": "amais", "Vencidos_721a1080Dias": "amais",
+                 "Vencidos_Acima1080Dias": "amais"}
+
+
+def _fiagro_atraso(r):
+    """Títulos vencidos por faixa de atraso, em % dos ativos com prazo de vencimento (informe mensal de Fiagro)."""
+    tot = _numero(pd.Series([r.get("Total_Ativos_Prazo_Vencimento")])).iloc[0]
+    if not tot or pd.isna(tot):
+        return {}
+    out = {}
+    for k, fx in FAIXAS_FIAGRO.items():
+        v = _numero(pd.Series([r.get(k)])).iloc[0]
+        out[f"atr_{fx}"] = out.get(f"atr_{fx}", 0.0) + (float(v) if pd.notna(v) else 0.0) / float(tot)
+    return out
 
 
 def _fiagro(cnpjs, meses):
@@ -419,9 +442,10 @@ def _fiagro(cnpjs, meses):
                 "pl": _numero(pd.Series([r["Patrimonio_Liquido"]])).iloc[0], "vp": _numero(pd.Series([r["Valor_Patrimonial_Cotas"]])).iloc[0],
                 "cotistas": _numero(pd.Series([r["Numero_Cotistas"]])).iloc[0],
                 "rent": (_numero(pd.Series([r["Rentabilidade_Efetiva_Mes"]])).iloc[0] or 0) / 100,
-                "dy": (_numero(pd.Series([r["Dividend_Yield_Mes"]])).iloc[0] or 0) / 100}
+                "dy": (_numero(pd.Series([r["Dividend_Yield_Mes"]])).iloc[0] or 0) / 100,
+                **_fiagro_atraso(r)}
     for c, h in hist.items():
-        s = {k: [_limpo(h.get(m, {}).get(k)) for m in meses] for k in ("pl", "vp", "cotistas", "rent", "dy")}
+        s = {k: [_limpo(h.get(m, {}).get(k)) for m in meses] for k in ("pl", "vp", "cotistas", "rent", "dy", "atr_a30", "atr_a90", "atr_a180", "atr_a360", "atr_amais")}
         n = max((i for i, x in enumerate(s["pl"]) if x is not None), default=len(meses) - 1) + 1
         out[c] = {"serie": s, "m": {"pl": _ultimo(s["pl"]), "cotistas": _ultimo(s["cotistas"]), "vp": _ultimo(s["vp"]),
                                     "rent12": _acum(s["rent"][max(0, n - 12):n]), "dy12": sum(x for x in s["dy"][max(0, n - 12):n] if x is not None)}}
@@ -435,6 +459,8 @@ def _fiagro(cnpjs, meses):
             o["composicao"] = comp
             o["ref"] = _limpo(r["Data_Referencia"])
             o["geral"] = _registro_sem_vazios(r, fora=("cnpj", "CNPJ_Classe", "Versao", "Data_Referencia") + tuple(COMPOSICAO_FIAGRO))
+    for c, tx in banco.taxas_anbima(list(out)).items():   # taxa vigente do cadastro ANBIMA (banco da 4UM)
+        out[c]["anbima"] = tx
     return out
 
 
