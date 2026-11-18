@@ -1761,12 +1761,16 @@ async function paginaEstruturado(cnpj) {
   const cl = f.classe, fu = f.fundo, m = f.m || {}, tipo = f.tipo;
   // fundo monitorado: séries completas dos informes da CVM (pipeline/monitoramento.py)
   const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null);
-  if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = hist.serie;
+  // séries longas (monitorado/histórico) + as que só o informe recente traz (faixas de atraso, cedentes etc.), alinhadas pelo mês
+  const serieBase = f.serie || {}, posBase = Object.fromEntries(grupo.meta.meses.map((x, i) => [x, i]));
+  const juntar = (longa, ms) => ({ ...Object.fromEntries(Object.keys(serieBase).filter((k) => !(k in longa) && Array.isArray(serieBase[k]))
+    .map((k) => [k, ms.map((x) => (x in posBase ? serieBase[k][posBase[x]] : null))])), ...longa, meses: ms });
+  if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = juntar(hist.serie, hist.serie.meses);
   if (hist && hist.serie_q && hist.serie_q.datas && hist.serie_q.datas.length) f.serie_q = hist.serie_q;
   if (hist && hist.documentos) f.documentos = hist.documentos;
   // histórico completo desde o início (pipeline/fundo_historico.py): todos os informes e todos os documentos do Fundos.NET
   const H = await dados(`dados/estruturados/historico/${cnpj}.json`).catch(() => null);
-  if (H && H.mensal.meses.length) { f.serie = { ...H.mensal.serie, meses: H.mensal.meses }; }
+  if (H && H.mensal.meses.length) f.serie = juntar(H.mensal.serie, H.mensal.meses);
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
@@ -1937,7 +1941,7 @@ async function paginaEstruturado(cnpj) {
     informacoes: () => {
       const G = f.geral || {}, s = f.serie || {}, tx = f.anbima && (f.anbima["Taxa global"] || Object.values(f.anbima)[0]);
       const idx = idxFidc(), u = idx[idx.length - 1];
-      const sen12 = idx.slice(-12).map((i) => s.rent_sen ? s.rent_sen[i] : null), ms12 = idx.slice(-12).map((i) => meses[i]);
+      const sen12 = idx.slice(-12).map((i) => s.rent_jun ? s.rent_jun[i] : null), ms12 = idx.slice(-12).map((i) => meses[i]);
       const acm = (xs) => (xs.length === 12 && xs.every((v) => v != null) ? xs.reduce((a, v) => a * (1 + v), 1) - 1 : null);
       const rs = acm(sen12), rc = acm(ms12.map((x) => cdiM[x] ?? null));
       const gar = f.garantias && f.garantias.TAB_X_PR_GARANTIA_DIRCRED;
@@ -1956,9 +1960,13 @@ async function paginaEstruturado(cnpj) {
         ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
         ...(aberto ? [["Conversão do resgate", prazo(G.PRAZO_CONVERSAO_COTA, G.TP_PRAZO_CONVERSAO_COTA)], ["Pagamento do resgate", prazo(G.PRAZO_PAGTO_RESGATE, G.TP_PRAZO_PAGTO_RESGATE)]] : []),
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Direitos creditórios", u != null && s.dc ? reais(s.dc[u]) : null],
-        ["Cotistas", num(m.cotistas, 0)], ["Rentabilidade da cota sênior em 12 meses", rs != null ? `${pct(rs, 2)}${rc ? ` · CDI ${pct(rc, 2)} · ${num((rs / rc) * 100, 0)}% do CDI` : ""}` : pct(m.rent12, 2)],
-        sec("Risco"), ["Inadimplência", m.inad != null ? `${pct(m.inad, 2)} dos direitos creditórios` : null], ["Subordinação", m.sub != null ? `${pct(m.sub, 2)} do patrimônio em cotas não sênior` : null],
-        ["Garantias", gar != null ? `${num(+gar, 1)}% dos direitos creditórios` : null], ["Maior cedente", ced.length ? `${num(Math.max(...ced), 1)}% dos direitos creditórios` : null],
+        ["Cotistas", num(m.cotistas, 0)], [`Rentabilidade da cota subordinada júnior em 12 meses${m.cota_jun ? ` (${m.cota_jun})` : ""}`, rs != null ? `${pct(rs, 2)}${rc ? ` · CDI ${pct(rc, 2)} · ${num((rs / rc) * 100, 0)}% do CDI` : ""}` : pct(m.rent12, 2)],
+        sec("Risco"), ["Inadimplência", m.inad != null ? `${pct(m.inad, 2)} dos direitos creditórios` : null],
+        ["Subordinação da cota sênior", m.sub != null ? `${pct(m.sub, 2)} (mezanino + subordinada, % do total de cotas)` : null],
+        ...(u != null && s.sub_mez && s.sub_mez[u] != null ? [["Subordinação da cota mezanino", `${pct(s.sub_mez[u], 2)} (subordinada, % do total de cotas)`]] : []),
+        ["Garantias", gar != null ? `${num(+gar, 1)}% dos direitos creditórios` : null],
+        ["Concentração de cedentes", u != null && s.ced1 && s.ced1[u] != null ? `maior ${pct(s.ced1[u], 1)} · 5 maiores ${pct(s.ced5[u], 1)} · 9 maiores ${pct(s.ced9[u], 1)}`
+          : ced.length ? `maior ${num(Math.max(...ced), 1)}%` : null],
       ];
       area().innerHTML = tabInfo(linhas, "Fontes: cadastro e informe mensal de FIDC da CVM (tabelas I a X); taxa do cadastro ANBIMA; CDI do Banco Central.");
     },
@@ -1979,19 +1987,19 @@ async function paginaEstruturado(cnpj) {
           { nome: "Amortizações", tipo: "bar", cor: COR.roxo, valores: v("amort").map((x) => (x ? -x : null)) }] });
     },
     rentabilidade: () => {
-      const s = f.serie || {}, idx = meses.map((x, i) => i).filter((i) => ["rent_sen", "rent_mez", "rent_sub"].some((k) => s[k] && s[k][i] != null));
-      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem rentabilidade das cotas no informe mensal.</p></div>'; return; }
+      // FIDC: a rentabilidade de referência é a da cota subordinada júnior (a mais antiga: "júnior" ou "subordinada 1")
+      const s = f.serie || {}, idx = meses.map((x, i) => i).filter((i) => s.rent_jun && s.rent_jun[i] != null);
+      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem rentabilidade da cota subordinada no informe mensal.</p></div>'; return; }
       const J = janelaSel("fidc-janela", idx.map((i) => meses[i])), sel = idx.slice(J.ini), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
-      const ser = [["rent_sen", "Cota sênior", COR.ambar], ["rent_mez", "Cota mezanino", COR.verde], ["rent_sub", "Cota subordinada", COR.roxo]]
-        .map(([k, n, c]) => [n, c, sel.map((i) => (s[k] ? s[k][i] : null))]).filter(([, , vs]) => vs.some((x) => x != null));
+      const ser = [[m.cota_jun || "Cota subordinada júnior", COR.ambar, sel.map((i) => s.rent_jun[i])]];
       const cdi = sel.map((i) => cdiM[meses[i]] ?? null);
       const acum = (rs) => { let a = 1; return rs.map((r) => (r == null ? null : (a *= 1 + r) - 1)); };
       const ac = MODO_RENT_FUNDO === "acumulada";
-      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${ac ? "Rentabilidade acumulada das cotas × CDI" : "Rentabilidade mensal das cotas × CDI"}</h2>
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${ac ? "Rentabilidade acumulada da cota subordinada júnior × CDI" : "Rentabilidade mensal da cota subordinada júnior × CDI"}</h2>
           <div style="display:flex;gap:8px;align-items:center">${J.html}
           <div class="seletor" id="fidc-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_RENT_FUNDO ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
         <div id="g-fidc-rent" class="grafico" style="height:max(460px, calc(100vh - 300px))"></div>
-        <div class="nota">Rentabilidade do mês de cada tipo de cota informada no informe mensal (tabela X.3); com várias séries do mesmo tipo, vale a mediana. CDI: Banco Central.</div></div>`;
+        <div class="nota">Rentabilidade do mês da cota subordinada júnior (com mais de uma subordinada, a mais antiga; mezanino não entra), pelo informe mensal da CVM (tabela X.3). CDI: Banco Central.</div></div>`;
       document.getElementById("fidc-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fidc.rentabilidade(); });
       document.getElementById("fidc-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_RENT_FUNDO = b.dataset.k; limparGraficos(); fidc.rentabilidade(); });
       grafico(document.getElementById("g-fidc-rent"), { rotulos: rot2, eixoEsq: "pct", janela: 1000,
@@ -2007,11 +2015,14 @@ async function paginaEstruturado(cnpj) {
         ${setores.length ? `<div class="painel"><h2>Direitos creditórios por setor (${f.ref ? mesAno(f.ref) : ""})</h2><div id="g-fidc-setor" class="grafico" style="height:380px"></div>
           ${(f.subsetores || []).length ? tabelaPares(f.subsetores.map(([k, v]) => [esc(k), reais(v), pct(v / tot, 1)]), ["Segmento", "Valor", "% dos direitos creditórios"]) : ""}</div>` : ""}
         <div class="painel"><h2>Inadimplência (% dos direitos creditórios)</h2><div id="g-fidc-inad" class="grafico" style="height:300px"></div></div>
-        <div class="painel"><h2>Subordinação (% em cotas não sênior)</h2><div id="g-fidc-sub" class="grafico" style="height:300px"></div></div>
+        <div class="painel"><h2>Inadimplência por faixa de atraso (% dos direitos creditórios)</h2><div id="g-fidc-atraso" class="grafico" style="height:320px"></div></div>
+        <div class="painel"><h2>Subordinação (% do total de cotas)</h2><div id="g-fidc-sub" class="grafico" style="height:300px"></div></div>
+        <div class="painel"><h2>Concentração de cedentes (% dos direitos creditórios)</h2><div id="g-fidc-ced" class="grafico" style="height:300px"></div></div>
         ${prazos.length ? `<div class="painel"><h2>Créditos a vencer por prazo (dias)</h2><div id="g-fidc-prazo" class="grafico" style="height:300px"></div></div>` : ""}
         ${rating.length ? `<div class="painel"><h2>Risco dos devedores (escala do Banco Central)</h2>${tabelaPares(rating.map(([k, v]) => [k, reais(v)]), ["Nível", "Valor"])}</div>` : ""}
         ${(f.cedentes || []).length ? `<div class="painel"><h2>Maiores cedentes</h2>${tabelaPares(f.cedentes.map(([c, p]) => [esc(cnpjBR(String(c).replace(/\D/g, "").padStart(14, "0"))), p == null ? "—" : `${num(p, 2)}%`]), ["Cedente (CNPJ)", "% dos direitos creditórios"])}</div>` : ""}
-      </div><div class="nota">Informe mensal de FIDC da CVM (tabelas I, II, V e X).</div>`;
+      </div><div class="nota">Informe mensal de FIDC da CVM (tabelas I, II, V e X). Subordinação da sênior: cotas mezanino e subordinadas sobre o total de cotas; da mezanino: só as subordinadas.
+        Concentração de sacados (devedores) não é informada nos dados estruturados da CVM nem do Fundos.NET; aparece nos regulamentos e relatórios do gestor.</div>`;
       if (setores.length) {
         const g2 = echarts.init(document.getElementById("g-fidc-setor"), null, { renderer: "canvas" });
         graficos.push(g2);
@@ -2021,7 +2032,14 @@ async function paginaEstruturado(cnpj) {
       }
       const rot2 = idx.map((i) => mesAno(`${meses[i]}-01`));
       grafico(document.getElementById("g-fidc-inad"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Inadimplência", tipo: "line", cor: COR.vermelho, valores: idx.map((i) => s.inad ? s.inad[i] : null) }] });
-      grafico(document.getElementById("g-fidc-sub"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Subordinação", tipo: "line", cor: COR.azul, valores: idx.map((i) => s.sub ? s.sub[i] : null) }] });
+      const vv = (k) => idx.map((i) => (s[k] ? s[k][i] : null)), tem = (k) => vv(k).some((x) => x != null);
+      grafico(document.getElementById("g-fidc-sub"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Cota sênior", tipo: "line", cor: COR.ambar, valores: vv("sub") },
+        ...(tem("sub_mez") ? [{ nome: "Cota mezanino", tipo: "line", cor: COR.azul, valores: vv("sub_mez") }] : [])] });
+      grafico(document.getElementById("g-fidc-atraso"), { rotulos: rot2, eixoEsq: "pct", janela: 1000,
+        series: [["atr_a30", "Até 30 dias", "#A8D46F"], ["atr_a90", "31 a 90", COR.ambar], ["atr_a180", "91 a 180", COR.verde], ["atr_a360", "181 a 360", COR.roxo], ["atr_amais", "Acima de 360", COR.azul]]
+          .map(([k, n, c]) => ({ nome: n, tipo: "bar", pilha: "atraso", cor: c, valores: vv(k) })) });
+      grafico(document.getElementById("g-fidc-ced"), { rotulos: rot2, eixoEsq: "pct", janela: 1000, series: [{ nome: "Maior cedente", tipo: "line", cor: COR.ambar, valores: vv("ced1") },
+        { nome: "5 maiores", tipo: "line", cor: COR.azul, valores: vv("ced5") }, { nome: "9 maiores", tipo: "line", cor: COR.roxo, valores: vv("ced9") }] });
       if (prazos.length) grafico(document.getElementById("g-fidc-prazo"), { rotulos: prazos.map(([k]) => NOME_PRAZO[k] || k), eixoEsq: "reais",
         series: [{ nome: "A vencer", tipo: "bar", cor: COR.ambar, valores: prazos.map(([, v]) => v) }] });
     },

@@ -206,7 +206,12 @@ def _fidc_mes(am, cnpjs):
 
 
 def _fidc(cnpjs, meses):
-    out, hist = {}, {}
+    out, hist, subcl, idsub = {}, {}, {}, {}
+    try:   # data de início de cada subclasse (registro de fundos, classes e subclasses da CVM)
+        reg = next(v for k, v in _ler(_baixar(f"{BASE}/CAD/DADOS/registro_fundo_classe.zip", 20)).items() if "subclasse" in k)
+        inicio_sub = dict(zip(reg["ID_Subclasse"], reg["Data_Inicio"].fillna(reg["Data_Constituicao"])))
+    except Exception:   # noqa: BLE001
+        inicio_sub = {}
     ams = sorted(_meses(MESES_SERIE + 1))
     ultimo = None
     for am in ams:
@@ -223,6 +228,31 @@ def _fidc(cnpjs, meses):
         cotas = t["X_2"].assign(v=_numero(t["X_2"]["TAB_X_QT_COTA"]) * _numero(t["X_2"]["TAB_X_VL_COTA"]),
                                 senior=t["X_2"]["TAB_X_CLASSE_SERIE"].map(_sem_acento).str.contains("SENIOR"))
         tot = cotas.groupby("cnpj")["v"].sum()
+        # subordinação por nível: sênior protegida por mezanino + júnior; mezanino protegida pela júnior (ambas em % do total de cotas)
+        cotas["tipo"] = cotas["TAB_X_CLASSE_SERIE"].map(_sem_acento).map(lambda x: "mez" if "MEZ" in x else "sen" if "SENIOR" in x else "sub")
+        so_jun = cotas[cotas["tipo"] == "sub"].groupby("cnpj")["v"].sum()
+        tem_mez = set(cotas.loc[cotas["tipo"] == "mez", "cnpj"])
+        # concentração de cedentes (tabela I: % dos direitos creditórios de cada um dos 9 maiores)
+        def _conc(row):
+            for g in ("I2A12", "I2B12"):
+                ps = sorted([float(v) for v in _numero(pd.Series([row.get(f"TAB_{g}_PR_CEDENTE_{i}") for i in range(1, 10)])).dropna() if v > 0], reverse=True)
+                if ps:
+                    return ps[0] / 100, sum(ps[:5]) / 100, sum(ps[:9]) / 100
+            return None, None, None
+        conc = {c: _conc(row) for c, row in I.iterrows()}
+        # inadimplentes por faixa de atraso (tabelas V e VI, bloco B), em % dos direitos creditórios
+        FAIXAS = {"30": "a30", "60": "a90", "90": "a90", "120": "a180", "150": "a180", "180": "a180", "360": "a360", "720": "amais", "1080": "amais", "MAIOR_1080": "amais"}
+        atraso = {}
+        for tb in ("V", "VI"):
+            if tb in t:
+                for rr in t[tb].to_dict("records"):
+                    for k, v in rr.items():
+                        if "_VL_INAD_" in k:
+                            fx = FAIXAS.get(k.split("_VL_INAD_")[1])
+                            x = _numero(pd.Series([v])).iloc[0]
+                            if fx and pd.notna(x):
+                                atraso.setdefault(rr["cnpj"], {}).setdefault(fx, 0.0)
+                                atraso[rr["cnpj"]][fx] += float(x)
         nao_sen = cotas[~cotas["senior"]].groupby("cnpj")["v"].sum()
         rent = t["X_3"].assign(senior=t["X_3"]["TAB_X_CLASSE_SERIE"].map(_sem_acento).str.contains("SENIOR"), r=_numero(t["X_3"]["TAB_X_VL_RENTAB_MES"]))
         # séries sênior já resgatadas informam rentabilidade 0: vale a mediana das séries com rentabilidade no mês
@@ -231,6 +261,12 @@ def _fidc(cnpjs, meses):
         # rentabilidade por tipo de cota (mediana das séries com rentabilidade no mês)
         rent["tipo"] = rent["TAB_X_CLASSE_SERIE"].map(_sem_acento).map(lambda x: "mez" if "MEZ" in x else "sen" if "SENIOR" in x else "sub")
         rent_tipo = rent[rent["r"].fillna(0).ne(0)].groupby(["cnpj", "tipo"])["r"].median()
+        if "X_1" in t and "ID_SUBCLASSE" in t["X_1"]:   # série -> subclasse registrada na CVM (para achar a mais antiga)
+            for rr in t["X_1"].dropna(subset=["ID_SUBCLASSE"]).itertuples():
+                idsub.setdefault(rr.cnpj, {})[str(rr.TAB_X_CLASSE_SERIE).strip()] = rr.ID_SUBCLASSE
+        for rr in rent[rent["tipo"] == "sub"].itertuples():   # rentabilidade de cada cota subordinada, pelo nome da série
+            if pd.notna(rr.r):
+                subcl.setdefault(rr.cnpj, {}).setdefault(mes, {})[str(rr.TAB_X_CLASSE_SERIE).strip()] = float(rr.r) / 100
         # movimento das cotas no mês (tabela X_4): captações, resgates pagos e amortizações
         mov = pd.Series(dtype=float)
         if "X_4" in t:
@@ -241,15 +277,33 @@ def _fidc(cnpjs, meses):
             h = hist.setdefault(c, {})
             h[mes] = {"pl": pl.get(c), "cotistas": cotst.get(c), "dc": float(dc.get(c, 0)) or None, "inad": float(venc.get(c, 0) / dc[c]) if dc.get(c) else None,
                       "sub": float(nao_sen.get(c, 0) / tot[c]) if tot.get(c) else None,
+                      "sub_mez": float(so_jun.get(c, 0) / tot[c]) if tot.get(c) and c in tem_mez else None,
+                      **{f"atr_{fx}": (atraso.get(c, {}).get(fx, 0.0) / dc[c] if dc.get(c) and c in atraso else None) for fx in ("a30", "a90", "a180", "a360", "amais")},
+                      "ced1": conc.get(c, (None,) * 3)[0], "ced5": conc.get(c, (None,) * 3)[1], "ced9": conc.get(c, (None,) * 3)[2],
                       "rent_sen": float(rent_sen[c]) / 100 if c in rent_sen.index and pd.notna(rent_sen[c]) else None,
                       **{f"rent_{k}": (float(rent_tipo[(c, k)]) / 100 if (c, k) in rent_tipo.index else None) for k in ("mez", "sub")},
                       **{k: (float(mov[(c, k)]) if (c, k) in mov.index else None) for k in ("capt", "resg", "amort")}}
     rot = meses
+
+    def _junior(c, sc):
+        """Cota de referência do FIDC: a subordinada (não mezanino); com mais de uma, a mais antiga —
+        pela data de início da subclasse na CVM; sem ela, a que aparece primeiro nos informes; empate, o menor número."""
+        nomes = {x for d in sc.values() for x in d}
+        if len(nomes) <= 1:
+            return next(iter(nomes), None)
+        primeira = {x: min(m for m, d in sc.items() if x in d) for x in nomes}
+        ids = idsub.get(c, {})
+        num = lambda x: int(re.search(r"(\d+)", x).group(1)) if re.search(r"(\d+)", x) else 999   # noqa: E731
+        return min(nomes, key=lambda x: (inicio_sub.get(ids.get(x)) or "9999", primeira[x], num(x), x))
+
     for c, h in hist.items():
-        s = {k: [_limpo(h.get(m, {}).get(k)) for m in rot] for k in ("pl", "cotistas", "dc", "inad", "sub", "rent_sen", "rent_mez", "rent_sub", "capt", "resg", "amort")}
+        s = {k: [_limpo(h.get(m, {}).get(k)) for m in rot] for k in ("pl", "cotistas", "dc", "inad", "sub", "sub_mez", "atr_a30", "atr_a90", "atr_a180", "atr_a360", "atr_amais", "ced1", "ced5", "ced9", "rent_sen", "rent_mez", "rent_sub", "capt", "resg", "amort")}
+        sc = subcl.get(c, {})
+        jr = _junior(c, sc)
+        s["rent_jun"] = [_limpo(sc.get(m, {}).get(jr)) for m in rot] if jr else [None] * len(rot)
         n = max((i for i, x in enumerate(s["pl"]) if x is not None), default=len(rot) - 1) + 1
         out[c] = {"serie": s, "m": {"pl": _ultimo(s["pl"]), "cotistas": _ultimo(s["cotistas"]), "inad": _ultimo(s["inad"]),
-                                    "sub": _ultimo(s["sub"]), "rent12": _acum(s["rent_sen"][max(0, n - 12):n])}}
+                                    "sub": _ultimo(s["sub"]), "rent12": _acum(s["rent_jun"][max(0, n - 12):n]), "cota_jun": jr}}
     if ultimo:
         am, t = ultimo
         II = t["II"].set_index("cnpj")
