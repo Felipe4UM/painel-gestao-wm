@@ -2180,6 +2180,10 @@ async function paginaFundoCvm(cnpj) {
       desenhar.carteira();
       // a pizza substitui a tabela de composição por tipo; "fundos que investem nele" não entra no padrão
       [...area().querySelectorAll(".painel")].filter((el) => /^(Composição por tipo|Fundos que investem nele)/.test(el.querySelector("h2")?.textContent || "")).forEach((el) => el.remove());
+      // só a carteira aberta: sem ativos abertos, o quadro some e fica um aviso curto
+      [...area().querySelectorAll(".painel")].filter((el) => /^Maiores ativos abertos/.test(el.querySelector("h2")?.textContent || "") && !el.querySelector("table")).forEach((el) => el.remove());
+      [...area().querySelectorAll(".painel h2")].forEach((h) => { if (/^Maiores ativos abertos/.test(h.textContent)) h.textContent = `Carteira aberta (${mesCvm(M.carteira_mes)})`; });
+      if (!area().querySelector(".painel") ) area().insertAdjacentHTML("beforeend", `<div class="painel"><p class="sub">Sem carteira aberta em ${mesCvm(M.carteira_mes)}: os ativos estão sob sigilo ou o fundo investe só por meio de outro fundo.</p></div>`);
       if (!tipos.length) return;
       const tot = tipos.reduce((a, t) => a + t[1], 0);
       area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><h2>Carteira por tipo de ativo (${mesCvm(M.carteira_mes)})</h2>
