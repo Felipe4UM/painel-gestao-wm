@@ -2140,6 +2140,8 @@ async function paginaEstruturado(cnpj) {
       const r = d.map((x, i) => {
         if (!i || pl[i] == null || !pl[i - 1]) return null;
         const aporte = it[i] != null && it[i - 1] != null ? Math.max(0, it[i] - it[i - 1]) : 0;
+        // remarcação real não passa de −100% (o fundo não perde mais que o patrimônio): aporte maior que o PL é dado fora de sincronia no informe
+        if (pl[i] - aporte <= 0) return null;
         return (pl[i] - aporte) / pl[i - 1] - 1;
       });
       const mult = d.map((x, i) => (pl[i] != null && it[i] ? pl[i] / it[i] : null));
@@ -2153,7 +2155,8 @@ async function paginaEstruturado(cnpj) {
           <div class="seletor" id="fip-modo">${[["mensal", "Por informe"], ["acumulada", "Acumulada"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_RENT_FUNDO ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
         <div id="g-fip-rent" class="grafico" style="height:max(400px, calc(100vh - 420px))"></div>
         <div class="nota">Remarcação do patrimônio entre um informe quadrimestral e o seguinte (CVM): (PL atual − capital integralizado no período) ÷ PL anterior − 1.
-          O informe não traz amortizações e dividendos pagos aos cotistas: num período com distribuição, a remarcação aparece menor do que foi. CDI e IPCA (Banco Central) compostos no mesmo período.</div></div>
+          O informe não traz amortizações e dividendos pagos aos cotistas: num período com distribuição, a remarcação aparece menor do que foi.
+          Quadrimestre em que o capital integralizado no período supera o patrimônio (dado fora de sincronia no informe) fica em branco. CDI e IPCA (Banco Central) compostos no mesmo período.</div></div>
         <div class="painel" style="margin-top:14px"><h2>Patrimônio ÷ capital integralizado</h2><div id="g-fip-mult" class="grafico" style="height:300px"></div>
           <div class="nota">Quanto vale hoje cada real integralizado pelos cotistas (sem contar o que já foi distribuído). Acima de 1,0×: o patrimônio vale mais que o capital aportado.</div></div>`;
       document.getElementById("fip-rent-j").addEventListener("change", (ev) => { JANELA_FIP = ev.target.value; limparGraficos(); fipPag.rentabilidade(); });
