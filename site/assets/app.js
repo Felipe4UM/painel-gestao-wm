@@ -1082,8 +1082,9 @@ function painelEtfs(etfs, D) {
     if (!x) return `<tr><td style="text-align:left">${cnpjBR(c)}</td><td colspan="8" class="sub" style="text-align:left">Cálculo entra na próxima atualização.</td></tr>`;
     const a = x.atual || {};
     const mk = x.mercado;
-    return `<tr><td style="text-align:left"><a href="#/produtos/etf/${c}"><b>${esc(x.sigla)}11</b></a><div class="sub">${esc(x.indice || "índice não mapeado")}</div>
-        ${x.pendente_indice ? `<div class="sub neg" title="${esc(x.pendente_indice)}">sem série do índice ⓘ</div>` : ""}</td>
+    // bolinha vermelha antes do índice quando não há série dele (o motivo aparece ao passar o mouse)
+    const bol = x.pendente_indice ? `<span class="neg" style="cursor:help" title="Sem série do índice: ${esc(x.pendente_indice.replace(/^[^:]*:\s*/, ""))}">●</span> ` : "";
+    return `<tr><td><a href="#/produtos/etf/${c}"><b>${esc(x.sigla)}11</b></a><div class="sub">${bol}${esc(x.indice || "índice não mapeado")}</div></td>
       <td>${reais(a.pl)}</td>
       <td>${x.te12 != null ? `${num(x.te12 * 100, 2)}%` : "—"}</td>
       <td>${cel(x.mes)}</td><td>${cel(x.ano)}</td><td>${cel(x.m12)}</td><td>${cel(x.m24)}</td>
@@ -1091,13 +1092,14 @@ function painelEtfs(etfs, D) {
       <td>${mk ? reais(mk.vol21) : "-"}</td></tr>
 `;
   }).join("");
-  return `<div class="painel largo"><h2>ETFs monitorados: rentabilidade e tracking error</h2><div class="rolagem"><table class="tabela tabela-fundos">
+  return `<div class="painel largo"><h2>ETFs monitorados: rentabilidade e tracking error</h2><div class="rolagem"><table class="tabela tabela-fundos" style="table-layout:fixed;min-width:980px">
+    <colgroup><col style="width:19%"><col style="width:10%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:12%"><col style="width:13%"></colgroup>
     <tr><th style="text-align:left">ETF / índice</th><th>Patrimônio</th><th>Tracking error (12m)</th><th>No mês</th><th>No ano</th><th>12 meses</th><th>24 meses</th>
       <th>Data da cota</th><th>Liquidez</th></tr>${linhas}</table></div>
     <div class="nota">Rentabilidade pela cota patrimonial do informe diário de cada ETF no Fundos.NET (sem o prêmio ou desconto da bolsa), nos meses completos.
       Índices: Ibovespa e Small Cap da B3; S&P 500 do FRED convertido pelo dólar PTAX do Banco Central; IMA-B 5+, IRF-M P2 e IDkA Pré 3 anos da ANBIMA (os dois últimos pelo banco da 4UM). Retornos do ETF pela cota; a comparação com o índice fica na página de cada ETF. Tracking error: desvio-padrão anualizado da diferença mensal de retornos (√12), em 12 meses.
       Liquidez: volume financeiro médio por pregão nos últimos 21 pregões (B3, COTAHIST, banco da 4UM); "-" quando o papel não está nas cotações do banco.
-      Sem série aberta do índice (só a rentabilidade do ETF): ${[...new Set(etfs.map(({ cnpj: c }) => E[c]).filter((x) => x && x.pendente_indice)
+      ● Sem série aberta do índice (só a rentabilidade do ETF): ${[...new Set(etfs.map(({ cnpj: c }) => E[c]).filter((x) => x && x.pendente_indice)
         .map((x) => `${x.sigla}11 (${x.pendente_indice.replace(/^[^:]*:\s*/, "")})`))].join("; ") || "nenhum"}.
       Só os ETFs da lista de monitoramento. ${D && D.gerado_em ? `Calculado em ${dataHoraBR(D.gerado_em)}.` : ""}</div></div>`;
 }
