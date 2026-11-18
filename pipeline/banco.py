@@ -116,6 +116,8 @@ REGRAS = [
     (r"inf_mensal_fiagro", lambda m: ("fiagro.inf_mensal", None, "data_referencia")),
     (r"inf_mensal_fiagro_subclasse", lambda m: ("fiagro.inf_mensal_subclasse", None, "data_referencia")),
     (r"inf_quadrimestral_fip", lambda m: ("fip.inf_periodico", None, "dt_comptc")),
+    (r"(fre|fca)_cia_aberta", lambda m: (f"cia_aberta.{m[1]}", None, "dt_refer")),
+    (r"(fre|fca)_cia_aberta_(\w+)", lambda m: (f"cia_aberta.{m[1]}_{m[2].lower()}", None, "data_referencia")),
     (r"(dfp|itr)_cia_aberta", lambda m: (f"cia_aberta.{m[1]}", None, "dt_refer")),
     (r"(dfp|itr)_cia_aberta_(\w+)", lambda m: (f"cia_aberta.{m[1]}_{m[2].lower()}", None, "dt_refer")),
 ]
