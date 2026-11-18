@@ -45,6 +45,7 @@ from config.config import RAW_DIR
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO
 
 BASE = "https://dados.cvm.gov.br/dados/FI"
+RAIZ_PROJETO = __import__('pathlib').Path(__file__).resolve().parents[1]
 DIR_CACHE = RAW_DIR / "cvm_fundos"
 DIR_SLIM = DIR_INTERMEDIARIO / "fundos"
 DIR_SAIDA = DIR_DADOS_SITE / "fundos"
@@ -165,9 +166,12 @@ def _cadastro():
     fundo = next(v for k, v in partes.items() if "registro_fundo" in k)
     classe = next(v for k, v in partes.items() if "registro_classe" in k)
     sub = next(v for k, v in partes.items() if "registro_subclasse" in k)
-    classe = classe[classe["Tipo_Classe"].isin(TIPOS_CLASSE) & classe["Situacao"].isin(SITUACOES) & classe["Classificacao"].isin(CLASSES_CVM)
-                    & ~classe["Classificacao_Anbima"].fillna("").str.contains("FGTS|^Previd", regex=True)].copy()
+    # previdência fica fora da pesquisa (decisão do usuário), exceto os fundos de config/fundos_previdencia.txt (acompanhados no Monitoramento)
+    arq_prev = RAIZ_PROJETO / "config" / "fundos_previdencia.txt"
+    prev_ok = {l.strip()[:14] for l in arq_prev.read_text(encoding="utf-8").splitlines() if l.strip()[:14].isdigit()} if arq_prev.exists() else set()
     classe["cnpj"] = _digitos(classe["CNPJ_Classe"])
+    classe = classe[classe["Tipo_Classe"].isin(TIPOS_CLASSE) & classe["Situacao"].isin(SITUACOES) & classe["Classificacao"].isin(CLASSES_CVM)
+                    & (~classe["Classificacao_Anbima"].fillna("").str.contains("FGTS|^Previd", regex=True) | classe["cnpj"].isin(prev_ok))].copy()
     fundo = fundo.rename(columns={c: f"F_{c}" for c in fundo.columns})
     classe = classe.merge(fundo, left_on="ID_Registro_Fundo", right_on="F_ID_Registro_Fundo", how="left")
     classe = classe.drop_duplicates("cnpj", keep="first")

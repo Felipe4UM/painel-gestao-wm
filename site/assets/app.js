@@ -1873,7 +1873,8 @@ async function paginaEstruturado(cnpj) {
   // fundo monitorado: séries completas dos informes da CVM (pipeline/monitoramento.py)
   const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null);
   // séries longas (monitorado/histórico) + as que só o informe recente traz (faixas de atraso, cedentes etc.), alinhadas pelo mês
-  const serieBase = f.serie || {}, posBase = Object.fromEntries(grupo.meta.meses.map((x, i) => [x, i]));
+  // séries do arquivo: meses próprios (FII desde 2016) ou os meses comuns dos estruturados
+  const serieBase = f.serie || {}, posBase = Object.fromEntries((serieBase.meses || grupo.meta.meses).map((x, i) => [x, i]));
   const juntar = (longa, ms) => ({ ...Object.fromEntries(Object.keys(serieBase).filter((k) => !(k in longa) && Array.isArray(serieBase[k]))
     .map((k) => [k, ms.map((x) => (x in posBase ? serieBase[k][posBase[x]] : null))])), ...longa, meses: ms });
   if (hist && hist.serie && hist.serie.meses && hist.serie.meses.length) f.serie = juntar(hist.serie, hist.serie.meses);
@@ -1895,7 +1896,7 @@ async function paginaEstruturado(cnpj) {
   if (tipo === "fidc") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFidc", "Carteira"],
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
-  const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : grupo.meta.meses, JAN = hist || H ? 1000 : 40;
+  const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : (f.serie && f.serie.meses) || grupo.meta.meses, JAN = hist || H ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/estruturados">Fundos estruturados</a> ›
         <a href="#/produtos/estruturados/${tipo}">${NOME_TIPO_EST[tipo]}</a></div>

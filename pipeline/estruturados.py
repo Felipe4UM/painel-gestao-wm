@@ -85,10 +85,15 @@ COMPOSICAO_FII = ["Imoveis_Renda_Acabados", "Imoveis_Renda_Construcao", "Imoveis
                   "Titulos_Publicos", "Titulos_Privados", "Fundos_Renda_Fixa", "Disponibilidades", "Outros_Valores_Mobliarios"]
 
 
+INICIO_FII = 2016   # série do informe mensal de FII desde 2016 (pedido do usuário; dados no banco da 4UM)
+
+
 def _fii(cnpjs, meses):
     ano = date.today().year
+    # série própria dos FIIs, mais longa que a dos demais estruturados: vai junto no arquivo (serie["meses"])
+    meses = [f"{a}-{m:02d}" for a in range(INICIO_FII, ano + 1) for m in range(1, 13) if f"{a}-{m:02d}" <= date.today().strftime("%Y-%m")]
     geral, comp, ativo = [], [], []
-    for a in (ano - 2, ano - 1, ano):
+    for a in range(INICIO_FII, ano + 1):
         try:
             arq = _baixar(f"{DADOS}/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_{a}.zip", 20 if a == ano else 24 * 7 if a == ano - 1 else None)
         except FileNotFoundError:
@@ -112,7 +117,7 @@ def _fii(cnpjs, meses):
                                          "dy": "Percentual_Dividend_Yield_Mes", "amort": "Percentual_Amortizacao_Cotas_Mes"}, meses)
         u = g.iloc[-1]
         o = out.setdefault(c, {"categoria": "Não informado"})
-        o["serie"] = s
+        o["serie"] = {**s, "meses": meses}
         o["ref"] = _limpo(u["Data_Referencia"])
         o["cotistas_tipo"] = {k.replace("Numero_Cotistas_", ""): _limpo(_numero(pd.Series([u[k]])).iloc[0])
                               for k in g.columns if k.startswith("Numero_Cotistas_") and _numero(pd.Series([u[k]])).iloc[0] > 0}
