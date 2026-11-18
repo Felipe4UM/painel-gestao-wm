@@ -2806,7 +2806,8 @@ async function paginaFundoCvm(cnpj, INF = null) {
       area().innerHTML = `<div class="painel"><h2>Rendimento por cota (${esc(INF.ticker)})</h2><div id="g-inf-rend" class="grafico" style="height:340px"></div></div>
         <div class="painel" style="margin-top:14px"><h2>Distribuições</h2><div class="rolagem">${tabelaPares(pv.slice().reverse().map((p) => [dataBR(p[0]), `R$ ${num(p[2], 4)}`, p[3] ? dataBR(p[3]) : "—"]),
           ["Data-com", "Valor por cota", "Pagamento"])}</div><div class="nota">B3, fundos listados (últimos 12 meses).</div></div>`;
-      grafico(document.getElementById("g-inf-rend"), { rotulos: pv.map((p) => dataBR(p[0])), eixoEsq: "preco", series: [{ nome: "Rendimento por cota", tipo: "bar", cor: COR.ambar, valores: pv.map((p) => p[2]) }] });
+      const mx = Math.ceil(Math.max(...pv.map((p) => +p[2] || 0)) * 2) / 2 || 1;   // eixo a partir de zero: barras de R$ 1,00 não somem
+      grafico(document.getElementById("g-inf-rend"), { rotulos: pv.map((p) => dataBR(p[0])), eixoEsq: "preco", limitesEsq: [0, mx, mx / 4], series: [{ nome: "Rendimento por cota", tipo: "bar", cor: COR.ambar, valores: pv.map((p) => p[2]) }] });
     },
     documentos: () => {
       const docs = (hist && hist.documentos) || f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
