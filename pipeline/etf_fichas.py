@@ -262,7 +262,29 @@ def gerar(todos=True, forcar=False):
             ok += 1
         except Exception as e:
             avisos[c] = repr(e)[:200]
-    return {"etfs": ok, "mantidos": mantidos, "corte_mensal": corte.isoformat(), "avisos": avisos}
+    return {"etfs": ok, "mantidos": mantidos, "corte_mensal": corte.isoformat(), "avisos": avisos,
+            "taxas_anbima": aplicar_taxas_anbima(cnpjs)}
+
+
+def aplicar_taxas_anbima(cnpjs):
+    """Taxas vigentes do cadastro ANBIMA (banco da 4UM) em cada ficha; o regulamento fica como fonte quando a ANBIMA não tem."""
+    from pipeline import banco
+    tx = banco.taxas_anbima(cnpjs)
+    if not tx:
+        return 0
+    n = 0
+    for c in cnpjs:
+        arq = DIR_SAIDA / f"{c}.json.gz"
+        if not arq.exists():
+            continue
+        d = _ler(arq)
+        novo = tx.get(c)
+        if d.get("taxas_anbima") != novo:
+            d["taxas_anbima"] = novo
+            with gzip.open(arq, "wt", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False)
+        n += bool(novo)
+    return n
 
 
 if __name__ == "__main__":

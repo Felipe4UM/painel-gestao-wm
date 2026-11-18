@@ -738,7 +738,12 @@ async function paginaEtf(cnpj) {
   const semDados = monit && !X ? `<div class="painel"><p class="sub">Adicionado ao Monitoramento: os dados entram na próxima atualização.</p></div>` : "";
   const RG = FI && FI.regulamento;
   const NOME_TAXA = { global: "Taxa global (administração + gestão)", administracao: "Taxa de administração", gestao: "Taxa de gestão", custodia: "Taxa máxima de custódia" };
-  const taxasEtf = () => !RG ? [] : Object.keys(RG.taxas || {}).length
+  // taxas: cadastro ANBIMA (banco da 4UM) quando houver; senão, o texto do regulamento (Fundos.NET)
+  const TA = FI && FI.taxas_anbima;
+  const taxasEtf = () => TA && Object.keys(TA).length
+    ? Object.entries(TA).map(([k, v]) => [k.replace("Taxa global", "Taxa global (administração + gestão)").replace(/^Taxa (\w)/, (m, l) => `Taxa ${l}`),
+        `${v.valor} · cadastro ANBIMA${v.desde ? `, vigente desde ${dataBR(v.desde)}` : ""}`])
+    : !RG ? [] : Object.keys(RG.taxas || {}).length
     ? Object.entries(RG.taxas).map(([k, v]) => [NOME_TAXA[k] || k, `${String(v).replace(".", ",")}% a.a.`])
     : [["Taxas", RG.erro || "não encontradas no texto do regulamento"]];
   // linhas com {html} já vêm formatadas (sinal colorido); as demais são texto
@@ -2110,7 +2115,8 @@ async function paginaFundoCvm(cnpj) {
       const L = (f.lamina && f.lamina.dados) || {}, X = f.extrato || {}, p = f.perfil || {};
       const sec = (t) => [null, t];
       const n = (v) => (v == null || v === "" ? null : Number(v));
-      const taxaAdm = L.TAXA_ADM ? `${num(n(L.TAXA_ADM), 2)}% a.a. (lâmina)` : X.TAXA_ADM ? `${num(n(X.TAXA_ADM), 2)}% a.a. (extrato; pode ser a taxa máxima)` : null;
+      const TXA = f.anbima || {}, txa = TXA["Taxa global"] || TXA["Taxa administração"] || TXA["Taxa administracao"];
+      const taxaAdm = L.TAXA_ADM ? `${num(n(L.TAXA_ADM), 2)}% a.a. (lâmina)` : txa ? `${txa.valor} (cadastro ANBIMA)` : X.TAXA_ADM ? `${num(n(X.TAXA_ADM), 2)}% a.a. (extrato; pode ser a taxa máxima)` : null;
       const perf = L.TAXA_PERFM ? L.TAXA_PERFM : X.EXISTE_TAXA_PERFM === "N" ? "Não há" : X.EXISTE_TAXA_PERFM === "S" ? "Sim (ver regulamento)" : null;
       const aplic = L.INVEST_INICIAL_MIN ? reais(n(L.INVEST_INICIAL_MIN), 0) : X.APLIC_MIN ? reais(n(X.APLIC_MIN), 0) : null;
       const dmais = (v) => (v != null && v !== "" ? `D+${num(n(v), 0)}` : null);

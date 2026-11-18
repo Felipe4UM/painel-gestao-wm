@@ -134,6 +134,8 @@ def main(tudo=False):
     _etapa("real_estate", real_estate.gerar, status)  # Produtos: Real Estate EUA (FHFA, Redfin, Realtor, Census, CFPB, Zillow)
     _etapa("real_estate_br", real_estate_br.gerar, status)  # Produtos: Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)
     _etapa("planilhas", planilhas.gerar, status)
+    from pipeline import banco
+    banco.salvar_registro(DIR_INTERMEDIARIO / "fontes_banco.json")  # o que veio do banco da 4UM nesta execução
     _etapa("eventos", eventos.gerar, status)
     _etapa("ficha", ficha.gerar, status)
     _etapa("fre_textos", fre_textos.gerar, status)

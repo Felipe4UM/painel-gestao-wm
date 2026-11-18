@@ -39,6 +39,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from pipeline import banco
+
 from config.config import RAW_DIR
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO
 
@@ -60,6 +62,9 @@ def _baixar(url, max_horas):
     """Arquivo da CVM em cache; rebaixa só se o guardado tiver mais de max_horas (None = nunca rebaixa)."""
     arq = DIR_CACHE / url.rsplit("/", 1)[1]
     if arq.exists() and (max_horas is None or time.time() - arq.stat().st_mtime < max_horas * 3600):
+        return arq
+    DIR_CACHE.mkdir(parents=True, exist_ok=True)
+    if "dados.cvm.gov.br" in url and banco.arquivo_cvm(arq):   # banco da 4UM primeiro; sem ele (ou sem o período), CVM
         return arq
     r = requests.get(url, timeout=600)
     if r.status_code == 404:
@@ -490,7 +495,7 @@ def gerar():
     except Exception as e:
         avisos["mudancas"] = repr(e)[:300]
         extra["mudancas"] = {}
-    for nome, f in (("extrato", _extrato), ("documentos", _documentos), ("entregas", _entregas)):
+    for nome, f in (("extrato", _extrato), ("documentos", _documentos), ("entregas", _entregas), ("anbima", banco.taxas_anbima)):
         try:
             extra[nome] = f(cnpjs)
         except Exception as e:
@@ -512,7 +517,7 @@ def gerar():
             det["ind"] = {k: (str(i[k].date()) if k == "data" else _limpo(i[k]))
                           for k in ("data", "cota", "pl", "cotst", "mes", "ano", "m12", "m24", "m36", "vol12", "queda", "capt12")}
             det["serie"] = series.get(c)
-        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas", "mudancas"):
+        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas", "mudancas", "anbima"):
             if c in extra[k]:
                 det[k] = extra[k][c]
         grupos.setdefault(c[:3], {})[c] = det

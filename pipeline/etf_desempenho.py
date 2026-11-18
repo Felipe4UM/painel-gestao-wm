@@ -27,6 +27,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import requests
 
+from pipeline import banco
+
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO
 
 SAIDA = DIR_DADOS_SITE / "monitoramento" / "etfs.json"
@@ -117,7 +119,10 @@ def _b64(o):
 
 
 def indice_b3(codigo, desde):
-    """{AAAA-MM: fechamento do último dia útil do mês}."""
+    """{AAAA-MM: fechamento do último dia útil do mês}. Banco da 4UM (4UM_B3) primeiro; sem ele, estatísticas da B3."""
+    db = banco.indice_b3(codigo, desde)
+    if db:
+        return db
     out = {}
     for ano in range(desde.year, date.today().year + 1):
         j = requests.get(URL_B3_INDICE + _b64({"language": "pt-br", "index": codigo, "year": str(ano)}), timeout=60).json()
@@ -142,6 +147,13 @@ def indice_anbima(nome):
 
 
 def indice_sp500_brl(desde):
+    sp, px = banco.fred("SP500", desde), banco.sgs(1, desde.year)   # banco da 4UM primeiro (FRED e PTAX)
+    if sp and px is not None and len(px):
+        ptax = {i.strftime("%Y-%m-%d"): float(v) for i, v in px.items()}
+        out = {}
+        for d in sorted(set(sp) & set(ptax)):
+            out[_mes(d)] = (d, sp[d] * ptax[d])
+        return out
     chave = os.environ.get("FRED_API_KEY")
     if not chave:
         raise RuntimeError("FRED_API_KEY não configurada (o S&P 500 vem do FRED)")

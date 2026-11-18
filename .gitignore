@@ -29,3 +29,6 @@ site/downloads/
 # Arquivos pessoais
 downloads/
 exportacoes/
+
+# credenciais do banco da 4UM (nunca versionar)
+key.env
