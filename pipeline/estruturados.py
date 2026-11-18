@@ -99,6 +99,8 @@ def _fii(cnpjs, meses):
         except FileNotFoundError:
             continue
         for n, df in _ler(arq).items():
+            # informes antigos (antes da Resolução 175) usam CNPJ_Fundo e Nome_Fundo
+            df = df.rename(columns={"CNPJ_Fundo": "CNPJ_Fundo_Classe", "Nome_Fundo": "Nome_Fundo_Classe"})
             df["cnpj"] = _digitos(df["CNPJ_Fundo_Classe"])
             df = df[df["cnpj"].isin(cnpjs)]
             (geral if "geral" in n else comp if "complemento" in n else ativo).append(df)
