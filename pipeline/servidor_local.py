@@ -41,6 +41,10 @@ ARQ_PREVIS = SITE / "config" / "previsibilidade.json"
 ARQ_EMPRESAS = RAIZ / "config" / "monitoramento_empresas.csv"
 ARQ_EMPRESAS_SITE = SITE / "dados" / "monitoramento" / "empresas.json"
 PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
+# Monitoramento offshore: só a agenda de verificação (não há dados automáticos desses ativos). Fica em site/config
+# (versionado), então o site publicado também mostra a lista (só leitura lá)
+ARQ_OFFSHORE = SITE / "config" / "monitoramento_offshore.json"
+CAMPOS_OFFSHORE = ("nome", "tipo", "identificador", "desde", "atualizacao", "prazo", "objetivo")
 
 _trava = threading.Lock()
 _estado = {"git": None, "historico": None}   # últimas mensagens para a página
@@ -115,6 +119,26 @@ def ler_previs():
         return json.loads(ARQ_PREVIS.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def ler_offshore():
+    try:
+        return json.loads(ARQ_OFFSHORE.read_text(encoding="utf-8")).get("lista", [])
+    except (OSError, ValueError):
+        return []
+
+
+def gravar_offshore(lista):
+    ARQ_OFFSHORE.parent.mkdir(parents=True, exist_ok=True)
+    lista = sorted(lista, key=lambda x: (x.get("tipo", ""), x.get("nome", "").upper()))
+    ARQ_OFFSHORE.write_text(json.dumps({"lista": lista}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _id_offshore(nome):
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:60]
 
 
 def _git(*args):
@@ -206,6 +230,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             return self._json({"marcas": ler_previs(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_empresas"):
             return self._json({"lista": ler_empresas(), "git": _estado["git"]})
+        if self.path.startswith("/api/monitoramento_offshore"):
+            return self._json({"lista": ler_offshore(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento"):
             rodando = bool(_job["proc"] and _job["proc"].poll() is None)
             return self._json({"lista": ler_lista(), "git": _estado["git"], "historico": _estado["historico"], "rodando": rodando})
@@ -238,6 +264,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             return self._json({"erro": "pedido inválido"}, 400)
         if self.path.startswith("/api/monitoramento_empresas"):
             return self._empresas(corpo)
+        if self.path.startswith("/api/monitoramento_offshore"):
+            return self._offshore(corpo)
         so_digitos = lambda xs: [("".join(ch for ch in str(x) if ch.isdigit())).zfill(14) for x in (xs or [])]
         adicionar, remover = so_digitos(corpo.get("adicionar")), set(so_digitos(corpo.get("remover")))
         with _trava:
@@ -281,6 +309,42 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             partes = ([f"adiciona {', '.join(novos)}"] if novos else []) + ([f"remove {', '.join(removidos)}"] if removidos else []) + ([f"edita {', '.join(editados)}"] if editados else [])
             threading.Thread(target=salvar_no_git, args=(f"Monitoramento de empresas: {' e '.join(partes)}", ARQ_EMPRESAS), daemon=True).start()
         return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
+
+
+    def _offshore(self, corpo):
+        """{adicionar: [{nome, tipo, identificador, prazo, objetivo}], remover: [id], editar: {id: {campo: valor}}}"""
+        with _trava:
+            lista = ler_offshore()
+            ja = {x["id"] for x in lista}
+            hoje = date.today().isoformat()
+            novos, repetidos = [], []
+            for a in corpo.get("adicionar") or []:
+                nome = str((a or {}).get("nome", "")).strip()[:200]
+                if not nome:
+                    continue
+                i = _id_offshore(nome)
+                if i in ja:
+                    repetidos.append(nome)
+                    continue
+                item = {"id": i, "nome": nome, "desde": hoje, **{k: str(a.get(k, "") or "").strip()[:300] for k in CAMPOS_OFFSHORE if k not in ("nome", "desde")}}
+                lista.append(item); ja.add(i); novos.append(nome)
+            remover = {str(x) for x in corpo.get("remover") or []}
+            removidos = [x["nome"] for x in lista if x["id"] in remover]
+            lista = [x for x in lista if x["id"] not in remover]
+            editados = []
+            for x in lista:
+                novo = (corpo.get("editar") or {}).get(x["id"])
+                if isinstance(novo, dict):
+                    for k in ("tipo", "identificador", "atualizacao", "prazo", "objetivo"):
+                        if k in novo and str(novo[k] or "").strip()[:300] != x.get(k, ""):
+                            x[k] = str(novo[k] or "").strip()[:300]
+                            editados.append(x["nome"])
+            if novos or removidos or editados:
+                gravar_offshore(lista)
+        if novos or removidos or editados:
+            partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else []) + ([f"edita {len(set(editados))}"] if editados else [])
+            threading.Thread(target=salvar_no_git, args=(f"Monitoramento offshore: {' e '.join(partes)} ativo(s)", ARQ_OFFSHORE), daemon=True).start()
+        return self._json({"lista": ler_offshore(), "novos": novos, "removidos": removidos, "repetidos": repetidos})
 
 
 HORARIOS_EVENTOS = ("07:30", "11:00", "14:30", "18:00")

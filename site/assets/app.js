@@ -949,11 +949,10 @@ const diasDesde = (d) => (d ? Math.max(0, Math.round((new Date(new Date().toISOS
 // opções do cadastro de ativos monitorados (definidas pelo usuário em 18/11/2026)
 const PRAZOS_MONIT = ["Mensal", "Trimestral", "Semestral", "Anual", "Mensal/Trimestral", "Mensal/Semestral", "Sob demanda", "Verificar"];
 const OBJETIVOS_MONIT = ["Resumo", "Aprofundamento", "Repetido", "Check tracking error/AUM", "Acompanhamento da carta", "Comparar NTN-B de referência/Evolução AUM",
-  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral", "Acompanhamento (carta) IA",
-  "Observação (não alocado, iremos acompanhar)", "Observação (conversa com a gestora - update de produtos)", "Simples"];
+  "Provavelmente um acompanhamento mais recorrente", "Acompanhamento finalização", "Carta mensal/Call semestral"];   // só estes (definição do usuário)
 // lista de opções; um valor antigo que não está na lista continua aparecendo para não se perder
 const selecaoMonit = (cls, opcoes, atual, estilo, campo = "") => `<select class="filtro ${cls}" data-campo="${campo}" style="${estilo}"><option value="">—</option>
-  ${[...opcoes, ...(atual && !opcoes.includes(atual) ? [atual] : [])].map((o) => `<option ${o === atual ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
+  ${opcoes.map((o) => `<option ${o === atual ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;   // aba Ativos: fundos ou empresas, edição (remover, prazo, objetivo)
 const SUBS_MONIT = [["fundos", "Fundos monitorados"], ["etfs", "ETFs"], ["empresas", "Empresas"]];
 let SUB_MONIT = "fundos";
 let ABA_MONITORAMENTO = "monitoramento";
@@ -3743,7 +3742,7 @@ async function rotear() {
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "indices") return executar(paginaIndices);
     if (secao === "etf") return parametro ? executar(paginaEtf, parametro) : executar(paginaEtfs);
-    if (secao === "off") return executar(paginaOffshorePendente, parametro === "indices" ? "indices" : "monitoramento");
+    if (secao === "off") return parametro === "indices" ? executar(paginaOffshorePendente, "indices") : executar(paginaMonitoramentoOffshore);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA
@@ -5449,6 +5448,78 @@ const GRUPOS_INDICES = {
 let GRUPO_INDICES = "ipca";
 
 // Produtos › Offshore › Monitoramento e Índices: estrutura criada, conteúdo a definir (sem fonte escolhida ainda)
+// ---------- Produtos › Offshore › Monitoramento: agenda de verificação dos ativos offshore ----------
+// Não há dados automáticos desses ativos: a página só controla quando cada um deve ser verificado.
+// Lista: site/config/monitoramento_offshore.json (versionada); edição pelo servidor local do projeto.
+const TIPOS_OFFSHORE = ["ETF", "Fundo", "Fundo de liquidez", "Private credit", "Private equity / VC"];
+let ESTADO_OFF = { editando: false, resultado: "" };
+async function paginaMonitoramentoOffshore() {
+  let lista = [], servidor = false;
+  try {
+    const r = await fetch("/api/monitoramento_offshore", { cache: "no-store" });
+    // servidor antigo (sem a rota offshore) responde com a lista onshore: só vale se os itens tiverem "id"
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) { const j = (await r.json()).lista || []; if (!j.length || j[0].id) { lista = j; servidor = true; } }
+  } catch (e) { /* sem servidor local */ }
+  if (!servidor) lista = ((await dados("config/monitoramento_offshore.json").catch(() => null)) || {}).lista || [];
+  const post = async (corpo) => {
+    const r = await fetch("/api/monitoramento_offshore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    return r.json();
+  };
+  const ed = ESTADO_OFF.editando && servidor;
+  app.innerHTML = `<div class="cabecalho"><div><h1>Monitoramento · Offshore</h1><div class="sub">Produtos › Offshore · agenda de verificação dos ativos no exterior (sem dados automáticos)</div></div></div>
+    ${servidor ? `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Adicionar ativo</h2>
+        <div class="seletor">${ed ? '<button id="off-remover">Remover selecionados</button><button id="off-cancelar">Cancelar</button>' : '<button id="off-editar">✎ Editar</button>'}</div></div>
+      <div class="filtros-fundos" style="justify-content:flex-start">
+        <input id="off-nome" class="filtro" placeholder="Nome do ativo" style="min-width:320px">
+        <select id="off-tipo" class="filtro">${TIPOS_OFFSHORE.map((t) => `<option>${t}</option>`).join("")}</select>
+        <input id="off-id" class="filtro" placeholder="Ticker ou ISIN (opcional)" style="min-width:180px">
+        <button id="off-adicionar" class="botao">Adicionar</button></div>
+      <div id="off-resultado" style="margin-top:8px">${ESTADO_OFF.resultado || ""}</div></div>` : ""}
+    <div class="painel"><div class="cabecalho" style="margin-bottom:8px"><div><h2 style="margin:0">Ativos sob monitoramento (${lista.length})</h2>
+        <div class="sub">${servidor ? "Lista do projeto (site/config/monitoramento_offshore.json); cada mudança é salva sozinha na branch." : "Lista do projeto, só para leitura no site publicado."}</div>
+        <div class="sub" id="off-estado"></div></div></div>
+      <div class="rolagem"><table class="tabela tabela-compacta" id="tab-off"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Ativo</th><th>Tipo</th><th>Ticker / ISIN</th>
+          <th>Início do monitoramento</th><th>Última atualização</th><th>Dias</th><th>Prazo</th><th style="text-align:left">Objetivo</th></tr>
+        ${lista.map((a) => `<tr data-id="${esc(a.id)}">${ed ? '<td><input type="checkbox" class="off-sel"></td>' : ""}
+          <td style="text-align:left;font-weight:600">${esc(a.nome)}</td><td>${esc(a.tipo || "—")}</td><td>${esc(a.identificador || "—")}</td>
+          <td>${dataBR(a.desde)}</td>
+          <td>${servidor ? `<input type="date" class="filtro ativos-campo compacto" data-campo="atualizacao" value="${esc(a.atualizacao || "")}" style="width:132px">` : dataBR(a.atualizacao) || "—"}</td>
+          <td class="ativos-dias">${diasDesde(a.atualizacao)}</td>
+          <td>${servidor ? selecaoMonit("ativos-campo compacto", PRAZOS_MONIT, a.prazo, "width:150px", "prazo") : esc(a.prazo || "—")}</td>
+          <td style="text-align:left">${servidor ? selecaoMonit("ativos-campo compacto", OBJETIVOS_MONIT, a.objetivo, "width:100%;min-width:220px;max-width:340px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}
+      </table></div>
+      <div class="nota">Ativos no exterior acompanhados pelo time. Sem dados automáticos: a tabela controla a periodicidade e a última verificação de cada um.</div></div>`;
+  ESTADO_OFF.resultado = "";
+  ordenavel(document.getElementById("tab-off"));
+  if (!servidor) return;
+  document.getElementById("tab-off").addEventListener("change", async (ev) => {
+    const el = ev.target.closest(".ativos-campo"), tr = ev.target.closest("tr[data-id]");
+    if (!el || !tr) return;
+    if (el.dataset.campo === "atualizacao") tr.querySelector(".ativos-dias").textContent = diasDesde(el.value);
+    el.disabled = true;
+    await post({ editar: { [tr.dataset.id]: { [el.dataset.campo]: el.value.trim() } } });
+    el.disabled = false;
+    document.getElementById("off-estado").textContent = `Salvo: ${tr.children[ed ? 1 : 0].textContent}`;
+  });
+  document.getElementById("off-adicionar").addEventListener("click", async () => {
+    const nome = document.getElementById("off-nome").value.trim();
+    if (!nome) { document.getElementById("off-resultado").innerHTML = '<p class="neg">Digite o nome do ativo.</p>'; return; }
+    const r = await post({ adicionar: [{ nome, tipo: document.getElementById("off-tipo").value, identificador: document.getElementById("off-id").value.trim() }] });
+    ESTADO_OFF.resultado = (r.novos || []).length ? `<p class="pos">Adicionado: ${esc(nome)}</p>` : `<p class="sub">Já estava na lista: ${esc(nome)}</p>`;
+    paginaMonitoramentoOffshore();
+  });
+  if (!ed) { document.getElementById("off-editar").addEventListener("click", () => { ESTADO_OFF.editando = true; paginaMonitoramentoOffshore(); }); return; }
+  document.getElementById("off-cancelar").addEventListener("click", () => { ESTADO_OFF.editando = false; paginaMonitoramentoOffshore(); });
+  document.getElementById("off-remover").addEventListener("click", async () => {
+    const sel = [...document.querySelectorAll("#tab-off tr[data-id]")].filter((tr) => tr.querySelector(".off-sel").checked).map((tr) => tr.dataset.id);
+    if (!sel.length) { document.getElementById("off-resultado").innerHTML = '<p class="neg">Marque os ativos a remover.</p>'; return; }
+    if (!confirm(`Remover ${sel.length} ativo(s) do monitoramento offshore?`)) return;
+    await post({ remover: sel });
+    ESTADO_OFF.editando = false; ESTADO_OFF.resultado = `<p class="pos">Removidos: ${sel.length}.</p>`;
+    paginaMonitoramentoOffshore();
+  });
+}
+
 async function paginaOffshorePendente(qual) {
   const t = qual === "indices" ? "Índices · Offshore" : "Monitoramento · Offshore";
   app.innerHTML = `<div class="cabecalho"><div><h1>${t}</h1><div class="sub">Produtos › Offshore</div></div></div>
