@@ -2275,11 +2275,11 @@ async function paginaFundoCvm(cnpj) {
       const total = (ct.tipos || []).reduce((a, t) => a + (t[1] > 0 ? t[1] : 0), 0);
       const linhaFundo = ([c, n, v]) => `<tr><td style="text-align:left">${c ? `<a href="#/produtos/fundo/${c}">${esc(n || cnpjBR(c))}</a>` : esc(n)}</td>
         <td class="sub">${cnpjBR(c)}</td><td>${reais(v)}</td></tr>`;
-      // cotas de fundos na carteira aberta: nome com link para a página do fundo e CNPJ (antes ficavam no quadro "Fundos em que investe")
+      // cotas de fundos na carteira aberta: nome com link para a página do fundo (antes ficavam no quadro "Fundos em que investe")
       const investidos = ct.investe_em || [];
       const ativoAberto = (t, d) => {
         const fi = /cota/i.test(t || "") && investidos.find(([c, n]) => n && d && (n === d || n.includes(d) || d.includes(n)));
-        return fi ? `<a href="#/produtos/fundo/${fi[0]}">${esc(fi[1])}</a><div class="sub">${cnpjBR(fi[0])}</div>` : esc(d || "—");
+        return fi ? `<a href="#/produtos/fundo/${fi[0]}">${esc(fi[1])}</a>` : esc(d || "—");
       };
       area().innerHTML = !f.carteira ? `<div class="painel"><p class="sub">Sem carteira (CDA) de ${mesCvm(M.carteira_mes)} para este fundo.</p></div>` : `<div class="grade">
         <div class="painel"><h2>Composição por tipo de aplicação (${mesCvm(M.carteira_mes)})</h2>
