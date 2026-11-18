@@ -1,0 +1,97 @@
+"""
+Produtos › Fundos listados: cotação na B3 dos fundos com ticker (FII, Fiagro, FI-Infra, FIDC e FIP listados), para comparar
+valor de mercado com valor patrimonial (P/VP).
+
+Fonte: banco da 4UM, 4UM_B3.dbo.cotacoes_vista (arquivo COTAHIST da B3, diário, desde 1986). Sem o banco (sem VPN),
+a etapa mantém o arquivo anterior.
+
+Saída: site/dados/estruturados/cotacoes.json.gz
+  {gerado_em, fonte, meses, fundos: {cnpj: {ticker, fech: [fechamento do último pregão de cada mês], ult: {data, preco},
+   vol21: volume médio diário (R$) dos últimos 21 pregões, neg21: pregões com negócio entre os últimos 21}}}
+Uso: py -m pipeline.cotacoes_fundos
+"""
+
+import gzip
+import json
+from datetime import date, datetime
+
+from pipeline import DIR_DADOS_SITE, banco
+
+SAIDA = DIR_DADOS_SITE / "estruturados" / "cotacoes.json.gz"
+INICIO = "2017-01-01"
+
+
+def _tickers():
+    out = {}
+    tk = DIR_DADOS_SITE / "estruturados" / "tickers.json"
+    if tk.exists():
+        out.update(json.loads(tk.read_text(encoding="utf-8")).get("tickers", {}))
+    fi = DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz"
+    if fi.exists():
+        out.update({x["cnpj"]: x["ticker"] for x in json.loads(gzip.open(fi).read()).get("fundos", []) if x.get("ticker")})
+    return out
+
+
+def gerar():
+    if banco.conexao() is None:
+        return {"pulado": "banco da 4UM indisponível (sem VPN): mantido o arquivo anterior"}
+    tk = _tickers()
+    por_ticker = {}
+    for c, t in tk.items():
+        por_ticker.setdefault(t, c)
+    lista = ",".join(f"'{t}'" for t in por_ticker)
+    # fechamento do último pregão de cada mês
+    _, linhas = banco.consulta(f"""
+        SELECT codneg, CONVERT(char(7), data_pregao, 120) AS mes, preult FROM (
+          SELECT codneg, data_pregao, preult, ROW_NUMBER() OVER (PARTITION BY codneg, YEAR(data_pregao), MONTH(data_pregao) ORDER BY data_pregao DESC) AS n
+          FROM [4UM_B3].dbo.cotacoes_vista WHERE codneg IN ({lista}) AND tpmerc = '010' AND data_pregao >= ?) x WHERE n = 1""", INICIO)
+    mensal, meses = {}, set()
+    for t, m, p in linhas:
+        mensal.setdefault(t, {})[m] = float(p)
+        meses.add(m)
+    meses = sorted(meses)
+    # últimos 21 pregões do mercado: último preço, volume médio e pregões com negócio
+    _, dias = banco.consulta("SELECT DISTINCT TOP 21 data_pregao FROM [4UM_B3].dbo.cotacoes_vista ORDER BY data_pregao DESC")
+    d0 = min(str(d[0])[:10] for d in dias)
+    _, rec = banco.consulta(f"""SELECT codneg, data_pregao, preult, voltot FROM [4UM_B3].dbo.cotacoes_vista
+        WHERE codneg IN ({lista}) AND tpmerc = '010' AND data_pregao >= ?""", d0)
+    ult, vol = {}, {}
+    for t, d, p, v in rec:
+        d = str(d)[:10]
+        if t not in ult or d > ult[t][0]:
+            ult[t] = (d, float(p))
+        vol.setdefault(t, []).append(float(v or 0))
+    # último negócio de quem não negociou nos 21 pregões
+    sem = [t for t in mensal if t not in ult]
+    if sem:
+        _, ant = banco.consulta(f"""SELECT codneg, MAX(data_pregao) FROM [4UM_B3].dbo.cotacoes_vista
+            WHERE codneg IN ({",".join(f"'{t}'" for t in sem)}) AND tpmerc = '010' GROUP BY codneg""")
+        for t, d in ant:
+            m = str(d)[:7]
+            ult[t] = (str(d)[:10], mensal[t].get(m))
+    # valor patrimonial da cota mais recente de cada estruturado (para o P/VP da lista)
+    vp = {}
+    for arq in (DIR_DADOS_SITE / "estruturados" / "f").glob("*.json.gz"):
+        for c, d in json.loads(gzip.open(arq).read()).get("fundos", {}).items():
+            if (d.get("m") or {}).get("vp"):
+                vp[c] = d["m"]["vp"]
+    fundos = {}
+    for t, c in por_ticker.items():
+        if t not in mensal:
+            continue
+        v = vol.get(t, [])
+        fundos[c] = {"ticker": t, "fech": [mensal[t].get(m) for m in meses],
+                     "ult": {"data": ult.get(t, (None, None))[0], "preco": ult.get(t, (None, None))[1]},
+                     "vol21": round(sum(v) / 21) if v else 0, "neg21": len(v)}
+        p = fundos[c]["ult"]["preco"]
+        if p and (vp.get(c) or 0) > 0:   # patrimônio negativo: P/VP sem sentido
+            fundos[c]["pvp"] = round(p / vp[c], 4)
+    saida = {"gerado_em": datetime.now().isoformat(timespec="minutes"), "fonte": "B3, COTAHIST (banco da 4UM, 4UM_B3.dbo.cotacoes_vista)",
+             "meses": meses, "fundos": fundos}
+    SAIDA.write_bytes(gzip.compress(json.dumps(saida, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
+    banco.registrar("B3 cotações de fundos listados", "banco")
+    return {"fundos": len(fundos), "tickers": len(por_ticker), "ultimo_mes": meses[-1] if meses else None, "hoje": date.today().isoformat()}
+
+
+if __name__ == "__main__":
+    print(json.dumps(gerar(), ensure_ascii=False))

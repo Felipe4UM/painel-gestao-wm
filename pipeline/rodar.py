@@ -124,6 +124,8 @@ def main(tudo=False):
     _etapa("estruturados", estruturados.gerar, status)  # Produtos: FII, FIDC, FIP e Fiagro (CVM)
     _etapa("fiinfra", fiinfra.gerar, status)  # Produtos: FI-Infras listados (B3)
     _etapa("tickers_fundos", tickers_fundos.gerar, status)  # Produtos: ticker B3 dos estruturados listados (semanal)
+    from pipeline import cotacoes_fundos
+    _etapa("cotacoes_fundos", cotacoes_fundos.gerar, status)  # Produtos: cotação na B3 dos fundos listados (banco da 4UM) para o P/VP
     _etapa("indices_rf", indices_rf.gerar, status)  # Produtos › Índices: IDA, IMA e IDkA (ANBIMA) vs CDI e IPCA
     _etapa("fundo_historico", fundo_historico.gerar, status)  # fundos estruturados escolhidos: informes e documentos desde o início
     _etapa("etfs", etfs.gerar, status)  # Produtos › Monitoramento: ETFs listados na B3 (base para a lista de monitoramento)

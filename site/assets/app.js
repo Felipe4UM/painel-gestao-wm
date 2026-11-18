@@ -1345,6 +1345,7 @@ async function paginaEstruturados(tipo = "") {
   // ticker na B3 dos fundos listados (pipeline/tickers_fundos.py; FI-Infra também de pipeline/fiinfra.py)
   const [tk, fi] = await Promise.all([dados("dados/estruturados/tickers.json").catch(() => null), dadosGz("dados/estruturados/fiinfra.json.gz").catch(() => null)]);
   const TICKER = { ...Object.fromEntries(((fi || {}).fundos || []).map((x) => [x.cnpj, x.ticker])), ...((tk || {}).tickers || {}) };
+  const PVP = Object.fromEntries(Object.entries((await cotacoesFundos()).fundos).map(([c, x]) => [c, x.pvp]));
   if (FILTRO_EST.tipo !== tipo) { FILTRO_EST.tipo = tipo; FILTRO_EST.categoria = ""; FILTRO_EST.limite = 100; }
   const publicos = [...new Set(fundos.map((f) => f[C.publico]).filter(Boolean))].sort();
   const cols = tipo ? COLUNAS_EST[tipo] : null;
@@ -1357,13 +1358,13 @@ async function paginaEstruturados(tipo = "") {
       <select class="filtro" id="categoria"></select>
       <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
-      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
+      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ["pvp", "Menor P/VP (B3)"], ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
         ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_EST.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th><th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
+      <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th><th>P/VP</th><th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead><tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
@@ -1380,17 +1381,18 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("categoria").innerHTML = [`<option value="">${tipo ? "Categoria" : "Tipo"}: todas (${num(base.length, 0)})</option>`,
       ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
-    lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR") : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
+    lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR")
+      : F.ordem === "pvp" ? (x, y) => (PVP[x[C.cnpj]] ?? Infinity) - (PVP[y[C.cnpj]] ?? Infinity) : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
     document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
-      <td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>
+      <td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td><td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td>
       <td class="sub" style="white-space:nowrap">${cnpjBR(f[C.cnpj])}</td><td style="text-align:left">${esc(f[C.gestor] || "—")}</td>
       ${tipo ? "" : `<td>${NOME_TIPO_EST[f[C.tipo]]}</td>`}<td style="text-align:left">${esc(f[C.categoria] || "—")}</td>
       <td>${reais(f[C.pl])}</td><td>${num(f[C.cotistas], 0)}</td>
       ${cols ? cols.map(([, fmt], j) => `<td>${fmt(f[j ? C.b : C.a])}</td>`).join("") : ""}</tr>`).join("")
-      || `<tr><td colspan="9" class="sub">Nenhum fundo com esses filtros.</td></tr>`;
+      || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`;
     document.getElementById("mais-fundos").innerHTML = lista.length > F.limite
       ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
   };
@@ -1803,6 +1805,7 @@ async function paginaEstruturado(cnpj) {
   const area = () => document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
   // ---------- FII: padrão aprovado (Informações, Rentabilidade × IFIX, Carteira, Documentos), sem cartões ----------
+  const CTF = (await cotacoesFundos()), CT = CTF.fundos[cnpj] || null;
   const [BM, TK] = ["fii", "fidc", "fip", "fiagro"].includes(tipo) ? await Promise.all([dados("dados/benchmarks.json").catch(() => null), dados("dados/estruturados/tickers.json").catch(() => null)]) : [null, null];
   const ifix = {};
   if (BM && BM.retornos.IFIX) BM.meses.forEach((mm, i) => { ifix[mm] = BM.retornos.IFIX[i]; });
@@ -1855,6 +1858,7 @@ async function paginaEstruturado(cnpj) {
         ["Cotistas", num(m.cotistas, 0)], ["Dividend yield em 12 meses", pct(m.dy12, 2)],
         ["Rentabilidade efetiva em 12 meses", S.r.length >= 12 ? `${pct(r12f, 2)}${r12i != null ? ` · IFIX ${pct(r12i, 2)}` : ""}` : pct(m.rent12, 2)],
         ["Principal tipo de cotista", cot && ntot ? `${cot[0].replace(/_/g, " ").toLowerCase()} (${num((cot[1] / ntot) * 100, 1)}% dos cotistas)` : null],
+        ...linhasMercado(CT, m.vp, m.pl && m.vp ? m.pl / m.vp : null, m.dy12 && m.vp ? m.dy12 * m.vp : null),
         sec("Portfólio de imóveis"),
         ["Imóveis", im ? `${num(im.n, 0)} (informe trimestral de ${dataBR(im.ref)})` : "sem imóveis no informe trimestral"],
         ...(im ? [["Vacância média", pond(3) != null ? `${pct(pond(3), 1)} (ponderada pela receita)` : null],
@@ -1903,12 +1907,21 @@ async function paginaEstruturado(cnpj) {
       area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido e cotistas</h2>
           <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
           <div id="g-pat" class="grafico" style="height:380px"></div></div>
+        ${CT ? `<div class="painel" style="margin-top:14px"><h2>Valor de mercado × patrimônio líquido (B3 × CVM)</h2><div id="g-mkt" class="grafico" style="height:360px"></div>
+          <div class="nota">Valor de mercado: fechamento do último pregão do mês (B3) × cotas (patrimônio ÷ valor patrimonial da cota). Linha: P/VP (eixo da direita).</div></div>` : ""}
         <div class="painel" style="margin-top:14px"><h2>Valor patrimonial da cota</h2><div id="g-vp" class="grafico" style="height:340px"></div>
           <div class="nota">Informe mensal da CVM. ${tipo === "fiagro" ? "Fiagro" : "FII"} não tem captação e resgate diários: o patrimônio muda por emissões de cotas, resultado e amortizações.</div></div>`;
       document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fii.patrimonio(); });
       grafico(document.getElementById("g-pat"), { rotulos: rot2, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
         series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") }, { nome: "Cotistas", tipo: "line", eixo: "dir", cor: COR.azul, valores: v("cotistas") }] });
       grafico(document.getElementById("g-vp"), { rotulos: rot2, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: v("vp") }] });
+      if (CT) {
+        const pos = Object.fromEntries(CTF.meses.map((x, i) => [x, i])), fe = sel.map((i) => (meses[i] in pos ? CT.fech[pos[meses[i]]] : null));
+        const vpv = v("vp"), plv = v("pl"), mk = fe.map((x, j) => (x != null && vpv[j] && plv[j] ? x * plv[j] / vpv[j] : null));
+        grafico(document.getElementById("g-mkt"), { rotulos: rot2, eixoEsq: "reais", eixoDir: "numero", janela: 1000,
+          series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.azul, valores: plv }, { nome: "Valor de mercado", tipo: "bar", cor: COR.ambar, valores: mk },
+            { nome: "P/VP", tipo: "line", eixo: "dir", cor: COR.roxo, valores: fe.map((x, j) => (x != null && vpv[j] ? +(x / vpv[j]).toFixed(3) : null)) }] });
+      }
     },
     carteiraFii: () => {
       const comp = (f.composicao || []).filter((x) => x[1] > 0), im = imoveisFii();
@@ -1969,6 +1982,7 @@ async function paginaEstruturado(cnpj) {
         ...(aberto ? [["Conversão do resgate", prazo(G.PRAZO_CONVERSAO_COTA, G.TP_PRAZO_CONVERSAO_COTA)], ["Pagamento do resgate", prazo(G.PRAZO_PAGTO_RESGATE, G.TP_PRAZO_PAGTO_RESGATE)]] : []),
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Direitos creditórios", u != null && s.dc ? reais(s.dc[u]) : null],
         ["Cotistas", num(m.cotistas, 0)], [`Rentabilidade da cota subordinada júnior em 12 meses${m.cota_jun ? ` (${m.cota_jun})` : ""}`, rs != null ? `${pct(rs, 2)}${rc ? ` · CDI ${pct(rc, 2)} · ${num((rs / rc) * 100, 0)}% do CDI` : ""}` : pct(m.rent12, 2)],
+        ...linhasMercado(CT, null, null, null),
         sec("Risco"), ["Inadimplência", m.inad != null ? `${pct(m.inad, 2)} dos direitos creditórios` : null],
         ["Subordinação da cota sênior", m.sub != null ? `${pct(m.sub, 2)} (mezanino + subordinada, % do total de cotas)` : null],
         ...(u != null && s.sub_mez && s.sub_mez[u] != null ? [["Subordinação da cota mezanino", `${pct(s.sub_mez[u], 2)} (subordinada, % do total de cotas)`]] : []),
@@ -2087,6 +2101,7 @@ async function paginaEstruturado(cnpj) {
         sec("Condições"), ["Taxa de administração", tx ? `${tx.valor} (cadastro ANBIMA${tx.desde ? `, desde ${dataBR(tx.desde)}` : ""})` : { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${dataBR(f.ref)})` : ""}`], ["Valor patrimonial da cota", m.vp != null ? `R$ ${num(m.vp, 2)}` : null],
         ["Cotistas", num(m.cotistas, 0)], ["Principal tipo de cotista", cot && cot[1][1] != null ? `${cot[0].replace(/_/g, " ").toLowerCase()} (${num(cot[1][1], 1)}% das cotas)` : null],
+        ...linhasMercado(CT, m.vp, m.pl && m.vp ? m.pl / m.vp : null, null),
         sec("Capital"), ["Capital comprometido", reais(m.comprom)], ["Capital subscrito", reais(m.subscr)], ["Capital integralizado", m.integr != null ? `${reais(m.integr)}${m.integr_pct != null ? ` (${pct(m.integr_pct, 1)} do comprometido)` : ""}` : null],
         ["Capital a chamar", m.comprom != null && m.integr != null ? reais(Math.max(0, m.comprom - m.integr)) : null],
       ];
@@ -2181,6 +2196,7 @@ async function paginaEstruturado(cnpj) {
         sec("Números"), ["Patrimônio", `${reais(m.pl)}${f.ref ? ` (informe de ${mesAno(f.ref)})` : ""}`], ["Valor patrimonial da cota", m.vp != null ? `R$ ${num(m.vp, 2)}` : null],
         ["Cotistas", num(m.cotistas, 0)], ["Dividend yield em 12 meses", S.r.length >= 12 ? pct(m.dy12, 2) : `${pct(m.dy12, 2)} (desde ${mesAno(S.meses[0] + "-01")})`],
         ["Rentabilidade efetiva em 12 meses", r12 != null ? `${pct(r12, 2)}${c12 ? ` · CDI ${pct(c12, 2)} · ${num((r12 / c12) * 100, 0)}% do CDI` : ""}` : "menos de 12 meses de informe"],
+        ...linhasMercado(CT, m.vp, m.pl && m.vp ? m.pl / m.vp : null, m.dy12 && m.vp ? m.dy12 * m.vp : null),
         sec("Carteira e risco"), ["Principal ativo", comp.length ? `${comp[0][0]} (${pct(comp[0][1] / tot, 1)} dos ativos)` : null],
         ["Títulos vencidos", venc != null && comPrazo ? `${pct(venc / comPrazo, 2)} dos ativos com prazo de vencimento` : null],
       ];
@@ -2330,6 +2346,25 @@ async function paginaEstruturado(cnpj) {
     document.querySelectorAll("#abas-est button").forEach((x) => x.classList.toggle("ativo", x === b));
     limparGraficos(); desenhar[ABA_EST](); decorarPaineis();
   });
+}
+
+// ---------- mercado (B3): cotação, valor de mercado e P/VP dos fundos listados (pipeline/cotacoes_fundos.py) ----------
+let COTACOES_FUNDOS = null;
+async function cotacoesFundos() {
+  if (!COTACOES_FUNDOS) COTACOES_FUNDOS = await dadosGz("dados/estruturados/cotacoes.json.gz").catch(() => ({ fundos: {}, meses: [] }));
+  return COTACOES_FUNDOS;
+}
+// linhas da tabela Informações; vpCota: valor patrimonial da cota; cotas: cotas emitidas; rend12: rendimentos por cota em 12 meses
+function linhasMercado(ct, vpCota, cotas, rend12) {
+  if (!ct || !ct.ult || ct.ult.preco == null) return [];
+  const p = ct.ult.preco, pvp = vpCota ? p / vpCota : null;
+  const parado = ct.neg21 < 5;
+  return [[null, "Mercado (B3)"],
+    ["Cotação", `R$ ${num(p, 2)} (fechamento de ${dataBR(ct.ult.data)})`],
+    ...(cotas ? [["Valor de mercado", reais(p * cotas)]] : []),
+    ...(pvp != null ? [["P/VP", { html: `<b>${num(pvp, 2)}</b> · ${pvp >= 1 ? "ágio" : "deságio"} de ${pct(Math.abs(pvp - 1), 1)} sobre o valor patrimonial` }]] : []),
+    ...(rend12 ? [["Dividend yield sobre a cotação (12 meses)", pct(rend12 / p, 2)]] : []),
+    ["Liquidez", `${reais(ct.vol21)} por dia em média · negociado em ${ct.neg21} dos últimos 21 pregões${parado ? " (pouca negociação: cotação pode estar defasada)" : ""}`]];
 }
 
 // ---------- fundo estruturado com histórico completo (pipeline/fundo_historico.py) ----------
@@ -2536,6 +2571,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
     const f0 = rf.reduce((a, v) => a * (1 + v), 1) - 1;
     return { f: f0, b: rb.some((v) => v == null) ? null : rb.reduce((a, v) => a * (1 + v), 1) - 1 };
   };
+  const CTI = INF ? (await cotacoesFundos()).fundos[cnpj] || null : null;
   const abasF = INF ? [...ABAS_FUNDO.slice(0, 4), ["rendimentos", "Rendimentos"], ["documentos", "Documentos"]] : ABAS_FUNDO;
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › ${INF ? '<a href="#/produtos/estruturados/fiinfra">FI-Infra</a>' : "Fundos líquidos"}</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
@@ -2583,6 +2619,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
         ["Prazo médio dos títulos", n(p.PRAZO_CARTEIRA_TITULO) >= 1 ? `${num(n(p.PRAZO_CARTEIRA_TITULO), 0)} dias úteis` : null],
         ["Crédito privado", p.PR_ATIVO_CRED_PRIV ? `${num(n(p.PR_ATIVO_CRED_PRIV), 2)}% do PL` : null],
         ["Principal tipo de cotista", cot && cot[1] ? `${cot[0]} (${num(cot[1], 1)}% do PL)` : null],
+        ...(INF ? linhasMercado(CTI, I.cota, INF.cotas != null ? +INF.cotas : null, INF.rend_12m != null ? +INF.rend_12m : null) : []),
       ];
       const th = `style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0"`;
       area().innerHTML = `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0"><thead><tr><th colspan="2" ${th}>Informações</th></tr></thead><tbody>
