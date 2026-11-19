@@ -45,6 +45,9 @@ PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
 # (versionado), então o site publicado também mostra a lista (só leitura lá)
 ARQ_OFFSHORE = SITE / "config" / "monitoramento_offshore.json"
 CAMPOS_OFFSHORE = ("nome", "tipo", "identificador", "desde", "atualizacao", "prazo", "objetivo")
+# Contatos das gestoras (nome, cargo, e-mail, telefone): dado pessoal, fica SÓ neste computador (fora do Git e do site publicado)
+ARQ_CONTATOS = RAIZ / "config" / "contatos.local.json"
+_gestoras_cache = {}
 
 _trava = threading.Lock()
 _estado = {"git": None, "historico": None}   # últimas mensagens para a página
@@ -141,6 +144,39 @@ def _id_offshore(nome):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:60]
 
 
+def ler_contatos():
+    try:
+        return json.loads(ARQ_CONTATOS.read_text(encoding="utf-8")).get("lista", [])
+    except (OSError, ValueError):
+        return []
+
+
+def gravar_contatos(lista):
+    ARQ_CONTATOS.parent.mkdir(parents=True, exist_ok=True)
+    ARQ_CONTATOS.write_text(json.dumps({"lista": lista}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def gestoras():
+    """[[cnpj, nome]] das gestoras dos fundos do painel (fundos líquidos e estruturados), pelo cadastro da CVM; cache por arquivo."""
+    arqs = sorted((SITE / "dados" / "fundos" / "f").glob("*.json.gz")) + sorted((SITE / "dados" / "estruturados" / "f").glob("*.json.gz"))
+    marca = sum(a.stat().st_mtime for a in arqs)
+    if _gestoras_cache.get("marca") == marca:
+        return _gestoras_cache["lista"]
+    nomes = {}
+    for a in arqs:
+        try:
+            for f in json.loads(gzip.decompress(a.read_bytes()).decode("utf-8")).get("fundos", {}).values():
+                fu = f.get("fundo") or {}
+                c, n = "".join(ch for ch in str(fu.get("CPF_CNPJ_Gestor") or "") if ch.isdigit()), (fu.get("Gestor") or "").strip()
+                if len(c) == 14 and n:
+                    nomes.setdefault(c, n)
+        except (OSError, ValueError):
+            continue
+    lista = sorted(([c, n] for c, n in nomes.items()), key=lambda x: x[1].upper())
+    _gestoras_cache.update(marca=marca, lista=lista)
+    return lista
+
+
 def _git(*args):
     return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
@@ -232,6 +268,10 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             return self._json({"lista": ler_empresas(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_offshore"):
             return self._json({"lista": ler_offshore(), "git": _estado["git"]})
+        if self.path.startswith("/api/contatos"):
+            return self._json({"lista": ler_contatos()})
+        if self.path.startswith("/api/gestoras"):
+            return self._json({"lista": gestoras()})
         if self.path.startswith("/api/monitoramento"):
             rodando = bool(_job["proc"] and _job["proc"].poll() is None)
             return self._json({"lista": ler_lista(), "git": _estado["git"], "historico": _estado["historico"], "rodando": rodando})
@@ -256,6 +296,12 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             rotulo = {"previsivel": "receita previsível", "nao_previsivel": "receita não previsível", None: "sem marcação"}[valor]
             threading.Thread(target=salvar_no_git, args=(f"Rating: {ticker} com {rotulo}", ARQ_PREVIS), daemon=True).start()
             return self._json({"marcas": marcas})
+        if self.path.startswith("/api/contatos"):
+            try:
+                corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
+            except ValueError:
+                return self._json({"erro": "pedido inválido"}, 400)
+            return self._contatos(corpo)
         if not self.path.startswith("/api/monitoramento"):
             return self._json({"erro": "endereço desconhecido"}, 404)
         try:
@@ -345,6 +391,25 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             partes = ([f"adiciona {len(novos)}"] if novos else []) + ([f"remove {len(removidos)}"] if removidos else []) + ([f"edita {len(set(editados))}"] if editados else [])
             threading.Thread(target=salvar_no_git, args=(f"Monitoramento offshore: {' e '.join(partes)} ativo(s)", ARQ_OFFSHORE), daemon=True).start()
         return self._json({"lista": ler_offshore(), "novos": novos, "removidos": removidos, "repetidos": repetidos})
+
+
+    def _contatos(self, corpo):
+        """{adicionar: [{nome, cargo, email, telefone, gestora_id, gestora_nome, lado}], remover: [id], editar: {id: {...}}}. Só local, sem Git."""
+        import uuid
+        campos = ("nome", "cargo", "email", "telefone", "gestora_id", "gestora_nome", "lado")
+        with _trava:
+            lista = ler_contatos()
+            for a in corpo.get("adicionar") or []:
+                if str((a or {}).get("nome", "")).strip() and str(a.get("gestora_id", "")).strip():
+                    lista.append({"id": uuid.uuid4().hex[:12], **{k: str(a.get(k, "") or "").strip()[:200] for k in campos}})
+            remover = {str(x) for x in corpo.get("remover") or []}
+            lista = [x for x in lista if x["id"] not in remover]
+            for x in lista:
+                novo = (corpo.get("editar") or {}).get(x["id"])
+                if isinstance(novo, dict):
+                    x.update({k: str(novo[k] or "").strip()[:200] for k in campos if k in novo})
+            gravar_contatos(lista)
+        return self._json({"lista": lista})
 
 
 HORARIOS_EVENTOS = ("07:30", "11:00", "14:30", "18:00")

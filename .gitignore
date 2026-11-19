@@ -32,3 +32,6 @@ exportacoes/
 
 # credenciais do banco da 4UM (nunca versionar)
 key.env
+
+# contatos das gestoras (dado pessoal): só neste computador
+config/contatos.local.json

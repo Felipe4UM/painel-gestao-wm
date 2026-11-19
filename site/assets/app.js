@@ -896,7 +896,76 @@ const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPO
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
 const CHAVE_MONITORAMENTO = "monitoramento_fundos";
 let MES_CARTEIRA = "";   // página do fundo: mês escolhido na carteira (fundos monitorados)
-const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"]];
+// ---------- contatos das gestoras (só no servidor local: dado pessoal, fora do Git e do site publicado) ----------
+let CONTATOS_CACHE = null;
+async function listaContatos(forcar = false) {
+  if (CONTATOS_CACHE && !forcar) return CONTATOS_CACHE;
+  try {
+    const r = await fetch("/api/contatos", { cache: "no-store" });
+    CONTATOS_CACHE = r.ok && (r.headers.get("content-type") || "").includes("json") ? (await r.json()).lista || [] : [];
+  } catch (e) { CONTATOS_CACHE = []; }
+  return CONTATOS_CACHE;
+}
+// quadro "Contato" no fim da aba Informações: contatos da gestora do fundo (pelo CNPJ da gestora)
+async function contatoNaPagina(el, cnpjGestor) {
+  const c = String(cnpjGestor || "").replace(/\D/g, "");
+  if (!el || c.length !== 14) return;
+  const cs = (await listaContatos()).filter((x) => x.gestora_id === c);
+  if (!cs.length || !el.isConnected) return;
+  el.insertAdjacentHTML("beforeend", `<div class="painel" style="margin-top:14px"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0">
+    <thead><tr><th colspan="4" style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0">Contato</th></tr>
+    <tr><th style="background:${COR.azul};color:#fff">Nome</th><th style="background:${COR.azul};color:#fff">Cargo</th><th style="background:${COR.azul};color:#fff">E-mail</th><th style="background:${COR.azul};color:#fff">Telefone</th></tr></thead>
+    <tbody>${cs.map((x) => `<tr><td>${esc(x.nome)}</td><td>${esc(x.cargo || "—")}</td><td>${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : "—"}</td><td>${esc(x.telefone || "—")}</td></tr>`).join("")}</tbody></table>
+    <div class="nota">Contatos de ${esc(cs[0].gestora_nome)} cadastrados no Monitoramento (só neste computador).</div></div>`);
+}
+// aba Cadastro de contatos (onshore e offshore): mesmo formato do cadastro de ativos
+const ESTADO_CONT = { editando: false, resultado: "" };
+async function painelContatos(el, lado, redesenhar) {
+  let servidor = true;
+  try { const r = await fetch("/api/contatos", { cache: "no-store" }); servidor = r.ok && (r.headers.get("content-type") || "").includes("json"); } catch (e) { servidor = false; }
+  if (!servidor) { el.innerHTML = '<div class="painel"><p class="sub">Os contatos ficam só no computador do time: abra o painel pelo servidor local do projeto para ver e cadastrar.</p></div>'; return; }
+  const todos = await listaContatos(true), lista = todos.filter((x) => (x.lado || "onshore") === lado);
+  let gest = [];
+  if (lado === "onshore") { try { gest = (await (await fetch("/api/gestoras")).json()).lista || []; } catch (e) { gest = []; } }
+  else gest = [...new Set(lista.map((x) => x.gestora_nome))].sort().map((n) => [`off:${n.toUpperCase()}`, n]);
+  const porNome = Object.fromEntries(gest.map(([id, n]) => [n.toUpperCase(), [id, n]]));
+  const ed = ESTADO_CONT.editando;
+  const post = async (corpo) => (await fetch("/api/contatos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) })).json();
+  el.innerHTML = `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Adicionar contato</h2>
+      <div class="seletor">${ed ? '<button id="cont-remover">Remover selecionados</button><button id="cont-cancelar">Cancelar</button>' : '<button id="cont-editar">✎ Editar</button>'}</div></div>
+    <div class="filtros-fundos" style="justify-content:flex-start">
+      <input id="cont-gestora" class="filtro" list="cont-gestoras" placeholder="Gestora (${lado === "onshore" ? "nome, da lista" : "nome"})" style="min-width:280px">
+      <datalist id="cont-gestoras">${gest.map(([, n]) => `<option value="${esc(n)}">`).join("")}</datalist>
+      <input id="cont-nome" class="filtro" placeholder="Nome" style="min-width:200px"><input id="cont-cargo" class="filtro" placeholder="Cargo">
+      <input id="cont-email" class="filtro" placeholder="E-mail" style="min-width:220px"><input id="cont-tel" class="filtro" placeholder="Telefone">
+      <button id="cont-adicionar" class="botao">Adicionar</button></div>
+    <div id="cont-resultado" style="margin-top:8px">${ESTADO_CONT.resultado || ""}</div></div>
+  <div class="painel"><h2>Contatos (${lista.length})</h2><div class="sub">Guardados só neste computador (config/contatos.local.json, fora do Git e do site publicado). Aparecem no quadro Contato de todos os fundos da gestora.</div>
+    ${lista.length ? `<div class="rolagem"><table class="tabela tabela-compacta" id="tab-cont"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Gestora</th><th style="text-align:left">Nome</th><th>Cargo</th><th>E-mail</th><th>Telefone</th></tr>
+      ${lista.map((x) => `<tr data-id="${esc(x.id)}">${ed ? '<td><input type="checkbox" class="cont-sel"></td>' : ""}<td style="text-align:left" title="${esc(x.gestora_nome)}">${esc(gestorCurto(x.gestora_nome))}</td>
+        <td style="text-align:left">${esc(x.nome)}</td><td>${esc(x.cargo || "—")}</td><td>${esc(x.email || "—")}</td><td>${esc(x.telefone || "—")}</td></tr>`).join("")}</table></div>`
+      : '<p class="sub">Nenhum contato cadastrado.</p>'}</div>`;
+  ESTADO_CONT.resultado = "";
+  ordenavel(document.getElementById("tab-cont"));
+  document.getElementById("cont-adicionar").addEventListener("click", async () => {
+    const g = document.getElementById("cont-gestora").value.trim(), nome = document.getElementById("cont-nome").value.trim();
+    const achou = porNome[g.toUpperCase()] || (lado === "offshore" && g ? [`off:${g.toUpperCase()}`, g] : null);
+    if (!achou || !nome) { document.getElementById("cont-resultado").innerHTML = `<p class="neg">${!nome ? "Digite o nome do contato." : "Escolha a gestora na lista."}</p>`; return; }
+    await post({ adicionar: [{ nome, cargo: document.getElementById("cont-cargo").value, email: document.getElementById("cont-email").value, telefone: document.getElementById("cont-tel").value,
+      gestora_id: achou[0], gestora_nome: achou[1], lado }] });
+    ESTADO_CONT.resultado = `<p class="pos">Contato adicionado: ${esc(nome)} (${esc(gestorCurto(achou[1]))}).</p>`;
+    redesenhar();
+  });
+  if (!ed) { document.getElementById("cont-editar").addEventListener("click", () => { ESTADO_CONT.editando = true; redesenhar(); }); return; }
+  document.getElementById("cont-cancelar").addEventListener("click", () => { ESTADO_CONT.editando = false; redesenhar(); });
+  document.getElementById("cont-remover").addEventListener("click", async () => {
+    const sel = [...document.querySelectorAll("#tab-cont tr[data-id]")].filter((tr) => tr.querySelector(".cont-sel").checked).map((tr) => tr.dataset.id);
+    if (!sel.length || !confirm(`Remover ${sel.length} contato(s)?`)) return;
+    await post({ remover: sel }); ESTADO_CONT.editando = false; ESTADO_CONT.resultado = `<p class="pos">Removidos: ${sel.length}.</p>`; redesenhar();
+  });
+}
+
+const ABAS_MONITORAMENTO = [["monitoramento", "Monitoramento"], ["carteira", "Ativos monitorados"], ["ativos", "Cadastro de ativos"], ["contatos", "Cadastro de contatos"]];
 const ESTADO_ATIVOS = { modo: "fundo", editando: false, resultado: "" };
 // ordenar uma tabela clicando no cabeçalho: texto de A a Z (e Z a A), números e datas do maior para o menor (e o inverso).
 // Lê o valor dos seletores e campos de data da célula; "—" e vazio ficam sempre no fim.
@@ -1307,6 +1376,7 @@ async function paginaMonitoramento() {
       document.getElementById("nov-cat").addEventListener("change", (ev) => { FILTRO_NOVIDADES.cat = ev.target.value; desenharNovidades(); });
       document.getElementById("nov-fundo").addEventListener("change", (ev) => { FILTRO_NOVIDADES.fundo = ev.target.value; FILTRO_NOVIDADES.cat = ""; desenharNovidades(); });
     },
+    contatos: async () => painelContatos(area(), "onshore", () => desenhar.contatos()),
     ativos: async () => {
       if (!INDICE.length) INDICE = await dados("dados/empresas.json").catch(() => []);
       const [fundos, empresas, tk] = await Promise.all([listaMonitorados(), listaEmpresasMonit(), dados("dados/estruturados/tickers.json").catch(() => null)]);
@@ -1972,6 +2042,7 @@ async function paginaEstruturado(cnpj) {
           ...(im.setores && im.setores.length ? [["Principal setor dos inquilinos", `${im.setores[0][0]} (${pct(im.setores[0][1], 1)} das receitas)`]] : [])] : []),
       ];
       area().innerHTML = tabInfo(linhas, `Fontes: cadastro e informes mensal e trimestral de FII da CVM; taxa do cadastro ANBIMA; ticker da B3; IFIX da B3.`);
+      contatoNaPagina(area(), fu.CPF_CNPJ_Gestor);
     },
     rentabilidade: () => {
       const S = serieFii();
@@ -2135,6 +2206,7 @@ async function paginaEstruturado(cnpj) {
           : ced.length ? `maior ${num(Math.max(...ced), 1)}%` : null],
       ];
       area().innerHTML = tabInfo(linhas, "Fontes: cadastro e informe mensal de FIDC da CVM (tabelas I a X); taxa do cadastro ANBIMA; CDI do Banco Central.");
+      contatoNaPagina(area(), fu.CPF_CNPJ_Gestor);
     },
     patrimonio: () => {
       const s = f.serie || {}, idx = idxFidc();
@@ -2250,6 +2322,7 @@ async function paginaEstruturado(cnpj) {
         ["Capital a chamar", m.comprom != null && m.integr != null ? reais(Math.max(0, m.comprom - m.integr)) : null],
       ];
       area().innerHTML = tabInfo(linhas, "Fontes: cadastro e informe quadrimestral de FIP da CVM; taxa do cadastro ANBIMA.");
+      contatoNaPagina(area(), fu.CPF_CNPJ_Gestor);
     },
     patrimonio: () => {
       const q = Q();
@@ -2348,6 +2421,7 @@ async function paginaEstruturado(cnpj) {
         ["Títulos vencidos", venc != null && comPrazo ? `${pct(venc / comPrazo, 2)} dos ativos com prazo de vencimento` : null],
       ];
       area().innerHTML = tabInfo(linhas, "Fontes: cadastro e informe mensal de Fiagro da CVM (publicado desde mai/2025); taxa do cadastro ANBIMA; CDI do Banco Central.");
+      contatoNaPagina(area(), fu.CPF_CNPJ_Gestor);
     },
     patrimonio: () => fii.patrimonio(),
     rentabilidade: () => {
@@ -2774,6 +2848,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
           : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
         <div class="nota">Fontes: cadastro de fundos, informe diário, perfil mensal (${mesCvm(M.perfil_mes)}), lâmina (${mesCvm(M.lamina_mes)}) e extrato de informações da CVM.
           Taxas pela lâmina; sem lâmina, pelo extrato (documento anual, pode trazer a taxa máxima).</div></div>`;
+      contatoNaPagina(area(), fu.CPF_CNPJ_Gestor);
     },
     patrimonio: () => {
       const s = H || f.serie, ms = H ? H.meses : M.meses;
@@ -5543,7 +5618,10 @@ async function paginaMonitoramentoOffshore() {
           <td>${servidor ? selecaoMonit("ativos-campo compacto", PRAZOS_MONIT, a.prazo, "width:150px", "prazo") : esc(a.prazo || "—")}</td>
           <td style="text-align:left">${servidor ? selecaoMonit("ativos-campo compacto", OBJETIVOS_MONIT, a.objetivo, "width:100%;min-width:220px;max-width:340px", "objetivo") : esc(a.objetivo || "—")}</td></tr>`).join("")}
       </table></div>
-      <div class="nota">Ativos no exterior acompanhados pelo time. Sem dados automáticos: a tabela controla a periodicidade e a última verificação de cada um.</div></div>`;
+      <div class="nota">Ativos no exterior acompanhados pelo time. Sem dados automáticos: a tabela controla a periodicidade e a última verificação de cada um.</div></div>
+    <h2 style="margin:22px 0 10px">Cadastro de contatos · offshore</h2><div id="off-contatos"></div>`;
+  const redesContatos = () => painelContatos(document.getElementById("off-contatos"), "offshore", redesContatos);
+  redesContatos();
   ESTADO_OFF.resultado = "";
   ordenavel(document.getElementById("tab-off"));
   if (!servidor) return;
