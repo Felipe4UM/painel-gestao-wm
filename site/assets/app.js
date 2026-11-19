@@ -530,7 +530,9 @@ function menuProdutos(lado, secao, emEmpresas) {
       ${item("#/off/empresas", "Empresas (S&P 500)", emEmpresas && lado === "off")}
       ${item("#/produtos/realestate/eua", "Real Estate (EUA)", emRe && pais === "eua", PAI)}
       ${re("eua", "Regiões (MSAs)")}</div>`;
-  return onshore + offshore;
+  // Contatos: mesmo nível de Onshore e Offshore (consolida os contatos das gestoras dos dois lados)
+  const contatos = `<div class="lateral-grupo"><a href="#/produtos/contatos" class="lateral-lado${P && secao === "contatos" ? " ativo" : ""}">Contatos</a></div>`;
+  return onshore + offshore + contatos;
 }
 
 // Subtópicos ficam recolhidos embaixo do tópico; clicar no tópico abre ou fecha (fica aberto o que contém a página atual)
@@ -917,6 +919,41 @@ async function contatoNaPagina(el, cnpjGestor) {
     <tr><th style="background:${COR.azul};color:#fff">Nome</th><th style="background:${COR.azul};color:#fff">Cargo</th><th style="background:${COR.azul};color:#fff">E-mail</th><th style="background:${COR.azul};color:#fff">Telefone</th></tr></thead>
     <tbody>${cs.map((x) => `<tr><td>${esc(x.nome)}</td><td>${esc(x.cargo || "—")}</td><td>${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : "—"}</td><td>${esc(x.telefone || "—")}</td></tr>`).join("")}</tbody></table>
     <div class="nota">Contatos de ${esc(cs[0].gestora_nome)} cadastrados no Monitoramento (só neste computador).</div></div>`);
+}
+// Produtos › Contatos: todos os contatos (onshore e offshore) numa tabela, com filtro por lado e busca
+let FILTRO_CONT = { lado: "", q: "" };
+async function paginaContatos() {
+  let servidor = true;
+  try { const r = await fetch("/api/contatos", { cache: "no-store" }); servidor = r.ok && (r.headers.get("content-type") || "").includes("json"); } catch (e) { servidor = false; }
+  app.innerHTML = `<div class="cabecalho"><div><h1>Contatos</h1><div class="sub">Produtos › Contatos · contatos das gestoras cadastrados no Monitoramento (onshore e offshore)</div></div></div>
+    ${servidor ? `<div class="painel" style="margin-bottom:14px"><div class="filtros-fundos" style="justify-content:flex-start">
+        <input id="cq" class="filtro" type="search" placeholder="Gestora, nome, cargo ou e-mail" value="${esc(FILTRO_CONT.q)}" style="min-width:320px">
+        <select id="clado" class="filtro">${[["", "Onshore e offshore"], ["onshore", "Onshore"], ["offshore", "Offshore"]].map(([k, t]) => `<option value="${k}" ${k === FILTRO_CONT.lado ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
+      <div class="painel"><h2 id="ctit">Contatos</h2><div id="ccorpo"></div>
+        <div class="nota">Guardados só neste computador (config/contatos.local.json). Para incluir ou remover: Monitoramento › Cadastro de contatos (onshore) ou Offshore › Monitoramento.</div></div>`
+      : '<div class="painel"><p class="sub">Os contatos ficam só no computador do time: abra o painel pelo servidor local do projeto.</p></div>'}`;
+  if (!servidor) return;
+  const todos = await listaContatos(true);
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const desenhar = () => {
+    const q = norm(FILTRO_CONT.q).split(/\s+/).filter(Boolean);
+    const l = todos.filter((x) => (!FILTRO_CONT.lado || (x.lado || "onshore") === FILTRO_CONT.lado)
+      && q.every((p) => norm(`${x.gestora_nome} ${x.nome} ${x.cargo} ${x.email}`).includes(p)))
+      .sort((a, b) => `${a.gestora_nome}${a.nome}`.localeCompare(`${b.gestora_nome}${b.nome}`, "pt-BR"));
+    document.getElementById("ctit").textContent = `Contatos (${l.length})`;
+    document.getElementById("ccorpo").innerHTML = l.length ? `<div class="rolagem"><table class="tabela tabela-compacta" id="tab-contatos" style="table-layout:fixed;min-width:820px">
+      <colgroup><col style="width:10%"><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:23%"><col style="width:14%"></colgroup>
+      <tr><th>Lado</th><th style="text-align:left">Gestora</th><th style="text-align:left">Nome</th><th style="text-align:left">Cargo</th><th style="text-align:left">E-mail</th><th style="text-align:left">Telefone</th></tr>
+      ${l.map((x) => `<tr><td>${(x.lado || "onshore") === "offshore" ? "Offshore" : "Onshore"}</td>
+        <td style="text-align:left;font-weight:600;white-space:normal" title="${esc(x.gestora_nome)}">${esc(gestorCurto(x.gestora_nome))}</td>
+        <td style="text-align:left;white-space:normal">${esc(x.nome)}</td><td style="text-align:left;white-space:normal" class="sub">${esc(x.cargo || "—")}</td>
+        <td style="text-align:left;overflow-wrap:anywhere;white-space:normal">${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : "—"}</td>
+        <td style="text-align:left;white-space:nowrap">${esc(x.telefone || "—")}</td></tr>`).join("")}</table></div>` : '<p class="sub">Nenhum contato com esses filtros.</p>';
+    ordenavel(document.getElementById("tab-contatos"));
+  };
+  desenhar();
+  document.getElementById("cq").addEventListener("input", (ev) => { FILTRO_CONT.q = ev.target.value; desenhar(); });
+  document.getElementById("clado").addEventListener("change", (ev) => { FILTRO_CONT.lado = ev.target.value; desenhar(); });
 }
 // aba Cadastro de contatos (onshore e offshore): mesmo formato do cadastro de ativos
 const ESTADO_CONT = { editando: false, resultado: "" };
@@ -3877,6 +3914,7 @@ async function rotear() {
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "indices") return executar(paginaIndices);
     if (secao === "etf") return parametro ? executar(paginaEtf, parametro) : executar(paginaEtfs);
+    if (secao === "contatos") return executar(paginaContatos);
     if (secao === "off") return parametro === "indices" ? executar(paginaOffshorePendente, "indices") : executar(paginaMonitoramentoOffshore);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
