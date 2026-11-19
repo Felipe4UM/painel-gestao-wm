@@ -1715,7 +1715,7 @@ function desenharFnet(area, FN, tipo, f = {}, opts = {}) {
   const gerenciais = docs.filter((d) => /Gerencial/.test(d.tipo || ""));
   const fip = tipo === "fip";
   area.innerHTML = `
-    ${fii && opts.soDocs ? (provPrincipal.length ? `<div class="painel"><h2>Rendimentos por cota (${esc(codPrincipal)})</h2><div class="rolagem rolagem-y" style="max-height:360px">
+    ${fii && opts.soDocs ? (tipo !== "fii" && provPrincipal.length ? `<div class="painel"><h2>Rendimentos por cota (${esc(codPrincipal)})</h2><div class="rolagem rolagem-y" style="max-height:360px">
         ${tabelaPares(provPrincipal.slice().reverse().map(([dc, , v, pg]) => [dataBR(dc), `R$ ${num(v, 2)}`, dataBR(pg)]), ["Data-com", "Valor por cota", "Pagamento"])}</div>
         <div class="nota">Avisos de rendimentos no Fundos.NET (B3).</div></div>` : "")
       : fii ? htmlFii(FN, A, S, codPrincipal, provPrincipal, dy12) : fip && !opts.soDocs ? htmlFip(FN, f) : ""}
@@ -1886,8 +1886,8 @@ async function paginaEstruturado(cnpj) {
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
-  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
-    ...(FN ? [["fnet", "Relatórios e rendimentos"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
+  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"], ["carteiraFii", "Carteira"],
+    ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
     ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (tipo === "fiagro") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraAgro", "Carteira"],
     ...(FN ? [["fnet", "Relatórios e rendimentos"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
@@ -2028,6 +2028,44 @@ async function paginaEstruturado(cnpj) {
         : { rotulos: rot2, eixoEsq: MODO_PAT === "pl" ? "reais" : "qtd", janela: 1000,
           series: [MODO_PAT === "pl" ? { nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: v("pl") } : { nome: "Cotistas", tipo: "bar", cor: COR.ambar, valores: v("cotistas") }] });
       grafico(document.getElementById("g-vp"), { rotulos: rot2, eixoEsq: "preco", janela: 1000, series: [{ nome: "Valor patrimonial da cota", tipo: "line", cor: COR.ambar, valores: v("vp") }] });
+    },
+    rendimentos: () => {
+      // rendimento por cota: avisos do Fundos.NET (monitorados) ou dividend yield do informe mensal × valor patrimonial da cota
+      const s = f.serie || {}, idx = meses.map((x, i) => i).filter((i) => s.dy && s.dy[i] != null);
+      if (!idx.length) { area().innerHTML = '<div class="painel"><p class="sub">Sem rendimentos no informe mensal.</p></div>'; return; }
+      const prov = {};
+      const vistos = new Set();   // o mesmo aviso aparece repetido (reapresentado): conta uma vez por data-com e valor
+      // só o ticker principal da cota (o mais frequente): recibos e direitos de subscrição (ex.: HGLG13) ficam de fora
+      const pv0 = ((FN && FN.proventos) || []).filter((p) => p[5] === "Rendimento"), cnt = {};
+      pv0.forEach((p) => { cnt[p[1]] = (cnt[p[1]] || 0) + 1; });
+      const tkP = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      pv0.filter((p) => p[1] === tkP).forEach((p) => {
+        const id = `${p[0]}|${p[2]}`; if (vistos.has(id)) return; vistos.add(id);
+        const k = String(p[0]).slice(0, 7); (prov[k] = prov[k] || []).push(p); });
+      const J = janelaSel("rend-janela", idx.map((i) => meses[i])), sel = idx.slice(J.ini), rot2 = sel.map((i) => mesAno(`${meses[i]}-01`));
+      const porCota = sel.map((i) => { const m = meses[i]; return prov[m] ? prov[m].reduce((a, p) => a + (+p[2] || 0), 0) : s.vp && s.vp[i] && s.dy[i] != null ? s.dy[i] * s.vp[i] : null; });
+      const dyM = sel.map((i) => s.dy[i]);
+      const dy12 = sel.map((i) => { const k = idx.indexOf(i); if (k < 11) return null; const w = idx.slice(k - 11, k + 1).map((j) => s.dy[j]); return w.every((v) => v != null) ? w.reduce((a, v) => a + v, 0) : null; });
+      const posC = CT ? Object.fromEntries(CTF.meses.map((x, i) => [x, i])) : {};
+      const dyMerc = CT ? sel.map((i, j) => { const k = idx.indexOf(i); if (k < 11) return null; const p = meses[i] in posC ? CT.fech[posC[meses[i]]] : null;
+        const r12 = idx.slice(k - 11, k + 1).map((jj) => { const m = meses[jj]; return prov[m] ? prov[m].reduce((a, q) => a + (+q[2] || 0), 0) : s.vp && s.vp[jj] && s.dy[jj] != null ? s.dy[jj] * s.vp[jj] : null; });
+        return p && r12.every((v) => v != null) ? r12.reduce((a, v) => a + v, 0) / p : null; }) : null;
+      const fonte = (i) => (prov[meses[i]] ? "aviso (B3)" : "informe (CVM)");
+      area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Rendimento por cota no mês</h2>${J.html}</div>
+          <div id="g-rend-cota" class="grafico" style="height:340px"></div></div>
+        <div class="painel" style="margin-top:14px"><h2>Dividend yield</h2><div id="g-rend-dy" class="grafico" style="height:340px"></div>
+          <div class="nota">Sobre o valor patrimonial da cota (informe mensal da CVM): no mês e soma de 12 meses.${CT ? " Sobre a cotação: rendimentos de 12 meses ÷ fechamento do último pregão do mês (B3)." : ""}</div></div>
+        <div class="painel" style="margin-top:14px"><h2>Distribuições</h2><div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela">
+          <tr><th>Mês</th><th>Valor por cota</th><th>Dividend yield (VP)</th>${Object.keys(prov).length ? "<th>Data-com</th><th>Pagamento</th>" : ""}<th>Fonte</th></tr>
+          ${sel.map((i, j) => [i, j]).reverse().map(([i, j]) => `<tr><td>${rot2[j]}</td><td>${porCota[j] != null ? `R$ ${num(porCota[j], 2)}` : "—"}</td><td>${pct(dyM[j], 2)}</td>
+            ${Object.keys(prov).length ? `<td>${prov[meses[i]] ? prov[meses[i]].map((p) => dataBR(p[0])).join(", ") : "—"}</td><td>${prov[meses[i]] ? prov[meses[i]].map((p) => dataBR(p[3])).join(", ") : "—"}</td>` : ""}
+            <td class="sub">${fonte(i)}</td></tr>`).join("")}</table></div>
+          <div class="nota">Valor por cota: o aviso de rendimento da B3 (Fundos.NET) quando o fundo é monitorado; nos demais, dividend yield do informe × valor patrimonial da cota (aproximado).</div></div>`;
+      document.getElementById("rend-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); fii.rendimentos(); });
+      grafico(document.getElementById("g-rend-cota"), { rotulos: rot2, eixoEsq: "preco", janela: 1000, series: [{ nome: "Rendimento por cota (R$)", tipo: "bar", cor: COR.ambar, valores: porCota }] });
+      grafico(document.getElementById("g-rend-dy"), { rotulos: rot2, eixoEsq: "pct", janela: 1000,
+        series: [{ nome: "DY no mês", tipo: "bar", cor: COR.ambar, valores: dyM }, { nome: "DY 12 meses (VP)", tipo: "line", cor: COR.azul, valores: dy12 },
+          ...(dyMerc ? [{ nome: "DY 12 meses (cotação)", tipo: "line", cor: COR.roxo, valores: dyMerc }] : [])] });
     },
     carteiraFii: () => {
       const comp = (f.composicao || []).filter((x) => x[1] > 0), im = imoveisFii();
