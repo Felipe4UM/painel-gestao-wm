@@ -933,17 +933,22 @@ async function painelContatos(el, lado, redesenhar) {
   const post = async (corpo) => (await fetch("/api/contatos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) })).json();
   el.innerHTML = `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Adicionar contato</h2>
       <div class="seletor">${ed ? '<button id="cont-remover">Remover selecionados</button><button id="cont-cancelar">Cancelar</button>' : '<button id="cont-editar">✎ Editar</button>'}</div></div>
-    <div class="filtros-fundos" style="justify-content:flex-start">
-      <input id="cont-gestora" class="filtro" list="cont-gestoras" placeholder="Gestora (${lado === "onshore" ? "nome, da lista" : "nome"})" style="min-width:280px">
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1.6fr 1fr auto;gap:8px;align-items:center">
+      <input id="cont-gestora" class="filtro" list="cont-gestoras" placeholder="Gestora (${lado === "onshore" ? "escolha na lista" : "nome"})" style="min-width:0;width:100%">
       <datalist id="cont-gestoras">${gest.map(([, n]) => `<option value="${esc(n)}">`).join("")}</datalist>
-      <input id="cont-nome" class="filtro" placeholder="Nome" style="min-width:200px"><input id="cont-cargo" class="filtro" placeholder="Cargo">
-      <input id="cont-email" class="filtro" placeholder="E-mail" style="min-width:220px"><input id="cont-tel" class="filtro" placeholder="Telefone">
-      <button id="cont-adicionar" class="botao">Adicionar</button></div>
+      <input id="cont-nome" class="filtro" placeholder="Nome" style="min-width:0;width:100%"><input id="cont-cargo" class="filtro" placeholder="Cargo" style="min-width:0;width:100%">
+      <input id="cont-email" class="filtro" placeholder="E-mail" style="min-width:0;width:100%"><input id="cont-tel" class="filtro" placeholder="Telefone" style="min-width:0;width:100%">
+      <button id="cont-adicionar" class="botao" style="white-space:nowrap">Adicionar</button></div>
     <div id="cont-resultado" style="margin-top:8px">${ESTADO_CONT.resultado || ""}</div></div>
   <div class="painel"><h2>Contatos (${lista.length})</h2><div class="sub">Guardados só neste computador (config/contatos.local.json, fora do Git e do site publicado). Aparecem no quadro Contato de todos os fundos da gestora.</div>
-    ${lista.length ? `<div class="rolagem"><table class="tabela tabela-compacta" id="tab-cont"><tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Gestora</th><th style="text-align:left">Nome</th><th>Cargo</th><th>E-mail</th><th>Telefone</th></tr>
-      ${lista.map((x) => `<tr data-id="${esc(x.id)}">${ed ? '<td><input type="checkbox" class="cont-sel"></td>' : ""}<td style="text-align:left" title="${esc(x.gestora_nome)}">${esc(gestorCurto(x.gestora_nome))}</td>
-        <td style="text-align:left">${esc(x.nome)}</td><td>${esc(x.cargo || "—")}</td><td>${esc(x.email || "—")}</td><td>${esc(x.telefone || "—")}</td></tr>`).join("")}</table></div>`
+    ${lista.length ? `<div class="rolagem" style="margin-top:10px"><table class="tabela tabela-compacta" id="tab-cont" style="table-layout:fixed;min-width:760px">
+      <colgroup>${ed ? '<col style="width:36px">' : ""}<col style="width:20%"><col style="width:22%"><col style="width:16%"><col style="width:26%"><col style="width:16%"></colgroup>
+      <tr>${ed ? "<th></th>" : ""}<th style="text-align:left">Gestora</th><th style="text-align:left">Nome</th><th style="text-align:left">Cargo</th><th style="text-align:left">E-mail</th><th style="text-align:left">Telefone</th></tr>
+      ${lista.map((x) => `<tr data-id="${esc(x.id)}">${ed ? '<td><input type="checkbox" class="cont-sel"></td>' : ""}
+        <td style="text-align:left;font-weight:600;white-space:normal" title="${esc(x.gestora_nome)}">${esc(gestorCurto(x.gestora_nome))}</td>
+        <td style="text-align:left;white-space:normal">${esc(x.nome)}</td><td style="text-align:left;white-space:normal" class="sub">${esc(x.cargo || "—")}</td>
+        <td style="text-align:left;overflow-wrap:anywhere;white-space:normal">${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : "—"}</td>
+        <td style="text-align:left;white-space:nowrap">${esc(x.telefone || "—")}</td></tr>`).join("")}</table></div>`
       : '<p class="sub">Nenhum contato cadastrado.</p>'}</div>`;
   ESTADO_CONT.resultado = "";
   ordenavel(document.getElementById("tab-cont"));
