@@ -18,6 +18,7 @@ Uso: py -m pipeline.monitoramento
 
 import csv
 import io
+import gzip
 import json
 import re
 import zipfile
@@ -392,7 +393,17 @@ def gerar():
         avisos["documentos"] = repr(e)[:300]
     gerado = datetime.now(FUSO_BR).isoformat(timespec="minutes")
     for c in cnpjs:
-        _gravar_gz(DIR_SAIDA / "h" / f"{c}.json.gz", {"gerado_em": gerado, "tipo": tipos.get(c), **partes.get(c, {})})
+        # parte que falhou nesta rodada (ex.: CVM fora do ar) mantém o que já estava gravado, em vez de apagar o histórico
+        arq = DIR_SAIDA / "h" / f"{c}.json.gz"
+        antigo = {}
+        if arq.exists():
+            try:
+                antigo = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+            except Exception:
+                antigo = {}
+        novo = {k: v for k, v in antigo.items() if k not in ("gerado_em", "tipo")}
+        novo.update(partes.get(c, {}))
+        _gravar_gz(arq, {"gerado_em": gerado, "tipo": tipos.get(c), **novo})
     meta = {"gerado_em": gerado, "n": len(cnpjs), "avisos": avisos}
     (DIR_SAIDA / "status.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     if avisos:
