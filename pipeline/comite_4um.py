@@ -18,7 +18,8 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
   e o comitê marca essas séries como "banco 4UM" na fonte.
 
 - DB_Wealth (processos internos do Power BI do comitê): medianas mensais do IDEX-CDI e do IDEX-Infra (etl.fato_idex),
-  Questionário Pré-Copom (etl.QPC), ISM Services New Orders (etl.us_ism), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
+  Questionário Pré-Copom (etl.QPC), ISM Services New Orders (etl.us_ism), PMIs da S&P Global do Brasil e dos EUA
+  — composto, indústria e serviços (etl.pmi_br e etl.pmi_us), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
   de risco das ações (etl.erp). O login do plugin não lê esse banco: a conexão usa o login do Windows de quem roda.
 
 A conexão usa o plugin 4um-wealth (credenciais e driver já configurados por /4um-wealth:configurar).
@@ -153,6 +154,8 @@ def db_wealth(_db=None):
     df = _wealth("SELECT data, indice, valor FROM etl.fato_idex WHERE indice LIKE 'idex[_]%[_]mediana%' "
                  "UNION ALL SELECT data, indice, valor FROM etl.QPC "
                  "UNION ALL SELECT data, indice, valor FROM etl.us_ism "
+                 "UNION ALL SELECT data, indice, valor FROM etl.pmi_br "
+                 "UNION ALL SELECT data, indice, valor FROM etl.pmi_us "
                  "UNION ALL SELECT data, indice, valor FROM etl.vix_bra "
                  "UNION ALL SELECT data, indice, valor FROM etl.erp")
     fonte_idex = "IDEX da JGP, processo interno do Power BI (banco 4UM)"
@@ -168,6 +171,9 @@ def db_wealth(_db=None):
         "QPC_Piorou": ("QPC_PIOROU", "Pré-Copom: piorou (% das respostas)", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 1),
         "QPC_N_Resposta": ("QPC_N", "Pré-Copom: número de respostas", "Questionário Pré-Copom do Banco Central (banco 4UM)", 1, 0),
         "US_ISM": ("US_ISM_SERV_NO", "ISM Services — novos pedidos", "ISM, processo interno do Power BI (banco 4UM)", 1, 1),
+        **{f"PMI_{setor}_{pais}": (f"PMI_{setor}_{pais}", f"PMI {nome} — {'Brasil' if pais == 'BR' else 'EUA'} (S&P Global)",
+                                   "S&P Global, processo interno do Power BI (banco 4UM)", 1, 1)
+           for setor, nome in (("COMPOSTO", "Composto"), ("INDUSTRIA", "Indústria"), ("SERVICOS", "Serviços")) for pais in ("BR", "US")},
         "VIX_BRA": ("VIX_BRA", "S&P/B3 Ibovespa VIX", "S&P/B3, processo interno do Power BI (banco 4UM)", 1, 2),
         "ERP": ("ERP_4UM", "Prêmio de risco das ações — S&P 500 (%)", "Processo interno do Power BI (banco 4UM)", 100, 2),
     }
@@ -267,4 +273,9 @@ def gerar():
 
 
 if __name__ == "__main__":
+    for fluxo in (sys.stdout, sys.stderr):  # console do Windows (cp1252) não imprime ✅/⚠️ e derrubava o fim da rodada
+        try:
+            fluxo.reconfigure(errors="replace")
+        except AttributeError:
+            pass
     gerar()

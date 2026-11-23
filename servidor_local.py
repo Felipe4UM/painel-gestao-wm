@@ -61,6 +61,7 @@ def atualizar():
     print("Atualizando todos os dados em segundo plano (o painel já pode ser usado; detalhes em data/atualizacao_local.log)", flush=True)
     _rodar(["-c", ETAPAS_NOTICIAS], "noticias")  # notícias primeiro: são rápidas e a atualização completa demora
     _rodar(["-m", "pipeline.comite_4um"], "banco_4um")  # banco de dados da 4UM (VPN): Focus, SGS, FRED, BLS, ETTJ... vale sobre as fontes públicas
+    _rodar(["-m", "pipeline.modelos_4um"], "modelos")  # Modelos WM (DB_Wealth, VPN): só no app local, não vai para o site publicado
     _rodar(["-m", "pipeline.rodar"], "início")
     print(f"Dados atualizados ({ESTADO['fim']}). Notícias de novo a cada {INTERVALO_NOTICIAS // 60} minutos.", flush=True)
     while True:

@@ -86,17 +86,60 @@ def _get(url, params=None, tentativas=4):
 
 
 def baixar_sgs(codigo, inicio=INICIO, janela=10):
-    """Série do SGS com o banco de dados da 4UM por cima nas datas que ele cobre (pipeline.banco_4um). Se o Banco
-    Central não responder, fica a série do banco (quando exportada)."""
+    """Banco de dados da 4UM primeiro (pipeline.banco_4um). A API do Banco Central só completa o que o banco não tem:
+    os dias depois da última data do banco (consulta curta) e, quando o banco começa bem depois de `inicio`, o histórico
+    anterior (baixado uma vez e guardado em data/raw/sgs). Série fora do banco vem inteira da API, como antes."""
     from pipeline.banco_4um import serie as do_banco, sobrepor
+    banco = do_banco("sgs", codigo)
+    if banco is None:
+        s = _baixar_sgs_publica(codigo, inicio, janela)
+        return s[s.index >= pd.Timestamp(inicio, 1, 1)]
+    partes = []
+    if banco.index[0] > pd.Timestamp(inicio, 1, 1) + pd.Timedelta(days=400):
+        try:
+            partes.append(_sgs_antes_do_banco(codigo, inicio, banco.index[0], janela))
+        except Exception as e:  # o gráfico fica com o período do banco
+            print(f"   ⚠️ SGS {codigo}: histórico anterior ao banco indisponível ({type(e).__name__})")
     try:
-        publica = _baixar_sgs_publica(codigo, inicio, janela)
-    except Exception:
-        if do_banco("sgs", codigo) is None:
-            raise
-        publica = None
-    s = sobrepor("sgs", codigo, publica)
+        partes.append(_sgs_desde(codigo, banco.index[-1] + pd.Timedelta(days=1)))
+    except Exception:  # Banco Central fora do ar: fica a série do banco
+        pass
+    partes = [p for p in partes if not p.empty]
+    s = sobrepor("sgs", codigo, pd.concat(partes).sort_index() if partes else None)
     return s[s.index >= pd.Timestamp(inicio, 1, 1)]
+
+
+def _sgs_desde(codigo, desde):
+    """Pontos do SGS a partir de `desde` (o que saiu depois da exportação do banco): uma consulta só; vazio se nada novo."""
+    hoje = date.today()
+    if desde.date() > hoje:
+        return pd.Series(dtype=float)
+    dados = _get(URL_SGS.format(codigo=codigo, ini=desde.strftime("%d/%m/%Y"), fim=hoje.strftime("%d/%m/%Y")), tentativas=2)
+    if not isinstance(dados, list) or not dados:
+        return pd.Series(dtype=float)
+    df = pd.DataFrame(dados)
+    s = pd.to_numeric(df["valor"], errors="coerce").set_axis(pd.to_datetime(df["data"], format="%d/%m/%Y"))
+    return s[~s.index.duplicated(keep="last")].sort_index().dropna()
+
+
+def _sgs_antes_do_banco(codigo, inicio, inicio_banco, janela=10):
+    """Histórico público anterior ao começo da série no banco. Não muda: baixado uma vez e guardado; reaproveita a cópia
+    completa do download antigo (data/raw/sgs/<código>_<início>.json) quando ela existe."""
+    arq = DIR_SGS / f"{codigo}_{inicio}_antes_banco.json"
+    for candidato in (arq, DIR_SGS / f"{codigo}_{inicio}.json"):
+        try:
+            g = json.loads(candidato.read_text(encoding="utf-8"))
+            s = pd.Series(g["valores"], index=pd.to_datetime(g["datas"]), dtype=float)
+        except (OSError, ValueError, KeyError):
+            continue
+        if not s.empty and s.index[-1] >= inicio_banco - pd.Timedelta(days=400):  # encosta no começo do banco
+            return s[s.index < inicio_banco]
+    s = _baixar_sgs_janelas(codigo, inicio, janela)
+    s = s[s.index < inicio_banco]
+    if not s.empty:
+        arq.write_text(json.dumps({"datas": [d.strftime("%Y-%m-%d") for d in s.index],
+                                   "valores": [float(v) for v in s.values]}), encoding="utf-8")
+    return s
 
 
 def _baixar_sgs_publica(codigo, inicio=INICIO, janela=10):

@@ -328,7 +328,7 @@ function subtopico(regiao, tema, t) {
   switch (tema) {
     case "Crescimento":
       if (T(/desemprego|caged|força de trabalho|informal|ocupad|empregad|rendimento|custo unitário do trabalho|payroll|vagas|sahm|mercado de trabalho/i)) return "Mercado de trabalho";
-      if (T(/confian|sentimento|pesquisas industriais|ISM|antecedente/i)) return "Confiança e sondagens";
+      if (T(/confian|sentimento|pesquisas industriais|ISM|PMI|antecedente/i)) return "Confiança e sondagens";
       if (T(/casas|imob|licenças de construção/i)) return "Setor imobiliário";
       if (T(/esperad|Focus|FOMC|expectativa/i)) return "Projeções";
       if (T(/IBC-Br|produção|veículos|motocicletas|tráfego|varejo|industrial|comércio exterior/i)) return "Indicadores mensais de atividade";
@@ -823,7 +823,8 @@ function desenharMenuLateral(lado, secao) {
   // Gestão: Notícias e agenda e o Painel (Brasil | Mundo, Macro, Juros, Gráficos e Downloads escolhidos na barra do próprio Painel)
   const noPainel = emPainel(lado, atual);
   const grupos = `<div class="lateral-grupo"><a href="#/cons" class="lateral-lado ${lado === "cons" && !noPainel ? "ativo" : ""}">Notícias e agenda</a></div>
-    <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>`;
+    <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
+    <div class="lateral-grupo"><a href="#/modelos" class="lateral-lado ${lado === "modelos" ? "ativo" : ""}">Modelos WM</a></div>`;
   document.getElementById("menu-lateral").innerHTML = `
     <div class="lateral-topo"><span class="marca-nome">Painel de <b>Gestão</b></span>
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
@@ -3073,6 +3074,7 @@ async function rotear() {
   abrirMenu(false);
   const partes = location.hash.replace(/^#\/?/, "").split("/");
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
+  if (partes[0] === "modelos") { desenharNav("modelos", null); return executar(paginaModelos, partes[1] || "onshore"); }
   if (partes[0] === "produtos") {
     const [, secao = "", parametro] = partes;
     desenharNav("produtos", secao);
@@ -3914,13 +3916,29 @@ function mapaCalorFocus(F) {
     Fonte: banco de dados da 4UM (Focus), completado pela API do Banco Central nos dias depois da última exportação.</div>`;
 }
 const ESCOLHA_GRAFICO = {};  // opção escolhida em cada gráfico com botões (fica ao trocar de janela)
-const NUCLEOS = [["nucleo_ex0", "EX0", COR.azul], ["nucleo_ex2", "EX2", COR.cinza], ["nucleo_ex3", "EX3", COR.roxo],
-  ["nucleo_ms", "MS", COR.ciano], ["nucleo_dp", "DP", COR.verde], ["nucleo_p55", "P55", "#C3E29B"]];
+const NUCLEOS = [["nucleo_ex0", "EX0 – sem alimentos e monitorados", COR.azul], ["nucleo_ex2", "EX2 – subjacente ampla", COR.cinza],
+  ["nucleo_ex3", "EX3 – serviços e industriais", COR.roxo], ["nucleo_ms", "MS – médias aparadas", COR.ciano],
+  ["nucleo_dp", "DP – dupla ponderação", COR.verde], ["nucleo_p55", "P55 – percentil 55", "#C3E29B"]];
 
 // gráficos do Focus (expectativas por ano, com o 1º e o 2º turno) no fim de cada aba de Macro
 const FOCUS_DA_ABA = { atividade: ["pib"], inflacao: ["ipca", "administrados", "igpm"], monetaria: ["selic"], cambio: ["cambio"], fiscal: ["divida", "primario"] };
 // aba de Macro -> tema dos gráficos do Comitê (Brasil · Panorama Local) mostrados no fim da aba
 const TEMA_COMITE_MACRO = { atividade: "crescimento", inflacao: "inflacao", monetaria: "juros", fiscal: "fiscal", credito: "credito" };
+// Crédito: cada gráfico do Comitê aparece só na aba dele, sem repetir entre Total, PJ e PF. Nas abas PJ e PF o
+// gráfico mostra só a série daquele tomador. Ficam de fora os que a própria aba já tem (spread, concessões com
+// recursos livres, comprometimento de renda das famílias, que é da aba PF).
+const COMITE_CREDITO_ABA = [
+  [/^Indicador de custo do crédito|^Inadimplência da carteira com recursos livres|^Financiamento do governo/, ["total"]],
+  [/^IDEX|debêntures|^Financiamento das empresas/, ["pj"]],
+  [/^Prazo médio das concessões/, ["pj", "pf"]],
+];
+const comiteNaAbaCredito = (g, aba) => {
+  const regra = COMITE_CREDITO_ABA.find(([re]) => re.test(g.t));
+  if (!regra || !regra[1].includes(aba)) return null;
+  if (aba === "total" || !g.series) return g;
+  const doTomador = new RegExp(`\\b${aba.toUpperCase()}\\b`);
+  return { ...g, series: g.series.filter((s) => !/\b(PF|PJ)\b/.test(s.nome || "") || doTomador.test(s.nome || "")) };
+};
 let EXTRA_MACRO = {};  // dados extras de algumas abas de Macro (mapa do IPCA, componentes do PIB, modalidades de crédito)
 async function paginaMacro(sub) {
   if (!SUBS_MACRO.some(([k]) => k === sub)) sub = SUBS_MACRO[0][0];
@@ -4088,10 +4106,12 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       { nome: "Recursos livres", valores: P(S[`prazo${x}_livres`]), tipo: "line", cor: COR.azul },
       { nome: "Recursos direcionados", valores: P(S[`prazo${x}_dir`]), tipo: "line", cor: COR.roxo }] } });
     if (g === "pf") {
-      lista.push({ t: "Endividamento das famílias (% da renda de 12 meses)", info: "credito_familias", op: { eixoEsq: "pctPronto", series: [
+      lista.push({ t: "Endividamento das famílias (% da renda de 12 meses)", info: "credito_familias",
+        subt: "Quanto as famílias devem no total (saldo da dívida ÷ renda dos últimos 12 meses)", op: { eixoEsq: "pctPronto", series: [
         { nome: "Endividamento total", valores: P(S.endiv), tipo: "line", cor: COR.ambar },
         { nome: "Sem crédito habitacional", valores: P(S.endiv_sem_hab), tipo: "line", cor: COR.azul }] } });
-      lista.push({ t: "Comprometimento de renda com dívidas (% da renda mensal, dessaz.)", info: "credito_familias", op: { eixoEsq: "pctPronto", series: [
+      lista.push({ t: "Comprometimento de renda com dívidas (% da renda mensal, dessaz.)", info: "credito_familias",
+        subt: "Quanto da renda vai todo mês para pagar dívidas (juros + amortização ÷ renda do mês)", op: { eixoEsq: "pctPronto", series: [
         { nome: "Serviço da dívida (juros + amortização)", valores: P(S.compr), tipo: "line", cor: COR.ambar },
         { nome: "Juros", valores: P(S.compr_juros), cor: COR.vermelho, pilha: "c" },
         { nome: "Amortização", valores: P(S.compr_amort), cor: COR.azul, pilha: "c" }] } });
@@ -4309,7 +4329,8 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       ? `<div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${d.t}</h2><div class="seletor" data-alt="${i}">
           ${Object.keys(d.alt).map((k) => `<button data-k="${k}" class="${k === (ESCOLHA_GRAFICO[d.t] || Object.keys(d.alt)[0]) ? "ativo" : ""}">${k}</button>`).join("")}</div></div>`
       : `<h2>${d.t}</h2>`;
-    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}"${d.topo ? " data-topo=\"1\"" : ""}>${titulo}${d.html != null ? d.html
+    const subt = d.subt ? `<p class="sub subtitulo-graf">${esc(d.subt)}</p>` : "";  // frase curta que lembra o que o gráfico mede
+    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}"${d.topo ? " data-topo=\"1\"" : ""}>${titulo}${subt}${d.html != null ? d.html
       : `<div class="grafico" id="gm-${i}"${d.altura ? ` style="height:${d.altura}px"` : ""}></div>`}</div>`;
   }).join("");
   const desenhar = (i) => {
@@ -4357,7 +4378,8 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
         // o PIB esperado já está no gráfico do Focus da aba (com o 1º e o 2º turno)
         // as curvas (nominal, real, inclinação, implícita) ficam na aba Juros
         (ini, fim) => listaComite(cm.series, cm, off, di, "local", TEMA_COMITE_MACRO[sub], ini, fim)
-          .filter((g) => !/^Expectativa de PIB — mediana do Focus/.test(g.t) && !(sub === "monetaria" && CURVAS_PARA_JUROS.test(g.t))), "comite");
+          .filter((g) => !/^Expectativa de PIB — mediana do Focus/.test(g.t) && !(sub === "monetaria" && CURVAS_PARA_JUROS.test(g.t)))
+          .map((g) => (sub === "credito" ? comiteNaAbaCredito(g, ABA_CREDITO) : g)).filter(Boolean), "comite");
     });
   }
   if (sub === "fiscal" && fis) {  // tabelas da Política fiscal no fim da aba
@@ -6830,12 +6852,13 @@ function desenharLista(area, pref, chaveBase, gerar, infoPadrao = "comite") {
       <div class="seletor opcoes-graf">${OPCOES_BOTOES.map(([k, r, dica]) => `<button data-o="${k}" title="${dica}" class="${ligado(o, k) ? "ativo" : ""}">${r}</button>`).join("")}</div></div>`;
   };
   const info = (g) => g.info || infoPadrao;
+  const subtit = (g) => (g.subt ? `<p class="sub subtitulo-graf">${esc(g.subt)}</p>` : "");  // frase curta que lembra o que o gráfico mede
   area.innerHTML = lista.map((g, i) => g.html ? g.html
     : g.pendente ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}"><h2>${esc(g.t)}</h2><p class="sub">${esc(g.pendente)}</p></div>`
       : g.tabela ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}"><h2>${esc(g.t)}</h2><div class="rolagem">${g.tabela}</div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`
-        : g.custom ? `<div class="painel largo" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${g.controles || ""}
+        : g.custom ? `<div class="painel largo" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${subtit(g)}${g.controles || ""}
           <div class="grafico alto" id="g${pref}-${i}"></div><div class="nota">${g.nota || ""}</div></div>`
-          : `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${g.categorias || g.curva ? "" : controles(i)}
+          : `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${subtit(g)}${g.categorias || g.curva ? "" : controles(i)}
             <div id="g${pref}-caixa-${i}"></div><div class="periodo-graf" id="g${pref}-periodo-${i}"></div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`).join("");
   const montar = (i) => {
     const j = janela(i), o = opcoes(i), g = listaDe(j)[i] || lista[i];
@@ -7016,6 +7039,14 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
     return [[ult.data, ult.valor], ...anos.map((a) => [`${a}-12-01`, ultimoDe(`FOCUS_${chave}_${a}`).valor]).filter(([, v]) => v != null)]; };
   const copom = cm.copom || {};
   // "R1/2027" -> ordem cronológica (ano, depois número da reunião)
+  // PMIs da S&P Global (processo interno do Power BI, banco da 4UM): composto em barras, indústria e serviços em linhas
+  const graficosPmi = (pais, nomePais) => [
+    { t: `PMI Composto — ${nomePais} (S&P Global)`, eixo: "numero", nota: `${fonte(`PMI_COMPOSTO_${pais}`)} · acima de 50 = expansão`,
+      series: [barra("PMI Composto", P(`PMI_COMPOSTO_${pais}`), COR.ambar), ...nivel(50, "Neutro (50)", P(`PMI_COMPOSTO_${pais}`))] },
+    { t: `PMI da indústria e de serviços — ${nomePais} (S&P Global)`, eixo: "numero",
+      nota: `${fonte(`PMI_INDUSTRIA_${pais}`, `PMI_SERVICOS_${pais}`)} · acima de 50 = expansão`,
+      series: [linha("Indústria", P(`PMI_INDUSTRIA_${pais}`), COR.azul), linha("Serviços", P(`PMI_SERVICOS_${pais}`), COR.roxo),
+        ...nivel(50, "Neutro (50)", P(`PMI_INDUSTRIA_${pais}`))] }];
   const ordemReuniao = (r) => { const [n, a] = r.slice(1).split("/"); return Number(a) * 100 + Number(n); };
   const reunioes = (copom.hoje || { reunioes: [] }).reunioes.map((r) => r.reuniao).sort((x, y) => ordemReuniao(x) - ordemReuniao(y));
 
@@ -7038,17 +7069,16 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         comFaixa("Lucro das empresas após impostos (% do PIB)", "Lucro / PIB", cpPib, "pctPronto", fonte("CP", "GDP")),
         { t: "Sentimento do consumidor (Univ. de Michigan)", eixo: "numero", nota: `${fonte("UMCSENT")} · no Power BI: planilha Bloomberg`,
           series: [barra("Sentimento do consumidor", P("UMCSENT"), COR.ambar), ...nivel(76, "Nível de referência (76)", P("UMCSENT"))] },
-        { t: "Confiança empresarial nos EUA — OCDE (no lugar do PMI Composite)", eixo: "numero",
-          nota: `${fonte("OCDE_BCICP_USA")} · o PMI da S&P Global (planilha Bloomberg no Power BI) não tem fonte aberta; acima de 100 = acima da média de longo prazo`,
-          series: [barra("Confiança empresarial", P("OCDE_BCICP_USA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_USA"))] },
-        { t: "Pesquisas industriais regionais do Fed (no lugar dos PMIs de manufatura)", eixo: "numero",
-          nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão; o PMI da S&P Global e o ISM não têm fonte aberta`,
-          series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
-            linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] },
-        S.US_ISM_SERV_NO
-          ? { t: "ISM Services — novos pedidos", eixo: "numero", nota: `${fonte("US_ISM_SERV_NO")} · acima de 50 = expansão · o PMI de serviços da S&P Global não está no banco`,
-            series: [linha("Novos pedidos", P("US_ISM_SERV_NO"), COR.azul), ...nivel(50, "Neutro (50)", P("US_ISM_SERV_NO"))] }
-          : pendente("PMI de serviços (S&P Global e ISM)", "Sem fonte aberta: os dois índices são licenciados (no Power BI vêm da planilha da Bloomberg). A confiança empresarial da OCDE, acima, cobre a economia toda."),
+        ...(S.PMI_COMPOSTO_US ? graficosPmi("US", "EUA") : [
+          { t: "Confiança empresarial nos EUA — OCDE (no lugar do PMI Composite)", eixo: "numero",
+            nota: `${fonte("OCDE_BCICP_USA")} · o PMI da S&P Global vem do banco da 4UM, que não foi lido nesta atualização; acima de 100 = acima da média de longo prazo`,
+            series: [barra("Confiança empresarial", P("OCDE_BCICP_USA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_USA"))] },
+          { t: "Pesquisas industriais regionais do Fed (no lugar dos PMIs de manufatura)", eixo: "numero",
+            nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão`,
+            series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
+              linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] }]),
+        ...(S.US_ISM_SERV_NO ? [{ t: "ISM Services — novos pedidos", eixo: "numero", nota: `${fonte("US_ISM_SERV_NO")} · acima de 50 = expansão`,
+            series: [linha("Novos pedidos", P("US_ISM_SERV_NO"), COR.azul), ...nivel(50, "Neutro (50)", P("US_ISM_SERV_NO"))] }] : []),
         { t: "Indicador de condições do mercado de trabalho (Fed de Kansas City)", eixo: "numero", nota: fonte("FRBKCLMCILA"),
           series: [linha("Nível de atividade", P("FRBKCLMCILA"), COR.verde, { area: true })] },
         { t: "Vagas abertas por desempregado", eixo: "numero", nota: fonte("JTUJOL", "LNU03000000"), series: [linha("Vagas / desempregado", jobsPorDesemp, COR.azul), ...media(jobsPorDesemp)] },
@@ -7240,6 +7270,7 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         { t: "Confiança empresarial — Brasil (OCDE, no lugar da FGV indústria, serviços e empresarial)", eixo: "numero",
           nota: `${fonte("OCDE_BCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg)`,
           series: [barra("Confiança empresarial", P("OCDE_BCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_BRA"))] },
+        ...(S.PMI_COMPOSTO_BR ? graficosPmi("BR", "Brasil") : []),
         pendente("Pedidos de seguro-desemprego", "Sem fonte aberta atualizada: o Ministério do Trabalho publica a série em planilha só a cada trimestre, com meses de atraso (no Power BI vem da planilha da Bloomberg)."),
       ],
       inflacao: [
@@ -7908,6 +7939,252 @@ const r_mil = (v) => (v == null ? "—" : Math.abs(v) >= 1e4 ? num(v / 1e3, 0) :
 const PRAZOS_IF = ["Vencido a Partir de 15 Dias", "A Vencer em até 90 Dias", "A Vencer Entre 91 a 360 Dias", "A Vencer Entre 361 a 1080 Dias",
   "A Vencer Entre 1081 a 1800 Dias", "A Vencer Entre 1801 a 5400 Dias", "A Vencer Acima de 5400 Dias"];
 const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0392B", "#BDBDBD", "#C3E29B", "#74AF2D", "#6E6E6E", "#A6D468", "#E08E7F"];
+
+/* ============ Modelos WM: carteiras-modelo dos Perfis I a V (DB_Wealth, pipeline/modelos_4um.py) ============ */
+// Só no app local: o arquivo vem do banco interno com a VPN e não é publicado no site.
+let MOD_PERFIL = "3", MOD_COMPARAR = null, MOD_GRUPO = null, MOD_SUAVE = true, MOD_FR_MES = null;
+const MOD_MERCADOS = [["onshore", "Onshore", "Onshore"], ["offshore", "Offshore", "Offshore"], ["consolidado", "Consolidado (2022)", "Consolidado"]];
+const pp = (v, casas = 1) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : ""}${num(v * 100, casas)} p.p.`);
+
+async function paginaModelos(chave) {
+  let J;
+  try { J = await dados("dados/modelos.json"); } catch {
+    app.innerHTML = `<div class="cabecalho"><div><h1>Modelos WM</h1><div class="sub">Carteiras-modelo dos Perfis I a V</div></div></div>
+      <div class="painel"><p>Os modelos vêm do banco interno da 4UM (DB_Wealth) e só aparecem no app local, com a VPN ligada.</p>
+      <p class="sub">Para gerar o arquivo, na raiz do repositório: <code>"%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.modelos_4um</code></p></div>`;
+    return;
+  }
+  const [k, rotMerc, nomeMerc] = MOD_MERCADOS.find(([x]) => x === chave) || MOD_MERCADOS[0];
+  const M = J.mercados[nomeMerc];
+  if (!M) { app.innerHTML = `<p class="erro">Sem dados do mercado ${esc(rotMerc)}.</p>`; return; }
+  const meses = M.meses, n = meses.length, iAtual = n - 1, perfis = Object.keys(M.perfis).sort();
+  if (!M.perfis[MOD_PERFIL]) MOD_PERFIL = perfis[Math.floor(perfis.length / 2)];
+  const grupoDe = Object.fromEntries(M.classes.map((c) => [c.nome, c.grupo]));
+  const classe = Object.fromEntries(M.classes.map((c) => [c.nome, c]));
+  const peso = (p, c, i) => (M.perfis[p].pesos[c] || [])[i] ?? null;
+  // mesma alocação nos meses i e j: nenhuma classe de nenhum perfil mudou 0,5 p.p. ou mais (o resto é ajuste fino do otimizador)
+  const igual = (i, j) => perfis.every((p) => Object.keys(M.perfis[p].pesos).every((c) => Math.abs((peso(p, c, i) || 0) - (peso(p, c, j) || 0)) < 0.005));
+  // desde quando vale a alocação atual; o "modelo anterior" é o último mês com alocação diferente
+  let iVigente = iAtual; while (iVigente > 0 && igual(iVigente - 1, iAtual)) iVigente--;
+  const iAnteriorPadrao = Math.max(0, iVigente - 1);
+  let iAnt = MOD_COMPARAR && meses.includes(MOD_COMPARAR) ? meses.indexOf(MOD_COMPARAR) : iAnteriorPadrao;
+  if (iAnt >= iAtual) iAnt = iAnteriorPadrao;
+  const classesNoPar = M.classes.map((c) => c.nome).filter((c) => perfis.some((p) => peso(p, c, iAtual) != null || peso(p, c, iAnt) != null));
+  const grupos = M.ordem_grupos;
+  const pesoGrupo = (p, g, i) => {
+    const v = Object.keys(M.perfis[p].pesos).filter((c) => grupoDe[c] === g).map((c) => peso(p, c, i)).filter((x) => x != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) : null;
+  };
+  if (!grupos.includes(MOD_GRUPO)) MOD_GRUPO = grupos[0];
+  const P = M.perfis[MOD_PERFIL], nomeP = (p) => M.perfis[p].nome;
+  const temDuration = perfis.some((p) => M.perfis[p].duration.some((v) => v != null));
+  const temRetorno = perfis.some((p) => M.perfis[p].retorno.some((v) => v != null));
+
+  // o que mudou: por perfil, os grupos que subiram ou caíram (≥ 0,5 p.p.), do maior para o menor movimento
+  const mudancas = perfis.map((p) => [p, grupos.map((g) => [g, (pesoGrupo(p, g, iAtual) || 0) - (pesoGrupo(p, g, iAnt) || 0)])
+    .filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))]);
+  const frase = (d) => (d.length ? d.map(([g, v]) => `<span class="${classeSinal(v)}">${v > 0 ? "▲" : "▼"} ${esc(g)} ${pp(v)}</span>`).join(" &nbsp;·&nbsp; ")
+    : `<span class="sub">sem mudança de alocação</span>`);
+  const corDif = (v) => (v == null || Math.abs(v) < 0.0005 ? "" : v > 0 ? "pos" : "neg");
+  const cartaoMod = (rotulo, valor, det) => `<div class="cartao"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div><div class="det">${det}</div></div>`;
+  const dRet = (P.retorno[iAtual] ?? NaN) - (P.retorno[iAnt] ?? NaN), dDur = (P.duration[iAtual] ?? NaN) - (P.duration[iAnt] ?? NaN);
+  const totalP = (i) => classesNoPar.reduce((s, c) => s + (peso(MOD_PERFIL, c, i) || 0), 0);
+  // fronteira de Markowitz do mês escolhido (o mais recente com premissas, se nada foi escolhido)
+  const mesesRisco = Object.keys(M.risco || {}).sort();
+  const mesFr = mesesRisco.includes(MOD_FR_MES) ? MOD_FR_MES : mesesRisco.at(-1);
+  const R = (M.risco || {})[mesFr] || {};
+  // retorno da fronteira no risco v (interpolação linear entre os pontos)
+  const naFronteira = (pts, v) => {
+    if (!pts || pts.length < 2 || v < pts[0][0] || v > pts.at(-1)[0]) return null;
+    for (let i = 1; i < pts.length; i++) if (pts[i][0] >= v) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / ((b[0] - a[0]) || 1); }
+    return null;
+  };
+
+  app.innerHTML = `
+    <div class="cabecalho"><div><h1>Modelos WM</h1>
+      <div class="sub">Carteiras-modelo dos Perfis I a V usadas com os clientes do Wealth · ${esc(rotMerc)} · histórico de ${mesAno(meses[0])} a ${mesAno(meses[iAtual])}</div></div></div>
+    <div class="mod-controles">
+      <div class="seletor seletor-editoria" id="mod-mercado">${MOD_MERCADOS.filter(([, , m]) => J.mercados[m]).map(([x, r]) => `<button data-k="${x}" class="${x === k ? "ativo" : ""}">${r}</button>`).join("")}</div>
+      <div class="seletor" id="mod-perfil">${perfis.map((p) => `<button data-p="${p}" class="${p === MOD_PERFIL ? "ativo" : ""}">${esc(nomeP(p))}</button>`).join("")}</div>
+    </div>
+
+    <h2 class="mod-titulo">Modelo atual x modelo anterior</h2>
+    <div class="grade-cartoes">
+      ${cartaoMod("Modelo atual", mesAno(meses[iAtual]), iVigente < iAtual ? `alocação vigente desde ${mesAno(meses[iVigente])}` : "alocação nova neste mês")}
+      ${cartaoMod("Comparado com", mesAno(meses[iAnt]), iAnt === iAnteriorPadrao ? "último modelo com mudança relevante (≥ 0,5 p.p.)" : "mês escolhido")}
+      ${temRetorno ? cartaoMod(`Retorno esperado · ${esc(nomeP(MOD_PERFIL))}`, pct(P.retorno[iAtual], 2), `antes ${pct(P.retorno[iAnt], 2)} · <span class="${classeSinal(dRet)}">${pp(dRet, 2)}</span>`) : ""}
+      ${cartaoMod(`Risco (desvio) · ${esc(nomeP(MOD_PERFIL))}`, pct(P.risco[iAtual], 1), `antes ${pct(P.risco[iAnt], 1)}`)}
+      ${temDuration ? cartaoMod(`Duration inflação · ${esc(nomeP(MOD_PERFIL))}`, `${num(P.duration[iAtual], 2)} anos`, `antes ${num(P.duration[iAnt], 2)} · ${isFinite(dDur) ? `${dDur > 0 ? "+" : ""}${num(dDur, 2)}` : "—"}`) : ""}
+    </div>
+    <div class="painel" style="margin-bottom:14px"><h2>O que o modelo mudou: ${mesAno(meses[iAnt])} → ${mesAno(meses[iAtual])}</h2>
+      <div class="mod-comparar">Comparar o modelo atual com
+        <select id="mod-comparar">${meses.slice(0, iAtual).map((m, i) => [m, i]).reverse().map(([m, i]) =>
+          `<option value="${m}" ${i === iAnt ? "selected" : ""}>${mesAno(m)}${i === iAnteriorPadrao ? " (modelo anterior)" : M.mudancas.includes(m) ? " · houve mudança" : ""}</option>`).join("")}</select></div>
+      <table class="tabela"><tr><th>Perfil</th><th style="text-align:left">Mudanças por grupo (p.p. do patrimônio)</th></tr>
+        ${mudancas.map(([p, d]) => `<tr><td><b>${esc(nomeP(p))}</b></td><td style="text-align:left;white-space:normal">${frase(d)}</td></tr>`).join("")}</table>
+      <div class="nota">Grupos: ${grupos.map(esc).join(", ")}. Mudanças menores que 0,5 p.p. ficam de fora.</div></div>
+
+    <div class="grade">
+      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por classe: ${mesAno(meses[iAnt])} x ${mesAno(meses[iAtual])}</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Classe</th><th>Grupo</th><th>${mesAno(meses[iAnt])}</th><th>${mesAno(meses[iAtual])}</th><th>Diferença</th>${temRetorno ? "<th>Ret. esp. classe</th>" : ""}</tr>
+          ${classesNoPar.map((c) => {
+            const a = peso(MOD_PERFIL, c, iAnt), b = peso(MOD_PERFIL, c, iAtual), d = (b || 0) - (a || 0), rc = (M.retorno_classe[c] || [])[iAtual];
+            return `<tr><td title="${esc(classe[c].indice || "")}">${esc(c)}</td><td class="sub">${esc(grupoDe[c])}</td>
+              <td>${a == null ? "—" : pct(a, 1)}</td><td><b>${b == null ? "—" : pct(b, 1)}</b></td><td class="${corDif(d)}">${Math.abs(d) < 0.0005 ? "—" : pp(d)}</td>${temRetorno ? `<td>${pct(rc, 2)}</td>` : ""}</tr>`;
+          }).join("")}
+          <tr><td><b>Total</b></td><td></td><td>${pct(totalP(iAnt), 1)}</td><td><b>${pct(totalP(iAtual), 1)}</b></td><td></td>${temRetorno ? "<td></td>" : ""}</tr></table></div></div>
+      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — anterior x atual por classe</h2><div class="grafico" id="g-mod-par"></div></div>
+      <div class="painel largo"><h2>Diferença por grupo em todos os perfis (${mesAno(meses[iAnt])} → ${mesAno(meses[iAtual])})</h2><div class="grafico" id="g-mod-dif"></div></div>
+      <div class="painel largo"><h2>Alocação por grupo em todos os perfis: atual e diferença</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Grupo</th>${perfis.map((p) => `<th colspan="2" style="text-align:center">${esc(nomeP(p))}</th>`).join("")}</tr>
+          <tr><th></th>${perfis.map(() => `<th>Atual</th><th>Dif.</th>`).join("")}</tr>
+          ${grupos.map((g) => `<tr><td>${esc(g)}</td>${perfis.map((p) => {
+            const b = pesoGrupo(p, g, iAtual), d = (b || 0) - (pesoGrupo(p, g, iAnt) || 0);
+            return `<td><b>${pct(b || 0, 1)}</b></td><td class="${corDif(d)}">${Math.abs(d) < 0.0005 ? "—" : pp(d)}</td>`;
+          }).join("")}</tr>`).join("")}</table></div></div>
+    </div>
+
+    ${mesesRisco.length ? `<div class="mod-controles" style="margin:22px 0 10px"><h2 class="mod-titulo" style="margin:0">Fronteira eficiente (Markowitz)</h2>
+      <div class="mod-comparar" style="margin:0">Premissas de
+        <select id="mod-fr-mes">${mesesRisco.slice().reverse().map((m) => `<option value="${m}" ${m === mesFr ? "selected" : ""}>${mesAno(m)}</option>`).join("")}</select></div></div>
+    <div class="grade">
+      <div class="painel largo"><h2>Fronteira eficiente e os Perfis I a V · premissas de ${mesAno(mesFr)}</h2><div class="grafico" id="g-mod-fr" style="height:460px"></div>
+        <div class="nota">Cada ponto da fronteira é a carteira de menor risco para aquele retorno esperado, sem alavancagem nem venda a descoberto${R.com_tetos ? `;
+          a curva verde respeita os tetos por classe do comitê (${Object.entries(M.tetos || {}).map(([c, t]) => `${esc(c)} ${pct(t, 0)}`).join(", ")})` : ""}.
+          Volatilidade, retorno esperado e correlação de cada classe vêm das premissas do mês (WM.perfis_modelo_classe e WM.perfis_modelo_correlacao);
+          o risco e o retorno de cada perfil são recalculados com essas premissas.</div></div>
+      <div class="painel"><h2>Distância de cada perfil até a fronteira (${mesAno(mesFr)})</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Perfil</th><th>Risco</th><th>Ret. esperado</th><th>Fronteira</th><th>Distância</th></tr>
+          ${perfis.filter((p) => R.perfis[p]).map((p) => { const [v, r] = R.perfis[p], f = naFronteira(R.com_tetos || R.sem_tetos, v);
+            return `<tr><td><b>${esc(nomeP(p))}</b></td><td>${pct(v, 2)}</td><td>${pct(r, 2)}</td><td>${pct(f, 2)}</td><td class="${f != null && r - f < -0.0005 ? "neg" : ""}">${f == null ? "—" : pp(r - f, 2)}</td></tr>`; }).join("")}</table></div>
+        <div class="nota">Quanto de retorno esperado o perfil deixa na mesa em relação à fronteira${R.com_tetos ? " com tetos" : ""} com o mesmo risco.
+          Perto de zero = carteira eficiente; abaixo, o comitê aceita menos retorno (diversificação, liquidez, convicção tática).</div></div>
+      <div class="painel"><h2>Retorno esperado x risco de cada classe (${mesAno(mesFr)})</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Classe</th><th>Vol.</th><th>Ret. esperado</th><th>Ret. / risco</th></tr>
+          ${R.classes.slice().sort((a, b) => b.ret / b.vol - a.ret / a.vol).map((c) => `<tr><td>${esc(c.nome)}</td><td>${pct(c.vol, 2)}</td><td>${pct(c.ret, 2)}</td><td>${num(c.ret / c.vol, 1)}x</td></tr>`).join("")}</table></div></div>
+      ${M.proposta ? `<div class="painel largo"><h2>Otimizador mais recente (${dataBR(M.proposta.data)}): fronteira e os três métodos</h2><div class="grafico" id="g-mod-prop" style="height:440px"></div>
+        <div class="nota">Rodada do otimizador guardada no DB_Wealth (schema alocacao): fronteira com e sem tetos e os perfis por Maximização de retorno,
+          Minimização de desvio e a Média das alocações (o método usado no modelo).</div></div>` : ""}
+    </div>` : ""}
+
+    <div class="mod-controles" style="margin:22px 0 10px"><h2 class="mod-titulo" style="margin:0">Evolução do modelo</h2>
+      <div class="seletor" id="mod-suave">${[["1", "Média de 3 meses (sem ruído)"], ["0", "Mês a mês"]].map(([x, r]) => `<button data-v="${x}" class="${(x === "1") === MOD_SUAVE ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+    <div class="grade">
+      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por grupo</h2><div class="grafico" id="g-mod-grupos"></div></div>
+      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por classe</h2><div class="grafico" id="g-mod-classes"></div></div>
+      <div class="painel largo"><h2>Peso em <span id="mod-grupo-nome">${esc(MOD_GRUPO)}</span> nos cinco perfis</h2>
+        <div class="seletor" id="mod-grupo" style="margin-bottom:8px">${grupos.map((g) => `<button data-g="${esc(g)}" class="${g === MOD_GRUPO ? "ativo" : ""}">${esc(g)}</button>`).join("")}</div>
+        <div class="grafico" id="g-mod-grupo"></div></div>
+      <div class="painel"><h2>Alocação atual por perfil (${mesAno(meses[iAtual])})</h2><div class="grafico" id="g-mod-perfis"></div></div>
+      ${temRetorno ? `<div class="painel"><h2>Retorno esperado dos perfis (% a.a.)</h2><div class="grafico" id="g-mod-retorno"></div></div>` : ""}
+      ${temRetorno ? `<div class="painel"><h2>Retorno esperado por classe (% a.a.)</h2><div class="grafico" id="g-mod-retclasse"></div></div>` : ""}
+      ${temDuration ? `<div class="painel"><h2>Duration da parcela em inflação (anos)</h2><div class="grafico" id="g-mod-duration"></div></div>` : ""}
+      ${nomeMerc === "Onshore" ? `<div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — títulos públicos x crédito privado</h2><div class="grafico" id="g-mod-rf"></div></div>` : ""}
+      <div class="painel largo"><h2>Meses em que a alocação mudou</h2>
+        <div class="seletor" id="mod-mudancas">${M.mudancas.slice().reverse().map((m) => `<button data-m="${m}" class="${meses.indexOf(m) - 1 === iAnt ? "ativo" : ""}"
+          title="Comparar o modelo atual com a alocação de antes desta mudança">${mesAno(m)}</button>`).join("")}</div>
+        <div class="nota">${M.mudancas.length} meses com mudança relevante (alguma classe de algum perfil moveu 0,5 p.p. ou mais) em ${n} meses. Clique num mês para comparar o modelo atual com a alocação de antes daquela mudança.
+          Fonte: ${esc(J.fonte)} · exportado em ${new Date(J.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</div></div>
+    </div>`;
+
+  // ---------- gráficos ----------
+  const serie = (arr) => meses.map((m, i) => [m, arr[i] == null ? null : arr[i]]).filter((p) => p[1] != null);
+  const corP = (j) => ["#C3E29B", "#8CC63F", "#5E9021", "#9D9D9D", "#1A1A1A"][j % 5];
+  // sem o vermelho da paleta geral (aqui vermelho só para queda); áreas empilhadas com 0 nos meses em que a classe não existe
+  const MOD_PAL = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C3E29B", "#BDBDBD", "#74AF2D", "#6E6E6E", "#A6D468", "#2E4A10"];
+  const cor = (j) => MOD_PAL[j % MOD_PAL.length];
+  // cor fixa por grupo e tons do mesmo grupo para as classes: o gráfico por classe "conversa" com o por grupo
+  const TONS = { "Pós-fixado": ["#1A1A1A", "#4D4D4D"], "Pré-fixado": ["#C3E29B"], "Inflação": ["#2E4A10", "#5E9021", "#3F6B16"],
+    "Multimercado": ["#9D9D9D"], "Ações": ["#8CC63F", "#A6D468", "#74AF2D", "#B5DB82"], "Treasuries": ["#1A1A1A", "#4D4D4D", "#6E6E6E"],
+    "Crédito IG": ["#2E4A10", "#5E9021"], "Crédito HY": ["#C3E29B", "#DDEFC4"], "Internacional": ["#4D4D4D"], "Alternativos": ["#BDBDBD"] };
+  const corGrupo = (g, j = 0) => (TONS[g] || MOD_PAL)[j % (TONS[g] || MOD_PAL).length];
+  const corClasse = Object.fromEntries(grupos.flatMap((g) => M.classes.filter((c) => c.grupo === g).map((c, j) => [c.nome, corGrupo(g, j)])));
+  // média móvel de 3 meses (tira o vaivém do otimizador; a soma continua 100%)
+  const suave = (arr) => (MOD_SUAVE ? arr.map((x, i) => { const j = arr.slice(Math.max(0, i - 2), i + 1).map((v) => v || 0); return j.reduce((a, b) => a + b, 0) / j.length; }) : arr.map((v) => v || 0));
+  const zeros = (arr) => meses.map((m, i) => [m, suave(arr)[i]]);
+  const barras = (g) => g.setOption({ series: g.getOption().series.map(() => ({ barCategoryGap: "8%", barMaxWidth: 40 })) });
+  grafico(document.getElementById("g-mod-par"), { rotulos: classesNoPar, eixoEsq: "pct",
+    series: [{ nome: mesAno(meses[iAnt]), cor: "#9D9D9D", valores: classesNoPar.map((c) => peso(MOD_PERFIL, c, iAnt) || 0) },
+      { nome: mesAno(meses[iAtual]), cor: "#8CC63F", valores: classesNoPar.map((c) => peso(MOD_PERFIL, c, iAtual) || 0) }] });
+  grafico(document.getElementById("g-mod-dif"), { rotulos: grupos, eixoEsq: "pp",
+    series: perfis.map((p, j) => ({ nome: nomeP(p), cor: corP(j), valores: grupos.map((g) => 100 * ((pesoGrupo(p, g, iAtual) || 0) - (pesoGrupo(p, g, iAnt) || 0))) })) });
+  barras(grafico(document.getElementById("g-mod-grupos"), { xTempo: true, eixoEsq: "pct", limitesEsq: [0, 1],
+    series: grupos.map((g) => ({ nome: g, pilha: "g", cor: corGrupo(g), valores: zeros(meses.map((m, i) => pesoGrupo(MOD_PERFIL, g, i))) })) }));
+  // classes agrupadas pelo grupo (as do mesmo grupo ficam juntas na pilha)
+  const classesP = grupos.flatMap((g) => M.classes.filter((c) => c.grupo === g).map((c) => c.nome)).filter((c) => (P.pesos[c] || []).some((v) => v));
+  barras(grafico(document.getElementById("g-mod-classes"), { xTempo: true, eixoEsq: "pct", limitesEsq: [0, 1],
+    series: classesP.map((c) => ({ nome: c, pilha: "c", cor: corClasse[c], valores: zeros(P.pesos[c]) })) }));
+  const desenharGrupo = () => {
+    const el = document.getElementById("g-mod-grupo"), g0 = echarts.getInstanceByDom(el);
+    if (g0) g0.dispose();
+    grafico(el, { xTempo: true, degrau: !MOD_SUAVE, eixoEsq: "pct",
+      series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: zeros(meses.map((m, i) => pesoGrupo(p, MOD_GRUPO, i))) })) });
+  };
+  desenharGrupo();
+  grafico(document.getElementById("g-mod-perfis"), { rotulos: perfis.map(nomeP), eixoEsq: "pct", limitesEsq: [0, 1],
+    series: grupos.map((g, j) => ({ nome: g, cor: cor(j), pilha: "a", valores: perfis.map((p) => pesoGrupo(p, g, iAtual) || 0) })) });
+  if (temRetorno) {
+    grafico(document.getElementById("g-mod-retorno"), { xTempo: true, eixoEsq: "pct",
+      series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].retorno) })) });
+    const cls = M.classes.map((c) => c.nome).filter((c) => (M.retorno_classe[c] || []).some((v) => v != null));
+    grafico(document.getElementById("g-mod-retclasse"), { xTempo: true, eixoEsq: "pct",
+      series: cls.map((c, j) => ({ nome: c, tipo: "line", cor: cor(j), valores: serie(M.retorno_classe[c]) })) });
+  }
+  if (temDuration) grafico(document.getElementById("g-mod-duration"), { xTempo: true, degrau: true, eixoEsq: "numero",
+    series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].duration) })) });
+  if (nomeMerc === "Onshore") grafico(document.getElementById("g-mod-rf"), { xTempo: true, degrau: true, eixoEsq: "pct",
+    series: ["Títulos públicos", "Crédito privado"].map((t, j) => ({ nome: t, tipo: "line", cor: ["#1A1A1A", "#8CC63F"][j],
+      valores: serie(meses.map((m, i) => Object.keys(P.pesos).filter((c) => classe[c].rf === t).reduce((s, c) => s + (peso(MOD_PERFIL, c, i) || 0), 0))) })) });
+
+  // fronteira: curvas em linha, classes e perfis em pontos com rótulo; eixos em % (x = risco, y = retorno esperado)
+  const graficoFronteira = (el, curvas, pontos) => {
+    const g = echarts.init(el, null, { renderer: "canvas" }); graficos.push(g);
+    const eixo = (nome) => ({ type: "value", name: nome, nameLocation: "middle", nameGap: 34, nameTextStyle: { color: COR.eixo }, scale: true,
+      axisLabel: { color: COR.eixo, formatter: (v) => `${num(v * 100, 0)}%` }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { lineStyle: { color: COR.grade } } });
+    g.setOption({ textStyle: { fontFamily: "Montserrat" }, grid: { left: 64, right: 30, top: 40, bottom: 52 },
+      legend: { top: 0, textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8 },
+      tooltip: { trigger: "item", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 },
+        formatter: (it) => `${esc(it.seriesName)}${it.data[2] ? ` · <b>${esc(it.data[2])}</b>` : ""}<br>risco <b>${pct(it.data[0], 2)}</b> · retorno esperado <b>${pct(it.data[1], 2)}</b>` },
+      xAxis: eixo("Risco (volatilidade a.a.)"), yAxis: { ...eixo(""), nameGap: 0 }, dataZoom: [{ type: "inside", xAxisIndex: 0, filterMode: "none" }, { type: "inside", yAxisIndex: 0, filterMode: "none" }],
+      series: [...curvas.map(([nome, pts, c, tracejado]) => ({ name: nome, type: "line", data: pts, showSymbol: false, smooth: false,
+          lineStyle: { color: c, width: 2.5, type: tracejado ? "dashed" : "solid" }, itemStyle: { color: c } })),
+        ...pontos.map(([nome, pts, c, simbolo, tam, rotular]) => ({ name: nome, type: "scatter", data: pts, symbol: simbolo, symbolSize: tam,
+          itemStyle: { color: c, borderColor: "#FFFFFF", borderWidth: 1 },
+          label: { show: rotular, position: "right", fontSize: 10, color: COR.texto, formatter: (it) => it.data[2] } }))] });
+    return g;
+  };
+  const romano = (p) => (nomeP(p) || "").replace("Perfil ", "");
+  if (mesesRisco.length) {
+    graficoFronteira(document.getElementById("g-mod-fr"),
+      [["Fronteira sem tetos", R.sem_tetos, "#9D9D9D", true], ...(R.com_tetos ? [["Fronteira com tetos do comitê", R.com_tetos, "#8CC63F", false]] : [])],
+      [["Classes", R.classes.map((c) => [c.vol, c.ret, c.nome]), "#4D4D4D", "diamond", 9, true],
+        [`Perfis (${mesAno(mesFr)})`, perfis.filter((p) => R.perfis[p]).map((p) => [...R.perfis[p], romano(p)]), "#1A1A1A", "circle", 13, true]]);
+    if (M.proposta) {
+      const Q = M.proposta, nomes = { "Média das Alocações": ["Média das alocações (modelo)", "#1A1A1A", "circle", 13],
+        "Maximização Retorno": ["Maximização de retorno", "#5E9021", "triangle", 11], "Minimização Desvio": ["Minimização de desvio", "#9D9D9D", "rect", 10] };
+      graficoFronteira(document.getElementById("g-mod-prop"),
+        [["Fronteira sem tetos", Q.curvas.SEM_TETOS || [], "#9D9D9D", true], ["Fronteira com tetos", Q.curvas.COM_TETOS || [], "#8CC63F", false]],
+        [["Classes", Q.classes.map((c) => [c.vol, c.ret, c.nome]), "#4D4D4D", "diamond", 9, true],
+          ...Object.entries(Q.modelos).map(([m, ps]) => { const [n, c, sb, t] = nomes[m] || [m, "#6E6E6E", "circle", 10];
+            return [n, Object.entries(ps).map(([pf, v]) => [...v, pf.replace("Perfil ", "")]), c, sb, t, m === "Média das Alocações"]; })]);
+    }
+  }
+
+  // ---------- controles ----------
+  const refazer = async () => { const y = window.scrollY; limparGraficos(); await paginaModelos(k); decorarPaineis(); ajustarGrades(); window.scrollTo(0, y); };
+  const clique = (id, f) => document.getElementById(id).addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) f(b); });
+  clique("mod-mercado", (b) => { MOD_COMPARAR = null; location.hash = `#/modelos/${b.dataset.k}`; });
+  clique("mod-perfil", (b) => { MOD_PERFIL = b.dataset.p; refazer(); });
+  clique("mod-mudancas", (b) => { MOD_COMPARAR = meses[meses.indexOf(b.dataset.m) - 1]; refazer(); });
+  clique("mod-grupo", (b) => {
+    MOD_GRUPO = b.dataset.g; document.getElementById("mod-grupo-nome").textContent = MOD_GRUPO;
+    document.querySelectorAll("#mod-grupo button").forEach((x) => x.classList.toggle("ativo", x === b)); desenharGrupo();
+  });
+  clique("mod-suave", (b) => { MOD_SUAVE = b.dataset.v === "1"; refazer(); });
+  document.getElementById("mod-comparar").addEventListener("change", (ev) => { MOD_COMPARAR = ev.target.value; refazer(); });
+  document.getElementById("mod-fr-mes")?.addEventListener("change", (ev) => { MOD_FR_MES = ev.target.value; refazer(); });
+  ajustarGrades();
+}
 
 /* ============ Status dos dados ============ */
 const NOMES_ETAPAS = {

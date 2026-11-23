@@ -209,8 +209,8 @@ SUBSTITUTOS_BBG = {
     "Retornos de crédito EUA": "Índices de retorno total ICE BofA (FRED BAMLCC0A0CMTRIV, BAMLHYH0A0HYM2TRIV)",
     "Curva de juros EUA": "Curva diária do Tesouro americano (treasury.gov), já usada na seção Mundo · Juros",
     "WIRP (juros implícitos do Fed)": "Fed de Atlanta (Market Probability Tracker, opções de SOFR) e mediana do FOMC (FRED FEDTARMD)",
-    "PMI Composite": "Confiança empresarial da OCDE para os EUA (proxy; o PMI da S&P Global não tem fonte aberta)",
-    "PMI / ISM Manufatura": "Pesquisas industriais dos Feds da Filadélfia e de Nova York (proxy; o ISM não tem fonte aberta)",
+    "PMIs Brasil e EUA": "PMIs da S&P Global (composto, indústria e serviços) do processo interno do Power BI, no banco da 4UM "
+                         "(DB_Wealth etl.pmi_br e etl.pmi_us); sem o banco, confiança empresarial da OCDE e pesquisas regionais do Fed",
     "Earnings S&P 500 e P/L": "Lucro por ação e preço do S&P 500 (Robert Shiller, shillerdata.com)",
     "Confiança FGV": "Confiança do consumidor e empresarial da OCDE para o Brasil (proxy; a FGV não tem API aberta)",
     "Breakeven e Yield soberano Brasil, ETTJ": "Taxas do Tesouro Direto interpoladas nos vértices de 1, 2, 5, 9 e 10 anos",
@@ -233,7 +233,21 @@ def _fred(cod):
     # ficava sem o histórico anterior
     ini = INICIO_DIARIO if cod in FRED_DIARIAS else INICIO
     from pipeline.offshore import _fred as fred_4um
-    return fred_4um(FRED_CODIGO.get(cod, cod), os.environ.get("FRED_API_KEY"), ini=ini)
+    from pipeline.banco_4um import serie as do_banco
+    codigo_fred = FRED_CODIGO.get(cod, cod)
+    bls = do_banco("bls", cod) if do_banco("fred", codigo_fred) is None else None
+    if bls is not None and bls.index[0] <= pd.Timestamp(ini) + pd.Timedelta(days=400):
+        # CPI que o banco guarda pelo código do BLS (não pelo do FRED): banco inteiro; o FRED só traz o que saiu depois
+        from pipeline.banco_4um import sobrepor
+        from pipeline.offshore import _fred_api, _fred_csv
+        desde, chave = (bls.index[-1] + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), os.environ.get("FRED_API_KEY")
+        try:
+            ponta = _fred_api(codigo_fred, chave, desde, vazio_ok=True) if chave else _fred_csv(codigo_fred, desde)
+        except Exception:
+            ponta = None
+        s = sobrepor("bls", cod, ponta)
+        return s[s.index >= pd.Timestamp(ini)]
+    return fred_4um(codigo_fred, os.environ.get("FRED_API_KEY"), ini=ini)
 
 
 def _sidra(tabela, variavel, classe=""):
