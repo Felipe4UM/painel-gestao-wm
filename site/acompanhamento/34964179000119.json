@@ -1,0 +1,376 @@
+{
+ "cnpj": "34964179000119",
+ "atualizado_em": "2026-11-25",
+ "nome": "BRZ INFRA PORTOS FUNDO DE INVESTIMENTO EM PARTICIPAÇÕES - RESPONSABILIDADE LIMITADA",
+ "ticker": "BRZP11",
+ "tipo": "fip",
+ "gestor": "BRZ Investimentos",
+ "foco": null,
+ "fonte": "Demonstrações financeiras de 2025 (CVM), fatos relevantes e atas de jan/25 a jun/26",
+ "nota_fonte": "O FIP não publica relatório do gestor: o acompanhamento usa as demonstrações financeiras anuais (investidas, valor justo, distribuições), os fatos relevantes e as atas. A demonstração de 2024 é imagem sem texto e não foi lida.",
+ "modelo": "FIP: empresas investidas, marcação, chamadas e distribuições, governança e regulamento",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 53,
+  "tokens_brutos": 22275,
+  "tokens_lidos": 30120
+ },
+ "trimestres": [
+  {
+   "tri": "2026 (até ago)",
+   "parcial": true,
+   "meses": [],
+   "atencao": [
+    {
+     "t": "A reavaliação respondeu por 19,37% do PL em 2025 (R$ 183,9 mi, fato relevante de 08/01/26) e por 30,16% em 2024 (R$ 232,0 mi). A demonstração financeira registra ganho de valor justo menor nos dois anos (R$ 133,8 mi e R$ 178,7 mi). Vale entender a diferença com o gestor.",
+     "p": null
+    },
+    {
+     "t": "PL caiu de R$ 1.133 mi (dez/25) para R$ 1.086 mi (ago/26), com capital integralizado estável em R$ 833,7 mi; cotistas de 97 para 86 (CVM).",
+     "p": null
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Governança e regulamento",
+     "itens": [
+      {
+       "t": "Demonstrações de 2024 e 2025 aprovadas juntas em 17/06/26; ajustes formais no regulamento em fev/26.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2025",
+   "meses": [
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Toda a carteira é uma participação indireta no Porto Itapoá, por meio de duas holdings.",
+     "p": {
+      "m": "2025-12",
+      "p": 16
+     }
+    },
+    {
+     "t": "Demonstrações de 2023 aprovadas com 4,92% das cotas votando (mai/25); as de 2024 só foram aprovadas em jun/26.",
+     "p": null
+    },
+    {
+     "t": "Rentabilidade da cota caiu de 23,1% (2024) para 12,7% (2025), com amortizações maiores.",
+     "p": {
+      "m": "2025-12",
+      "p": 24
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Empresas investidas",
+     "itens": [
+      {
+       "t": "Reorganização societária em jul/25 criou a holding Infra Portos.",
+       "p": {
+        "m": "2025-12",
+        "p": 16
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Marcação",
+     "itens": [
+      {
+       "t": "Valor justo de R$ 1.086,5 mi (+R$ 133,8 mi).",
+       "p": {
+        "m": "2025-12",
+        "p": 18
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [],
+ "nota_promessas": "O gestor não publica projeções: não há o que acompanhar até o próximo relatório.",
+ "eventos": [
+  {
+   "data": "2026-06-17",
+   "tipo": "Consulta formal",
+   "t": "Demonstrações de 2024 e 2025 aprovadas.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20260617153537UPe8d7f36c5262480bbd65d955f4d32601.pdf",
+   "paginas": 2
+  },
+  {
+   "data": "2026-06-02",
+   "tipo": "Edital",
+   "t": "Consulta formal para aprovar as demonstrações de 2024 e 2025.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20260602110522UP7af89641234548cd9e166d4d6ec51ca9.pdf",
+   "paginas": 4
+  },
+  {
+   "data": "2026-02-05",
+   "tipo": "Ato do administrador",
+   "t": "Ajustes formais no regulamento, sem mudar a política de investimento.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20260205200440UP20973095aed54233996a5c289766d362.pdf",
+   "paginas": 4
+  },
+  {
+   "data": "2026-01-09",
+   "tipo": "Fato relevante",
+   "t": "Reavaliação da investida: +19,37% no PL, R$ 183,9 mi em 31/12/25.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20260109095547UPe19998e76a06409da37120ba1e4061be.pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2025-07-14",
+   "tipo": "Ato do administrador",
+   "t": "11ª emissão de cotas classe B, só para o gestor e partes relacionadas: 9.949 cotas a R$ 111,38.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20250714143855UP3c80b5d411ac41539707ed117a2b99fe.pdf",
+   "paginas": 2
+  },
+  {
+   "data": "2025-06-27",
+   "tipo": "Ato do administrador",
+   "t": "Regulamento adaptado à CVM 175: responsabilidade limitada e comitê especializado.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20250627124705UP2e4830369b2c4d7ca950426851c7ecc3.pdf",
+   "paginas": 4
+  },
+  {
+   "data": "2025-05-07",
+   "tipo": "Consulta formal",
+   "t": "Demonstrações de 2023 aprovadas, com 4,92% das cotas votando.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20250507192746UPda78537601584cb1ba8b1c24c05a503e.pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2025-02-05",
+   "tipo": "Ato do administrador",
+   "t": "Administradora Modal passa a se chamar Apex; endereços atualizados.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20250205113948UP36e5d5222dac432db4d8eefaedb8e375.pdf",
+   "paginas": 2
+  },
+  {
+   "data": "2025-01-29",
+   "tipo": "Fato relevante",
+   "t": "Reavaliação da investida (laudo de 31/10/24): +30,16% no PL, R$ 232,0 mi em 31/12/24.",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/20250129184951UP42f95a0c01be4f00908f44a9df782b77.pdf",
+   "paginas": 1
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2025-12",
+   "entrega": "26/05/2026",
+   "url": "http://sistemas.cvm.gov.br/docsrecebidos/202605260921291133874f558549088e3c319ca81f2fef.pdf",
+   "paginas": 29,
+   "tokens_lidos": 21263,
+   "titulo": "Demonstrações financeiras auditadas de 2025",
+   "secoes": [
+    {
+     "nome": "Empresas investidas",
+     "itens": [
+      {
+       "t": "A classe tem 100% da Infra Portos Participações, holding que detém 66,82% da N.O.G.S.P.E. e, por ela, 32,74% da Portinvest e 22,92% do Porto Itapoá (terminal privado em Itapoá/SC), de forma indireta.",
+       "p": 16
+      },
+      {
+       "t": "Reorganização de 17/07/2025: as ações da N.O.G.S.P.E. foram aportadas na Infra Portos, sem geração de caixa nem efeito no resultado.",
+       "p": [
+        16,
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Marcação",
+     "itens": [
+      {
+       "t": "Valor justo da investida: R$ 1.086,5 mi em 31/12/25 (R$ 952,5 mi em 2024), ganho de R$ 133,8 mi no ano (R$ 178,7 mi em 2024).",
+       "p": [
+        14,
+        18
+       ]
+      },
+      {
+       "t": "Laudo da EY com data-base 31/10/25, por fluxo de caixa descontado, taxa de desconto de 12,8% (livre de risco 4,8%, beta 0,75).",
+       "p": [
+        17,
+        18
+       ]
+      },
+      {
+       "t": "Auditoria da PwC sem ressalva; o valor justo da investida foi o principal assunto de auditoria. Em 2024, outro auditor.",
+       "p": [
+        2,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Chamadas e distribuições",
+     "itens": [
+      {
+       "t": "Dividendos recebidos de R$ 52,7 mi (R$ 55,2 mi em 2024); amortizações declaradas de R$ 50,2 mi (R$ 38,1 mi); integralização de R$ 2,2 mi em cotas classe B.",
+       "p": [
+        10,
+        26
+       ]
+      },
+      {
+       "t": "Cota de R$ 219,87: +12,67% no ano, 17,53% sem o efeito das amortizações (2024: +23,12%). PL de R$ 1.133,2 mi.",
+       "p": [
+        9,
+        24
+       ]
+      },
+      {
+       "t": "Taxa de administração e gestão paga: R$ 12,6 mi (R$ 10,9 mi em 2024).",
+       "p": 10
+      }
+     ]
+    },
+    {
+     "nome": "Governança e regulamento",
+     "itens": [
+      {
+       "t": "Regulamento adaptado à CVM 175 em jun/25 (responsabilidade limitada e comitê especializado); administradora Modal renomeada Apex.",
+       "p": [
+        28,
+        29
+       ]
+      },
+      {
+       "t": "Evento subsequente: ajustes formais do regulamento em fev/26, sem mudar a política de investimento.",
+       "p": 29
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fip",
+  "fonte": "CVM (informe quadrimestral) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-04",
+    "pl": 797340662.04,
+    "comprom": 806858358.87,
+    "integr": 819439274.7,
+    "subscr": 806858358.87,
+    "cotistas": 96.0,
+    "tri": "04/24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 108.77,
+    "pvp": null
+   },
+   {
+    "mes": "2024-08",
+    "pl": 783137479.23,
+    "comprom": 806858358.87,
+    "integr": 806858358.87,
+    "subscr": 806858358.87,
+    "cotistas": 97.0,
+    "tri": "08/24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 107.83,
+    "pvp": null
+   },
+   {
+    "mes": "2024-12",
+    "pl": 767495109.68,
+    "comprom": 820477719.45,
+    "integr": 820477719.45,
+    "subscr": 820477719.45,
+    "cotistas": 95.0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 89.61,
+    "pvp": null
+   },
+   {
+    "mes": "2025-04",
+    "pl": 991180654.9,
+    "comprom": 821630993.96,
+    "integr": 821630993.96,
+    "subscr": 821630993.96,
+    "cotistas": 95.0,
+    "tri": "04/25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 122.19,
+    "pvp": null
+   },
+   {
+    "mes": "2025-08",
+    "pl": 971600630.66,
+    "comprom": 825743197.39,
+    "integr": 825743197.39,
+    "subscr": 825743197.39,
+    "cotistas": 100.0,
+    "tri": "08/25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 139.9,
+    "pvp": null
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1133173165.21,
+    "comprom": 826587655.97,
+    "integr": 826587655.97,
+    "subscr": 826587655.97,
+    "cotistas": 97.0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 172.0,
+    "pvp": null
+   },
+   {
+    "mes": "2026-04",
+    "pl": 1112819363.69,
+    "comprom": 830380277.55,
+    "integr": 830380277.55,
+    "subscr": 830380277.55,
+    "cotistas": 90.0,
+    "tri": "04/26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 190.0,
+    "pvp": null
+   },
+   {
+    "mes": "2026-08",
+    "pl": 1086061573.78,
+    "comprom": 833709874.89,
+    "integr": 833709874.89,
+    "subscr": 833709874.89,
+    "cotistas": 86.0,
+    "tri": "08/26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 177.5,
+    "pvp": null
+   }
+  ]
+ }
+}

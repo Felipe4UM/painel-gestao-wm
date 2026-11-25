@@ -1,0 +1,382 @@
+{
+ "cnpj": "28581607000121",
+ "atualizado_em": "2026-11-25",
+ "nome": "4UM FI FINANCEIRO - CI RF CRED PRIV LP - RESP LIMITADA",
+ "ticker": null,
+ "tipo": "liquido",
+ "gestor": "4UM Investimentos",
+ "foco": null,
+ "fonte": "Composição da carteira (CDA) e informe diário da CVM, de jul/26 a out/26",
+ "nota_fonte": "Fundo sem carta pública na CVM: as movimentações vêm da composição mensal da carteira. A carta do gestor entra quando o PDF for colocado em relatorios/28581607000121/.",
+ "modelo": "Líquido: desempenho, movimentações da carteira, alocação, captação e passivo, visão do gestor (só com carta)",
+ "leitura": {
+  "relatorios": 0,
+  "paginas": 0,
+  "tokens_brutos": 0,
+  "tokens_lidos": 0
+ },
+ "trimestres": [
+  {
+   "tri": "3T26",
+   "meses": [],
+   "atencao": [
+    {
+     "t": "Troca do lastro das compromissadas: saiu LTN 2029 (R$ 75,3 mi) e entrou NTN-B 2045 (R$ 89,1 mi, 20,8% do PL).",
+     "p": null
+    },
+    {
+     "t": "Resgates de R$ 36,2 mi em agosto (9% do PL), compensados por aplicações de R$ 8,0 mi em setembro e R$ 21,3 mi em outubro.",
+     "p": null
+    },
+    {
+     "t": "Debêntures (34% do PL) aparecem agregadas na CVM, sem o emissor: não dá para ver entradas e saídas nelas.",
+     "p": null
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Desempenho",
+     "itens": [
+      {
+       "t": "Cota +3,64% no trimestre (jun a set), contra +3,50% no 2T26.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Movimentações da carteira",
+     "itens": [
+      {
+       "t": "Entradas em CDB/LF: RCI (R$ 8,0 mi), GMAC (R$ 4,9 mi e R$ 2,6 mi), BTG (R$ 4,6 mi).",
+       "p": null
+      },
+      {
+       "t": "Saídas: LFT mar/27 (R$ 8,5 mi), CDBs vencidos do Sofisa, GMAC e BR Partners, e a debênture da Eletrobras 2033 (R$ 2,5 mi).",
+       "p": null
+      },
+      {
+       "t": "Vendas a termo de ações (VALE, BOVA11, MRFR3 e outras) somam R$ 14,2 mi (3,3% do PL).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Alocação",
+     "itens": [
+      {
+       "t": "CDB e LF subiram de R$ 116,4 mi para R$ 130,2 mi; títulos públicos caíram de R$ 58,0 mi para R$ 48,2 mi; ativos na carteira de 70 para 82.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [],
+ "nota_promessas": "Sem carta do gestor: não há projeções a acompanhar.",
+ "movimentos": {
+  "de": "2026-07",
+  "ate": "2026-10",
+  "total": [
+   402645869.96,
+   427875409.01
+  ],
+  "n": [
+   70,
+   82
+  ],
+  "entradas": [
+   [
+    "Operações Compromissadas | NOTAS DO TESOURO NACIONAL SERIE B | venc. 2045-05-15",
+    89092207.9,
+    0.2082199771801277
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO RCI BRASI | venc. 2030-09-18",
+    7974624.44,
+    0.018637725543637455
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO GMAC S/A | venc. 2030-08-20",
+    4930286.7,
+    0.01152271571625836
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO BTG PACTU | venc. 2029-09-18",
+    4606579.58,
+    0.010766170438863288
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO GMAC S/A | venc. 2028-08-30",
+    2600780.56,
+    0.006078359506608655
+   ],
+   [
+    "Vendas a termo a receber | VALE         ON  EDJ NM",
+    2288570.57,
+    0.0053486845044336566
+   ],
+   [
+    "Vendas a termo a receber | BOVA11",
+    1329206.48,
+    0.0031065269281902916
+   ],
+   [
+    "Vendas a termo a receber | MRFR3",
+    1268250.77,
+    0.0029640655744494057
+   ]
+  ],
+  "saidas": [
+   [
+    "Operações Compromissadas | LETRAS DO TESOURO NACIONAL | venc. 2029-01-01",
+    75261047.84,
+    0.18691622950826903
+   ],
+   [
+    "Títulos Públicos | LETRAS FINANCEIRAS DO TESOURO | venc. 2027-03-01",
+    8488353.83,
+    0.02108143771807037
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO SOFISA | venc. 2026-09-02",
+    2849830.86,
+    0.007077760068129124
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO GMAC S/A | venc. 2026-10-19",
+    2597820.08,
+    0.006451873156573232
+   ],
+   [
+    "Debêntures | ELETROBRAS | venc. 2033-07-15",
+    2468400.07,
+    0.0061304492462451385
+   ],
+   [
+    "Vendas a termo a receber | MARFRIG      ON  ATZ NM",
+    2399411.46,
+    0.0059591110675948685
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BR PARTNERS BAN | venc. 2026-09-22",
+    2348314.71,
+    0.005832208611088669
+   ],
+   [
+    "Vendas a termo a receber | COSAN        ON      NM",
+    1808924.72,
+    0.0044925947462958055
+   ]
+  ],
+  "variacoes": [
+   [
+    "Debêntures | DEB",
+    6601367.919999987,
+    0.3411330936679015
+   ],
+   [
+    "Títulos Públicos | LETRAS FINANCEIRAS DO TESOURO | venc. 2028-03-01",
+    -3805192.8799999994,
+    0.00778735250924908
+   ],
+   [
+    "Títulos Públicos | LETRAS FINANCEIRAS DO TESOURO | venc. 2029-03-01",
+    791068.04,
+    0.006506953616338654
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | ITAU UNIBANCO H | venc. 2030-09-17",
+    -621103.0299999998,
+    0.00870371935750335
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO SAFRA S/A | venc. 2029-09-18",
+    -536527.5100000007,
+    0.010816231109677624
+   ],
+   [
+    "Títulos Públicos | LETRAS FINANCEIRAS DO TESOURO | venc. 2032-03-01",
+    473577.9500000011,
+    0.03537641699256018
+   ],
+   [
+    "Títulos Públicos | LETRAS FINANCEIRAS DO TESOURO | venc. 2027-09-01",
+    449081.2599999998,
+    0.03313608637337847
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO SANTANDER | venc. 2028-06-05",
+    412103.5600000005,
+    0.02914539701838426
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO SANTANDER | venc. 2029-09-05",
+    -325555.98000000045,
+    0.01964669210471858
+   ],
+   [
+    "Depósitos a prazo e outros títulos de IF | BANCO DAYCOVAL | venc. 2029-06-27",
+    268807.46999999974,
+    0.018254180131715536
+   ]
+  ],
+  "alocacao": {
+   "Debêntures": [
+    141829494.13,
+    145962461.98
+   ],
+   "Depósitos a prazo e outros títulos de IF": [
+    116420568.58,
+    130212645.56
+   ],
+   "Operações Compromissadas": [
+    75261047.84,
+    89092207.9
+   ],
+   "Vendas a termo a receber": [
+    10492017.35,
+    14231563.8
+   ],
+   "Títulos Públicos": [
+    57974994.35,
+    48221903.58
+   ],
+   "Valores a pagar": [
+    640841.53,
+    145525.67
+   ],
+   "Outras aplicações": [
+    null,
+    null
+   ],
+   "Disponibilidades": [
+    10000.0,
+    2000.0
+   ],
+   "Outros": [
+    16906.18,
+    7100.52
+   ]
+  }
+ },
+ "relatorios": [],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 1.638708,
+    "pl": 250362495.9,
+    "cotistas": 145.0,
+    "rent_tri": 0.02666226440982089,
+    "capt_tri": 7480054.47,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-03",
+    "vp": 1.692364,
+    "pl": 264380919.68,
+    "cotistas": 152.0,
+    "rent_tri": 0.03274286816199101,
+    "capt_tri": 5752108.1899999995,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-06",
+    "vp": 1.751906,
+    "pl": 280662998.72,
+    "cotistas": 160.0,
+    "rent_tri": 0.03518273846524744,
+    "capt_tri": 11833823.16,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-09",
+    "vp": 1.820121,
+    "pl": 299325836.44,
+    "cotistas": 165.0,
+    "rent_tri": 0.03893759140045194,
+    "capt_tri": 2604225.1800000006,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-12",
+    "vp": 1.886904,
+    "pl": 367290233.52,
+    "cotistas": 176.0,
+    "rent_tri": 0.036691516662903156,
+    "capt_tri": 55914051.43,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-03",
+    "vp": 1.951654,
+    "pl": 390888846.46,
+    "cotistas": 177.0,
+    "rent_tri": 0.03431547126933854,
+    "capt_tri": 10843327.39,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-06",
+    "vp": 2.019969,
+    "pl": 398060381.22,
+    "cotistas": 174.0,
+    "rent_tri": 0.03500364306378079,
+    "capt_tri": -6299327.64,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-09",
+    "vp": 2.093563,
+    "pl": 401678466.6,
+    "cotistas": 177.0,
+    "rent_tri": 0.03643323239119023,
+    "capt_tri": -10392383.61,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   }
+  ]
+ }
+}

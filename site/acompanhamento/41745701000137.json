@@ -1,0 +1,578 @@
+{
+ "cnpj": "41745701000137",
+ "atualizado_em": "2026-11-25",
+ "nome": "KINEA CRÉDITO AGRO FIAGRO",
+ "ticker": "KNCA11",
+ "tipo": "fiagro",
+ "gestor": "Kinea Investimentos",
+ "foco": null,
+ "fonte": "Relatórios gerenciais do Fundos.NET, de mai/26 a out/26 (6 relatórios)",
+ "modelo": "Fiagro: carteira, crédito, taxas e indexadores, rendimento e guidance, caixa, alavancagem e mercado",
+ "leitura": {
+  "relatorios": 6,
+  "paginas": 99,
+  "tokens_brutos": 71862,
+  "tokens_lidos": 18310
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "O caixa que chegou a 20% do PL foi realocado (Cooxupé em set, FS em out) e o rendimento voltou a R$ 1,00/cota.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    },
+    {
+     "t": "Na tabela de resultados de 12 meses, mar/26 teve resultado de R$ 0,16/cota (resultado de CRA de −R$ 1,4 mi). Esse mês está fora da janela lida.",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    },
+    {
+     "t": "Proposta de recompra de cotas abaixo do valor patrimonial ainda em votação.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Entrada do CRI FS II (R$ 100 mi, IPCA + 11,43%).",
+       "p": {
+        "m": "2026-10",
+        "p": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Rendimento caiu de R$ 1,13 (jun) para R$ 0,85 (ago), com caixa em ~20% do PL e IPCA baixo.",
+     "p": {
+      "m": "2026-08",
+      "p": 1
+     }
+    },
+    {
+     "t": "Deságio de ~10% da cota em julho levou o gestor a propor a recompra de cotas.",
+     "p": {
+      "m": "2026-07",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Crédito",
+     "itens": [
+      {
+       "t": "Carteira adimplente em todos os meses.",
+       "p": {
+        "m": "2026-09",
+        "p": 1
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Cooxupé (R$ 110 mi em CPR-F) e compras no secundário de SLC, Cocal e Cooxupé.",
+       "p": {
+        "m": "2026-09",
+        "p": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "parcial": true,
+   "meses": [
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Fundo zerou a alavancagem (compromissadas reversas) em maio.",
+     "p": {
+      "m": "2026-05",
+      "p": 1
+     }
+    },
+    {
+     "t": "Pré-pagamento da Coruripe (4,0% do PL) com prêmio de ~R$ 0,17/cota.",
+     "p": {
+      "m": "2026-06",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimentos de R$ 1,10 e R$ 1,13/cota.",
+       "p": {
+        "m": "2026-06",
+        "p": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-08",
+   "o_que": "Alocar o caixa (~20% do PL) em operações em estruturação",
+   "status": "cumprido",
+   "detalhe": "R$ 110 mi em set e R$ 100 mi em out; caixa e LCI em 10,4%.",
+   "ref": {
+    "m": "2026-10",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-07",
+   "o_que": "AGE para permitir recompra de cotas abaixo do valor patrimonial",
+   "status": "em andamento",
+   "detalhe": "Votação ainda aberta em out/26.",
+   "ref": {
+    "m": "2026-10",
+    "p": 1
+   }
+  },
+  {
+   "quando": "2026-06",
+   "o_que": "Sem impacto material do El Niño na carteira",
+   "status": "em andamento",
+   "detalhe": "Em out/26, plantio da safra verão evoluindo bem; carteira adimplente.",
+   "ref": {
+    "m": "2026-10",
+    "p": 1
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "09/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373192&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 3496,
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "R$ 100 mi no CRI FS II (etanol de milho), lastreado num armazém BTS em Lucas do Rio Verde/MT: IPCA + 11,43%, emissão de R$ 230 mi.",
+       "p": [
+        1,
+        10
+       ]
+      },
+      {
+       "t": "Maiores posições: FIDC Citrosuco 9,4%, CPR Cooxupé 5,1%, CRA Cocal 5,1%, CRA Grupo Durli 5,0%, FIDC Eurochem 4,5%.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Taxas e indexadores",
+     "itens": [
+      {
+       "t": "89,6% em ativos-alvo e 10,4% em caixa e LCI; 46,0% do PL em IPCA (IPCA + 10,82%), 40,2% em CDI (CDI + 2,76%), 3,4% prefixado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Crédito",
+     "itens": [
+      {
+       "t": "Carteira 100% adimplente.",
+       "p": [
+        1,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 1,00/cota (92% do CDI); resultado de R$ 0,99/cota.",
+       "p": [
+        1,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, alavancagem e mercado",
+     "itens": [
+      {
+       "t": "Volume negociado de R$ 83 mi no mês (R$ 3,95 mi por dia); AGE da recompra de cotas em votação.",
+       "p": [
+        1,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "09/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345687&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 3222,
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "R$ 110 mi numa CPR-F da Cooxupé (operação própria) e compras no secundário: R$ 4 mi em CRA da Cooxupé, R$ 15,3 mi da SLC e R$ 15 mi da Cocal.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,93/cota.",
+       "p": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "09/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1313741&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 2753,
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento caiu para R$ 0,85/cota (76% do CDI): IPCA baixo e caixa em ~20% do PL depois de amortizações e pré-pagamentos, além de mais cautela na concessão.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Crédito",
+     "itens": [
+      {
+       "t": "Todas as operações adimplentes.",
+       "p": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "07/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280657&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 2778,
+   "secoes": [
+    {
+     "nome": "Caixa, alavancagem e mercado",
+     "itens": [
+      {
+       "t": "Cota com deságio de ~10% sobre a patrimonial; AGE convocada para permitir a recompra de cotas abaixo do valor patrimonial.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 1,00/cota.",
+       "p": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "10/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244448&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 2823,
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Coruripe pré-pagou com prêmio: exposição de ~R$ 90 mi (4,0% do PL); o prêmio somou ~R$ 0,17/cota ao resultado.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 1,13/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Crédito",
+     "itens": [
+      {
+       "t": "Carteira adimplente; o gestor não vê impacto material do El Niño.",
+       "p": [
+        1,
+        8
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "09/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1215258&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 3238,
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Dois novos investimentos, cerca de R$ 125 mi.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, alavancagem e mercado",
+     "itens": [
+      {
+       "t": "Todas as compromissadas reversas foram liquidadas: o fundo ficou sem alavancagem.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 1,10/cota (101% do CDI sobre a cota média de ingresso).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Crédito",
+     "itens": [
+      {
+       "t": "Carteira adimplente.",
+       "p": 8
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fiagro",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": null,
+    "vp": null,
+    "cotistas": null,
+    "rent": null,
+    "dy": null,
+    "atr_a30": null,
+    "atr_a90": null,
+    "atr_a180": null,
+    "atr_a360": null,
+    "atr_amais": null,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 90.79,
+    "pvp": null
+   },
+   {
+    "mes": "2025-03",
+    "pl": null,
+    "vp": null,
+    "cotistas": null,
+    "rent": null,
+    "dy": null,
+    "atr_a30": null,
+    "atr_a90": null,
+    "atr_a180": null,
+    "atr_a360": null,
+    "atr_amais": null,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 96.5,
+    "pvp": null
+   },
+   {
+    "mes": "2025-06",
+    "pl": 2215475114.27,
+    "vp": 102.57,
+    "cotistas": 76572,
+    "rent": 0.0098,
+    "dy": 0.0107,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.0107,
+    "rend_cota": 1.0974989999999998,
+    "rent_mes": 0.0098,
+    "cotacao": 97.94,
+    "pvp": 0.9548600955445062
+   },
+   {
+    "mes": "2025-09",
+    "pl": 2213278053.48,
+    "vp": 102.47,
+    "cotistas": 79703,
+    "rent": 0.0111,
+    "dy": 0.0112,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.0112,
+    "rend_cota": 1.147664,
+    "rent_mes": 0.0111,
+    "cotacao": 94.99,
+    "pvp": 0.9270030252756905
+   },
+   {
+    "mes": "2025-12",
+    "pl": 2189703795.78,
+    "vp": 101.38,
+    "cotistas": 83243,
+    "rent": 0.0095,
+    "dy": 0.0118,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.0118,
+    "rend_cota": 1.196284,
+    "rent_mes": 0.0095,
+    "cotacao": 97.39,
+    "pvp": 0.9606431248767016
+   },
+   {
+    "mes": "2026-03",
+    "pl": 2185411394.09,
+    "vp": 101.18,
+    "cotistas": 89783,
+    "rent": 0.0145,
+    "dy": 0.0094,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.0094,
+    "rend_cota": 0.951092,
+    "rent_mes": 0.0145,
+    "cotacao": 96.0,
+    "pvp": 0.9488041114844831
+   },
+   {
+    "mes": "2026-06",
+    "pl": 2172684694.92,
+    "vp": 100.59,
+    "cotistas": 97430,
+    "rent": 0.0094,
+    "dy": 0.0112,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.0112,
+    "rend_cota": 1.126608,
+    "rent_mes": 0.0094,
+    "cotacao": 90.59,
+    "pvp": 0.9005865394174372
+   },
+   {
+    "mes": "2026-09",
+    "pl": 2164726036.54,
+    "vp": 100.22,
+    "cotistas": 92355,
+    "rent": 0.0102,
+    "dy": 0.0093,
+    "atr_a30": 0.0,
+    "atr_a90": 0.0,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.0093,
+    "rend_cota": 0.9320459999999999,
+    "rent_mes": 0.0102,
+    "cotacao": 85.97,
+    "pvp": 0.8578128118140091
+   }
+  ]
+ }
+}

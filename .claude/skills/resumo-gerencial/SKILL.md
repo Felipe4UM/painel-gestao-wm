@@ -127,6 +127,30 @@ Regras:
 2. Commit e push na branch de trabalho (`ajuste-produto`). Nada vai para a `main` sem pedido.
 3. Responda ao usuário com os pontos de atenção do trimestre e o custo da leitura (tokens).
 
+## 5b. Fontes por classe (exemplos de 25/11/2026)
+
+| Classe | Exemplo | Fonte do relatório | Opções do extrator |
+|---|---|---|---|
+| FII | HGLG11 | Relatório gerencial (Fundos.NET) | `--meses 12` |
+| FIDC | Multiplike | Informe trimestral (formulário) + eventuais | `--meses 24 --eventuais` |
+| FIP | BRZ Infra Portos | Demonstrações financeiras (CVM) + fatos relevantes e atas | `--meses 24 --df --eventuais` |
+| Fiagro | KNCA11 | Relatório gerencial (Fundos.NET) | `--meses 6` |
+| FI-Infra | KDIF11, JURO11 | Carta ou relatório mensal publicado na B3 | `--meses 6 --eventuais` |
+| Líquido | 4UM RF Crédito Privado | Sem carta: movimentos da carteira (CDA) | `movimentos_carteira(cnpj, 3)` → `"movimentos"` no JSON |
+
+Regras dessas fontes:
+- **FI-Infra:**
+  - a lista vem de `site/dados/monitoramento/fnet/{cnpj}.json.gz` (fonte B3);
+  - o extrator junta Fundos.NET + B3 quando o fundo mudou de lugar (o KDIF11 saiu do Fundos.NET em 2021);
+  - "Carta aos cotistas" do JURO11 é convite para live: ignore.
+- **FIP:**
+  - leia só as notas que importam: contexto, investida/valor justo, cota e rentabilidade, amortizações, eventos subsequentes;
+  - pule a parte padrão do parecer e das políticas contábeis;
+  - os dados da CVM são quadrimestrais (abr, ago, dez).
+- **Documento longo** (prospecto, regulamento inteiro, mais de 25 páginas): o extrator só traz as 3 primeiras páginas.
+- **Fiagro e FI-Infra mensais:** a tabela de resultados de 12 meses do próprio relatório mostra meses fora da janela. Use-a para apontar anomalias sem reler os meses antigos.
+- **Tabela longa de carteira** (FI-Infra tem mais de 100 linhas): leia as maiores posições e as de rating baixo (C, CCC, CC, B-).
+
 ## 6. Calibração (protótipo, nov/2026)
 
 Pilotos: HGLG11 (FII) e Multiplike (FIDC).

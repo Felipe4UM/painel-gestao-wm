@@ -1988,7 +1988,13 @@ function desenharAcompanhamento(el, R) {
   const D = (R.dados_trimestre || {}).linhas || [];
   // colunas por tipo: FII (cota, cotação, rendimento) e FIDC (subordinação, inadimplência, cedente, captação)
   const reaisOu = (v, c = 2) => (v != null ? `R$ ${num(v, c)}` : "—");
-  const COLS = R.tipo === "fidc" ? [["Patrimônio", (l) => reais(l.pl)], ["Subordinação da sênior", (l) => pct(l.sub, 1)], ["Subordinação da mezanino", (l) => pct(l.sub_mez, 1)],
+  const cotst = (l) => (l.cotistas != null ? num(l.cotistas, 0) : "—");
+  const COLS = R.tipo === "fip" ? [["Patrimônio", (l) => reais(l.pl)], ["Capital comprometido", (l) => reais(l.comprom)], ["Integralizado", (l) => reais(l.integr)],
+      ["% integralizado", (l) => (l.integr && l.comprom ? pct(l.integr / l.comprom, 1) : "—")], ["Cotistas", cotst]]
+    : R.tipo === "liquido" || (R.tipo === "fiinfra" && (R.dados_trimestre || {}).tipo === "liquido") ? [["Patrimônio", (l) => reais(l.pl)], ["Cota", (l) => (l.vp != null ? num(l.vp, l.vp < 10 ? 4 : 2) : "—")],
+      ...(R.tipo === "fiinfra" ? [["Cotação", (l) => reaisOu(l.cotacao)], ["P/VP", (l) => (l.pvp != null ? `${num(l.pvp, 2)}x` : "—")]] : []),
+      ["Variação da cota no trimestre", (l) => pct(l.rent_tri, 2)], ["Captação líquida no trimestre", (l) => reais(l.capt_tri)], ["Cotistas", cotst]]
+    : R.tipo === "fidc" ? [["Patrimônio", (l) => reais(l.pl)], ["Subordinação da sênior", (l) => pct(l.sub, 1)], ["Subordinação da mezanino", (l) => pct(l.sub_mez, 1)],
       ["Inadimplência (CVM)", (l) => pct(l.inad, 1)], ["Atraso até 30 dias", (l) => pct(l.atr_a30, 2)], ["Maior cedente", (l) => pct(l.ced1, 1)],
       ["Rent. sênior no mês", (l) => pct(l.rent_sen, 2)], ["Rent. júnior no mês", (l) => pct(l.rent_sub, 2)], ["Captação no mês", (l) => reais(l.capt)], ["Cotistas", (l) => (l.cotistas != null ? num(l.cotistas, 0) : "—")]]
     : [["Patrimônio", (l) => reais(l.pl)], ["Cota patrimonial", (l) => reaisOu(l.vp)], ["Cotação", (l) => reaisOu(l.cotacao)], ["P/VP", (l) => (l.pvp != null ? `${num(l.pvp, 2)}x` : "—")],
@@ -1996,7 +2002,16 @@ function desenharAcompanhamento(el, R) {
   const tabDados = D.length ? `<div class="painel" style="margin-top:14px"><h2>Dados do trimestre</h2><div class="rolagem"><table class="tabela tabela-compacta">
       <tr><th style="text-align:left">Trimestre</th>${COLS.map(([n]) => `<th>${n}</th>`).join("")}</tr>
       ${D.slice().reverse().map((l) => `<tr><td style="text-align:left">${esc(l.tri)}</td>${COLS.map(([, f]) => `<td>${f(l)}</td>`).join("")}</tr>`).join("")}</table></div>
-      <div class="nota">${esc(R.dados_trimestre.fonte)}. Último mês de cada trimestre${R.tipo === "fidc" ? "; subordinação da mezanino = só a júnior; inadimplência = vencidos sobre os direitos creditórios" : "; rendimento no mês = DY do informe × cota patrimonial"}.</div></div>` : "";
+      <div class="nota">${esc(R.dados_trimestre.fonte)}. Último mês de cada trimestre${R.tipo === "fidc" ? "; subordinação da mezanino = só a júnior; inadimplência = vencidos sobre os direitos creditórios"
+        : R.tipo === "fip" ? " (o FIP informa a cada quatro meses: abril, agosto e dezembro)" : R.tipo === "liquido" || R.tipo === "fiinfra" ? "; variação da cota sem os rendimentos distribuídos" : "; rendimento no mês = DY do informe × cota patrimonial"}.</div></div>` : "";
+  const MV = R.movimentos;
+  const linhaMv = (x, sinal) => `<tr><td style="text-align:left;white-space:normal">${esc(x[0])}</td><td class="${sinal ? (x[1] < 0 ? "neg" : "pos") : ""}">${sinal && x[1] > 0 ? "+" : ""}${reais(x[1])}</td><td>${pct(x[2], 2)}</td></tr>`;
+  const tabMv = MV ? `<div class="painel" style="margin-top:14px"><h2>Movimentações da carteira (${mesAno(MV.de + "-01")} → ${mesAno(MV.ate + "-01")})</h2>
+      <div class="sub">Composição mensal da carteira (CVM): ${num(MV.n[0], 0)} → ${num(MV.n[1], 0)} ativos; carteira de ${reais(MV.total[0])} → ${reais(MV.total[1])}.</div>
+      <div style="margin-top:8px">${[["Entradas", MV.entradas, false], ["Saídas", MV.saidas, false], ["Maiores variações", MV.variacoes, true]].map(([t, l, s]) =>
+        `<div style="margin-top:10px"><h3 style="margin:4px 0">${t}</h3><table class="tabela tabela-compacta" style="width:100%"><tr><th style="text-align:left;white-space:normal">Ativo</th><th>${s ? "Variação" : "Valor"}</th><th>% do PL</th></tr>
+          ${l.length ? l.map((x) => linhaMv(x, s)).join("") : '<tr><td class="sub" colspan="3">Nenhum.</td></tr>'}</table></div>`).join("")}</div>
+      <div class="nota">Ativo sob sigilo não aparece. Ativos agregados pela CVM (como "DEB") não mostram o emissor.</div></div>` : "";
   const EV = R.eventos || [];
   const tabEventos = EV.length ? `<div class="painel" style="margin-top:14px"><h2>Fatos relevantes, assembleias e comunicados</h2>
       <div class="rolagem rolagem-y" style="max-height:460px"><table class="tabela tabela-compacta"><tr><th>Data</th><th>Tipo</th><th style="text-align:left">O que foi decidido ou comunicado</th><th></th></tr>
@@ -2007,22 +2022,24 @@ function desenharAcompanhamento(el, R) {
   if (!MES_ACOMP || !porMes[MES_ACOMP]) MES_ACOMP = rels.length ? rels[0].mes : null;
   const T = tris.find((t) => t.tri === TRI_ACOMP), M = porMes[MES_ACOMP];
   const sel = (id, ops, atual) => `<select id="${id}" class="filtro">${ops.map(([v, n]) => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
-  const corpo = MODO_ACOMP === "tri" && T ? `
+  const corpo = (MODO_ACOMP === "tri" || !rels.length) && T ? `
       ${T.atencao && T.atencao.length ? `<div style="border-left:4px solid ${COR.ambar};background:var(--fundo-suave, #FFF8EC);padding:8px 12px;border-radius:6px">
         <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
       ${secoes(T.secoes || [], T.meses[T.meses.length - 1])}
-      <div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (trimestre parcial)" : ""}.</div>`
+      ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
     : M ? `${secoes(M.secoes || [], M.mes)}
       <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
   const P = R.promessas || [];
   const F = R.foco_eventos || [];
   el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><div><h2 style="margin:0">Acompanhamento do gestor</h2>
         <div class="sub">${esc(R.fonte)} · resumo feito em ${dataBR(R.atualizado_em)}</div>${R.nota_fonte ? `<div class="sub">${esc(R.nota_fonte)}</div>` : ""}</div>
-      <div class="seletor"><button data-modo="tri" class="${MODO_ACOMP === "tri" ? "ativo" : ""}">Trimestre</button><button data-modo="mes" class="${MODO_ACOMP === "mes" ? "ativo" : ""}">${R.tipo === "fidc" ? "Informe" : "Mês"}</button>
-        ${MODO_ACOMP === "tri" ? sel("acomp-tri", tris.map((t) => [t.tri, t.tri + (t.parcial ? " (parcial)" : "")]), TRI_ACOMP) : sel("acomp-mes", rels.map((r) => [r.mes, mesAno(r.mes + "-01")]), MES_ACOMP)}</div></div>
+      <div class="seletor"><button data-modo="tri" class="${MODO_ACOMP === "tri" || !rels.length ? "ativo" : ""}">${R.tipo === "fip" ? "Período" : "Trimestre"}</button>${rels.length ? `<button data-modo="mes" class="${MODO_ACOMP === "mes" ? "ativo" : ""}">${R.tipo === "fidc" ? "Informe" : R.tipo === "fip" ? "Relatório" : "Mês"}</button>` : ""}
+        ${MODO_ACOMP === "tri" || !rels.length ? sel("acomp-tri", tris.map((t) => [t.tri, t.tri + (t.parcial ? " (parcial)" : "")]), TRI_ACOMP) : sel("acomp-mes", rels.map((r) => [r.mes, mesAno(r.mes + "-01")]), MES_ACOMP)}</div></div>
       ${corpo}</div>
     ${tabDados}
+    ${tabMv}
     ${tabEventos}
+    ${!P.length && R.nota_promessas ? `<div class="painel" style="margin-top:14px"><h2>O que o gestor disse e o que aconteceu</h2><p class="sub">${esc(R.nota_promessas)}</p></div>` : ""}
     ${P.length ? `<div class="painel" style="margin-top:14px"><h2>O que o gestor disse e o que aconteceu</h2><div class="rolagem"><table class="tabela tabela-compacta">
         <tr><th>Dito em</th><th style="text-align:left">O que</th><th>Situação</th><th style="text-align:left">Detalhe</th></tr>
         ${P.map((x) => `<tr><td>${mesAno(x.quando + "-01")}</td><td style="text-align:left">${esc(x.o_que)}</td><td class="${STATUS_ACOMP[x.status] || ""}" style="white-space:nowrap">${esc(x.status)}</td>
@@ -2906,7 +2923,10 @@ async function paginaFundoCvm(cnpj, INF = null) {
     return { f: f0, b: rb.some((v) => v == null) ? null : rb.reduce((a, v) => a * (1 + v), 1) - 1 };
   };
   const CTI = INF ? (await cotacoesFundos()).fundos[cnpj] || null : null;
-  const abasF = INF ? [...ABAS_FUNDO.slice(0, 4), ["rendimentos", "Rendimentos"], ["documentos", "Documentos"]] : ABAS_FUNDO;
+  let abasF = INF ? [...ABAS_FUNDO.slice(0, 4), ["rendimentos", "Rendimentos"], ["documentos", "Documentos"]] : ABAS_FUNDO;
+  // fundo já analisado pela skill resumo-gerencial: aba Acompanhamento logo depois de Informações
+  const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
+  if (ACP) abasF = [abasF[0], ["acompanhamento", "Acompanhamento"], ...abasF.slice(1)];
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › ${INF ? '<a href="#/produtos/estruturados/fiinfra">FI-Infra</a>' : "Fundos líquidos"}</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
       ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
@@ -3220,6 +3240,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
       }));
     },
   };
+  if (ACP) desenhar.acompanhamento = () => desenharAcompanhamento(area(), ACP);
   if (!desenhar[ABA_FUNDO] || !abasF.some(([k]) => k === ABA_FUNDO)) ABA_FUNDO = "informacoes";
   desenhar[ABA_FUNDO]();
   document.getElementById("abas-fundo").addEventListener("click", (ev) => {

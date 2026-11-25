@@ -1,0 +1,505 @@
+{
+ "cnpj": "26324298000189",
+ "atualizado_em": "2026-11-25",
+ "nome": "KINEA INFRA FIF CIC INCENTIVADOS EM INFRAESTRUTURA RF CP",
+ "ticker": "KDIF11",
+ "tipo": "fiinfra",
+ "gestor": "Kinea Investimentos",
+ "foco": null,
+ "fonte": "Cartas do gestor publicadas na B3, de mai/26 a out/26 (6 cartas), e comunicados do período",
+ "nota_fonte": "O KDIF11 deixou de entregar no Fundos.NET em 2021; as cartas mensais estão no site de fundos listados da B3.",
+ "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
+ "leitura": {
+  "relatorios": 17,
+  "paginas": 95,
+  "tokens_brutos": 47236,
+  "tokens_lidos": 50861
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Thopen Energia em recuperação judicial: R$ 93,7 mi em três debêntures, com PDD de 10% e garantias ainda sem poder ser executadas.",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "Cota abaixo do IMA-B: +3,1% em 12 meses contra +11,5%.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    },
+    {
+     "t": "Deságio na B3 saltou para 8,35% em outubro.",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Vita Sertão (+R$ 121 mi) e multa recebida por operação cancelada.",
+       "p": {
+        "m": "2026-10",
+        "p": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Thopen: tutela cautelar (jul), recuperação judicial (ago) e aumento da PDD (set).",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "A cota ficou abaixo do IMA-B nos três meses.",
+     "p": {
+      "m": "2026-09",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Portocem passou para a Arxen após a reestruturação da New Fortress.",
+       "p": {
+        "m": "2026-09",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "parcial": true,
+   "meses": [
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Cota de −0,06% e −0,79% no bimestre.",
+     "p": {
+      "m": "2026-06",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": []
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-07",
+   "o_que": "Informar todo mês a evolução do caso Thopen",
+   "status": "cumprido",
+   "detalhe": "Atualizações em ago, set e out.",
+   "ref": {
+    "m": "2026-10",
+    "p": 1
+   }
+  },
+  {
+   "quando": "2026-10",
+   "o_que": "Novo desembolso pequeno em novembro",
+   "status": "em andamento",
+   "detalhe": "A conferir na carta de nov/26.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  }
+ ],
+ "eventos": [
+  {
+   "data": "2026-03-25",
+   "tipo": "Comunicado",
+   "t": "Resultado da alocação da 1ª série da 7ª emissão.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-27T10-02-29-677-pdf",
+   "paginas": 2
+  },
+  {
+   "data": "2026-02-10",
+   "tipo": "AGO",
+   "t": "Demonstrações do exercício encerrado em 30/06/25 aprovadas.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-25T14-44-14-247-pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2026-02-02",
+   "tipo": "Fato relevante",
+   "t": "7ª emissão de cotas (ato do administrador de 02/02/26).",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-03T18-56-02-877-pdf",
+   "paginas": 4
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "05/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
+   "paginas": 12,
+   "tokens_lidos": 4281,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu −2,21% contra −1,03% do IMA-B; em 12 meses, +3,1% contra +11,5%. O gestor atribui à alta dos prêmios de crédito na marcação.",
+       "p": [
+        1,
+        2
+       ]
+      },
+      {
+       "t": "Rendimento de R$ 1,15/cota (R$ 0,15 a mais que em setembro).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Debêntures (93% do PL) a IPCA + 10,38%, spread de 2,12% sobre o IMA-B, 81 emissões; carteira total a IPCA + 10,66%, duration de 6,1 anos.",
+       "p": [
+        1,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Nova integralização de R$ 121 mi na Vita Sertão (saneamento, PE) a CDI + 2,4%, parte dos R$ 500 mi subscritos em mar/26.",
+       "p": 4
+      },
+      {
+       "t": "Uma operação comprometida foi cancelada pela empresa, que pagou a multa de rescisão aos fundos da Kinea.",
+       "p": 4
+      },
+      {
+       "t": "Maiores posições: Portocem 6,7% (A+), Rio+ Saneamento 4,2%, Rota do Pará 4,1% (BBB-), Águas do Sertão 3,8% (B-); Thopen Solar 55 com 1,7% (CC).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de 8,35% na B3 (R$ 103,55 contra R$ 114,24 da cota patrimonial).",
+       "p": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "06/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-06T18-49-31-pdf",
+   "paginas": 12,
+   "tokens_lidos": 4619,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu +1,08% contra +3,15% do IMA-B.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Thopen: ainda sem autorização para os credores com garantia real executarem as garantias; a Intrag elevou a PDD em 10% da parcela em Thopen.",
+       "p": 3
+      },
+      {
+       "t": "Portocem: a New Fortress concluiu a reestruturação em 11/09 e os ativos no Brasil passaram para a Arxen.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de 2,2% na B3 (R$ 114,33).",
+       "p": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "04/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-04T18-14-03-pdf",
+   "paginas": 11,
+   "tokens_lidos": 4095,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu +0,66% contra +1,58% do IMA-B.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Thopen pediu recuperação judicial em 07/08 (deferida em 19/08); os ativos foram reprecificados pelo administrador.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de 2,57% na B3 (R$ 113,69).",
+       "p": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "05/08/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/Carta do Gestor KDIF11 Jul-26-pdf",
+   "paginas": 11,
+   "tokens_lidos": 4058,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu +0,60% contra +0,97% do IMA-B.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Thopen Energia (geração solar distribuída) pediu tutela cautelar em jul/26, preparando recuperação judicial. O fundo tem R$ 93,7 mi em três debêntures sênior com garantia real: RZKS11 (R$ 13,7 mi), TPSO11 (R$ 24,6 mi) e TSOL11 (R$ 55,4 mi).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de 0,03% na B3 (R$ 116,90).",
+       "p": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "10/07/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-07-10T15-21-01-540-pdf",
+   "paginas": 10,
+   "tokens_lidos": 6003,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu −0,79% contra −1,04% do IMA-B.",
+       "p": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "05/06/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-06-05T17-53-52-683-pdf",
+   "paginas": 10,
+   "tokens_lidos": 5778,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Cota rendeu −0,06% contra +0,31% do IMA-B.",
+       "p": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 123.629926,
+    "pl": 2510431744,
+    "cotistas": 38133,
+    "rent_tri": -0.062355450644943744,
+    "capt_tri": 0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 125.95,
+    "pvp": 1.0187662815554868
+   },
+   {
+    "mes": "2025-03",
+    "vp": 123.4843616,
+    "pl": 2507475712,
+    "cotistas": 39933,
+    "rent_tri": -0.0011774204248896636,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 128.93,
+    "pvp": 1.0440998222725557
+   },
+   {
+    "mes": "2025-06",
+    "vp": 126.7999067,
+    "pl": 2574801408,
+    "cotistas": 41628,
+    "rent_tri": 0.026849918945525797,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 127.47,
+    "pvp": 1.0052846513648106
+   },
+   {
+    "mes": "2025-09",
+    "vp": 126.0840023,
+    "pl": 2560264192,
+    "cotistas": 43022,
+    "rent_tri": -0.005645937908249299,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 122.9,
+    "pvp": 0.9747469762863009
+   },
+   {
+    "mes": "2025-12",
+    "vp": 125.8290834,
+    "pl": 2555087872,
+    "cotistas": 43763,
+    "rent_tri": -0.0020218179574712503,
+    "capt_tri": 0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 132.0,
+    "pvp": 1.0490420531824363
+   },
+   {
+    "mes": "2026-03",
+    "vp": 124.6051701,
+    "pl": 2926323712,
+    "cotistas": 51420,
+    "rent_tri": -0.009726791826888626,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 130.5,
+    "pvp": 1.047308068319069
+   },
+   {
+    "mes": "2026-06",
+    "vp": 118.2261868,
+    "pl": 2776514816,
+    "cotistas": 57256,
+    "rent_tri": -0.05119356841197398,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 122.0,
+    "pvp": 1.0319202818101887
+   },
+   {
+    "mes": "2026-09",
+    "vp": 117.9981286,
+    "pl": 2771158784,
+    "cotistas": 55632,
+    "rent_tri": -0.0019289990328944517,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 115.33,
+    "pvp": 0.9773883820730357
+   }
+  ]
+ }
+}

@@ -1,0 +1,500 @@
+{
+ "cnpj": "42730834000100",
+ "atualizado_em": "2026-11-25",
+ "nome": "SPARTA INFRA FIC FI-INFRA RF CP",
+ "ticker": "JURO11",
+ "tipo": "fiinfra",
+ "gestor": "Sparta",
+ "foco": null,
+ "fonte": "Relatórios gerenciais publicados na B3, de jun/26 a out/26 (5 relatórios), e comunicados do período",
+ "nota_fonte": "O JURO11 não entrega no Fundos.NET; os relatórios mensais estão no site de fundos listados da B3. As \"cartas aos cotistas\" são convites para lives e ficaram de fora.",
+ "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
+ "leitura": {
+  "relatorios": 20,
+  "paginas": 124,
+  "tokens_brutos": 46227,
+  "tokens_lidos": 38616
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Em 12 meses, +8,40% contra +14,24% do IMA-B 5 (referência do fundo).",
+     "p": {
+      "m": "2026-10",
+      "p": 5
+     }
+    },
+    {
+     "t": "Deságio da cota subiu de ~4% (ago) para ~8% (out).",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    },
+    {
+     "t": "Braskem (rating C) e CEEE Geração (CCC+) somam 2,3% do PL.",
+     "p": {
+      "m": "2026-10",
+      "p": [
+       7,
+       10
+      ]
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Duration de mercado reduzida em 0,5 ano após o 1º turno.",
+       "p": {
+        "m": "2026-10",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Spreads das incentivadas abriram ~0,40 p.p. em setembro; o fundo subiu o spread da carteira de 1,1% para 1,5%.",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "Distribuição oscilou: R$ 1,00 (ago) e R$ 0,75 (set), limitada pela regra de manter a cota em R$ 100.",
+     "p": {
+      "m": "2026-09",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Segundo formador de mercado (BTG) desde set/26.",
+       "p": {
+        "m": "2026-08",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "parcial": true,
+   "meses": [
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Sem distribuição em junho; duration de mercado aumentada para 3,5 anos.",
+     "p": {
+      "m": "2026-06",
+      "p": [
+       3,
+       4
+      ]
+     }
+    }
+   ],
+   "secoes": []
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-06",
+   "o_que": "Retomar distribuições alinhadas ao carrego, mantendo a cota perto de R$ 100",
+   "status": "cumprido",
+   "detalhe": "R$ 1,00 em ago e R$ 0,75 em set e out.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2026-06",
+   "o_que": "Aumento temporário da duration de mercado",
+   "status": "cumprido",
+   "detalhe": "Revertido em out/26, com ganho de ~0,5%.",
+   "ref": {
+    "m": "2026-10",
+    "p": 3
+   }
+  }
+ ],
+ "eventos": [
+  {
+   "data": "2026-11-04",
+   "tipo": "AGO",
+   "t": "Demonstrações do exercício encerrado em 30/06/26 aprovadas.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-04T16-48-48-pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2026-08-27",
+   "tipo": "Fato relevante",
+   "t": "Contratação do BTG Pactual como segundo formador de mercado.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-08-27T18-33-02-pdf",
+   "paginas": 0
+  },
+  {
+   "data": "2026-05-15",
+   "tipo": "Ato do administrador",
+   "t": "Remuneração dos prestadores passa a ser divulgada pela plataforma de taxas da ANBIMA; sem mudança de valores.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-15T12-59-13-357-pdf",
+   "paginas": 1
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "05/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf",
+   "paginas": 22,
+   "tokens_lidos": 7053,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Duration de mercado reduzida em 0,5 ano após o 1º turno, revertendo o aumento de junho; a posição rendeu ~0,5% entre junho e outubro.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 1,5%, duration de crédito de 5,2 anos, caixa de ~10%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Posições com rating baixo: Braskem (BRKMA6 e BRKMA8, rating C, spread de ~50%, 0,6% do PL) e CEEE Geração (CCC+, 1,7% do PL).",
+       "p": [
+        7,
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +0,57% no mês contra +0,53% do IMA-B 5; em 12 meses, +8,40% contra +14,24%.",
+       "p": 5
+      },
+      {
+       "t": "Distribuição de R$ 0,75/cota; cota patrimonial em R$ 100,03.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de ~8% na B3.",
+       "p": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "05/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-10-05T19-13-40-pdf",
+   "paginas": 21,
+   "tokens_lidos": 6615,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Spreads das debêntures incentivadas abriram ~0,40 p.p. no mês.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 1,5%, duration de crédito de 5,0 anos, caixa de 6%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota; cota patrimonial em R$ 100,21.",
+       "p": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "04/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-09-04T14-06-16-pdf",
+   "paginas": 20,
+   "tokens_lidos": 5837,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 1,2%, duration de crédito de 4,8 anos, caixa de 8%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de ~4% na B3; BTG Pactual contratado como segundo formador de mercado a partir de 03/09.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota.",
+       "p": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "06/08/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CPTI-2026-10-09T14-44-46-pdf",
+   "paginas": 20,
+   "tokens_lidos": 5524,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Duration de mercado mantida 1,5 ano acima do IMA-B 5; carrego de IPCA + 9,5%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 1,1%, duration de crédito de 4,7 anos, caixa de 9%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Distribuição retomada; cota patrimonial em R$ 100,41.",
+       "p": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "06/07/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-07-06T14-47-48-937-pdf",
+   "paginas": 19,
+   "tokens_lidos": 5523,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Duration de risco de mercado subiu 0,5 ano, para 3,5 anos (hedge reduzido desde dez/24). Carrego total de IPCA + 9,9%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de crédito de 1,1% a.a., duration de crédito de 4,8 anos, caixa de 8%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Sem distribuição em junho: a cota patrimonial fechou em R$ 100,15, perto da referência de R$ 100.",
+       "p": 4
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 99.818159,
+    "pl": 2053426944,
+    "cotistas": 0,
+    "rent_tri": -0.022274708051568504,
+    "capt_tri": 0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 93.49,
+    "pvp": 0.9366031284948864
+   },
+   {
+    "mes": "2025-03",
+    "vp": 100.6598895,
+    "pl": 2070742784,
+    "cotistas": 87533,
+    "rent_tri": 0.00843263899507507,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 97.74,
+    "pvp": 0.9709925222995599
+   },
+   {
+    "mes": "2025-06",
+    "vp": 101.5625804,
+    "pl": 2089312640,
+    "cotistas": 89576,
+    "rent_tri": 0.00896773187894273,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 98.96,
+    "pvp": 0.9743746132704599
+   },
+   {
+    "mes": "2025-09",
+    "vp": 102.3228247,
+    "pl": 2104952064,
+    "cotistas": 90608,
+    "rent_tri": 0.00748547641272812,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 102.5,
+    "pvp": 1.001731532534598
+   },
+   {
+    "mes": "2025-12",
+    "vp": 101.112222,
+    "pl": 2080048000,
+    "cotistas": 0,
+    "rent_tri": -0.011831208760600176,
+    "capt_tri": 0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 103.33,
+    "pvp": 1.0219338271490068
+   },
+   {
+    "mes": "2026-03",
+    "vp": 101.20997474,
+    "pl": 2082058880,
+    "cotistas": 93051,
+    "rent_tri": 0.0009667747188861764,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 103.23,
+    "pvp": 1.0199587566856851
+   },
+   {
+    "mes": "2026-06",
+    "vp": 100.1541937,
+    "pl": 2060339712,
+    "cotistas": 93423,
+    "rent_tri": -0.010431590786503242,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 97.94,
+    "pvp": 0.977892151908962
+   },
+   {
+    "mes": "2026-09",
+    "vp": 100.20833656,
+    "pl": 2061453568,
+    "cotistas": 91839,
+    "rent_tri": 0.0005405950365113821,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 96.04,
+    "pvp": 0.9584032955431387
+   }
+  ]
+ }
+}
