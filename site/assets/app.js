@@ -7039,14 +7039,13 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
     return [[ult.data, ult.valor], ...anos.map((a) => [`${a}-12-01`, ultimoDe(`FOCUS_${chave}_${a}`).valor]).filter(([, v]) => v != null)]; };
   const copom = cm.copom || {};
   // "R1/2027" -> ordem cronológica (ano, depois número da reunião)
-  // PMIs da S&P Global (processo interno do Power BI, banco da 4UM): composto em barras, indústria e serviços em linhas
+  // PMIs da S&P Global (processo interno do Power BI, banco da 4UM): composto, indústria e serviços em barras, cada um no seu gráfico
   const graficosPmi = (pais, nomePais) => [
     { t: `PMI Composto — ${nomePais} (S&P Global)`, eixo: "numero", nota: `${fonte(`PMI_COMPOSTO_${pais}`)} · acima de 50 = expansão`,
       series: [barra("PMI Composto", P(`PMI_COMPOSTO_${pais}`), COR.ambar), ...nivel(50, "Neutro (50)", P(`PMI_COMPOSTO_${pais}`))] },
-    { t: `PMI da indústria e de serviços — ${nomePais} (S&P Global)`, eixo: "numero",
-      nota: `${fonte(`PMI_INDUSTRIA_${pais}`, `PMI_SERVICOS_${pais}`)} · acima de 50 = expansão`,
-      series: [linha("Indústria", P(`PMI_INDUSTRIA_${pais}`), COR.azul), linha("Serviços", P(`PMI_SERVICOS_${pais}`), COR.roxo),
-        ...nivel(50, "Neutro (50)", P(`PMI_INDUSTRIA_${pais}`))] }];
+    ...[["INDUSTRIA", "Indústria", COR.azul], ["SERVICOS", "Serviços", COR.roxo]].map(([k, nome, cor]) => (
+      { t: `PMI ${nome} — ${nomePais} (S&P Global)`, eixo: "numero", nota: `${fonte(`PMI_${k}_${pais}`)} · acima de 50 = expansão`,
+        series: [barra(`PMI ${nome}`, P(`PMI_${k}_${pais}`), cor), ...nivel(50, "Neutro (50)", P(`PMI_${k}_${pais}`))] }))];
   const ordemReuniao = (r) => { const [n, a] = r.slice(1).split("/"); return Number(a) * 100 + Number(n); };
   const reunioes = (copom.hoje || { reunioes: [] }).reunioes.map((r) => r.reuniao).sort((x, y) => ordemReuniao(x) - ordemReuniao(y));
 
@@ -7264,11 +7263,11 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         { t: "Custo unitário do trabalho (log, % em 12 meses)", largo: true,
           nota: `${fonte("PIB_VOLUME_SA", "PNADC_OCUPADOS", "PNADC_RENDIMENTO_NOMINAL")} · trimestral · CUT = salário ÷ produtividade; produtividade = PIB em volume ÷ ocupados; salário = rendimento médio nominal habitual (PNAD) · no Power BI: produtividade = PIB ÷ (ocupados × produção industrial) e salário = volume do varejo`,
           series: [barra("Produtividade (−)", logPt, COR.roxo, { pilha: "c" }), barra("Salário", logW, COR.ambar, { pilha: "c" }), linha("CUT", combinar((a, b) => a + b, logPt, logW), COR.azul)] },
-        { t: "Confiança do consumidor — Brasil (OCDE, no lugar da FGV)", eixo: "numero",
-          nota: `${fonte("OCDE_CCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg); acima de 100 = acima da média de longo prazo`,
+        { t: "Confiança do consumidor — Brasil", eixo: "numero", subt: "Indicador de confiança da OCDE · acima de 100 = acima da média de longo prazo",
+          nota: fonte("OCDE_CCICP_BRA"),
           series: [barra("Confiança do consumidor", P("OCDE_CCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_CCICP_BRA"))] },
-        { t: "Confiança empresarial — Brasil (OCDE, no lugar da FGV indústria, serviços e empresarial)", eixo: "numero",
-          nota: `${fonte("OCDE_BCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg)`,
+        { t: "Confiança empresarial — Brasil", eixo: "numero", subt: "Indicador de confiança da OCDE · acima de 100 = acima da média de longo prazo",
+          nota: fonte("OCDE_BCICP_BRA"),
           series: [barra("Confiança empresarial", P("OCDE_BCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_BRA"))] },
         ...(S.PMI_COMPOSTO_BR ? graficosPmi("BR", "Brasil") : []),
         pendente("Pedidos de seguro-desemprego", "Sem fonte aberta atualizada: o Ministério do Trabalho publica a série em planilha só a cada trimestre, com meses de atraso (no Power BI vem da planilha da Bloomberg)."),
@@ -7940,16 +7939,17 @@ const PRAZOS_IF = ["Vencido a Partir de 15 Dias", "A Vencer em até 90 Dias", "A
   "A Vencer Entre 1081 a 1800 Dias", "A Vencer Entre 1801 a 5400 Dias", "A Vencer Acima de 5400 Dias"];
 const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0392B", "#BDBDBD", "#C3E29B", "#74AF2D", "#6E6E6E", "#A6D468", "#E08E7F"];
 
-/* ============ Modelos WM: carteiras-modelo dos Perfis I a V (DB_Wealth, pipeline/modelos_4um.py) ============ */
+/* ============ Modelos WM: perfis de alocação onshore e offshore (DB_Wealth, pipeline/modelos_4um.py) ============ */
 // Só no app local: o arquivo vem do banco interno com a VPN e não é publicado no site.
-let MOD_PERFIL = "3", MOD_COMPARAR = null, MOD_GRUPO = null, MOD_SUAVE = true, MOD_FR_MES = null;
-const MOD_MERCADOS = [["onshore", "Onshore", "Onshore"], ["offshore", "Offshore", "Offshore"], ["consolidado", "Consolidado (2022)", "Consolidado"]];
-const pp = (v, casas = 1) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : ""}${num(v * 100, casas)} p.p.`);
+// Layout no padrão da apresentação "Perfis 4UM – Revisão Onshore e Offshore": modelo escolhido x modelo de comparação, todos os perfis juntos.
+let MOD_ATUAL = null, MOD_COMPARAR = null, MOD_GRUPO = null, MOD_SUAVE = true;
+const MOD_MERCADOS = [["onshore", "Onshore", "Onshore"], ["offshore", "Offshore", "Offshore"]];
+const pp = (v, casas = 1) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v) * 100, casas)} p.p.`);
 
 async function paginaModelos(chave) {
   let J;
   try { J = await dados("dados/modelos.json"); } catch {
-    app.innerHTML = `<div class="cabecalho"><div><h1>Modelos WM</h1><div class="sub">Carteiras-modelo dos Perfis I a V</div></div></div>
+    app.innerHTML = `<div class="cabecalho"><div><h1>Modelos WM</h1><div class="sub">Perfis de alocação onshore e offshore</div></div></div>
       <div class="painel"><p>Os modelos vêm do banco interno da 4UM (DB_Wealth) e só aparecem no app local, com a VPN ligada.</p>
       <p class="sub">Para gerar o arquivo, na raiz do repositório: <code>"%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.modelos_4um</code></p></div>`;
     return;
@@ -7957,18 +7957,20 @@ async function paginaModelos(chave) {
   const [k, rotMerc, nomeMerc] = MOD_MERCADOS.find(([x]) => x === chave) || MOD_MERCADOS[0];
   const M = J.mercados[nomeMerc];
   if (!M) { app.innerHTML = `<p class="erro">Sem dados do mercado ${esc(rotMerc)}.</p>`; return; }
-  const meses = M.meses, n = meses.length, iAtual = n - 1, perfis = Object.keys(M.perfis).sort();
-  if (!M.perfis[MOD_PERFIL]) MOD_PERFIL = perfis[Math.floor(perfis.length / 2)];
+  const meses = M.meses, n = meses.length, perfis = Object.keys(M.perfis).sort();
+  const nomeP = (p) => `Perfil ${p}`;
   const grupoDe = Object.fromEntries(M.classes.map((c) => [c.nome, c.grupo]));
   const classe = Object.fromEntries(M.classes.map((c) => [c.nome, c]));
   const peso = (p, c, i) => (M.perfis[p].pesos[c] || [])[i] ?? null;
   // mesma alocação nos meses i e j: nenhuma classe de nenhum perfil mudou 0,5 p.p. ou mais (o resto é ajuste fino do otimizador)
   const igual = (i, j) => perfis.every((p) => Object.keys(M.perfis[p].pesos).every((c) => Math.abs((peso(p, c, i) || 0) - (peso(p, c, j) || 0)) < 0.005));
-  // desde quando vale a alocação atual; o "modelo anterior" é o último mês com alocação diferente
+  // modelo escolhido no topo (padrão: o mais recente) e o de comparação (padrão: o último com alocação diferente)
+  const iAtual = meses.indexOf(MOD_ATUAL) >= 1 ? meses.indexOf(MOD_ATUAL) : n - 1;
   let iVigente = iAtual; while (iVigente > 0 && igual(iVigente - 1, iAtual)) iVigente--;
   const iAnteriorPadrao = Math.max(0, iVigente - 1);
   let iAnt = MOD_COMPARAR && meses.includes(MOD_COMPARAR) ? meses.indexOf(MOD_COMPARAR) : iAnteriorPadrao;
   if (iAnt >= iAtual) iAnt = iAnteriorPadrao;
+  const mA = mesAno(meses[iAtual]), mB = mesAno(meses[iAnt]);
   const classesNoPar = M.classes.map((c) => c.nome).filter((c) => perfis.some((p) => peso(p, c, iAtual) != null || peso(p, c, iAnt) != null));
   const grupos = M.ordem_grupos;
   const pesoGrupo = (p, g, i) => {
@@ -7976,144 +7978,201 @@ async function paginaModelos(chave) {
     return v.length ? v.reduce((a, b) => a + b, 0) : null;
   };
   if (!grupos.includes(MOD_GRUPO)) MOD_GRUPO = grupos[0];
-  const P = M.perfis[MOD_PERFIL], nomeP = (p) => M.perfis[p].nome;
   const temDuration = perfis.some((p) => M.perfis[p].duration.some((v) => v != null));
   const temRetorno = perfis.some((p) => M.perfis[p].retorno.some((v) => v != null));
-
-  // o que mudou: por perfil, os grupos que subiram ou caíram (≥ 0,5 p.p.), do maior para o menor movimento
-  const mudancas = perfis.map((p) => [p, grupos.map((g) => [g, (pesoGrupo(p, g, iAtual) || 0) - (pesoGrupo(p, g, iAnt) || 0)])
-    .filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))]);
-  const frase = (d) => (d.length ? d.map(([g, v]) => `<span class="${classeSinal(v)}">${v > 0 ? "▲" : "▼"} ${esc(g)} ${pp(v)}</span>`).join(" &nbsp;·&nbsp; ")
-    : `<span class="sub">sem mudança de alocação</span>`);
-  const corDif = (v) => (v == null || Math.abs(v) < 0.0005 ? "" : v > 0 ? "pos" : "neg");
-  const cartaoMod = (rotulo, valor, det) => `<div class="cartao"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div><div class="det">${det}</div></div>`;
-  const dRet = (P.retorno[iAtual] ?? NaN) - (P.retorno[iAnt] ?? NaN), dDur = (P.duration[iAtual] ?? NaN) - (P.duration[iAnt] ?? NaN);
-  const totalP = (i) => classesNoPar.reduce((s, c) => s + (peso(MOD_PERFIL, c, i) || 0), 0);
-  // fronteira de Markowitz do mês escolhido (o mais recente com premissas, se nada foi escolhido)
+  const dif = (p, c) => (peso(p, c, iAtual) || 0) - (peso(p, c, iAnt) || 0);
+  const ret = (p, i) => M.perfis[p].retorno[i], vol = (p, i) => M.perfis[p].risco[i];
+  // premissas de risco (volatilidade por classe) do mês, ou do mês anterior mais próximo
   const mesesRisco = Object.keys(M.risco || {}).sort();
-  const mesFr = mesesRisco.includes(MOD_FR_MES) ? MOD_FR_MES : mesesRisco.at(-1);
-  const R = (M.risco || {})[mesFr] || {};
-  // retorno da fronteira no risco v (interpolação linear entre os pontos)
-  const naFronteira = (pts, v) => {
-    if (!pts || pts.length < 2 || v < pts[0][0] || v > pts.at(-1)[0]) return null;
-    for (let i = 1; i < pts.length; i++) if (pts[i][0] >= v) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / ((b[0] - a[0]) || 1); }
-    return null;
+  const riscoAte = (i) => { const m = mesesRisco.filter((x) => x <= meses[i]).at(-1); return m ? [m, M.risco[m]] : [null, null]; };
+  const [mesFr, R] = riscoAte(iAtual), [mesFrAnt, RAnt] = riscoAte(iAnt);
+  const volClasse = (Rx, c) => (Rx ? (Rx.classes.find((x) => x.nome === c) || {}).vol : null);
+
+  // ---------- textos automáticos ----------
+  const VERM = "var(--vermelho)", VERDE = "var(--verde-700)";
+  const juntar = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+  const faixa = (ps) => { const v = ps.map(Number); return v.every((x, i) => !i || x === v[i - 1] + 1) && v.length > 2 ? `${v[0]} a ${v.at(-1)}` : juntar(ps); };
+  const onde = (ps) => (ps.length === perfis.length ? "em todos os perfis" : ps.length === 1 ? `no Perfil ${ps[0]}` : `nos Perfis ${faixa(ps)}`);
+  const movs = classesNoPar.map((c) => {
+    const ds = perfis.map((p) => [p, dif(p, c)]), top = ds.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    return { c, ds, top, max: Math.abs(top[1]) };
+  }).filter((m) => m.max >= 0.005).sort((a, b) => b.max - a.max);
+  const fraseClasse = ({ c, ds, top }) => {
+    const sobe = ds.filter(([, d]) => d >= 0.0005).map(([p]) => p), cai = ds.filter(([, d]) => d <= -0.0005).map(([p]) => p);
+    const [p, d] = top, partes = [sobe.length ? `sobe ${onde(sobe)}` : "", cai.length ? `cai ${onde(cai)}` : ""].filter(Boolean);
+    const txt = partes.join(" e "), so1 = sobe.length + cai.length === 1;
+    return `<b>${esc(c)}.</b> ${txt[0].toUpperCase() + txt.slice(1)}${so1 ? "," : `; no Perfil ${p},`} de ${pct(peso(p, c, iAnt) || 0, 1)} para ${pct(peso(p, c, iAtual) || 0, 1)} (${pp(d)}).`;
   };
+  const dRets = perfis.map((p) => ret(p, iAtual) - ret(p, iAnt)).filter(isFinite);
+  const fraseRetorno = () => {
+    if (!dRets.length) return "";
+    const lo = Math.min(...dRets), hi = Math.max(...dRets), vols = perfis.map((p) => vol(p, iAtual)).filter(isFinite);
+    const mov = lo >= 0 ? `Sobe ${num(lo * 100, 2)} a ${num(hi * 100, 2)} p.p.` : hi <= 0 ? `Cai ${num(-hi * 100, 2)} a ${num(-lo * 100, 2)} p.p.` : `Varia de ${pp(lo, 2)} a ${pp(hi, 2)}`;
+    return `<b>Retorno esperado.</b> ${mov}${vols.length ? `; volatilidade de ${pct(Math.min(...vols), 1)} a ${pct(Math.max(...vols), 1)}` : ""}.`;
+  };
+  const resumo = movs.length ? movs.slice(0, 5).map(fraseClasse) : ["Sem mudança relevante de alocação (nenhuma classe moveu 0,5 p.p. ou mais)."];
+  if (temRetorno && fraseRetorno()) resumo.push(fraseRetorno());
+  const todasDifs = movs.flatMap((m) => m.ds.map(([p, d]) => ({ c: m.c, p, d })));
+  const maiorQueda = todasDifs.filter((x) => x.d < 0).sort((a, b) => a.d - b.d)[0], maiorAlta = todasDifs.filter((x) => x.d > 0).sort((a, b) => b.d - a.d)[0];
+  const kpi = (v, cor, d) => `<div class="mod-kpi"><div class="v" style="color:${cor}">${v}</div><div class="d">${d}</div></div>`;
+  const kpiMov = (x) => kpi(pp(x.d), x.d < 0 ? VERM : VERDE, `${esc(x.c)} no Perfil ${x.p}: de ${pct(peso(x.p, x.c, iAnt) || 0, 1)} para ${pct(peso(x.p, x.c, iAtual) || 0, 1)}`);
+  const pUlt = perfis.at(-1), pRetMax = temRetorno ? perfis.filter((p) => isFinite(ret(p, iAtual) - ret(p, iAnt))).sort((a, b) => Math.abs(ret(b, iAtual) - ret(b, iAnt)) - Math.abs(ret(a, iAtual) - ret(a, iAnt)))[0] : null;
+  const kpis = [maiorQueda && kpiMov(maiorQueda), maiorAlta && kpiMov(maiorAlta),
+    pRetMax && kpi(pp(ret(pRetMax, iAtual) - ret(pRetMax, iAnt), 2), ret(pRetMax, iAtual) < ret(pRetMax, iAnt) ? VERM : VERDE, `Maior mudança de retorno esperado (Perfil ${pRetMax})`),
+    temRetorno && isFinite(ret(pUlt, iAtual)) && kpi(pct(ret(pUlt, iAtual), 2), "var(--texto-forte)", `Retorno esperado do Perfil ${pUlt} no modelo de ${mA}, contra ${pct(ret(pUlt, iAnt), 2)} em ${mB}`)].filter(Boolean);
+
+  // ---------- peças de layout ----------
+  const secao = (titulo, sobre, manchete, destaque, desc) => `<div class="mod-sec"><h2>${titulo}</h2><div class="sobre">${sobre}</div>
+    <div class="manchete">${manchete}${destaque ? ` | <em>${destaque}</em>` : ""}</div>${desc ? `<p class="desc">${desc}</p>` : ""}</div>`;
+  const calor = (d) => (Math.abs(d) < 0.005 ? "q0" : d >= 0.05 ? "qa2" : d > 0 ? "qa1" : d <= -0.05 ? "qb2" : "qb1");
+  const tabelaAloc = (i, outro, titulo) => `<div><div class="mod-tit-tab">${titulo}</div><div class="tabela-rolavel"><table class="tabela mod-verde">
+    <tr><th>Classe</th>${perfis.map((p) => `<th>${nomeP(p)}</th>`).join("")}</tr>
+    ${classesNoPar.map((c) => `<tr><td>${esc(c)}</td>${perfis.map((p) => {
+      const v = peso(p, c, i) || 0, d = outro == null ? 0 : v - (peso(p, c, outro) || 0);
+      return `<td${Math.abs(d) >= 0.005 ? ` style="color:${d > 0 ? VERDE : VERM};font-weight:700"` : ""}>${pct(v, 1)}</td>`; }).join("")}</tr>`).join("")}
+    ${temRetorno ? `<tr class="mod-rodape"><td>Retorno esperado</td>${perfis.map((p) => `<td>${pct(ret(p, i), 2)}</td>`).join("")}</tr>` : ""}
+    <tr class="mod-rodape"><td>Volatilidade</td>${perfis.map((p) => `<td>${pct(vol(p, i), 2)}</td>`).join("")}</tr></table></div></div>`;
+  // seletores de mês e ano: modelo (a partir do 2º mês) e comparação (antes do modelo)
+  const anos = (is) => [...new Set(is.map((i) => meses[i].slice(0, 4)))];
+  const idx = meses.map((m, i) => i);
+  const selMesAno = (id, i, permitidos) => {
+    const ano = meses[i].slice(0, 4);
+    return `<select id="${id}-mes">${permitidos.filter((j) => meses[j].startsWith(ano)).map((j) => `<option value="${meses[j]}" ${j === i ? "selected" : ""}>${MESES[Number(meses[j].slice(5, 7)) - 1]}${j === iAnteriorPadrao && id === "mod-b" ? " · anterior" : ""}</option>`).join("")}</select>
+      <select id="${id}-ano">${anos(permitidos).reverse().map((a) => `<option value="${a}" ${a === ano ? "selected" : ""}>${a}</option>`).join("")}</select>`;
+  };
+  const okA = idx.filter((i) => i >= 1), okB = idx.filter((i) => i < iAtual);
 
   app.innerHTML = `
     <div class="cabecalho"><div><h1>Modelos WM</h1>
-      <div class="sub">Carteiras-modelo dos Perfis I a V usadas com os clientes do Wealth · ${esc(rotMerc)} · histórico de ${mesAno(meses[0])} a ${mesAno(meses[iAtual])}</div></div></div>
-    <div class="mod-controles">
+      <div class="sub">Perfis de alocação ${esc(rotMerc.toLowerCase())} · modelo de ${mA} contra ${mB} · histórico de ${mesAno(meses[0])} a ${mesAno(meses.at(-1))}</div></div></div>
+    <div class="mod-controles mod-topo">
       <div class="seletor seletor-editoria" id="mod-mercado">${MOD_MERCADOS.filter(([, , m]) => J.mercados[m]).map(([x, r]) => `<button data-k="${x}" class="${x === k ? "ativo" : ""}">${r}</button>`).join("")}</div>
-      <div class="seletor" id="mod-perfil">${perfis.map((p) => `<button data-p="${p}" class="${p === MOD_PERFIL ? "ativo" : ""}">${esc(nomeP(p))}</button>`).join("")}</div>
+      <div class="mod-escolha"><span>Modelo</span>${selMesAno("mod-a", iAtual, okA)}</div>
+      <div class="mod-escolha"><span>comparado com</span>${selMesAno("mod-b", iAnt, okB)}</div>
+      <div class="mod-escolha sub">${iVigente < iAtual ? `alocação vigente desde ${mesAno(meses[iVigente])}` : "alocação nova neste mês"} · comparação padrão: ${mesAno(meses[iAnteriorPadrao])} (último modelo com mudança ≥ 0,5 p.p.)</div>
     </div>
 
-    <h2 class="mod-titulo">Modelo atual x modelo anterior</h2>
-    <div class="grade-cartoes">
-      ${cartaoMod("Modelo atual", mesAno(meses[iAtual]), iVigente < iAtual ? `alocação vigente desde ${mesAno(meses[iVigente])}` : "alocação nova neste mês")}
-      ${cartaoMod("Comparado com", mesAno(meses[iAnt]), iAnt === iAnteriorPadrao ? "último modelo com mudança relevante (≥ 0,5 p.p.)" : "mês escolhido")}
-      ${temRetorno ? cartaoMod(`Retorno esperado · ${esc(nomeP(MOD_PERFIL))}`, pct(P.retorno[iAtual], 2), `antes ${pct(P.retorno[iAnt], 2)} · <span class="${classeSinal(dRet)}">${pp(dRet, 2)}</span>`) : ""}
-      ${cartaoMod(`Risco (desvio) · ${esc(nomeP(MOD_PERFIL))}`, pct(P.risco[iAtual], 1), `antes ${pct(P.risco[iAnt], 1)}`)}
-      ${temDuration ? cartaoMod(`Duration inflação · ${esc(nomeP(MOD_PERFIL))}`, `${num(P.duration[iAtual], 2)} anos`, `antes ${num(P.duration[iAnt], 2)} · ${isFinite(dDur) ? `${dDur > 0 ? "+" : ""}${num(dDur, 2)}` : "—"}`) : ""}
-    </div>
-    <div class="painel" style="margin-bottom:14px"><h2>O que o modelo mudou: ${mesAno(meses[iAnt])} → ${mesAno(meses[iAtual])}</h2>
-      <div class="mod-comparar">Comparar o modelo atual com
-        <select id="mod-comparar">${meses.slice(0, iAtual).map((m, i) => [m, i]).reverse().map(([m, i]) =>
-          `<option value="${m}" ${i === iAnt ? "selected" : ""}>${mesAno(m)}${i === iAnteriorPadrao ? " (modelo anterior)" : M.mudancas.includes(m) ? " · houve mudança" : ""}</option>`).join("")}</select></div>
-      <table class="tabela"><tr><th>Perfil</th><th style="text-align:left">Mudanças por grupo (p.p. do patrimônio)</th></tr>
-        ${mudancas.map(([p, d]) => `<tr><td><b>${esc(nomeP(p))}</b></td><td style="text-align:left;white-space:normal">${frase(d)}</td></tr>`).join("")}</table>
-      <div class="nota">Grupos: ${grupos.map(esc).join(", ")}. Mudanças menores que 0,5 p.p. ficam de fora.</div></div>
+    ${secao("Perfis de Alocação", "Principais mudanças", "Resumo", `${rotMerc} ${mB} → ${mA}`)}
+    <div class="mod-resumo">${resumo.map((r) => `<p>${r}</p>`).join("")}</div>
+    <div class="mod-kpis">${kpis.join("")}</div>
 
+    ${temRetorno ? `${secao(`Perfis ${rotMerc}`, "Premissas por classe", "Retorno e volatilidade", premissaManchete(),
+      `Retorno esperado de cada classe (% a.a.${nomeMerc === "Offshore" ? " em USD" : " em R$"}) nos dois modelos${R ? "; a volatilidade das premissas aparece abaixo de cada classe" : ""}.`)}
+    <div class="grade"><div class="painel largo"><h2>Retorno esperado por classe: ${mB} x ${mA}</h2><div class="grafico" id="g-mod-prem" style="height:340px"></div></div>
+      ${R && RAnt ? `<div class="painel largo"><h2>Volatilidade por classe: ${mesAno(mesFrAnt)} x ${mesAno(mesFr)}</h2><div class="grafico" id="g-mod-vol" style="height:300px"></div></div>` : ""}</div>` : ""}
+
+    ${secao(`Perfis ${rotMerc}`, "Alocação média", "Média das alocações", `Modelo ${mB} contra ${mA}`,
+      `Cada perfil com duas colunas: à esquerda o modelo de ${mB}, à direita o de ${mA}.`)}
+    <div class="grade"><div class="painel largo"><h2>Alocação por classe dos Perfis ${perfis[0]} a ${pUlt}</h2><div class="grafico" id="g-mod-media" style="height:440px"></div></div></div>
+
+    ${secao(`Perfis ${rotMerc}`, "Variação por classe", "Mudança na alocação", `Modelo ${mA} menos modelo ${mB}, em p.p.`,
+      movs.length ? `As maiores mudanças: ${movs.slice(0, 3).map((m) => `${esc(m.c)} (${pp(m.top[1])} no Perfil ${m.top[0]})`).join(", ")}.` : "Nenhuma classe mudou 0,5 p.p. ou mais.")}
+    <div class="mod-calor-caixa">
+      <div class="tabela-rolavel"><table class="mod-calor"><tr><th>Classe</th>${perfis.map((p) => `<th>${nomeP(p)}</th>`).join("")}</tr>
+        ${classesNoPar.map((c) => `<tr><td>${esc(c)}</td>${perfis.map((p) => { const d = dif(p, c); return `<td class="${calor(d)}">${Math.abs(d) < 0.0005 ? "0,0" : `${d > 0 ? "+" : "−"}${num(Math.abs(d) * 100, 1)}`}</td>`; }).join("")}</tr>`).join("")}</table>
+        <div class="mod-legenda"><span class="qa2"></span>+5 p.p. ou mais <span class="qa1"></span>Alta de até 5 p.p. <span class="q0"></span>Sem mudança (menos de 0,5 p.p.) <span class="qb1"></span>Queda de até 5 p.p. <span class="qb2"></span>−5 p.p. ou menos</div></div>
+      <div class="mod-kpis mod-kpis-col">${movs.slice(0, 3).map((m) => kpiMov({ c: m.c, p: m.top[0], d: m.top[1] })).join("")}</div>
+    </div>
+
+    ${secao(`Perfis ${rotMerc}`, "Tabela de alocação", "Média das alocações", `Perfis ${perfis[0]} a ${pUlt}, nos dois modelos`,
+      `No modelo de ${mA}, as classes que mudaram 0,5 p.p. ou mais estão em negrito: em verde quando sobem e em vermelho quando caem em relação a ${mB}.`)}
+    <div class="mod-duas">${tabelaAloc(iAnt, null, `Modelo ${mB}`)}${tabelaAloc(iAtual, iAnt, `Modelo ${mA}`)}</div>
+
+    ${temRetorno ? `${secao("Retorno e Volatilidade", `Perfis ${rotMerc}`, "Retorno esperado", retornoManchete(),
+      `Retorno esperado de cada perfil (% a.a.${nomeMerc === "Offshore" ? " em USD" : " em R$"}) e a volatilidade nos dois modelos.`)}
+    <div class="mod-duas mod-duas-larga">
+      <div class="painel"><h2>Retorno esperado por perfil: ${mB} x ${mA}</h2><div class="grafico" id="g-mod-ret" style="height:340px"></div></div>
+      <div><div class="mod-tit-tab">Volatilidade e ganho de retorno</div>
+        <table class="tabela mod-verde"><tr><th>Perfil</th><th>Vol ${mB}</th><th>Vol ${mA}</th><th>Ret. ${mA}</th><th>Δ retorno</th></tr>
+          ${perfis.map((p) => { const d = ret(p, iAtual) - ret(p, iAnt); return `<tr><td>${nomeP(p)}</td><td>${pct(vol(p, iAnt), 2)}</td><td>${pct(vol(p, iAtual), 2)}</td><td>${pct(ret(p, iAtual), 2)}</td>
+            <td style="color:${d < 0 ? VERM : VERDE};font-weight:700">${isFinite(d) ? `${d > 0 ? "+" : d < 0 ? "−" : ""}${num(Math.abs(d) * 100, 2)}` : "—"}</td></tr>`; }).join("")}</table>
+        <div class="mod-kpis mod-kpis-col">${kpis.at(-1) || ""}</div></div>
+    </div>` : ""}
+
+    ${R ? `${secao("Fronteira eficiente", `Premissas de ${mesAno(mesFr)}`, "Markowitz", `os Perfis ${perfis[0]} a ${pUlt} contra a fronteira`,
+      `Cada ponto da fronteira é a carteira de menor risco para aquele retorno esperado, sem alavancagem nem venda a descoberto${R.com_tetos ? `;
+      a curva verde respeita os tetos por classe do comitê (${Object.entries(M.tetos || {}).map(([c, t]) => `${esc(c)} ${pct(t, 0)}`).join(", ")})` : ""}.`)}
     <div class="grade">
-      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por classe: ${mesAno(meses[iAnt])} x ${mesAno(meses[iAtual])}</h2>
-        <div class="tabela-rolavel"><table class="tabela"><tr><th>Classe</th><th>Grupo</th><th>${mesAno(meses[iAnt])}</th><th>${mesAno(meses[iAtual])}</th><th>Diferença</th>${temRetorno ? "<th>Ret. esp. classe</th>" : ""}</tr>
-          ${classesNoPar.map((c) => {
-            const a = peso(MOD_PERFIL, c, iAnt), b = peso(MOD_PERFIL, c, iAtual), d = (b || 0) - (a || 0), rc = (M.retorno_classe[c] || [])[iAtual];
-            return `<tr><td title="${esc(classe[c].indice || "")}">${esc(c)}</td><td class="sub">${esc(grupoDe[c])}</td>
-              <td>${a == null ? "—" : pct(a, 1)}</td><td><b>${b == null ? "—" : pct(b, 1)}</b></td><td class="${corDif(d)}">${Math.abs(d) < 0.0005 ? "—" : pp(d)}</td>${temRetorno ? `<td>${pct(rc, 2)}</td>` : ""}</tr>`;
-          }).join("")}
-          <tr><td><b>Total</b></td><td></td><td>${pct(totalP(iAnt), 1)}</td><td><b>${pct(totalP(iAtual), 1)}</b></td><td></td>${temRetorno ? "<td></td>" : ""}</tr></table></div></div>
-      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — anterior x atual por classe</h2><div class="grafico" id="g-mod-par"></div></div>
-      <div class="painel largo"><h2>Diferença por grupo em todos os perfis (${mesAno(meses[iAnt])} → ${mesAno(meses[iAtual])})</h2><div class="grafico" id="g-mod-dif"></div></div>
-      <div class="painel largo"><h2>Alocação por grupo em todos os perfis: atual e diferença</h2>
-        <div class="tabela-rolavel"><table class="tabela"><tr><th>Grupo</th>${perfis.map((p) => `<th colspan="2" style="text-align:center">${esc(nomeP(p))}</th>`).join("")}</tr>
-          <tr><th></th>${perfis.map(() => `<th>Atual</th><th>Dif.</th>`).join("")}</tr>
-          ${grupos.map((g) => `<tr><td>${esc(g)}</td>${perfis.map((p) => {
-            const b = pesoGrupo(p, g, iAtual), d = (b || 0) - (pesoGrupo(p, g, iAnt) || 0);
-            return `<td><b>${pct(b || 0, 1)}</b></td><td class="${corDif(d)}">${Math.abs(d) < 0.0005 ? "—" : pp(d)}</td>`;
-          }).join("")}</tr>`).join("")}</table></div></div>
-    </div>
-
-    ${mesesRisco.length ? `<div class="mod-controles" style="margin:22px 0 10px"><h2 class="mod-titulo" style="margin:0">Fronteira eficiente (Markowitz)</h2>
-      <div class="mod-comparar" style="margin:0">Premissas de
-        <select id="mod-fr-mes">${mesesRisco.slice().reverse().map((m) => `<option value="${m}" ${m === mesFr ? "selected" : ""}>${mesAno(m)}</option>`).join("")}</select></div></div>
-    <div class="grade">
-      <div class="painel largo"><h2>Fronteira eficiente e os Perfis I a V · premissas de ${mesAno(mesFr)}</h2><div class="grafico" id="g-mod-fr" style="height:460px"></div>
-        <div class="nota">Cada ponto da fronteira é a carteira de menor risco para aquele retorno esperado, sem alavancagem nem venda a descoberto${R.com_tetos ? `;
-          a curva verde respeita os tetos por classe do comitê (${Object.entries(M.tetos || {}).map(([c, t]) => `${esc(c)} ${pct(t, 0)}`).join(", ")})` : ""}.
-          Volatilidade, retorno esperado e correlação de cada classe vêm das premissas do mês (WM.perfis_modelo_classe e WM.perfis_modelo_correlacao);
-          o risco e o retorno de cada perfil são recalculados com essas premissas.</div></div>
+      <div class="painel largo"><h2>Fronteira eficiente e os perfis · premissas de ${mesAno(mesFr)}</h2><div class="grafico" id="g-mod-fr" style="height:460px"></div></div>
       <div class="painel"><h2>Distância de cada perfil até a fronteira (${mesAno(mesFr)})</h2>
         <div class="tabela-rolavel"><table class="tabela"><tr><th>Perfil</th><th>Risco</th><th>Ret. esperado</th><th>Fronteira</th><th>Distância</th></tr>
           ${perfis.filter((p) => R.perfis[p]).map((p) => { const [v, r] = R.perfis[p], f = naFronteira(R.com_tetos || R.sem_tetos, v);
-            return `<tr><td><b>${esc(nomeP(p))}</b></td><td>${pct(v, 2)}</td><td>${pct(r, 2)}</td><td>${pct(f, 2)}</td><td class="${f != null && r - f < -0.0005 ? "neg" : ""}">${f == null ? "—" : pp(r - f, 2)}</td></tr>`; }).join("")}</table></div>
-        <div class="nota">Quanto de retorno esperado o perfil deixa na mesa em relação à fronteira${R.com_tetos ? " com tetos" : ""} com o mesmo risco.
-          Perto de zero = carteira eficiente; abaixo, o comitê aceita menos retorno (diversificação, liquidez, convicção tática).</div></div>
+            return `<tr><td><b>${nomeP(p)}</b></td><td>${pct(v, 2)}</td><td>${pct(r, 2)}</td><td>${pct(f, 2)}</td><td class="${f != null && r - f < -0.0005 ? "neg" : ""}">${f == null ? "—" : pp(r - f, 2)}</td></tr>`; }).join("")}</table></div>
+        <div class="nota">Quanto de retorno esperado o perfil deixa na mesa em relação à fronteira${R.com_tetos ? " com tetos" : ""} com o mesmo risco.</div></div>
       <div class="painel"><h2>Retorno esperado x risco de cada classe (${mesAno(mesFr)})</h2>
         <div class="tabela-rolavel"><table class="tabela"><tr><th>Classe</th><th>Vol.</th><th>Ret. esperado</th><th>Ret. / risco</th></tr>
           ${R.classes.slice().sort((a, b) => b.ret / b.vol - a.ret / a.vol).map((c) => `<tr><td>${esc(c.nome)}</td><td>${pct(c.vol, 2)}</td><td>${pct(c.ret, 2)}</td><td>${num(c.ret / c.vol, 1)}x</td></tr>`).join("")}</table></div></div>
       ${M.proposta ? `<div class="painel largo"><h2>Otimizador mais recente (${dataBR(M.proposta.data)}): fronteira e os três métodos</h2><div class="grafico" id="g-mod-prop" style="height:440px"></div>
-        <div class="nota">Rodada do otimizador guardada no DB_Wealth (schema alocacao): fronteira com e sem tetos e os perfis por Maximização de retorno,
-          Minimização de desvio e a Média das alocações (o método usado no modelo).</div></div>` : ""}
+        <div class="nota">Rodada do otimizador guardada no DB_Wealth (schema alocacao): Maximização de retorno, Minimização de desvio e a Média das alocações (o método usado no modelo).</div></div>` : ""}
     </div>` : ""}
 
-    <div class="mod-controles" style="margin:22px 0 10px"><h2 class="mod-titulo" style="margin:0">Evolução do modelo</h2>
+    <div class="mod-controles" style="margin:28px 0 10px"><h2 class="mod-titulo" style="margin:0">Evolução do modelo</h2>
       <div class="seletor" id="mod-suave">${[["1", "Média de 3 meses (sem ruído)"], ["0", "Mês a mês"]].map(([x, r]) => `<button data-v="${x}" class="${(x === "1") === MOD_SUAVE ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
     <div class="grade">
-      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por grupo</h2><div class="grafico" id="g-mod-grupos"></div></div>
-      <div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — alocação por classe</h2><div class="grafico" id="g-mod-classes"></div></div>
-      <div class="painel largo"><h2>Peso em <span id="mod-grupo-nome">${esc(MOD_GRUPO)}</span> nos cinco perfis</h2>
+      <div class="painel largo"><h2>Peso em <span id="mod-grupo-nome">${esc(MOD_GRUPO)}</span> em todos os perfis</h2>
         <div class="seletor" id="mod-grupo" style="margin-bottom:8px">${grupos.map((g) => `<button data-g="${esc(g)}" class="${g === MOD_GRUPO ? "ativo" : ""}">${esc(g)}</button>`).join("")}</div>
         <div class="grafico" id="g-mod-grupo"></div></div>
-      <div class="painel"><h2>Alocação atual por perfil (${mesAno(meses[iAtual])})</h2><div class="grafico" id="g-mod-perfis"></div></div>
-      ${temRetorno ? `<div class="painel"><h2>Retorno esperado dos perfis (% a.a.)</h2><div class="grafico" id="g-mod-retorno"></div></div>` : ""}
-      ${temRetorno ? `<div class="painel"><h2>Retorno esperado por classe (% a.a.)</h2><div class="grafico" id="g-mod-retclasse"></div></div>` : ""}
+      ${temRetorno ? `<div class="painel"><h2>Retorno esperado dos perfis (% a.a.)</h2><div class="grafico" id="g-mod-retorno"></div></div>
+        <div class="painel"><h2>Retorno esperado por classe (% a.a.)</h2><div class="grafico" id="g-mod-retclasse"></div></div>` : ""}
       ${temDuration ? `<div class="painel"><h2>Duration da parcela em inflação (anos)</h2><div class="grafico" id="g-mod-duration"></div></div>` : ""}
-      ${nomeMerc === "Onshore" ? `<div class="painel"><h2>${esc(nomeP(MOD_PERFIL))} — títulos públicos x crédito privado</h2><div class="grafico" id="g-mod-rf"></div></div>` : ""}
-      <div class="painel largo"><h2>Meses em que a alocação mudou</h2>
-        <div class="seletor" id="mod-mudancas">${M.mudancas.slice().reverse().map((m) => `<button data-m="${m}" class="${meses.indexOf(m) - 1 === iAnt ? "ativo" : ""}"
-          title="Comparar o modelo atual com a alocação de antes desta mudança">${mesAno(m)}</button>`).join("")}</div>
-        <div class="nota">${M.mudancas.length} meses com mudança relevante (alguma classe de algum perfil moveu 0,5 p.p. ou mais) em ${n} meses. Clique num mês para comparar o modelo atual com a alocação de antes daquela mudança.
-          Fonte: ${esc(J.fonte)} · exportado em ${new Date(J.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</div></div>
-    </div>`;
+    </div>
+    <div class="nota" style="margin-top:10px">Fonte: ${esc(J.fonte)} · exportado em ${new Date(J.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</div>`;
+
+  function premissaManchete() {
+    const ds = classesNoPar.map((c) => [c, ((M.retorno_classe[c] || [])[iAtual] ?? NaN) - ((M.retorno_classe[c] || [])[iAnt] ?? NaN)]).filter(([, d]) => isFinite(d) && Math.abs(d) >= 0.0005)
+      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+    return ds.length ? ds.map(([c, d]) => `${esc(c)} ${d > 0 ? "sobe" : "cai"} de ${pct(M.retorno_classe[c][iAnt], 2)} para ${pct(M.retorno_classe[c][iAtual], 2)}`).join("; ") : "premissas de retorno mantidas";
+  }
+  function retornoManchete() {
+    if (!dRets.length) return "";
+    const lo = Math.min(...dRets), hi = Math.max(...dRets);
+    return lo >= 0 ? `Sobe em todos os perfis, de ${num(lo * 100, 2)} a ${num(hi * 100, 2)} p.p.` : hi <= 0 ? `Cai em todos os perfis, de ${num(-hi * 100, 2)} a ${num(-lo * 100, 2)} p.p.` : `Varia de ${pp(lo, 2)} a ${pp(hi, 2)} entre os perfis`;
+  }
+  // retorno da fronteira no risco v (interpolação linear entre os pontos)
+  function naFronteira(pts, v) {
+    if (!pts || pts.length < 2 || v < pts[0][0] || v > pts.at(-1)[0]) return null;
+    for (let i = 1; i < pts.length; i++) if (pts[i][0] >= v) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / ((b[0] - a[0]) || 1); }
+    return null;
+  }
 
   // ---------- gráficos ----------
+  const CINZA = "#A6A6A6", VERDE_M = "#8CC63F";
   const serie = (arr) => meses.map((m, i) => [m, arr[i] == null ? null : arr[i]]).filter((p) => p[1] != null);
   const corP = (j) => ["#C3E29B", "#8CC63F", "#5E9021", "#9D9D9D", "#1A1A1A"][j % 5];
-  // sem o vermelho da paleta geral (aqui vermelho só para queda); áreas empilhadas com 0 nos meses em que a classe não existe
   const MOD_PAL = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C3E29B", "#BDBDBD", "#74AF2D", "#6E6E6E", "#A6D468", "#2E4A10"];
   const cor = (j) => MOD_PAL[j % MOD_PAL.length];
-  // cor fixa por grupo e tons do mesmo grupo para as classes: o gráfico por classe "conversa" com o por grupo
-  const TONS = { "Pós-fixado": ["#1A1A1A", "#4D4D4D"], "Pré-fixado": ["#C3E29B"], "Inflação": ["#2E4A10", "#5E9021", "#3F6B16"],
-    "Multimercado": ["#9D9D9D"], "Ações": ["#8CC63F", "#A6D468", "#74AF2D", "#B5DB82"], "Treasuries": ["#1A1A1A", "#4D4D4D", "#6E6E6E"],
-    "Crédito IG": ["#2E4A10", "#5E9021"], "Crédito HY": ["#C3E29B", "#DDEFC4"], "Internacional": ["#4D4D4D"], "Alternativos": ["#BDBDBD"] };
-  const corGrupo = (g, j = 0) => (TONS[g] || MOD_PAL)[j % (TONS[g] || MOD_PAL).length];
-  const corClasse = Object.fromEntries(grupos.flatMap((g) => M.classes.filter((c) => c.grupo === g).map((c, j) => [c.nome, corGrupo(g, j)])));
-  // média móvel de 3 meses (tira o vaivém do otimizador; a soma continua 100%)
+  // tons do mesmo grupo para as classes, como na apresentação (pós em cinza claro, inflação em verde escuro, bolsa em verde)
+  const TONS = { "Pós-fixado": ["#D9D9D9", "#A6A6A6"], "Pré-fixado": ["#4D4D4D"], "Inflação": ["#C3E29B", "#A6D468", "#5E9021"],
+    "Multimercado": ["#1A1A1A"], "Ações": ["#8CC63F", "#74AF2D", "#B5DB82"], "Treasuries": ["#D9D9D9", "#4D4D4D", "#6E6E6E"],
+    "Crédito IG": ["#C3E29B", "#A6D468"], "Crédito HY": ["#5E9021", "#2E4A10"] };
+  const corClasse = {}; grupos.forEach((g) => M.classes.filter((c) => c.grupo === g).forEach((c, j) => { corClasse[c.nome] = (TONS[g] || MOD_PAL)[j % (TONS[g] || MOD_PAL).length]; }));
+  const escuro = (hex) => { const v = parseInt(hex.slice(1), 16); return 0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255) < 140; };
+  const rotTopo = (g, casas, corAtual = "#1A1A1A") => g.setOption({ series: g.getOption().series.map((s, j) => ({ barGap: "12%", barCategoryGap: "30%", barMaxWidth: 46,
+    label: { show: true, position: "top", fontSize: 10.5, fontWeight: 700, color: j ? corAtual : "#7F7F7F", formatter: (it) => (it.value == null ? "" : `${num(it.value * 100, casas)}%`) } })) });
+
+  if (temRetorno) {
+    const rc = (c, i) => (M.retorno_classe[c] || [])[i] ?? null;
+    rotTopo(grafico(document.getElementById("g-mod-prem"), { eixoEsq: "pct", limitesEsq: [0, null],
+      rotulos: classesNoPar.map((c) => (R && volClasse(R, c) != null ? `${c}\nVol ${num(volClasse(R, c) * 100, 2)}%` : c)),
+      series: [{ nome: `Modelo ${mB}`, cor: CINZA, valores: classesNoPar.map((c) => rc(c, iAnt)) }, { nome: `Modelo ${mA}`, cor: VERDE_M, valores: classesNoPar.map((c) => rc(c, iAtual)) }] }), 2);
+    if (R && RAnt) rotTopo(grafico(document.getElementById("g-mod-vol"), { eixoEsq: "pct", rotulos: classesNoPar,
+      series: [{ nome: `Premissas ${mesAno(mesFrAnt)}`, cor: CINZA, valores: classesNoPar.map((c) => volClasse(RAnt, c) ?? null) },
+        { nome: `Premissas ${mesAno(mesFr)}`, cor: VERDE_M, valores: classesNoPar.map((c) => volClasse(R, c) ?? null) }] }), 1);
+    rotTopo(grafico(document.getElementById("g-mod-ret"), { eixoEsq: "pct", limitesEsq: [0, null], rotulos: perfis.map(nomeP),
+      series: [{ nome: `Modelo ${mB}`, cor: CINZA, valores: perfis.map((p) => ret(p, iAnt) ?? null) }, { nome: `Modelo ${mA}`, cor: VERDE_M, valores: perfis.map((p) => ret(p, iAtual) ?? null) }] }), 2, "#5E9021");
+  }
+  // média das alocações: duas colunas por perfil (comparação e modelo), classes empilhadas com o rótulo dentro
+  const colunas = perfis.flatMap((p) => [[p, iAnt], [p, iAtual]]);
+  const gm = grafico(document.getElementById("g-mod-media"), { eixoEsq: "pct", limitesEsq: [0, 1],
+    rotulos: colunas.map(([p, i]) => `${mesAno(meses[i])}\n${i === iAtual ? nomeP(p) : ""}`),
+    series: classesNoPar.map((c) => ({ nome: c, pilha: "m", cor: corClasse[c], valores: colunas.map(([p, i]) => peso(p, c, i) || 0) })) });
+  gm.setOption({ xAxis: { axisLabel: { interval: 0, color: "#6E6E6E", fontSize: 10.5, lineHeight: 16 } },
+    series: gm.getOption().series.map((s, j) => ({ barMaxWidth: 52, barCategoryGap: "18%",
+      label: { show: true, position: "inside", fontSize: 10, fontWeight: 700, color: escuro(corClasse[classesNoPar[j]]) ? "#FFFFFF" : "#1A1A1A",
+        formatter: (it) => (it.value >= 0.06 ? `${num(it.value * 100, 1)}%` : "") } })) });
+
   const suave = (arr) => (MOD_SUAVE ? arr.map((x, i) => { const j = arr.slice(Math.max(0, i - 2), i + 1).map((v) => v || 0); return j.reduce((a, b) => a + b, 0) / j.length; }) : arr.map((v) => v || 0));
   const zeros = (arr) => meses.map((m, i) => [m, suave(arr)[i]]);
-  const barras = (g) => g.setOption({ series: g.getOption().series.map(() => ({ barCategoryGap: "8%", barMaxWidth: 40 })) });
-  grafico(document.getElementById("g-mod-par"), { rotulos: classesNoPar, eixoEsq: "pct",
-    series: [{ nome: mesAno(meses[iAnt]), cor: "#9D9D9D", valores: classesNoPar.map((c) => peso(MOD_PERFIL, c, iAnt) || 0) },
-      { nome: mesAno(meses[iAtual]), cor: "#8CC63F", valores: classesNoPar.map((c) => peso(MOD_PERFIL, c, iAtual) || 0) }] });
-  grafico(document.getElementById("g-mod-dif"), { rotulos: grupos, eixoEsq: "pp",
-    series: perfis.map((p, j) => ({ nome: nomeP(p), cor: corP(j), valores: grupos.map((g) => 100 * ((pesoGrupo(p, g, iAtual) || 0) - (pesoGrupo(p, g, iAnt) || 0))) })) });
-  barras(grafico(document.getElementById("g-mod-grupos"), { xTempo: true, eixoEsq: "pct", limitesEsq: [0, 1],
-    series: grupos.map((g) => ({ nome: g, pilha: "g", cor: corGrupo(g), valores: zeros(meses.map((m, i) => pesoGrupo(MOD_PERFIL, g, i))) })) }));
-  // classes agrupadas pelo grupo (as do mesmo grupo ficam juntas na pilha)
-  const classesP = grupos.flatMap((g) => M.classes.filter((c) => c.grupo === g).map((c) => c.nome)).filter((c) => (P.pesos[c] || []).some((v) => v));
-  barras(grafico(document.getElementById("g-mod-classes"), { xTempo: true, eixoEsq: "pct", limitesEsq: [0, 1],
-    series: classesP.map((c) => ({ nome: c, pilha: "c", cor: corClasse[c], valores: zeros(P.pesos[c]) })) }));
   const desenharGrupo = () => {
     const el = document.getElementById("g-mod-grupo"), g0 = echarts.getInstanceByDom(el);
     if (g0) g0.dispose();
@@ -8121,8 +8180,6 @@ async function paginaModelos(chave) {
       series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: zeros(meses.map((m, i) => pesoGrupo(p, MOD_GRUPO, i))) })) });
   };
   desenharGrupo();
-  grafico(document.getElementById("g-mod-perfis"), { rotulos: perfis.map(nomeP), eixoEsq: "pct", limitesEsq: [0, 1],
-    series: grupos.map((g, j) => ({ nome: g, cor: cor(j), pilha: "a", valores: perfis.map((p) => pesoGrupo(p, g, iAtual) || 0) })) });
   if (temRetorno) {
     grafico(document.getElementById("g-mod-retorno"), { xTempo: true, eixoEsq: "pct",
       series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].retorno) })) });
@@ -8132,9 +8189,6 @@ async function paginaModelos(chave) {
   }
   if (temDuration) grafico(document.getElementById("g-mod-duration"), { xTempo: true, degrau: true, eixoEsq: "numero",
     series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].duration) })) });
-  if (nomeMerc === "Onshore") grafico(document.getElementById("g-mod-rf"), { xTempo: true, degrau: true, eixoEsq: "pct",
-    series: ["Títulos públicos", "Crédito privado"].map((t, j) => ({ nome: t, tipo: "line", cor: ["#1A1A1A", "#8CC63F"][j],
-      valores: serie(meses.map((m, i) => Object.keys(P.pesos).filter((c) => classe[c].rf === t).reduce((s, c) => s + (peso(MOD_PERFIL, c, i) || 0), 0))) })) });
 
   // fronteira: curvas em linha, classes e perfis em pontos com rótulo; eixos em % (x = risco, y = retorno esperado)
   const graficoFronteira = (el, curvas, pontos) => {
@@ -8153,36 +8207,37 @@ async function paginaModelos(chave) {
           label: { show: rotular, position: "right", fontSize: 10, color: COR.texto, formatter: (it) => it.data[2] } }))] });
     return g;
   };
-  const romano = (p) => (nomeP(p) || "").replace("Perfil ", "");
-  if (mesesRisco.length) {
+  if (R) {
     graficoFronteira(document.getElementById("g-mod-fr"),
       [["Fronteira sem tetos", R.sem_tetos, "#9D9D9D", true], ...(R.com_tetos ? [["Fronteira com tetos do comitê", R.com_tetos, "#8CC63F", false]] : [])],
       [["Classes", R.classes.map((c) => [c.vol, c.ret, c.nome]), "#4D4D4D", "diamond", 9, true],
-        [`Perfis (${mesAno(mesFr)})`, perfis.filter((p) => R.perfis[p]).map((p) => [...R.perfis[p], romano(p)]), "#1A1A1A", "circle", 13, true]]);
+        [`Perfis (${mesAno(mesFr)})`, perfis.filter((p) => R.perfis[p]).map((p) => [...R.perfis[p], `P${p}`]), "#1A1A1A", "circle", 13, true]]);
     if (M.proposta) {
       const Q = M.proposta, nomes = { "Média das Alocações": ["Média das alocações (modelo)", "#1A1A1A", "circle", 13],
         "Maximização Retorno": ["Maximização de retorno", "#5E9021", "triangle", 11], "Minimização Desvio": ["Minimização de desvio", "#9D9D9D", "rect", 10] };
       graficoFronteira(document.getElementById("g-mod-prop"),
         [["Fronteira sem tetos", Q.curvas.SEM_TETOS || [], "#9D9D9D", true], ["Fronteira com tetos", Q.curvas.COM_TETOS || [], "#8CC63F", false]],
         [["Classes", Q.classes.map((c) => [c.vol, c.ret, c.nome]), "#4D4D4D", "diamond", 9, true],
-          ...Object.entries(Q.modelos).map(([m, ps]) => { const [n, c, sb, t] = nomes[m] || [m, "#6E6E6E", "circle", 10];
-            return [n, Object.entries(ps).map(([pf, v]) => [...v, pf.replace("Perfil ", "")]), c, sb, t, m === "Média das Alocações"]; })]);
+          ...Object.entries(Q.modelos).map(([m, ps]) => { const [nm, c, sb, t] = nomes[m] || [m, "#6E6E6E", "circle", 10];
+            return [nm, Object.entries(ps).map(([pf, v]) => [...v, pf.replace("Perfil ", "P")]), c, sb, t, m === "Média das Alocações"]; })]);
     }
   }
 
   // ---------- controles ----------
   const refazer = async () => { const y = window.scrollY; limparGraficos(); await paginaModelos(k); decorarPaineis(); ajustarGrades(); window.scrollTo(0, y); };
   const clique = (id, f) => document.getElementById(id).addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) f(b); });
-  clique("mod-mercado", (b) => { MOD_COMPARAR = null; location.hash = `#/modelos/${b.dataset.k}`; });
-  clique("mod-perfil", (b) => { MOD_PERFIL = b.dataset.p; refazer(); });
-  clique("mod-mudancas", (b) => { MOD_COMPARAR = meses[meses.indexOf(b.dataset.m) - 1]; refazer(); });
+  const mudou = (id, f) => document.getElementById(id).addEventListener("change", (ev) => f(ev.target.value));
+  const ultimoDoAno = (ok, ano) => meses[ok.filter((i) => meses[i].startsWith(ano)).at(-1)];
+  clique("mod-mercado", (b) => { location.hash = `#/modelos/${b.dataset.k}`; });
+  mudou("mod-a-mes", (v) => { MOD_ATUAL = v; MOD_COMPARAR = null; refazer(); });
+  mudou("mod-a-ano", (v) => { MOD_ATUAL = ultimoDoAno(okA, v); MOD_COMPARAR = null; refazer(); });
+  mudou("mod-b-mes", (v) => { MOD_COMPARAR = v; refazer(); });
+  mudou("mod-b-ano", (v) => { MOD_COMPARAR = ultimoDoAno(okB, v); refazer(); });
   clique("mod-grupo", (b) => {
     MOD_GRUPO = b.dataset.g; document.getElementById("mod-grupo-nome").textContent = MOD_GRUPO;
     document.querySelectorAll("#mod-grupo button").forEach((x) => x.classList.toggle("ativo", x === b)); desenharGrupo();
   });
   clique("mod-suave", (b) => { MOD_SUAVE = b.dataset.v === "1"; refazer(); });
-  document.getElementById("mod-comparar").addEventListener("change", (ev) => { MOD_COMPARAR = ev.target.value; refazer(); });
-  document.getElementById("mod-fr-mes")?.addEventListener("change", (ev) => { MOD_FR_MES = ev.target.value; refazer(); });
   ajustarGrades();
 }
 
