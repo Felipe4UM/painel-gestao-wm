@@ -1,0 +1,1525 @@
+{
+ "cnpj": "11728688000147",
+ "nome": "PATRIA LOG FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "HGLG11",
+ "tipo": "fii",
+ "gestor": "Patria Investimentos",
+ "foco": {
+  "titulo": "Saída de inquilinos, rescisões e desocupações",
+  "descricao": "Toda saída de inquilino citada no relatório, com o ativo e o mês; desocupações já mapeadas pelo gestor entram como previstas."
+ },
+ "atualizado_em": "2026-11-25",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios)",
+ "modelo": "FII: vacância e inquilinos, aquisições e vendas, rendimento e guidance, alavancagem e emissões, obras e desenvolvimentos",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 360,
+  "tokens_brutos": 108714,
+  "tokens_lidos": 46441
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "A alavancagem saltou de 8,7% para 15,1% do PL com o CRI de R$ 502,9 mi (CDI + 1,8%). O gestor chama de temporária, mas a queda depende de vender imóveis; até julho, a projeção era de 8,4% no fim de 2026.",
+     "p": {
+      "m": "2026-10",
+      "p": [
+       5,
+       6,
+       13
+      ]
+     }
+    },
+    {
+     "t": "A distribuição de R$ 1,17 segue acima do resultado do mês (R$ 0,89 em set e R$ 1,09 em out); o recorrente projetado para o 2S26 é de R$ 1,04.",
+     "p": {
+      "m": "2026-10",
+      "p": 5
+     }
+    },
+    {
+     "t": "A consolidação com o LVBI destravou (CVM concedeu a dispensa), mas a relação de troca ainda não foi divulgada.",
+     "p": {
+      "m": "2026-10",
+      "p": 7
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Saída da StockTech (Extrema II); vacância em 2,9%, com projeção de 3,9% em jan/27 (Cargill, Hospcom e Boticário).",
+       "p": {
+        "m": "2026-10",
+        "p": 5
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "CRI de R$ 502,9 mi e alavancagem de 15,1%.",
+       "p": {
+        "m": "2026-10",
+        "p": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "O resultado recorrente caiu para R$ 1,04/cota projetado no 2S26, abaixo da distribuição de R$ 1,17: a diferença vem da venda do Itapevi (não recorrente).",
+     "p": {
+      "m": "2026-07",
+      "p": 7
+     }
+    },
+    {
+     "t": "Saídas de Cargill e Hospcom (Goiânia) e Boticário (Serra) mapeadas para jan/27.",
+     "p": {
+      "m": "2026-08",
+      "p": 5
+     }
+    },
+    {
+     "t": "Obra do G200 atrasada pelas chuvas: fase 1 em jun/27 e conclusão em nov/27.",
+     "p": {
+      "m": "2026-09",
+      "p": 22
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância física caiu de 3,1% (jun) para 2,7% (set), com 9 entradas (Shopee, RKS, Tradimaq, Bosch, Repassa, Newelog, Labal, Focal, JL Maquiagens) e 2 saídas (PMLog, Clubbi).",
+       "p": {
+        "m": "2026-09",
+        "p": 5
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Venda do Itapevi por R$ 119,8 mi, lucro de R$ 0,98/cota e TIR de 27% a.a.",
+       "p": {
+        "m": "2026-07",
+        "p": 8
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição subiu de R$ 1,10 para R$ 1,17/cota em julho e se manteve no trimestre.",
+       "p": {
+        "m": "2026-07",
+        "p": 4
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem estável em 8,7%; 12ª emissão de R$ 1,5 bi lançada em agosto.",
+       "p": {
+        "m": "2026-08",
+        "p": [
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "G400: fase 1 entregue ao Mercado Livre em agosto; 94,5% em setembro.",
+       "p": {
+        "m": "2026-09",
+        "p": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "11ª emissão captou R$ 532,6 mi dos R$ 700 mi ofertados.",
+     "p": {
+      "m": "2026-05",
+      "p": 6
+     }
+    },
+    {
+     "t": "Seis saídas de inquilinos em maio levaram a vacância de 2,6% para 3,9%; voltou a 3,1% em junho.",
+     "p": {
+      "m": "2026-05",
+      "p": 4
+     }
+    },
+    {
+     "t": "A incorporação do LVBI escorregou do 1S26 para o 2S26.",
+     "p": {
+      "m": "2026-06",
+      "p": 6
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Compra dos imóveis do PATL (R$ 355 mi em cotas, cap rate de 10,7%) e de 10% do G100 e do G200 (R$ 79,2 mi).",
+       "p": {
+        "m": "2026-04",
+        "p": [
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "G100 concluído; BTS do G400 assinado com o Mercado Livre (YoC de ~11,8%).",
+       "p": {
+        "m": "2026-06",
+        "p": 5
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,10/cota em todos os meses, como prometido para o 1S26.",
+       "p": {
+        "m": "2026-06",
+        "p": 4
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem caiu de 9,2% para 8,7%.",
+       "p": {
+        "m": "2026-06",
+        "p": 5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Saída do Supermercado Rossi (Osasco) e da Cargill (Goiânia) mapeada: projeção de vacância de 5,3% em nov/26.",
+     "p": {
+      "m": "2026-03",
+      "p": [
+       4,
+       17
+      ]
+     }
+    },
+    {
+     "t": "Novo desenvolvimento de R$ 452 mi (G200) com financiamento de até R$ 440 mi do BNB a IPCA + 4,5%.",
+     "p": {
+      "m": "2026-03",
+      "p": 24
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância física caiu de 4,4% (dez) para 3,0% (fev) e fechou o trimestre em 3,4%.",
+       "p": {
+        "m": "2026-03",
+        "p": 4
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Quitada a troca Syslog/Duque de Caxias com o XPLG: lucro de R$ 20,7 mi.",
+       "p": {
+        "m": "2026-01",
+        "p": 5
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "11ª emissão lançada (R$ 700 mi); alavancagem de 9,5%.",
+       "p": {
+        "m": "2026-01",
+        "p": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "4T25",
+   "parcial": true,
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Guidance de R$ 1,17/cota adiado do 1S26 para o 2S26.",
+     "p": {
+      "m": "2025-12",
+      "p": 7
+     }
+    },
+    {
+     "t": "Passivo de aquisições de ~R$ 1,1 bi, 63% em 6 meses.",
+     "p": {
+      "m": "2025-11",
+      "p": 18
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "10ª emissão de R$ 1,4 bi e 8 galpões comprados (R$ 1,66 bi); AGE aprovou a consolidação dos fundos de logística do Patria.",
+       "p": {
+        "m": "2025-12",
+        "p": 4
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-12",
+   "o_que": "Rendimento de R$ 1,10/cota no 1S26",
+   "status": "cumprido",
+   "detalhe": "R$ 1,10 pagos de jan a jun/26.",
+   "ref": {
+    "m": "2026-06",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2025-12",
+   "o_que": "Rendimento de ~R$ 1,17/cota no 2S26",
+   "status": "cumprido",
+   "detalhe": "R$ 1,17 desde jul/26, mas com apoio de resultado não recorrente (recorrente projetado de R$ 1,04).",
+   "ref": {
+    "m": "2026-07",
+    "p": 7
+   }
+  },
+  {
+   "quando": "2025-12",
+   "o_que": "Retomar a reciclagem (vendas) no 1S26",
+   "status": "cumprido com atraso",
+   "detalhe": "Venda do Itapevi concluída em jul/26.",
+   "ref": {
+    "m": "2026-07",
+    "p": 8
+   }
+  },
+  {
+   "quando": "2025-11",
+   "o_que": "Concluir a contenção 02 do Simões Filho G100 em mar/26",
+   "status": "cumprido com atraso",
+   "detalhe": "Adiada para o 1S26; G100 concluído em jun/26.",
+   "ref": {
+    "m": "2026-06",
+    "p": 5
+   }
+  },
+  {
+   "quando": "2026-01",
+   "o_que": "Incorporar o LVBI no 1S26",
+   "status": "atrasado",
+   "detalhe": "Adiada para o 2S26 em jun; CVM concedeu a dispensa em nov/26, relação de troca ainda não divulgada.",
+   "ref": {
+    "m": "2026-10",
+    "p": 7
+   }
+  },
+  {
+   "quando": "2026-08",
+   "o_que": "Consolidar o RBRL no 2S26",
+   "status": "atrasado",
+   "detalhe": "Em out/26 a meta passou para o 1S27.",
+   "ref": {
+    "m": "2026-10",
+    "p": 7
+   }
+  },
+  {
+   "quando": "2026-07",
+   "o_que": "Alavancagem de 8,4% do PL no fim de 2026",
+   "status": "não cumprido",
+   "detalhe": "15,1% em out/26 após o CRI de R$ 502,9 mi; nova projeção de 15,0%.",
+   "ref": {
+    "m": "2026-10",
+    "p": [
+     5,
+     13
+    ]
+   }
+  },
+  {
+   "quando": "2026-06",
+   "o_que": "Entregar o Itupeva G400 em nov/26",
+   "status": "em andamento",
+   "detalhe": "Fase 1 entregue em ago; 99,8% em out.",
+   "ref": {
+    "m": "2026-10",
+    "p": 6
+   }
+  },
+  {
+   "quando": "2026-03",
+   "o_que": "Simões Filho G200 (prazo inicial de 12 a 17 meses por fase)",
+   "status": "atrasado",
+   "detalhe": "Chuvas: fase 1 em jun/27 e conclusão em nov/27.",
+   "ref": {
+    "m": "2026-09",
+    "p": 22
+   }
+  },
+  {
+   "quando": "2025-11",
+   "o_que": "Vacância física de 5,9% em fev/26",
+   "status": "melhor que o previsto",
+   "detalhe": "3,0% em fev/26; 2,9% em out/26.",
+   "ref": {
+    "m": "2026-02",
+    "p": 4
+   }
+  }
+ ],
+ "foco_eventos": [
+  {
+   "m": "2025-11",
+   "ativo": "Syslog",
+   "inquilino": "Roja",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2025-11",
+   "ativo": "Syslog",
+   "inquilino": "Eletrobras",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2025-11",
+   "ativo": "Duque de Caxias",
+   "inquilino": "Memodoc",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2025-11",
+   "ativo": "São José dos Campos",
+   "inquilino": "Plastic Omnium",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-01",
+   "ativo": "CLE",
+   "inquilino": "R-Log",
+   "evento": "saída",
+   "p": 6
+  },
+  {
+   "m": "2026-01",
+   "ativo": "Porto Canoa",
+   "inquilino": "Unno Logística",
+   "evento": "saída (substituída pela Imbecor)",
+   "p": 6
+  },
+  {
+   "m": "2026-03",
+   "ativo": "Itupeva G300",
+   "inquilino": "Aviiva",
+   "evento": "saída (substituída pela CEVA)",
+   "p": 4
+  },
+  {
+   "m": "2026-03",
+   "ativo": "Osasco",
+   "inquilino": "Supermercado Rossi",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-04",
+   "ativo": "Syslog",
+   "inquilino": "ECOA",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "Guarulhos",
+   "inquilino": "Zeralog",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "Parque Torino",
+   "inquilino": "Fedex",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "CLE",
+   "inquilino": "Pedroso e Martins",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "CLE",
+   "inquilino": "PMLog",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "CLE",
+   "inquilino": "TLS",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-05",
+   "ativo": "São José dos Campos",
+   "inquilino": "Felix Optical",
+   "evento": "saída",
+   "p": 4
+  },
+  {
+   "m": "2026-08",
+   "ativo": "CLE",
+   "inquilino": "PMLog",
+   "evento": "saída",
+   "p": 5
+  },
+  {
+   "m": "2026-08",
+   "ativo": "Duque de Caxias",
+   "inquilino": "Clubbi",
+   "evento": "saída",
+   "p": 5
+  },
+  {
+   "m": "2026-10",
+   "ativo": "Extrema II",
+   "inquilino": "StockTech",
+   "evento": "saída",
+   "p": 5
+  },
+  {
+   "m": "2026-10",
+   "ativo": "Goiânia",
+   "inquilino": "Cargill",
+   "evento": "saída prevista para jan/27",
+   "p": 5
+  },
+  {
+   "m": "2026-10",
+   "ativo": "Goiânia",
+   "inquilino": "Hospcom",
+   "evento": "saída prevista para jan/27",
+   "p": 5
+  },
+  {
+   "m": "2026-10",
+   "ativo": "Serra",
+   "inquilino": "Boticário",
+   "evento": "saída prevista para jan/27 (área já em minuta)",
+   "p": [
+    5,
+    21
+   ]
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "23/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1390465&cvm=true",
+   "paginas": 29,
+   "tokens_lidos": 3876,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Saída da StockTech (Extrema II). Vacância física subiu para 2,9%; projeção de 3,9% em jan/27.",
+       "p": 5
+      },
+      {
+       "t": "Serra: locação de 100% da área vaga e da que será desocupada em fase de minuta; Goiânia devolverá dois módulos.",
+       "p": 21
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,09/cota (receita de R$ 1,36), com R$ 0,06/cota de ganho na venda de FIIs. Distribuição de R$ 1,17 (guidance do 2S26).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Emissão de CRI de R$ 502,9 mi em 3 séries, custo médio de CDI + 1,8% a.a., bullet em 2031, para pagar parcelas de aquisições e obras; deve ser quitada com vendas de imóveis.",
+       "p": 6
+      },
+      {
+       "t": "Alavancagem subiu para 15,1% (16,7% com a SPE); projeção de 15,0% no fim de 2026.",
+       "p": [
+        5,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Reavaliação de out/26 (Colliers), exigida para a consolidação: +1,67% sobre set/26. Destaques: Simões Filho G100 +72,5%, Guarulhos +39,1%; Osasco −22,2%, Serra −11,1%.",
+       "p": 8
+      },
+      {
+       "t": "Carteira de FIIs: zerou FIIB11 e BTCI11.",
+       "p": 25
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "G400 em 99,8%, fase 2 em novembro. G200 em 23,6%.",
+       "p": [
+        6,
+        22,
+        23
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "CVM concedeu a dispensa de reembolso: cumpridas as condições para incorporar o LVBI (fato relevante de 09/11); relação de troca e datas a divulgar.",
+       "p": 7
+      },
+      {
+       "t": "RBRL: aguardando resposta formal da contraparte; conclusão esperada no 1S27.",
+       "p": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "13/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348097&cvm=true",
+   "paginas": 28,
+   "tokens_lidos": 3225,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Labal e Focal Logística (CLE) e JL Maquiagens (Duque de Caxias, último módulo). Vacância física caiu para 2,7%; projeção de 3,5% em jan/27.",
+       "p": [
+        5,
+        20
+       ]
+      },
+      {
+       "t": "Dois módulos do Goiânia serão devolvidos nos próximos meses.",
+       "p": 20
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,89/cota (receita de R$ 1,18), afetado por mudança na data de repasse do aluguel da SPE do G100 (temporário). Distribuição de R$ 1,17.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 8,7% (10,3% com a SPE). O gestor avisa que ela deve subir de forma temporária por compromissos de caixa de curto prazo.",
+       "p": [
+        5,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "G400 em 94,5%, fase 2 em novembro. G200 em 16,25%: fase 1 em jun/27 e conclusão em nov/27.",
+       "p": [
+        6,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Dispensa do direito de reembolso pautada na CVM em 23/09; houve pedido de vista e nova pauta em 13/10.",
+       "p": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "23/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1327262&cvm=true",
+   "paginas": 33,
+   "tokens_lidos": 3860,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Repassa (CLE) e Newelog (São José); saídas da PMLog (CLE) e da Clubbi (Duque de Caxias). Vacância física estável em 2,9%.",
+       "p": 5
+      },
+      {
+       "t": "Mapeadas as saídas de Cargill e Hospcom (Goiânia) e Boticário (Serra) em jan/27: vacância física iria a 3,6%.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,02/cota (receita de R$ 1,28). Distribuição de R$ 1,17, em linha com o guidance do 2S26.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "12ª emissão: anúncio de início em 17/08, R$ 1,5 bi.",
+       "p": 4
+      },
+      {
+       "t": "Alavancagem de 8,7% (10,2% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Fase 1 do G400 concluída e entregue ao Mercado Livre; 86,8% físico no total. G200 em 12,0%, com prazo a ser postergado.",
+       "p": [
+        6,
+        21,
+        28
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "RBRL: gestão assumida pelo Patria e avaliação de consolidação com o HGLG, prevista para o 2S26.",
+       "p": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "12/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1287334&cvm=true",
+   "paginas": 35,
+   "tokens_lidos": 4972,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Shopee (Torino, no lugar da Fedex), RKS (São José), Tradimaq (Syslog) e Bosch (Itupeva G100). Vacância física em 2,9%; com a Cargill em jan/27, 3,8%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Venda do Itapevi (Carrefour) por R$ 119,8 mi (R$ 101,7 mi à vista e R$ 18,1 mi em 24 meses), 7,9% acima do laudo de abr/26: lucro de R$ 44,5 mi (R$ 0,98/cota), TIR de 27% a.a.",
+       "p": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,82/cota (receita de R$ 2,09), com R$ 0,83/cota da 1ª parcela da venda do Itapevi. Distribuição subiu para R$ 1,17 (+6,4%); o LVBI sobe ~6,6% para manter a equidade.",
+       "p": 4
+      },
+      {
+       "t": "Revisão semestral: recorrente de R$ 1,08/cota no 1S26 (previsto 1,10) e projeção de R$ 1,04 no 2S26, por causa do capital parado nas obras; R$ 0,14 de não recorrente leva o resultado a R$ 1,18 e sustenta R$ 1,17 de distribuição.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 8,7% (10,3% com a SPE); projeção de 8,4% no fim de 2026.",
+       "p": [
+        5,
+        14
+       ]
+      },
+      {
+       "t": "PL de R$ 7,6 bi, cota patrimonial de R$ 166,43, cota de mercado de R$ 147,42 (P/VP 0,89x).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "G400 em 53,6% físico; G200 em 7,4%, cronograma será repactuado por causa das chuvas.",
+       "p": [
+        5,
+        23
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "13/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1246174&cvm=true",
+   "paginas": 32,
+   "tokens_lidos": 3717,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Fuleda (Guarulhos), Shinedux (Syslog) e Shopee (CLE, no lugar da TLS). Vacância física em 3,1%; com a saída da Cargill em jan/27, sobe para 4,0%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,47/cota (receita de R$ 1,73), com o zeramento do lucro contábil da SPE do G100 (R$ 14,7 mi), tratado como recorrente. Distribuição de R$ 1,10.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 8,7% (10,3% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Simões Filho G100 concluído. BTS do Itupeva G400 assinado com o Mercado Livre: 52.200 m², R$ 37,05/m², 10 anos, YoC de ~11,8%, exposição de R$ 171,7 mi.",
+       "p": [
+        5,
+        21,
+        25
+       ]
+      },
+      {
+       "t": "G200: as chuvas atrasam terraplenagem e fundações, com reflexo no prazo final; 5,1% físico.",
+       "p": 20
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Incorporação do LVBI: expectativa passou do 1S26 para o 2S26.",
+       "p": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "11/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1218334&cvm=true",
+   "paginas": 33,
+   "tokens_lidos": 3918,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Saídas de Zeralog (Guarulhos), Fedex (Torino), Pedroso e Martins, PMLog e TLS (CLE) e Felix Optical (SJC); entrada da Rondocargas (Duque de Caxias). Vacância física subiu para 3,9%; projeção de 4,2% em set/26.",
+       "p": 4
+      },
+      {
+       "t": "Mapeadas as saídas da Boticário (Porto Canoa, out/26) e da Cargill (Goiânia, adiada para jan/27).",
+       "p": 19
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,00/cota (receita de R$ 1,24). Distribuição de R$ 1,10.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "11ª emissão encerrada em 15/05 com R$ 532,6 mi (oferta de R$ 700 mi), para os imóveis do PATL e reforço de caixa.",
+       "p": 6
+      },
+      {
+       "t": "Alavancagem de 8,8% (10,4% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Obra do G200 em 3,4% físico e 22,5% financeiro.",
+       "p": 28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-04",
+   "entrega": "13/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1189517&cvm=true",
+   "paginas": 33,
+   "tokens_lidos": 4411,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Shopee (Guarulhos), EMS (TechTown), Êxito e Multiart (Syslog), StockTech (Extrema II) e Suporte Logística (Cariacica); saída da ECOA (Syslog). Vacância física caiu para 2,6%; projeção de 4,6% em nov/26.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Compra de 10% do G100 e do G200 em Simões Filho dos permutantes por R$ 79,2 mi (cap rate de 12,0% e 10,4%); o fundo fica com 100% do G100.",
+       "p": 6
+      },
+      {
+       "t": "Compra dos imóveis do PATL por ~R$ 355 mi em cotas da 11ª emissão (cap rate de 10,7%), escrituras em 07/05; renda mínima garantida de ~R$ 3,2 mi/mês e tail por 6 meses.",
+       "p": [
+        6,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,21/cota (receita de R$ 1,47), com o aluguel trimestral da Volkswagen (Vinhedo). Distribuição de R$ 1,10.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,2% (10,9% com a SPE). Carteira de FIIs: comprou BTCI11 e CPLG11 e reduziu GARE11.",
+       "p": [
+        5,
+        29
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Obra do G200 em 1,99% físico e 16,94% financeiro; BTS do Itupeva G400 em negociação.",
+       "p": [
+        5,
+        28
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-03",
+   "entrega": "30/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1178010&cvm=true",
+   "paginas": 30,
+   "tokens_lidos": 3919,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entrada da CEVA (Itupeva G300, área da Aviiva); saída do Supermercado Rossi (Osasco). Vacância física em 3,4%; projeção de 5,3% em nov/26.",
+       "p": 4
+      },
+      {
+       "t": "Mapeada a saída da Cargill (Goiânia), prevista para nov/26.",
+       "p": 17
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,02/cota (receita de R$ 1,27); venda de FIIs com perda de R$ 0,04/cota. Distribuição de R$ 1,10.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,5% (11,2% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Simões Filho G200: BTS de 15 anos com o Mercado Livre, ~164 mil m², obra de R$ 452 mi (84% do HGLG), YoC desalavancado de 11,2% a 11,4%; financiamento do BNB de até R$ 440 mi a IPCA + 4,5%.",
+       "p": [
+        5,
+        20,
+        24
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-02",
+   "entrega": "24/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1143507&cvm=true",
+   "paginas": 24,
+   "tokens_lidos": 2456,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entrada da ABC Internacional (Guarulhos). Vacância física em 3,0%; projeção de 4,0% em mai/26.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,17/cota (receita de R$ 1,42), com R$ 0,15/cota da venda de FIIB11 e GARE11. Distribuição de R$ 1,10.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,5% (11,2% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "BTS do Simões Filho G200 com o Mercado Livre formalizado em março; um segundo BTS segue em negociação.",
+       "p": 5
+      },
+      {
+       "t": "Contenção 02 do Simões Filho G100: liberação total adiada para o fim do 1S26.",
+       "p": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-01",
+   "entrega": "27/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124782&cvm=true",
+   "paginas": 25,
+   "tokens_lidos": 2644,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Shopee e Casa Flora (Guarulhos) e Imbecor (Porto Canoa, no espaço da Unno); saída da R-Log (CLE). Vacância física em 3,3%; projeção de 4,0% em mai/26.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Quitadas as últimas parcelas da compra de 49% do Syslog e da venda de 49% de Duque de Caxias ao XPLG: lucro de R$ 20,7 mi (R$ 0,61/cota), TIR nominal de ~16% a.a.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,75/cota (receita de R$ 1,01), afetado pelos aluguéis antecipados em dezembro. Distribuição de R$ 1,10.",
+       "p": [
+        5,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,6% (11,3% com a SPE).",
+       "p": 6
+      },
+      {
+       "t": "11ª emissão: anúncio de início em 05/02, R$ 700 mi, com o portfólio do PATL entre os ativos-alvo.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Relatórios de nov e dez/25 republicados para padronizar o conceito de vacância.",
+       "p": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-12",
+   "entrega": "27/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124796&cvm=true",
+   "paginas": 25,
+   "tokens_lidos": 3658,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entradas de Knight Therapeutics (Masterlabs), Winoa (São José) e SBN (Guarulhos). Vacância física caiu para 4,4%; projeção de 5,5% em fev/26.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,38/cota, com não recorrentes (venda de ativos mobiliários, lucro da SPE de Simões Filho e indenização em SJC) e aluguéis de janeiro antecipados. Distribuição de R$ 1,10; reserva em R$ 0,44/cota.",
+       "p": 5
+      },
+      {
+       "t": "Guidance: R$ 1,10/cota no 1S26 e ~R$ 1,17/cota no 2S26 (a meta de R$ 1,17 era para o 1S26 e foi adiada).",
+       "p": 7
+      },
+      {
+       "t": "Reciclagem: nenhuma venda concluída no 2S25; retomada esperada no 1S26.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,6% (11,3% com a SPE).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "AGE aprovou a consolidação (LVBI, FIIs Guarulhos e Aracaju e imóveis do PATL), com 33% de participação dos cotistas. Relatório entregue com atraso, em 27/02/2026.",
+       "p": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-11",
+   "entrega": "27/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124799&cvm=true",
+   "paginas": 33,
+   "tokens_lidos": 5785,
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Saídas de Roja e Eletrobras (Syslog), Memodoc (Duque de Caxias) e Plastic Omnium (São José). Vacância física em 4,8% já com os ativos da 10ª emissão; projeção de 5,9% em fev/26.",
+       "p": 4
+      },
+      {
+       "t": "Prevista nova vacância de ~19.217 m² no CLE (Embu das Artes).",
+       "p": 27
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Portfólio I: 5 galpões (235.459 m²) por R$ 850,7 mi, cap rate de 9,2% no 1º ano, WALE de 2,4 anos.",
+       "p": 6
+      },
+      {
+       "t": "Portfólio II: 3 galpões em SP (185.709 m²) por R$ 807,9 mi, cap rate de 8,3%; ambos pagos majoritariamente com cotas da 10ª emissão.",
+       "p": 7
+      },
+      {
+       "t": "Reavaliação dos imóveis (Colliers): +2,52% sobre o contábil de dez/24.",
+       "p": 8
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 1,06/cota (receita de R$ 1,44), com mais de R$ 0,25/cota não recorrente de Duque de Caxias. Distribuição de R$ 1,10; reserva acumulada caiu para R$ 0,21/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Alavancagem de 9,7% (11,4% com a dívida da SPE). Passivo de aquisições de ~R$ 1,1 bi, 63% nos próximos 6 meses.",
+       "p": [
+        4,
+        18
+       ]
+      },
+      {
+       "t": "10ª emissão encerrada em 30/11 com R$ 1,4 bi captados.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "AGE convocada em 01/12 para incorporar o LVBI11, comprar os imóveis do PATL e incorporar os FIIs Guarulhos e Aracaju (Brookfield).",
+       "p": [
+        9,
+        13
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 5509608549.57,
+    "vp": 163.066114,
+    "cotistas": 492129.0,
+    "rent": 0.050686,
+    "rent_pat": 0.043646,
+    "dy": 0.00704,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.00704,
+    "rend_cota": 1.14798544256,
+    "rent_mes": 0.050686,
+    "cotacao": 156.13,
+    "pvp": 0.9574644061242545
+   },
+   {
+    "mes": "2025-03",
+    "pl": 5497295245.9,
+    "vp": 162.701681,
+    "cotistas": 499562.0,
+    "rent": 0.007309,
+    "rent_pat": 0.000544,
+    "dy": 0.006765,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.006765,
+    "rend_cota": 1.1006768719650002,
+    "rent_mes": 0.007309,
+    "cotacao": 152.75,
+    "pvp": 0.9388347991315468
+   },
+   {
+    "mes": "2025-06",
+    "pl": 5498583897.35,
+    "vp": 162.739821,
+    "cotistas": 506054.0,
+    "rent": 0.007433,
+    "rent_pat": 0.000669,
+    "dy": 0.006764,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.006764,
+    "rend_cota": 1.1007721492440001,
+    "rent_mes": 0.007433,
+    "cotacao": 159.23,
+    "pvp": 0.9784329306838797
+   },
+   {
+    "mes": "2025-09",
+    "pl": 5490423267.35,
+    "vp": 162.498293,
+    "cotistas": 513307.0,
+    "rent": 0.008488,
+    "rent_pat": 0.001707,
+    "dy": 0.006781,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.006781,
+    "rend_cota": 1.1019009248329998,
+    "rent_mes": 0.008488,
+    "cotacao": 162.01,
+    "pvp": 0.9969950884345598
+   },
+   {
+    "mes": "2025-12",
+    "pl": 7063626090.23,
+    "vp": 166.576588,
+    "cotistas": 525069.0,
+    "rent": 0.011383,
+    "rent_pat": 0.004748,
+    "dy": 0.006635,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.006635,
+    "rend_cota": 1.10523566138,
+    "rent_mes": 0.011383,
+    "cotacao": 157.55,
+    "pvp": 0.9458111844624889
+   },
+   {
+    "mes": "2026-03",
+    "pl": 7026989403.76,
+    "vp": 165.712611,
+    "cotistas": 555579.0,
+    "rent": 0.006446,
+    "rent_pat": -0.000191,
+    "dy": 0.006637,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.006637,
+    "rend_cota": 1.099834599207,
+    "rent_mes": 0.006446,
+    "cotacao": 156.14,
+    "pvp": 0.9422336601768949
+   },
+   {
+    "mes": "2026-06",
+    "pl": 7597392215.14,
+    "vp": 166.603103,
+    "cotistas": 587366.0,
+    "rent": 0.010237,
+    "rent_pat": 0.003611,
+    "dy": 0.006626,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.006626,
+    "rend_cota": 1.103912160478,
+    "rent_mes": 0.010237,
+    "cotacao": 151.0,
+    "pvp": 0.9063456639219979
+   },
+   {
+    "mes": "2026-09",
+    "pl": 7546017797.39,
+    "vp": 165.47663,
+    "cotistas": 613837.0,
+    "rent": 0.004191,
+    "rent_pat": -0.002861,
+    "dy": 0.007052,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.007052,
+    "rend_cota": 1.16694119476,
+    "rent_mes": 0.004191,
+    "cotacao": 147.95,
+    "pvp": 0.8940839561453481
+   }
+  ]
+ }
+}

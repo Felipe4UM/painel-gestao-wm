@@ -1971,6 +1971,73 @@ function linhasSeriesFidc(A) {
   })).join("");
 }
 
+// ---------- Acompanhamento: resumo dos relatórios do gestor (skill resumo-gerencial, feito pelo chat) ----------
+// Arquivo: site/acompanhamento/{cnpj}.json (versionado). Só os fundos já analisados têm a aba.
+let MODO_ACOMP = "tri", MES_ACOMP = null, TRI_ACOMP = null;
+const STATUS_ACOMP = { "cumprido": "pos", "melhor que o previsto": "pos", "cumprido com atraso": "", "em andamento": "", "atrasado": "neg", "não cumprido": "neg" };
+function desenharAcompanhamento(el, R) {
+  const rels = R.relatorios || [], porMes = Object.fromEntries(rels.map((r) => [r.mes, r]));
+  const pags = (p) => (Array.isArray(p) ? p : [p]).filter((x) => x != null);
+  // citação: "out/26, p. 5" com link para o relatório daquele mês
+  const cita = (m, p) => { const r = porMes[m]; const t = `${mesAno(m + "-01")}${pags(p).length ? `, p. ${pags(p).join(", ")}` : ""}`;
+    return `<span class="sub" style="white-space:nowrap">(${r && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${t}</a>` : t})</span>`; };
+  // p: página do relatório do mês; {m, p}: outro mês; null: o próprio texto já diz a fonte (assembleia, fato relevante, CVM)
+  const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null ? ""
+    : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}</li>`).join("")}</ul>`;
+  const secoes = (ss, mes) => ss.map((s) => `<div style="margin-top:10px"><div style="font-weight:700">${esc(s.nome)}</div>${itens(s.itens, mes)}</div>`).join("");
+  const D = (R.dados_trimestre || {}).linhas || [];
+  // colunas por tipo: FII (cota, cotação, rendimento) e FIDC (subordinação, inadimplência, cedente, captação)
+  const reaisOu = (v, c = 2) => (v != null ? `R$ ${num(v, c)}` : "—");
+  const COLS = R.tipo === "fidc" ? [["Patrimônio", (l) => reais(l.pl)], ["Subordinação da sênior", (l) => pct(l.sub, 1)], ["Subordinação da mezanino", (l) => pct(l.sub_mez, 1)],
+      ["Inadimplência (CVM)", (l) => pct(l.inad, 1)], ["Atraso até 30 dias", (l) => pct(l.atr_a30, 2)], ["Maior cedente", (l) => pct(l.ced1, 1)],
+      ["Rent. sênior no mês", (l) => pct(l.rent_sen, 2)], ["Rent. júnior no mês", (l) => pct(l.rent_sub, 2)], ["Captação no mês", (l) => reais(l.capt)], ["Cotistas", (l) => (l.cotistas != null ? num(l.cotistas, 0) : "—")]]
+    : [["Patrimônio", (l) => reais(l.pl)], ["Cota patrimonial", (l) => reaisOu(l.vp)], ["Cotação", (l) => reaisOu(l.cotacao)], ["P/VP", (l) => (l.pvp != null ? `${num(l.pvp, 2)}x` : "—")],
+      ["Rendimento no mês", (l) => reaisOu(l.rend_cota)], ["DY no mês (VP)", (l) => pct(l.dy_mes, 2)], ["Cotistas", (l) => (l.cotistas != null ? num(l.cotistas, 0) : "—")]];
+  const tabDados = D.length ? `<div class="painel" style="margin-top:14px"><h2>Dados do trimestre</h2><div class="rolagem"><table class="tabela tabela-compacta">
+      <tr><th style="text-align:left">Trimestre</th>${COLS.map(([n]) => `<th>${n}</th>`).join("")}</tr>
+      ${D.slice().reverse().map((l) => `<tr><td style="text-align:left">${esc(l.tri)}</td>${COLS.map(([, f]) => `<td>${f(l)}</td>`).join("")}</tr>`).join("")}</table></div>
+      <div class="nota">${esc(R.dados_trimestre.fonte)}. Último mês de cada trimestre${R.tipo === "fidc" ? "; subordinação da mezanino = só a júnior; inadimplência = vencidos sobre os direitos creditórios" : "; rendimento no mês = DY do informe × cota patrimonial"}.</div></div>` : "";
+  const EV = R.eventos || [];
+  const tabEventos = EV.length ? `<div class="painel" style="margin-top:14px"><h2>Fatos relevantes, assembleias e comunicados</h2>
+      <div class="rolagem rolagem-y" style="max-height:460px"><table class="tabela tabela-compacta"><tr><th>Data</th><th>Tipo</th><th style="text-align:left">O que foi decidido ou comunicado</th><th></th></tr>
+        ${EV.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="white-space:nowrap">${esc(x.tipo)}</td><td style="text-align:left">${esc(x.t)}</td>
+          <td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</table></div></div>` : "";
+  const tris = R.trimestres || [];
+  if (!TRI_ACOMP || !tris.some((t) => t.tri === TRI_ACOMP)) TRI_ACOMP = tris.length ? tris[0].tri : null;
+  if (!MES_ACOMP || !porMes[MES_ACOMP]) MES_ACOMP = rels.length ? rels[0].mes : null;
+  const T = tris.find((t) => t.tri === TRI_ACOMP), M = porMes[MES_ACOMP];
+  const sel = (id, ops, atual) => `<select id="${id}" class="filtro">${ops.map(([v, n]) => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  const corpo = MODO_ACOMP === "tri" && T ? `
+      ${T.atencao && T.atencao.length ? `<div style="border-left:4px solid ${COR.ambar};background:var(--fundo-suave, #FFF8EC);padding:8px 12px;border-radius:6px">
+        <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
+      ${secoes(T.secoes || [], T.meses[T.meses.length - 1])}
+      <div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (trimestre parcial)" : ""}.</div>`
+    : M ? `${secoes(M.secoes || [], M.mes)}
+      <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
+  const P = R.promessas || [];
+  const F = R.foco_eventos || [];
+  el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><div><h2 style="margin:0">Acompanhamento do gestor</h2>
+        <div class="sub">${esc(R.fonte)} · resumo feito em ${dataBR(R.atualizado_em)}</div>${R.nota_fonte ? `<div class="sub">${esc(R.nota_fonte)}</div>` : ""}</div>
+      <div class="seletor"><button data-modo="tri" class="${MODO_ACOMP === "tri" ? "ativo" : ""}">Trimestre</button><button data-modo="mes" class="${MODO_ACOMP === "mes" ? "ativo" : ""}">${R.tipo === "fidc" ? "Informe" : "Mês"}</button>
+        ${MODO_ACOMP === "tri" ? sel("acomp-tri", tris.map((t) => [t.tri, t.tri + (t.parcial ? " (parcial)" : "")]), TRI_ACOMP) : sel("acomp-mes", rels.map((r) => [r.mes, mesAno(r.mes + "-01")]), MES_ACOMP)}</div></div>
+      ${corpo}</div>
+    ${tabDados}
+    ${tabEventos}
+    ${P.length ? `<div class="painel" style="margin-top:14px"><h2>O que o gestor disse e o que aconteceu</h2><div class="rolagem"><table class="tabela tabela-compacta">
+        <tr><th>Dito em</th><th style="text-align:left">O que</th><th>Situação</th><th style="text-align:left">Detalhe</th></tr>
+        ${P.map((x) => `<tr><td>${mesAno(x.quando + "-01")}</td><td style="text-align:left">${esc(x.o_que)}</td><td class="${STATUS_ACOMP[x.status] || ""}" style="white-space:nowrap">${esc(x.status)}</td>
+          <td style="text-align:left">${esc(x.detalhe)} ${x.ref ? cita(x.ref.m, x.ref.p) : ""}</td></tr>`).join("")}</table></div></div>` : ""}
+    ${F.length && R.foco ? `<div class="painel" style="margin-top:14px"><h2>Foco: ${esc(R.foco.titulo)}</h2><div class="sub">${esc(R.foco.descricao)}</div>
+      <div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela tabela-compacta"><tr><th>Mês</th><th style="text-align:left">Ativo</th><th style="text-align:left">Inquilino</th><th style="text-align:left">Evento</th><th></th></tr>
+        ${F.slice().reverse().map((x) => `<tr><td>${mesAno(x.m + "-01")}</td><td style="text-align:left">${esc(x.ativo)}</td><td style="text-align:left">${esc(x.inquilino)}</td>
+          <td style="text-align:left" class="${/prevista/.test(x.evento) ? "" : "neg"}">${esc(x.evento)}</td><td>${cita(x.m, x.p)}</td></tr>`).join("")}</table></div></div>` : ""}
+    <div class="nota" style="margin-top:8px">Resumo só com o que está nos relatórios do gestor, com a página citada; sem opinião nem recomendação. ${R.leitura ? `Leitura: ${R.leitura.relatorios} relatórios, ${num(R.leitura.paginas, 0)} páginas.` : ""}</div>`;
+  el.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => { MODO_ACOMP = b.dataset.modo; desenharAcompanhamento(el, R); }));
+  const st = el.querySelector("#acomp-tri"), sm = el.querySelector("#acomp-mes");
+  if (st) st.addEventListener("change", () => { TRI_ACOMP = st.value; desenharAcompanhamento(el, R); });
+  if (sm) sm.addEventListener("change", () => { MES_ACOMP = sm.value; desenharAcompanhamento(el, R); });
+}
+
 const ABAS_EST = [["resumo", "Resumo"], ["carteira", "Carteira e cotas"], ["cadastro", "Cadastro"], ["documentos", "Documentos"]];
 let ABA_EST = "resumo";
 const tabelaPares = (linhas, cab) => (linhas && linhas.length ? `<table class="tabela"><tr>${cab.map((c, i) => `<th${i ? "" : ' style="text-align:left"'}>${c}</th>`).join("")}</tr>
@@ -2007,6 +2074,9 @@ async function paginaEstruturado(cnpj) {
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (tipo === "fidc") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFidc", "Carteira"],
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
+  // fundo já analisado pela skill resumo-gerencial: aba Acompanhamento logo depois de Informações
+  const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
+  if (ACP) abasEst = [abasEst[0], ["acompanhamento", "Acompanhamento"], ...abasEst.slice(1)];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
   const meses = H && H.mensal.meses.length ? H.mensal.meses : hist && hist.serie && hist.serie.meses ? hist.serie.meses : (f.serie && f.serie.meses) || grupo.meta.meses, JAN = hist || H ? 1000 : 40;
   const rot = meses.map((x) => rotuloPeriodo(`${x}-01`, "mensal"));
@@ -2589,6 +2659,7 @@ async function paginaEstruturado(cnpj) {
         ${f.geral && tipo !== "fiagro" ? `<div class="painel"><h2>Informe ${tipo === "fip" ? "quadrimestral" : "mensal"}: dados gerais</h2>${tabelaCampos(f.geral)}</div>` : ""}</div>`;
     },
     informes: () => desenharInformesHist(area(), H),
+    acompanhamento: () => desenharAcompanhamento(area(), ACP),
     documentos: () => {
       if (H) return desenharDocumentosHist(area(), H);
       const docs = f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };

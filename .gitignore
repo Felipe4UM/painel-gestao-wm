@@ -35,3 +35,6 @@ key.env
 
 # contatos das gestoras (dado pessoal): só neste computador
 config/contatos.local.json
+
+# textos limpos dos relatórios dos gestores (refeitos por pipeline.relatorios_gerenciais)
+data/relatorios/
