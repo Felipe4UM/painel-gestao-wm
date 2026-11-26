@@ -1617,7 +1617,7 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
     document.getElementById("corpo-fundos").innerHTML = INFRA ? lista.slice(0, F.limite).map((f) => { const b = BENCH[f[C.cnpj]] || {}; return `<tr>
       <td style="text-align:left"><a href="#/produtos/fundo/${f[C.cnpj]}">${esc(f[C.nome])}</a></td><td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>
-      <td style="text-align:left" title="${esc(b.trecho || "")}">${b.benchmark ? `${esc(b.benchmark)}${b.url ? ` <a class="sub" href="${esc(b.url)}" target="_blank" rel="noopener">reg.</a>` : ""}` : "—"}</td>
+      <td style="text-align:left" title="${esc(b.benchmark || "")}">${esc(b.simples || "—")}</td>
       <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td><td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestorCurto(f[C.gestor] || "—"))}</td>
       <td>${reais(f[C.pl])}</td><td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="sub">Nenhum fundo com esses filtros.</td></tr>`
       : lista.slice(0, F.limite).map((f) => `<tr>
@@ -2916,6 +2916,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
   const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null), H = hist && hist.serie;
   const [RF, BM] = await Promise.all([dados("dados/indices_rf.json").catch(() => null), dados("dados/benchmarks.json").catch(() => null)]);
   // benchmark do fundo: o do cadastro, quando o painel tem a série; senão CDI (Ibovespa para fundos de ações)
+  const BMR = INF ? (((await dados("config/fiinfra_benchmark.json").catch(() => null)) || {}).fundos || {})[cnpj] : null;
   const bench = () => {
     const mapa0 = (serie, meses) => Object.fromEntries((meses || []).map((m, i) => [m, serie ? serie[i] : null]));
     if (INF) return { nome: "IDA-IPCA Infraestrutura", r: mapa0(RF && RF.retornos["IDA-IPCA Infra"], RF && RF.meses), fonte: "ANBIMA" };
@@ -2985,7 +2986,8 @@ async function paginaFundoCvm(cnpj, INF = null) {
         ["Classe CVM", cl.Classificacao], ["Classe ANBIMA", cl.Classificacao_Anbima],
         ...(INF ? [["Rendimentos em 12 meses", INF.rend_12m != null ? `R$ ${num(+INF.rend_12m, 2)} por cota (${(INF.proventos || []).length} distribuições)${I.cota ? ` · ${pct(+INF.rend_12m / I.cota, 2)} da cota patrimonial` : ""}` : null],
           ["Cotas emitidas (B3)", INF.cotas != null ? num(+INF.cotas, 0) : null]] : []),
-        ["Benchmark", cl.Indicador_Desempenho], ["Público-alvo", cl.Publico_Alvo], ["Condomínio", cl.Forma_Condominio], ["Situação", cl.Situacao],
+        ["Benchmark", BMR && BMR.benchmark && BMR.simples !== "—" ? { html: `${esc(BMR.benchmark)} <span class="sub">(${esc(BMR.documento || "regulamento")}${BMR.pagina ? `, p. ${BMR.pagina}` : ""}${BMR.url ? ` · <a href="${esc(BMR.url)}" target="_blank" rel="noopener">abrir</a>` : ""})</span>` }
+          : BMR ? `${BMR.benchmark === "—" ? "Regulamento não localizado" : "Não definido no regulamento"} (cadastro CVM: ${cl.Indicador_Desempenho || "—"})` : cl.Indicador_Desempenho], ["Público-alvo", cl.Publico_Alvo], ["Condomínio", cl.Forma_Condominio], ["Situação", cl.Situacao],
         ["Início", dataBR(fu.Data_Constituicao || cl.Data_Inicio)],
         sec("Prestadores de serviço"), ["Gestor", fu.Gestor], ["Administrador", fu.Administrador], ["Custodiante", cl.Custodiante], ["Auditor", cl.Auditor],
         sec("Condições"), ["Taxa de administração", taxaAdm || { html: `não informada · <a href="${URL_SGF}" target="_blank" rel="noopener">regulamento (SGF)</a>` }],
