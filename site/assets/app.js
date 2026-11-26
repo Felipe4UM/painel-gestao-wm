@@ -1552,6 +1552,7 @@ async function paginaMonitoramento() {
   });
 }
 
+const ORD_INFRA = { col: null, asc: true };
 async function paginaEstruturados(tipo = "") {
   const { meta, fundos: todos } = await dadosGz("dados/estruturados/indice.json.gz");
   const C = Object.fromEntries(meta.colunas.map((c, i) => [c, i]));
@@ -1593,7 +1594,8 @@ async function paginaEstruturados(tipo = "") {
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      ${INFRA ? `<th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th><th style="text-align:left">Benchmark</th><th>P/VP</th><th style="text-align:left">Gestor</th><th>Patrimônio</th><th>Dividend yield (12 meses)</th></tr></thead>` : `
+      ${INFRA ? `${[["nome", "Fundo", 1], ["ticker", "Ticker", 1], ["bench", "Benchmark", 1], ["pvp", "P/VP"], ["gestor", "Gestor", 1], ["pl", "Patrimônio"], ["dy", "Dividend yield (12 meses)"]].map(([k, n, esq]) =>
+        `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>
@@ -1611,7 +1613,12 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("categoria").innerHTML = [`<option value="">${INFRA ? "Benchmark" : tipo ? "Categoria" : "Tipo"}: todos (${num(base.length, 0)})</option>`,
       ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
-    if (INFRA && F.ordem === "dy") lista.sort((x, y) => (DY[y[C.cnpj]] ?? -Infinity) - (DY[x[C.cnpj]] ?? -Infinity));
+    if (INFRA && ORD_INFRA.col) {
+      const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (BENCH[f[C.cnpj]] || {}).simples || null,
+        pvp: (f) => PVP[f[C.cnpj]] ?? null, gestor: (f) => gestorCurto(f[C.gestor] || "") || null, pl: (f) => f[C.pl] ?? null, dy: (f) => DY[f[C.cnpj]] ?? null }[ORD_INFRA.col];
+      lista.sort((x, y) => { const a = v(x), b = v(y); if (a == null || a === "—") return 1; if (b == null || b === "—") return -1;
+        const c = typeof a === "number" ? a - b : String(a).localeCompare(String(b), "pt-BR"); return ORD_INFRA.asc ? c : -c; });
+    } else if (INFRA && F.ordem === "dy") lista.sort((x, y) => (DY[y[C.cnpj]] ?? -Infinity) - (DY[x[C.cnpj]] ?? -Infinity));
     else lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR")
       : F.ordem === "pvp" ? (x, y) => (PVP[x[C.cnpj]] ?? Infinity) - (PVP[y[C.cnpj]] ?? Infinity) : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
@@ -1633,8 +1640,17 @@ async function paginaEstruturados(tipo = "") {
       ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
   };
   desenhar();
+  if (INFRA) app.querySelector(".tabela-fundos thead").addEventListener("click", (ev) => {
+    const th = ev.target.closest("th[data-ord]"); if (!th) return;
+    const k = th.dataset.ord;
+    ORD_INFRA.asc = ORD_INFRA.col === k ? !ORD_INFRA.asc : !["pl", "dy"].includes(k);
+    ORD_INFRA.col = k;
+    app.querySelectorAll(".seta-ord").forEach((x) => { x.textContent = x.dataset.k === k ? (ORD_INFRA.asc ? " ▲" : " ▼") : ""; });
+    desenhar();
+  });
   app.querySelector(".filtros-fundos").addEventListener("input", (ev) => {
     const el = ev.target;
+    if (el.id === "ordem") ORD_INFRA.col = null;
     FILTRO_EST[el.id] = el.type === "checkbox" ? el.checked : el.value;
     FILTRO_EST.limite = 100;
     desenhar();
