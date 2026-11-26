@@ -1,13 +1,13 @@
 {
  "cnpj": "42730834000100",
- "atualizado_em": "2026-11-25",
+ "atualizado_em": "2026-11-27",
  "nome": "SPARTA INFRA FIC FI-INFRA RF CP",
  "ticker": "JURO11",
  "tipo": "fiinfra",
  "gestor": "Sparta",
  "foco": null,
  "fonte": "Relatórios gerenciais publicados na B3, de jun/26 a out/26 (5 relatórios), e comunicados do período",
- "nota_fonte": "O JURO11 não entrega no Fundos.NET; os relatórios mensais estão no site de fundos listados da B3. As \"cartas aos cotistas\" são convites para lives e ficaram de fora.",
+ "nota_fonte": "O JURO11 não entrega no Fundos.NET; os relatórios mensais estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
  "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
  "leitura": {
   "relatorios": 20,
@@ -177,58 +177,72 @@
    "titulo": "Relatório gerencial",
    "secoes": [
     {
-     "nome": "Taxa e duration",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de mercado reduzida em 0,5 ano após o 1º turno, revertendo o aumento de junho; a posição rendeu ~0,5% entre junho e outubro.",
+       "t": "Duration de risco de mercado reduzida em 0,5 ano após o 1º turno das eleições, revertendo o aumento de exposição feito em junho.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Carteira",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Spread de 1,5%, duration de crédito de 5,2 anos, caixa de ~10%.",
+       "t": "Spread de crédito de 1,5% a.a., duration de crédito de 5,2 anos e cerca de 10% em caixa.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Eventos de crédito",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Posições com rating baixo: Braskem (BRKMA6 e BRKMA8, rating C, spread de ~50%, 0,6% do PL) e CEEE Geração (CCC+, 1,7% do PL).",
-       "p": [
-        7,
-        10
-       ]
-      }
-     ]
-    },
-    {
-     "nome": "Rendimento",
-     "itens": [
-      {
-       "t": "Fundo +0,57% no mês contra +0,53% do IMA-B 5; em 12 meses, +8,40% contra +14,24%.",
-       "p": 5
+       "t": "Distribuição de R$ 0,75/cota anunciada em 30/10/2026, para quem tinha posição em 30/10/2026.",
+       "p": 4
       },
       {
-       "t": "Distribuição de R$ 0,75/cota; cota patrimonial em R$ 100,03.",
+       "t": "Intenção de distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
     },
     {
-     "nome": "Caixa, emissões e mercado",
+     "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Deságio de ~8% na B3.",
-       "p": 3
+       "t": "Fundo +0,6% no mês, afetado pela marcação do IMA-B 5; o IMA-B 5 rendeu +0,5%, com contribuição negativa da marcação.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/10: consulta formal (AGO) para aprovar as demonstrações financeiras do exercício encerrado em 30/06/2026, com votos até 26/10.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-10-08T18-50-58-pdf"
+      },
+      {
+       "t": "30/10: comunicado de pagamento de rendimentos de R$ 0,75/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/juro-2026-10-30T17-16-13-pdf"
+      },
+      {
+       "t": "04/11: ata da AGO — demonstrações financeiras de 30/06/2026 aprovadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-04T16-48-48-pdf"
+      },
+      {
+       "t": "04/11: carta aos cotistas convidando para a live de atualização dos fundos listados (05/11).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-04T19-07-23-pdf"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-09",
@@ -239,33 +253,57 @@
    "titulo": "Relatório gerencial",
    "secoes": [
     {
-     "nome": "Eventos de crédito",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Spreads das debêntures incentivadas abriram ~0,40 p.p. no mês.",
+       "t": "Duration de risco de mercado mantida cerca de 1,5 ano acima da do IMA-B 5; a posição contribuiu positivamente para o resultado.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Carteira",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Spread de 1,5%, duration de crédito de 5,0 anos, caixa de 6%.",
+       "t": "Spread de crédito de 1,5% a.a., duration de crédito de 5,0 anos e cerca de 6% em caixa.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Rendimento",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Distribuição de R$ 0,75/cota; cota patrimonial em R$ 100,21.",
+       "t": "Distribuição de R$ 0,75/cota anunciada em 30/09/2026, para quem tinha posição em 30/09/2026.",
+       "p": 4
+      },
+      {
+       "t": "Intenção de distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,7% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +2,0%, puxado pela marcação.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: comunicado de pagamento de rendimentos de R$ 0,75/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-09-30T11-40-35-pdf"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-08",
@@ -276,33 +314,67 @@
    "titulo": "Relatório gerencial",
    "secoes": [
     {
-     "nome": "Carteira",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Spread de 1,2%, duration de crédito de 4,8 anos, caixa de 8%.",
+       "t": "Duration de risco de mercado cerca de 1,5 ano acima da do IMA-B 5, para capturar o nível atual das taxas reais; gestão ativa da carteira de crédito com foco nos preços relativos.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Caixa, emissões e mercado",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Deságio de ~4% na B3; BTG Pactual contratado como segundo formador de mercado a partir de 03/09.",
+       "t": "Spread de crédito subiu para 1,2% a.a.; duration de crédito subiu para 4,8 anos; caixa caiu para 8%.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Rendimento",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Distribuição de R$ 1,00/cota.",
+       "t": "Distribuição de R$ 1,00/cota anunciada em 27/08/2026, para quem tinha posição em 31/08/2026.",
+       "p": 4
+      },
+      {
+       "t": "Intenção de manter distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,9% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +1,3%, puxado pela marcação.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "20/08: carta aos cotistas convidando para a live de atualização dos fundos listados (20/08).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-08-20T13-02-36-pdf"
+      },
+      {
+       "t": "27/08: fato relevante — contratação do BTG Pactual como segundo formador de mercado (a partir de 03/09).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-08-27T18-33-02-pdf"
+      },
+      {
+       "t": "28/08: comunicado de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-08-28T09-57-35-pdf"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-07",
@@ -339,7 +411,8 @@
       }
      ]
     }
-   ]
+   ],
+   "url_obs": "a B3 publicou o relatório de julho do JURO11 com o arquivo do CPTI11"
   },
   {
    "mes": "2026-06",

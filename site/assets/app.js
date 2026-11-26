@@ -2306,9 +2306,9 @@ function linhasSeriesFidc(A) {
   })).join("");
 }
 
-// ---------- Acompanhamento: resumo dos relatórios do gestor (skill resumo-gerencial, feito pelo chat) ----------
+// ---------- Acompanhamento: resumo dos relatórios do gestor (skill IAgo (.claude/skills/iago), feito pelo chat) ----------
 // Arquivo: site/acompanhamento/{cnpj}.json (versionado). Só os fundos já analisados têm a aba.
-let MODO_ACOMP = "tri", MES_ACOMP = null, TRI_ACOMP = null;
+let MODO_ACOMP = "mes", MES_ACOMP = null, TRI_ACOMP = null;
 const STATUS_ACOMP = { "cumprido": "pos", "melhor que o previsto": "pos", "cumprido com atraso": "", "em andamento": "", "atrasado": "neg", "não cumprido": "neg" };
 function desenharAcompanhamento(el, R) {
   const rels = R.relatorios || [], porMes = Object.fromEntries(rels.map((r) => [r.mes, r]));
@@ -2317,7 +2317,8 @@ function desenharAcompanhamento(el, R) {
   const cita = (m, p) => { const r = porMes[m]; const t = `${mesAno(m + "-01")}${pags(p).length ? `, p. ${pags(p).join(", ")}` : ""}`;
     return `<span class="sub" style="white-space:nowrap">(${r && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${t}</a>` : t})</span>`; };
   // p: página do relatório do mês; {m, p}: outro mês; null: o próprio texto já diz a fonte (assembleia, fato relevante, CVM)
-  const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null ? ""
+  const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null
+    ? (x.url ? `<span class="sub">(<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>)</span>` : "")
     : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}</li>`).join("")}</ul>`;
   const secoes = (ss, mes) => ss.map((s) => `<div style="margin-top:10px"><div style="font-weight:700">${esc(s.nome)}</div>${itens(s.itens, mes)}</div>`).join("");
   const D = (R.dados_trimestre || {}).linhas || [];
@@ -2367,7 +2368,7 @@ function desenharAcompanhamento(el, R) {
         <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
       ${secoes(T.secoes || [], T.meses[T.meses.length - 1])}
       ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
-    : M ? `${secoes(M.secoes || [], M.mes)}
+    : M ? `<div style="font-weight:800;margin-top:4px">Comentário do mês · ${mesAno(M.mes + "-01")}</div>${secoes(M.secoes || [], M.mes)}
       <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
   const P = R.promessas || [];
   const F = R.foco_eventos || [];
@@ -2432,7 +2433,7 @@ async function paginaEstruturado(cnpj) {
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (tipo === "fidc") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFidc", "Carteira"],
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []), ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
-  // fundo já analisado pela skill resumo-gerencial: aba Acompanhamento logo depois de Informações
+  // fundo já analisado pela skill IAgo (.claude/skills/iago): aba Acompanhamento logo depois de Informações
   const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
   if (ACP) abasEst = [abasEst[0], ["acompanhamento", "Acompanhamento"], ...abasEst.slice(1)];
   if (!abasEst.some(([k]) => k === ABA_EST)) ABA_EST = abasEst[0][0];
@@ -3269,7 +3270,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
   };
   const CTI = INF ? (await cotacoesFundos()).fundos[cnpj] || null : null;
   let abasF = INF ? [...ABAS_FUNDO.slice(0, 4), ["rendimentos", "Rendimentos"], ["documentos", "Documentos"]] : ABAS_FUNDO;
-  // fundo já analisado pela skill resumo-gerencial: aba Acompanhamento logo depois de Informações
+  // fundo já analisado pela skill IAgo (.claude/skills/iago): aba Acompanhamento logo depois de Informações
   const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
   if (ACP) abasF = [abasF[0], ["acompanhamento", "Acompanhamento"], ...abasF.slice(1)];
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › ${INF ? '<a href="#/produtos/estruturados/fiinfra">FI-Infra</a>' : "Fundos líquidos"}</div>

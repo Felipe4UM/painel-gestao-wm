@@ -1,6 +1,6 @@
 """
 Produtos › Monitoramento › Acompanhamento: prepara os relatórios do gestor para o resumo feito pelo chat
-(skill .claude/skills/resumo-gerencial), gastando o mínimo de tokens na leitura.
+(skill .claude/skills/iago), gastando o mínimo de tokens na leitura.
 
 Para cada fundo:
 - lista no Fundos.NET os relatórios do gestor (FII: Relatório Gerencial; FIDC: Informe Trimestral / relatório do gestor),

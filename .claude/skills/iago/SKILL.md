@@ -1,9 +1,12 @@
 ---
-name: resumo-gerencial
-description: Lê os relatórios do gestor dos fundos monitorados (relatório gerencial do FII; informe trimestral, fatos relevantes e atas do FIDC; e os equivalentes de FIP, Fiagro e FI-Infra) e grava o resumo do mês e do trimestre na aba Acompanhamento da página do fundo no Painel de Gestão WM, gastando o mínimo de tokens. Usar quando o usuário pedir "resumo do relatório gerencial", "acompanhamento do fundo X", "resuma os últimos 3 meses do HGLG", "faça o acompanhamento trimestral dos monitorados", ou quando a revisão de um fundo do Monitoramento estiver perto de vencer.
+name: iago
+description: IAgo, o agente de produtos do Painel de Gestão WM. Faz o monitoramento mensal dos fundos do Monitoramento — lê o relatório gerencial do mês e os fatos relevantes, comunicados e assembleias, e grava o comentário do mês e o resumo do trimestre na aba Acompanhamento da página do fundo; no FI-Infra, também lê a tabela de carteira e atualiza o carrego. Gasta o mínimo de tokens. Usar quando o usuário pedir "IAgo", "monitoramento mensal dos fundos", "comentário do mês", "resumo do relatório gerencial", "acompanhamento do fundo X", "resuma os últimos 3 meses do HGLG", "atualize o carrego do FI-Infra", ou quando a revisão de um fundo do Monitoramento estiver perto de vencer.
 ---
 
-# Resumo dos relatórios do gestor (acompanhamento)
+# IAgo — monitoramento mensal dos fundos (agente de produtos)
+
+Tudo o que é acompanhamento de produtos feito pelo chat fica nesta skill: como ler cada documento, o que é relevante em
+cada classe e como gravar no painel. Regras novas que o usuário passar entram aqui (seção 6), não em outra skill.
 
 O que esta skill produz é o arquivo `site/acompanhamento/{cnpj}.json`. Ele é versionado, entra no site publicado e aparece
 na aba **Acompanhamento** da página do fundo (`#/produtos/estruturado/{cnpj}`), logo depois de Informações.
@@ -51,6 +54,18 @@ PYTHONUTF8=1 PYTHONPATH=. .venv/Scripts/python.exe -m pipeline.relatorios_gerenc
 
 ## 3. O que escrever (por classe)
 
+**Comentário do mês** (o que abre a aba Acompanhamento): `relatorios[mes].secoes`, uma entrada por relatório mensal.
+Sempre termina com a seção **"Fatos relevantes, comunicados e assembleias"**:
+- um item por documento publicado no mês (B3: `site/dados/estruturados/fiinfra_docs/{cnpj}.json.gz` no FI-Infra;
+  Fundos.NET/CVM nos demais), de 1 linha, começando pela data (`"08/10: consulta formal (AGO) para ..."`);
+- `"p": null` e `"url"` com o link do documento (a página mostra "abrir");
+- assembleia: o que foi convocado (pauta, prazo de voto) e, quando sair a ata, o que foi aprovado;
+- fato relevante: o fato e o efeito para o cotista;
+- comunicado de rendimento: valor por cota (a data-com já vai em "Rendimento e guidance");
+- convite para live ou evento: 1 linha só;
+- documento entregue logo depois do fim do mês, mas que fecha um assunto do mês (ex.: ata da AGO votada no mês),
+  entra no mesmo comentário.
+
 Seções fixas, sempre na mesma ordem, para comparar mês a mês:
 
 - **FII**:
@@ -69,12 +84,19 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
   - Empresas investidas;
   - Chamadas e distribuições;
   - Marcação e desinvestimentos.
-- **FI-Infra**:
-  - Carteira (emissores e setores);
-  - Taxa média e duration;
-  - Spread sobre NTN-B;
-  - Eventos de crédito;
-  - Rendimento.
+- **FI-Infra** (calibrado pelos grifos do usuário nos relatórios do JURO11 de ago, set e out/26):
+  - **Posicionamento:** mudança na duration de risco de mercado (de juros) e contra o quê (ex.: "1,5 ano acima do
+    IMA-B 5"), com o motivo que o gestor dá (eleições, nível das taxas reais) e se a posição ajudou ou atrapalhou;
+  - **Carteira de crédito:** spread de crédito, duration de crédito e % em caixa no fim do mês, com a direção
+    (subiu/caiu) quando o relatório disser;
+  - **Rendimento e guidance:** valor anunciado por cota, data do anúncio e data-com; a intenção do gestor para os
+    próximos meses (ex.: "em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem");
+  - **Desempenho do mês:** rendimento do fundo no mês, o que mais pesou (marcação de crédito, marcação do índice,
+    carrego) e o rendimento do índice de referência (IMA-B 5) com o seu motor;
+  - **Fatos relevantes, comunicados e assembleias** (regra acima).
+
+  Eventos de crédito (rating baixo, inadimplência) e o deságio da cota vão nos **pontos de atenção do trimestre**, não no
+  comentário do mês, salvo quando o gestor tratar deles no texto do mês.
 
 Regras:
 - Só o que está no documento, com a página: `{"t": "...", "p": 5}`.
@@ -142,7 +164,7 @@ Regras dessas fontes:
 - **FI-Infra:**
   - a lista vem de `site/dados/monitoramento/fnet/{cnpj}.json.gz` (fonte B3);
   - o extrator junta Fundos.NET + B3 quando o fundo mudou de lugar (o KDIF11 saiu do Fundos.NET em 2021);
-  - "Carta aos cotistas" do JURO11 é convite para live: ignore.
+  - "Carta aos cotistas" do JURO11 é convite para live: 1 linha em "Fatos relevantes, comunicados e assembleias".
 - **FIP:**
   - leia só as notas que importam: contexto, investida/valor justo, cota e rentabilidade, amortizações, eventos subsequentes;
   - pule a parte padrão do parecer e das políticas contábeis;
@@ -151,10 +173,34 @@ Regras dessas fontes:
 - **Fiagro e FI-Infra mensais:** a tabela de resultados de 12 meses do próprio relatório mostra meses fora da janela. Use-a para apontar anomalias sem reler os meses antigos.
 - **Tabela longa de carteira** (FI-Infra tem mais de 100 linhas): leia as maiores posições e as de rating baixo (C, CCC, CC, B-).
 
+## 5c. FI-Infra: carteira e carrego (rodar no monitoramento mensal)
+
+Quando sair relatório novo de um FI-Infra:
+1. `py -m pipeline.fiinfra` (lista de documentos da B3, inclusive todos desde o início em `fiinfra_docs`).
+2. `py -m pipeline.fiinfra_leitor --gravar` e `--historico` (tabela de carteira de cada gestora → `site/config/fiinfra_carteira_auto.json` e `fiinfra_carteira_hist.json`).
+3. `py -m pipeline.fiinfra_carrego` (→ `site/dados/estruturados/fiinfra_carrego.json`).
+
+Regras do carrego (decididas com o usuário em 26–27/11/2026):
+- **Taxa da carteira** muda só quando sai relatório novo. Fontes, nesta ordem: total da tabela do gestor (Kinea, Itaú,
+  BDIF11); média ponderada das taxas dos ativos (Capitânia, Iridium, Exes); o número que o gestor escreve no relatório
+  (Sparta, BIDB11, Bocaina — a tabela só tem o spread ou mistura IPCA e CDI). **Nunca somar NTN-B estimada**: sem taxa,
+  sem carrego.
+- **Fundos CDI:** taxa = CDI (Banco Central) + spread da carteira; carrego no preço = (CDI + spread) ÷ P/VP − CDI.
+  O desconto vale sobre a taxa inteira, não só sobre o spread.
+- **Fundos IPCA:** carrego no preço = taxa real ÷ P/VP; **Pré:** taxa ÷ P/VP.
+- **Bruto:** ÷ 0,85 (CDI e Pré); IPCA passa pela taxa nominal com a inflação implícita do Tesouro.
+- O **P/VP** é aplicado pela própria página com o último pregão (`carregoInfraHoje` no app.js).
+- **Duration** da tabela é a de crédito; a Sparta divulga também a de risco de mercado (juros), que vai no comentário do mês.
+- Mês em que o número do gestor está em imagem no PDF (Sparta, out/25 a fev/26) fica sem carrego.
+
 ## 6. Calibração (protótipo, nov/2026)
 
 Pilotos: HGLG11 (FII) e Multiplike (FIDC).
 
 O que o usuário corrigir (sobrou, faltou, o que importa) entra aqui como regra, para a próxima rodada já sair certa.
 
-- (aguardando o retorno do usuário sobre os dois pilotos)
+- **27/11/2026 — JURO11 (FI-Infra):** o usuário grifou nos relatórios de ago, set e out/26 o que deve entrar no comentário
+  do mês: o parágrafo de posicionamento (duration de risco de mercado e carteira de crédito, p. 3), o de distribuição e
+  guidance (p. 4) e o de desempenho do mês contra o IMA-B 5 (p. 6). Pediu também o resumo dos fatos relevantes,
+  comunicados e assembleias do mês. Virou o padrão do FI-Infra na seção 3; o JURO11 de ago a out/26 é o modelo.
+- (FIIs HGLG11 e VISC11 e os demais pilotos: aguardando o retorno do usuário)
