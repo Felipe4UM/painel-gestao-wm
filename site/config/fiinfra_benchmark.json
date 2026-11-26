@@ -1,0 +1,416 @@
+{
+ "atualizado_em": "2026-11-26",
+ "fonte": "Anexo da classe e regulamento mais recentes (documentos da CVM; B3 quando não há na CVM)",
+ "fundos": {
+  "55432303000175": {
+   "ticker": "BCDI11",
+   "benchmark": "100% do CDI (taxa de performance)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_5722_46058_2026_03.pdf",
+   "pagina": 17,
+   "documento": "Anexo da classe",
+   "trecho": "LIDADE LIMITADA BTG Pactual SAC: 0800 772 2827 | Ouvidoria: 0800 722 0048 | btgpactual.com 6.7 O GESTOR fará jus a uma taxa de performance, equivalente a 20% (vinte por cento) sobre valorização da Cota Base que vier a exceder a variação acumulada do Benchmark (conforme abaixo definido) em cada Data de Apuração, já deduzidos todos os demais encargos da Classe, calculada segundo o “método do passivo",
+   "regulamento_id": "DOC_ANEXO_5722_46058_2026_03|DOC_REGUL_82438_183977_2026_03"
+  },
+  "40502607000194": {
+   "ticker": "BDIF11",
+   "benchmark": "IMA-B + 2% a.a. (taxa de performance)",
+   "grupo": "IMA-B",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_32107_51711_2026_05.pdf",
+   "pagina": 8,
+   "documento": "Anexo da classe",
+   "trecho": "estadores de serviço, acesse a Plataforma de Transparência de Taxas no endereço www.data.anbima.com/busca/transparencia-de-taxas-de-fundos. Taxa Máxima de Custódia Não há. Taxa de Ingresso Não há. Taxa de Saída Não há. Taxa de Performance Valor: 20% Benchmark: O que exceder 100% do índice IMA-B, acrescido da taxa pré. Taxa pré: 2% (dois por cento) ao ano pro rata temporis Periodicidade: a data de ",
+   "regulamento_id": "DOC_ANEXO_32107_51711_2026_05|DOC_REGUL_47148_192329_2026_05"
+  },
+  "42294971000131": {
+   "ticker": "BIDB11",
+   "benchmark": "NTN-B de duration similar + 1,0% a 1,5% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_48905_136706_2025_05.pdf",
+   "pagina": 30,
+   "documento": "Regulamento",
+   "trecho": "TO FINANCEIRO INCENTIVADOS DE INVESTIMENTO EM INFRAESTRUTURA RENDA FIXA CRÉDITO PRIVADO RESPONSABILIDADE LIMITADA CNPJ/MF Nº 42.294.971/0001-31 (“CLASSE”) Quadro 1 - Principais Características (a) Objetivo da CLASSE O objetivo da CLASSE é buscar uma rentabilidade alvo para as suas cotas que acompanhe os títulos do tesouro indexados à inflação com duration média (prazo médio ponderado) similar à da",
+   "regulamento_id": "DOC_REGUL_48905_136706_2025_05"
+  },
+  "55239865000105": {
+   "ticker": "BINC11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_5358_24113_2025_08.pdf",
+   "pagina": 13,
+   "documento": "Anexo da classe",
+   "trecho": "ntação e supervisionados por autoridades locais reconhecidas, entretanto não existem garantias acerca da integridade das transações e nem, tampouco, sobre a igualdade de condições de acesso aos mercados locais. VIII - Risco decorrente de ausência de Benchmarking - As opções de investimento em ativos no exterior, nas quais são incluídos Classes e veículos de investimento, poderão não possuir retorn",
+   "regulamento_id": "DOC_ANEXO_5358_24113_2025_08|DOC_REGUL_82154_156831_2025_08"
+  },
+  "64964327000166": {
+   "ticker": "BISE11",
+   "benchmark": "95% do CDI",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_41627_42659_2026_02.pdf",
+   "pagina": 3,
+   "documento": "Anexo da classe",
+   "trecho": " cinco por cento) dos seus recursos em cotas de fundos de investimento que invistam, no mínimo, 85% (oitenta e cinco por cento) do seu patrimônio líquido em Ativos de Infraestrutura. Parágrafo Terceiro – O Fundo visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 9 5% (noventa e cinco por cento) das taxas médias diárias referenciais para depósitos interfina",
+   "regulamento_id": "DOC_ANEXO_41627_42659_2026_02"
+  },
+  "41771670000199": {
+   "ticker": "BODB11",
+   "benchmark": "IMA-B (hurdle da taxa de performance)",
+   "grupo": "IMA-B",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_29667_36640_2025_12.pdf",
+   "pagina": 10,
+   "documento": "Anexo da classe",
+   "trecho": " em fundos geridos por partes não relacionadas ao GESTOR. Taxa Máxima de Custódia 0,02% (dois centésimos por cento) ao ano, incidente sobre o patrimônio líquido da classe. Taxa de Ingresso Não há. Taxa de Saída Não há. Taxa de Performance Valor: 20% Benchmark: O que exceder 100% da variação acumulada do Hurdle . Hurdle: Significa o parâmetro de rentabilidade a ser buscado pelo Fundo, equivalente a",
+   "regulamento_id": "DOC_ANEXO_29667_36640_2025_12|DOC_REGUL_48559_172641_2025_12"
+  },
+  "64026723000142": {
+   "ticker": "BODI11",
+   "benchmark": "100% do CDI (taxa de performance)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_93783_174198_2026_01.pdf",
+   "pagina": 26,
+   "documento": "Regulamento",
+   "trecho": " Pactual SAC: 0800 772 2827 | Ouvidoria: 0800 722 0048 | btgpactual.com Taxa Máxima de Custódia 0,03% (três centésimos por cento) ao ano, incidente sobre o Patrimônio Líquido da Classe. Taxa de Performance Valor: 10% (dez por cento) do que exceder o Benchmark. Benchmark: 100% (cem por cento) da variação do Certificado de Depósito Interbancário (“CDI” e “Benchmark”, respectivamente). Periodicidade:",
+   "regulamento_id": "DOC_ANEXO_40644_37899_2026_01|DOC_REGUL_93783_174198_2026_01"
+  },
+  "55518017000127": {
+   "ticker": "BRZD11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  },
+  "48973783000116": {
+   "ticker": "CDII11",
+   "benchmark": "CDI + 2% a.a.",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_36196_50920_2026_05.pdf",
+   "pagina": 8,
+   "documento": "Anexo da classe",
+   "trecho": "nte, tratamento tributário favorável aplicável ao cotista e à classe, conforme descrito no capítulo de tributação da parte geral deste Anexo. 7.2.5 O FUNDO, por meio da aquisição de Cotas de FI -Infra, nos mercados primário e secundário, buscará uma rentabilidade alvo para as suas cotas que acompanhe o CDI, acrescido de sobretaxa (spread) de 2% (dois por cento) ao ano, considerando a distribuição ",
+   "regulamento_id": "DOC_ANEXO_36196_50920_2026_05|DOC_REGUL_72472_191374_2026_05"
+  },
+  "64071478000195": {
+   "ticker": "CPDI11",
+   "benchmark": "100% do CDI (taxa de performance)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_40691_54713_2026_06.pdf",
+   "pagina": 10,
+   "documento": "Anexo da classe",
+   "trecho": "de 20 pontualmente, a cada nova emissão de Cotas da Classe, será prevista nos documentos das respectivas ofertas, nos termos da regulamentação aplicável. Taxa de Ingresso Não há. Taxa de Saída Não há. Taxa de Performance Valor: 20% (vinte por cento) Benchmark: O que exceder 100% (cem por cento) do índice CDI (conforme abaixo definido) Periodicidade: Semestral (último dia útil dos meses de junho e ",
+   "regulamento_id": "DOC_ANEXO_40691_54713_2026_06|DOC_REGUL_93830_196638_2026_06"
+  },
+  "38065012000177": {
+   "ticker": "CPTI11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_27639_54379_2026_06.pdf",
+   "pagina": null,
+   "documento": "Anexo da classe",
+   "trecho": "",
+   "regulamento_id": "DOC_ANEXO_27639_54379_2026_06|DOC_REGUL_45201_196037_2026_06"
+  },
+  "55826668000184": {
+   "ticker": "DBIN11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_6671_37246_2025_12.pdf",
+   "pagina": null,
+   "documento": "Anexo da classe",
+   "trecho": "",
+   "regulamento_id": "DOC_ANEXO_6671_37246_2025_12|DOC_REGUL_82941_173386_2025_12"
+  },
+  "58390457000130": {
+   "ticker": "DIVS11",
+   "benchmark": "IDkA IPCA 5A + 2% a.a.",
+   "grupo": "IPCA+ curto (IMA-B 5 / IDkA 5A)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_13139_44573_2026_03.pdf",
+   "pagina": 3,
+   "documento": "Anexo da classe",
+   "trecho": "NDO DE INVESTIMENTO EM COTAS DE FUNDOS DE INVESTIMENTO EM INFRAESTRUTURA RENDA FIXA - RESPONSABILIDADE LIMITADA CNPJ Nº 58.390.457/0001-30 (“CLASSE”) Página 10 de 33 Parágrafo Único – A CLASSE, por meio da aquisição de Cotas de FI-Infra, buscará uma rentabilidade alvo para as suas cotas que acompanhe o IDkA IPCA 5A, acrescido de sobretaxa (spread) de 2% ao ano, considerando as Distribuições de Ren",
+   "regulamento_id": "DOC_ANEXO_13139_44573_2026_03"
+  },
+  "54803944000126": {
+   "ticker": "EXIF11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_4496_5700_2025_01.pdf",
+   "pagina": null,
+   "documento": "Anexo da classe",
+   "trecho": "",
+   "regulamento_id": "DOC_ANEXO_4496_5700_2025_01|DOC_REGUL_81485_118771_2025_01"
+  },
+  "34633510000118": {
+   "ticker": "IFRA11",
+   "benchmark": "NTN-B de duration similar + 0,5% a 1,0% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_10410_55648_2026_07.pdf",
+   "pagina": 6,
+   "documento": "Anexo da classe",
+   "trecho": "pela CLASSE, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.1. A CLASSE visa proporcionar a seus Cotistas uma rentabilidade alvo que busque ac ompanhar a variação das Notas do Tesouro Nacional Série B (NTN-B) com duration equivalente ou próxima à da carteira d",
+   "regulamento_id": "DOC_ANEXO_10410_55648_2026_07|DOC_REGUL_51665_198233_2026_07"
+  },
+  "53556099000179": {
+   "ticker": "IFRI11",
+   "benchmark": "100% do CDI",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_2057_32875_2025_11.pdf",
+   "pagina": 7,
+   "documento": "Anexo da classe",
+   "trecho": "o pelo FUNDO, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.1. O FUNDO visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 100% (cem por cento) das taxas médias diárias referenciais para depósitos interfinanceiros no B",
+   "regulamento_id": "DOC_ANEXO_2057_32875_2025_11|DOC_REGUL_77996_167767_2025_11"
+  },
+  "54810341000151": {
+   "ticker": "INFB11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  },
+  "49290321000167": {
+   "ticker": "INFH11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_36225_60170_2026_10.pdf",
+   "pagina": null,
+   "documento": "Anexo da classe",
+   "trecho": "",
+   "regulamento_id": "DOC_ANEXO_36225_60170_2026_10|DOC_REGUL_72795_205511_2026_10_1xExED"
+  },
+  "55940336000126": {
+   "ticker": "IRIF11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  },
+  "60365845000102": {
+   "ticker": "ISEN11",
+   "benchmark": "96% do CDI",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_21418_50494_2026_05.pdf",
+   "pagina": 13,
+   "documento": "Anexo da classe",
+   "trecho": " pelo FUNDO, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.2. A CLASSE visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 96% (noventa e seis por cento) das taxas médias diárias referenciais para depósitos interfinanc",
+   "regulamento_id": "DOC_ANEXO_21418_50494_2026_05|DOC_REGUL_88866_190822_2026_05"
+  },
+  "60365671000188": {
+   "ticker": "ISET11",
+   "benchmark": "% do CDI (percentual não lido)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_21416_32879_2025_11.pdf",
+   "pagina": 14,
+   "documento": "Anexo da classe",
+   "trecho": "t (http://www.b3.com.br/pt_br/) expre ssas na forma percentual e calculadas diariamente sob forma de ca pitalização composta, com base em um ano de 252 (du zentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
+   "regulamento_id": "DOC_ANEXO_21416_32879_2025_11|DOC_REGUL_88864_167771_2025_11"
+  },
+  "62573018000130": {
+   "ticker": "ISNN11",
+   "benchmark": "95% do CDI",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_38203_32970_2025_11.pdf",
+   "pagina": 1,
+   "documento": "Anexo da classe",
+   "trecho": "a) alterar a denominação do Fundo e da Classe, (b) alterar o Prazo de Duração da Classe, considerando o disposto no item “1.” do Anexo , (c) alterar a Política de Investimento da Classe considerando o disposto no item “3.1.” do Anexo , (d) alterar a Rentabilidade Alvo da Classe, considerando o disposto no item “3.2.” do Anexo, (e) alterar o site de acesso à descrição completa da Taxa Global, e (f)",
+   "regulamento_id": "DOC_ANEXO_38203_32970_2025_11|DOC_REGUL_91526_167877_2025_11"
+  },
+  "60365430000139": {
+   "ticker": "ISNT11",
+   "benchmark": "% do CDI (percentual não lido)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_21415_32885_2025_11.pdf",
+   "pagina": 14,
+   "documento": "Anexo da classe",
+   "trecho": "t (http://www.b3.com.br/pt_br/) expre ssas na forma percentual e calculadas diariamente sob forma de ca pitalização composta, com base em um ano de 252 (du zentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
+   "regulamento_id": "DOC_ANEXO_21415_32885_2025_11|DOC_REGUL_88863_167777_2025_11"
+  },
+  "61351720000196": {
+   "ticker": "ISTT11",
+   "benchmark": "% do CDI (percentual não lido)",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_29353_32903_2025_11.pdf",
+   "pagina": 14,
+   "documento": "Anexo da classe",
+   "trecho": "rnet (http://www.b3.com.br/pt_br/) expressas na forma percentual e calculadas diariamente sob forma de capitalização composta, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
+   "regulamento_id": "DOC_ANEXO_29353_32903_2025_11|DOC_REGUL_89988_167798_2025_11"
+  },
+  "55276939000175": {
+   "ticker": "JMBI11",
+   "benchmark": "IMA-B (taxa de performance)",
+   "grupo": "IMA-B",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_82207_196535_2026_06.pdf",
+   "pagina": 2,
+   "documento": "Regulamento",
+   "trecho": "ômputo do disposto acima: (i) fundos de investimento cujas cotas sejam admitidas à negociação em mercado organizado; e (ii) fundos de investimento geridos por partes não relacionadas da Gestora. Taxa de Performance Taxa de Saída 20% do que exceder o Benchmark. Benchmark da Classe: 100% (cem por cento) da variação do índice IMA -B, calculado e divulgado pela Associação Brasileira das Entidades dos ",
+   "regulamento_id": "DOC_REGUL_82207_196535_2026_06"
+  },
+  "42730834000100": {
+   "ticker": "JURO11",
+   "benchmark": "IMA-B 5 + 2% a.a.",
+   "grupo": "IPCA+ curto (IMA-B 5 / IDkA 5A)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_2290_53091_2026_05.pdf",
+   "pagina": 8,
+   "documento": "Anexo da classe",
+   "trecho": "nos contados da Data da 1ª Integralização, no mínimo, 95% (noventa e cinco por cento) do patrimônio líquido da classe deve estar aplicado em Cotas de FI-Infra (“Alocação Mínima”). 6.3 A classe, por meio da aquisição de Cotas de FI-Infra, buscará uma rentabilidade alvo para as suas cotas que acompanhe o IMA-B 5, acrescido de sobretaxa (spread) de 2% (dois por cento) ao ano, considerando a Distribui",
+   "regulamento_id": "DOC_ANEXO_2290_53091_2026_05|DOC_REGUL_50446_193872_2026_05"
+  },
+  "26324298000189": {
+   "ticker": "KDIF11",
+   "benchmark": "NTN-B de duration similar + 0,5% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_35681_46452_2026_03.pdf",
+   "pagina": 11,
+   "documento": "Anexo da classe",
+   "trecho": "ela CLASSE, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulament o, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.1. A CLASSE visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar, no longo prazo, os títulos do tesouro indexados à inflação com duration média similar à da carteira da CLASS",
+   "regulamento_id": "DOC_ANEXO_35681_46452_2026_03|DOC_REGUL_52458_184543_2026_03"
+  },
+  "40963403000150": {
+   "ticker": "NUIF11",
+   "benchmark": "NTN-B de duration similar + 0,5% a 1,0% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_32209_50932_2026_05.pdf",
+   "pagina": 13,
+   "documento": "Anexo da classe",
+   "trecho": "tar com garantias reais e/ou fidejussórias prestadas pelos respectivos emissores ou por terceiros. A subscrição ou aquisição dos Ativos Incentivados pelos FI-Infra deverá abranger todas as suas garantias e demais acessórios. 7.7 A Classe buscará uma rentabilidade alvo para as suas Cotas que acompanhe os títulos do tesouro indexados à inflação com “ duration” média similar à da carteira da Classe, ",
+   "regulamento_id": "DOC_ANEXO_32209_50932_2026_05|DOC_REGUL_67494_191386_2026_05"
+  },
+  "46420627000100": {
+   "ticker": "OGIN11",
+   "benchmark": "NTN-B de prazo similar + 1,0% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_29741_29108_2025_10.pdf",
+   "pagina": 19,
+   "documento": "Anexo da classe",
+   "trecho": "por terceiros. A subscrição ou aquisição dos Ativos Incentivados pelos FI-Infra deverá abranger todas as suas garantias e demais acessórios. 3.1.5. A Classe, por meio da aquisição de Cotas de FI-Infra, nos mercados primário e secundário, buscará uma rentabilidade alvo para as suas cotas que acompanhe os títulos do tesouro indexados à inflação com prazo médio similar à da carteira d a Classe, acres",
+   "regulamento_id": "DOC_ANEXO_29741_29108_2025_10|DOC_REGUL_68321_162659_2025_10"
+  },
+  "65654838000144": {
+   "ticker": "PREE11",
+   "benchmark": "IDkA Pré 2A + 2% a.a.",
+   "grupo": "Prefixado (IDkA Pré)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_42094_46186_2026_03.pdf",
+   "pagina": 14,
+   "documento": "Anexo da classe",
+   "trecho": "s em bolsa de valores ou mercado de balcão, ou por meio de sistema autorizado a funcionar pelo Banco Central do Brasil - BACEN e/ou pela CVM. 7.2.7 A Classe, por meio da aquisição de Cotas de FI-Infra, nos mercados primário e secundário, buscará uma rentabilidade alvo para as suas cotas que acompanhe o IDkA PRÉ 2A divulgado pela ANBIMA, acrescido de sobretaxa (spread) de 2% (dois por cento) ao ano",
+   "regulamento_id": "DOC_ANEXO_42094_46186_2026_03|DOC_REGUL_95112_184150_2026_03"
+  },
+  "58005595000158": {
+   "ticker": "PRIF11",
+   "benchmark": "IMA-B + 1,5% a.a. (taxa de performance)",
+   "grupo": "IMA-B",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_85401_185991_2026_04.pdf",
+   "pagina": 20,
+   "documento": "Regulamento",
+   "trecho": "Taxa de Performance Além da Taxa de Gestão, a Classe pagará ao Gestor, a título de taxa de performance, valor equivalente a 20,00% (vinte por cento) sobre valorização da Cota Base (conforme definido abaixo) que vier a exceder a variação acumulada do Benchmark em cada Data de Apuração (conforme definido abaixo), incluindo na base do cálculo os valores recebidos pelos cotistas a título de amortizaçã",
+   "regulamento_id": "DOC_REGUL_85401_185991_2026_04"
+  },
+  "38314962000198": {
+   "ticker": "RBIF11",
+   "benchmark": "NTN-B de duration similar + 2% a.a. ou mais",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_45488_148691_2025_06.pdf",
+   "pagina": 21,
+   "documento": "Regulamento",
+   "trecho": "com garantias reais e/ou fidejussórias prestadas pelos respectivos emissores ou por terceiros. A subscrição ou aquisição dos Ativos Incentivados pelos FI -Infra deverá abranger todas as suas garantias e demais acessórios. 3.2.7. A Classe buscará uma rentabilidade alvo para as suas cotas que acompanhe os títulos do tesouro indexados à inflação com duration média similar à da carteira da Classe, acr",
+   "regulamento_id": "DOC_REGUL_45488_148691_2025_06"
+  },
+  "54895184000124": {
+   "ticker": "RIFF11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  },
+  "68161247000123": {
+   "ticker": "ROOT11",
+   "benchmark": "IMA-B (taxa de performance)",
+   "grupo": "IMA-B",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_44505_57806_2026_08.pdf",
+   "pagina": 14,
+   "documento": "Anexo da classe",
+   "trecho": "Taxa Máxima de Administração e de Gestão 1,21% ( um inteiro e vinte e um centésimos por cento) ao ano, observada a quantia mínima mensal de R$ 12.599,00 observado o disposto neste anexo. Taxa Máxima de Custódia Não há. Taxa de Performance Valor: 20% Benchmark: 100% (cem por cento) da variação do IMA-B. Periodicidade: Anualmente (dezembro) Não será devida Taxa de Performance quando o valor da cota ",
+   "regulamento_id": "DOC_ANEXO_44505_57806_2026_08|DOC_REGUL_97515_201715_2026_08"
+  },
+  "48969881000180": {
+   "ticker": "SNID11",
+   "benchmark": "Não há (regulamento diz que não tem rentabilidade-alvo)",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_31564_50921_2026_05.pdf",
+   "pagina": 26,
+   "documento": "Anexo da classe",
+   "trecho": "os, tais como o de marcação a mercado (mark-to-market), poderão causar variações nos valores dos referidos ativos, podendo resultar em redução do valor das cotas da Classe. Inexistência de Garantia de Rentabilidade . A Classe não possui indicador de rentabilidade alvo das cotas prevista neste Regulamento , sendo certo que eventuais indicadores de desempenho divulgados pela Classe em seus materiais",
+   "regulamento_id": "DOC_ANEXO_31564_50921_2026_05|DOC_REGUL_72466_191375_2026_05"
+  },
+  "58288004000105": {
+   "ticker": "SUIN11",
+   "benchmark": "CDI + 0,5% a.a.",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_12372_44486_2026_03.pdf",
+   "pagina": 7,
+   "documento": "Anexo da classe",
+   "trecho": " CLASSE, conforme descri to no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.1. A CLASSE buscará proporcionar a seus Cotistas uma rentabilidade alvo para suas Cotas superior à variação acumulada de 100% (cem por cento) das taxas médias diári as do DI – Depósito Interfinanceiro de",
+   "regulamento_id": "DOC_ANEXO_12372_44486_2026_03|DOC_REGUL_85759_181729_2026_03"
+  },
+  "58171813000124": {
+   "ticker": "VALO11",
+   "benchmark": "Não definido",
+   "grupo": "Sem referência no regulamento",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_11961_49077_2026_05.pdf",
+   "pagina": null,
+   "documento": "Anexo da classe",
+   "trecho": "",
+   "regulamento_id": "DOC_ANEXO_11961_49077_2026_05|DOC_REGUL_85620_189226_2026_05"
+  },
+  "53248945000193": {
+   "ticker": "VANG11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  },
+  "62253563000149": {
+   "ticker": "VINF11",
+   "benchmark": "100% do CDI",
+   "grupo": "CDI",
+   "url": "https://web.cvm.gov.br/app/fundosweb/classes/cotas/anexo/obter/por/arquivo/DOC_ANEXO_37630_60127_2026_10.pdf",
+   "pagina": 6,
+   "documento": "Anexo da classe",
+   "trecho": "CLASSE, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas do s FI- Infra e os Ativos Financeiros. 3.1. A CLASSE buscará proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 100% (cem por cento) das taxas médias diárias referencia is para depósitos interfinanceiros no ",
+   "regulamento_id": "DOC_ANEXO_37630_60127_2026_10|DOC_REGUL_91143_205423_2026_10_1xEmq2"
+  },
+  "37404867000112": {
+   "ticker": "XPID11",
+   "benchmark": "NTN-B de duration similar + 0,5% a 1,0% a.a.",
+   "grupo": "IPCA+ (NTN-B de duration similar)",
+   "url": "https://web.cvm.gov.br/app/fundosweb/fundos/regulamento/obter/por/arquivo/DOC_REGUL_44437_204967_2026_10_1xCQHB.pdf",
+   "pagina": 12,
+   "documento": "Regulamento",
+   "trecho": "3.3. A Classe buscará uma rentabilidade alvo para as suas cotas que acompanhe os títulos do tesouro indexados à inflação com duration média similar à da carteira da Classe, acrescida de sobretaxa (spread) de 0,50% (cinquenta centésimos por cento) a 1,00% (um inteiro por cento) ao ano, considerando a Distribuição de Rendimentos e a Amortização Extraordinária nos termos deste Anexo. A RENTABIL",
+   "regulamento_id": "DOC_REGUL_44437_204967_2026_10_1xCQHB"
+  },
+  "58038898000177": {
+   "ticker": "YVYC11",
+   "benchmark": "—",
+   "grupo": "Regulamento não localizado",
+   "url": null,
+   "pagina": null,
+   "documento": null,
+   "trecho": "",
+   "regulamento_id": null
+  }
+ }
+}

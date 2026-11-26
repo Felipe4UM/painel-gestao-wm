@@ -1561,7 +1561,20 @@ async function paginaEstruturados(tipo = "") {
   const TICKER = { ...Object.fromEntries(((fi || {}).fundos || []).map((x) => [x.cnpj, x.ticker])), ...((tk || {}).tickers || {}) };
   // P/VP não se aplica a FIDC nem a FIP (pedido do usuário)
   const semPvp = tipo === "fidc" || tipo === "fip";
-  const PVP = semPvp ? {} : Object.fromEntries(Object.entries((await cotacoesFundos()).fundos).map(([c, x]) => [c, x.pvp]));
+  const COT = semPvp ? {} : (await cotacoesFundos()).fundos;
+  const PVP = Object.fromEntries(Object.entries(COT).map(([c, x]) => [c, x.pvp]));
+  // FI-Infra: benchmark do regulamento (site/config/fiinfra_benchmark.json) e dividend yield de 12 meses sobre a cotação
+  const INFRA = tipo === "fiinfra";
+  const BENCH = INFRA ? ((await dados("config/fiinfra_benchmark.json").catch(() => null)) || {}).fundos || {} : {};
+  const DY = {};
+  if (INFRA) {
+    const um = new Date(); um.setFullYear(um.getFullYear() - 1); const corte = um.toISOString().slice(0, 10);
+    ((fi || {}).fundos || []).forEach((x) => {
+      const pr = (x.proventos || []).filter((p) => String(p[0]) >= corte && (!p[1] || p[1] === x.ticker));
+      const preco = COT[x.cnpj] && ((COT[x.cnpj].ult || {}).preco || (COT[x.cnpj].fech || []).slice(-1)[0]);
+      if (pr.length && preco) DY[x.cnpj] = pr.reduce((a, p) => a + (+p[2] || 0), 0) / preco;
+    });
+  }
   if (FILTRO_EST.tipo !== tipo) { FILTRO_EST.tipo = tipo; FILTRO_EST.categoria = ""; FILTRO_EST.limite = 100; }
   const publicos = [...new Set(fundos.map((f) => f[C.publico]).filter(Boolean))].sort();
   const cols = tipo ? COLUNAS_EST[tipo] : null;
@@ -1574,14 +1587,15 @@ async function paginaEstruturados(tipo = "") {
       <select class="filtro" id="categoria"></select>
       <select class="filtro" id="publico"><option value="">Público-alvo: todos</option>${publicos.map((o) =>
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
-      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(semPvp ? [] : [["pvp", "Menor P/VP (B3)"]]), ...(cols ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
+      <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(semPvp ? [] : [["pvp", "Menor P/VP (B3)"]]), ...(INFRA ? [["dy", "Maior dividend yield"]] : []), ...(cols && !INFRA ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
         ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_EST.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
+      ${INFRA ? `<th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th><th style="text-align:left">Benchmark</th><th>P/VP</th><th style="text-align:left">Gestor</th><th>Patrimônio</th><th>Dividend yield (12 meses)</th></tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
-      <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead><tbody id="corpo-fundos"></tbody></table></div>
+      <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
   const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
@@ -1590,17 +1604,23 @@ async function paginaEstruturados(tipo = "") {
     const F = FILTRO_EST, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
       && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
-    const chaveCat = (f) => (tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
+    const chaveCat = (f) => (INFRA ? (BENCH[f[C.cnpj]] || {}).grupo || "A definir" : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
     const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
     const n = {};
     base.forEach((f) => { const k = chaveCat(f) || "Não informado"; n[k] = (n[k] || 0) + 1; });
-    document.getElementById("categoria").innerHTML = [`<option value="">${tipo ? "Categoria" : "Tipo"}: todas (${num(base.length, 0)})</option>`,
+    document.getElementById("categoria").innerHTML = [`<option value="">${INFRA ? "Benchmark" : tipo ? "Categoria" : "Tipo"}: todos (${num(base.length, 0)})</option>`,
       ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
-    lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR")
+    if (INFRA && F.ordem === "dy") lista.sort((x, y) => (DY[y[C.cnpj]] ?? -Infinity) - (DY[x[C.cnpj]] ?? -Infinity));
+    else lista.sort(F.ordem === "nome" ? (x, y) => String(x[C.nome]).localeCompare(String(y[C.nome]), "pt-BR")
       : F.ordem === "pvp" ? (x, y) => (PVP[x[C.cnpj]] ?? Infinity) - (PVP[y[C.cnpj]] ?? Infinity) : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
-    document.getElementById("corpo-fundos").innerHTML = lista.slice(0, F.limite).map((f) => `<tr>
+    document.getElementById("corpo-fundos").innerHTML = INFRA ? lista.slice(0, F.limite).map((f) => { const b = BENCH[f[C.cnpj]] || {}; return `<tr>
+      <td style="text-align:left"><a href="#/produtos/fundo/${f[C.cnpj]}">${esc(f[C.nome])}</a></td><td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>
+      <td style="text-align:left" title="${esc(b.trecho || "")}">${b.benchmark ? `${esc(b.benchmark)}${b.url ? ` <a class="sub" href="${esc(b.url)}" target="_blank" rel="noopener">reg.</a>` : ""}` : "—"}</td>
+      <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td><td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestorCurto(f[C.gestor] || "—"))}</td>
+      <td>${reais(f[C.pl])}</td><td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="sub">Nenhum fundo com esses filtros.</td></tr>`
+      : lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
       <td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>${semPvp ? "" : `<td>${PVP[f[C.cnpj]] != null && !["fidc", "fip"].includes(f[C.tipo]) ? num(PVP[f[C.cnpj]], 2) : "—"}</td>`}
