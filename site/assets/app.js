@@ -1815,6 +1815,62 @@ async function desenharCarregoInfra(el, so = null) {
     series: F.map(([, f], i) => { const pm = Object.fromEntries(f.meses.map((x) => [x.mes, x.premio])); return { nome: f.ticker, tipo: "line", cor: cores[i % cores.length], valores: meses.map((m) => pm[m] ?? null) }; }) });
 }
 
+// ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
+async function desenharCarregoFundo(el, cnpj) {
+  const d = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
+  const f = d && d.fundos[cnpj];
+  if (!f || (!f.meses.length && !(f.hoje || {}).taxa_preco)) {
+    el.innerHTML = `<div class="painel"><p class="sub">${f && f.hoje && f.hoje.sem_taxa ? `Sem carrego: ${esc(f.hoje.sem_taxa)}.` : "Sem leitura da tabela de carteira para este fundo (o relatório do gestor não traz a taxa dos ativos ou não foi publicado)."}</p></div>`;
+    return;
+  }
+  const cdi = f.tipo === "CDI", h = f.hoje || {};
+  // CDI: em spread sobre o CDI (CDI + x); IPCA: taxa real (IPCA + x); PRE: taxa nominal
+  const em = (taxa, ref) => (taxa == null ? null : cdi ? +(taxa - ref).toFixed(2) : taxa);
+  const txt = (v) => (v == null ? "—" : cdi ? `CDI ${v >= 0 ? "+" : "−"} ${num(Math.abs(v), 2)}%` : f.tipo === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
+  const M = f.meses, durs = M.map((x) => x.duration).filter((v) => v != null);
+  const durMed = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null;
+  const cs = M.map((x) => em(x.taxa, x.ref)).filter((v) => v != null), ps = M.map((x) => em(x.taxa_preco, x.ref)).filter((v) => v != null);
+  const med = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const fonte = f.fonte_carteira || {};
+  // carrego que o gestor escreve no relatório (para conferir a conta), no mesmo formato: CDI + x ou IPCA + x
+  const divTxt = (dv) => (!dv || dv.taxa == null ? "—" : `${dv.indexador} + ${num(dv.taxa, 2)}%${dv.base && dv.base !== "carteira" ? ` (${esc(dv.base)})` : ""}`);
+  const divHoje = fonte.divulgado || (M.length ? M[M.length - 1].divulgado : null);
+  el.innerHTML = `<div class="grade-cartoes">
+      ${cartao("Carrego da carteira", txt(em(h.taxa, h.ref)), h.relatorio ? `relatório de ${mesAno(h.relatorio + "-01")}` : "")}
+      ${cartao("Divulgado pelo gestor", divTxt(divHoje), divHoje && divHoje.trecho ? `<span title="${esc(divHoje.trecho)}">carrego da carteira no relatório</span>` : "o relatório não traz o número")}
+      ${cartao("Carrego no preço", `<b>${txt(em(h.taxa_preco, h.ref))}</b>`, h.pvp != null ? `P/VP ${num(h.pvp, 2)}${h.data ? ` em ${dataBR(h.data)}` : ""}` : "")}
+      ${cartao("Carrego bruto no preço", txt(cdi ? h.premio_bruto : h.taxa_bruta), "equivalente a título com 15% de IR")}
+      ${cartao("Duration da carteira", h.duration != null ? `${num(h.duration, 2)} anos` : "—", durMed != null ? `média de ${M.length} meses: ${num(durMed, 2)} anos` : "")}
+      ${cartao("Carrego no preço: média", txt(med(ps)), ps.length ? `${ps.length} meses · mín ${txt(Math.min(...ps))} · máx ${txt(Math.max(...ps))}` : "")}</div>
+    ${M.length ? `<div class="painel" style="margin-top:14px"><h2>Carrego da carteira (calculado e divulgado) e carrego no preço (${cdi ? "spread sobre o CDI, % a.a." : f.tipo === "PRE" ? "% a.a." : "IPCA + % a.a."})</h2>
+      <div id="g-car-fundo" class="grafico" style="height:360px"></div>
+      <div class="nota">Carrego da carteira: taxa média dos ativos no fim de cada mês, pela tabela de carteira do relatório do gestor. Carrego no preço = taxa da carteira ÷ P/VP do último pregão do mês
+        (quem compra com desconto leva a mesma carteira pagando menos). Tracejado: o carrego que o gestor escreve no relatório do mês, quando escreve.${cdi ? " Fundos CDI: CDI do fim do mês + spread; mostrado como spread sobre o CDI." : ""}</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Duration da carteira (anos)</h2><div id="g-dur-fundo" class="grafico" style="height:300px"></div>
+      <div class="nota">Duration média dos ativos ponderada pelo % do PL (ou a informada pelo gestor no total da carteira). Linha tracejada: média dos meses lidos.</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Mês a mês</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Mês</th><th>Carrego da carteira</th><th>Divulgado pelo gestor</th><th>P/VP</th>
+      <th>Carrego no preço</th><th>Duration</th><th>Referência</th><th>% do PL lido</th><th>Relatório</th></tr>
+      ${[...M].reverse().map((x) => `<tr><td style="text-align:left">${mesAno(x.mes + "-01")}</td><td>${txt(em(x.taxa, x.ref))}</td>
+        <td title="${esc((x.divulgado || {}).trecho || "")}">${divTxt(x.divulgado)}</td><td>${x.pvp != null ? num(x.pvp, 2) : "—"}</td>
+        <td><b>${txt(em(x.taxa_preco, x.ref))}</b></td><td>${x.duration != null ? num(x.duration, 2) : "—"}</td>
+        <td>${cdi ? `CDI ${num(x.ref, 2)}%` : `NTN-B IPCA + ${num(x.ref, 2)}%`}</td><td>${x.cobertura != null ? num(x.cobertura, 1) + "%" : "—"}</td>
+        <td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>` : "—"}</td></tr>`).join("")}</table></div>
+      <div class="nota">Carrego da carteira: média dos ativos da tabela do relatório (ou o total informado pelo gestor); quando a tabela só traz o spread, soma-se a NTN-B
+        de mesma duration (IMA-B 5 e IMA-B, ANBIMA) ou o CDI do fim do mês. Divulgado pelo gestor: o número que o próprio relatório escreve (passe o mouse para ver o trecho);
+        a diferença costuma vir da NTN-B de referência ou da base (líquida de taxas, sobre a cota de mercado). Meses sem relatório publicado, com formato diferente ou com menos de 70% do PL lido ficam de fora.</div></div>`
+    : `<div class="painel" style="margin-top:14px"><p class="sub">Só o último relatório foi lido (${esc(fonte.texto || "")}); sem histórico mês a mês para este fundo.</p></div>`}`;
+  if (!M.length) return;
+  const rot = M.map((x) => mesAno(x.mes + "-01"));
+  grafico(document.getElementById("g-car-fundo"), { rotulos: rot, eixoEsq: "pp", janela: 1000, series: [
+    { nome: "Carrego da carteira (calculado)", tipo: "line", cor: COR.azul, valores: M.map((x) => em(x.taxa, x.ref)) },
+    ...(M.some((x) => (x.divulgado || {}).taxa != null) ? [{ nome: "Carrego divulgado pelo gestor", tipo: "line", cor: COR.cinza, tracejado: true,
+      valores: M.map((x) => (x.divulgado && x.divulgado.taxa != null && (x.divulgado.base || "carteira") === "carteira" ? x.divulgado.taxa : null)) }] : []),
+    { nome: "Carrego no preço (P/VP)", tipo: "line", cor: COR.ambar, valores: M.map((x) => em(x.taxa_preco, x.ref)) }] });
+  grafico(document.getElementById("g-dur-fundo"), { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [
+    { nome: "Duration", tipo: "bar", cor: COR.ambar, valores: M.map((x) => x.duration) },
+    ...(durMed != null ? [{ nome: "Média", tipo: "line", cor: COR.cinza, tracejado: true, valores: M.map(() => +durMed.toFixed(2)) }] : [])] });
+}
+
 // ---------- página de um fundo estruturado ----------
 // ---------- Fundos.NET (fundos estruturados monitorados) — pipeline/fundosnet.py ----------
 // Categoria de cada documento do Fundos.NET nas Informações relevantes do Monitoramento
@@ -3011,6 +3067,7 @@ function desenharDocumentosHist(el, H) {
 // padrão das páginas de fundo (aprovado em 18/11/2026): Informações, Rentabilidade, Carteira, Documentos; sem cartões
 const ABAS_FUNDO = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
 let JANELA_FIP = "tudo", MODO_PAT = "pl";
+let SUB_CART_INF = "carrego";   // página do FI-Infra: subseção da aba Carteira
 let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal", MODO_FLUXO = "liquida";
 const ROTULOS_FUNDO = {
   Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
@@ -3254,7 +3311,18 @@ async function paginaFundoCvm(cnpj, INF = null) {
             { nome: `Diferença mensal (fundo − ${B.nome})`, tipo: "line", cor: COR.roxo, eixo: "dir", valores: dif }] : [])] });
       }
     },
-    carteiraNova: () => {
+    carteiraNova: async () => {
+      // FI-Infra: subseções Composição (CVM) e Carrego (tabela de carteira dos relatórios do gestor)
+      const seletorInf = () => { if (!INF) return;
+        area().insertAdjacentHTML("afterbegin", `<div class="seletor" id="sub-cart-inf" style="margin-bottom:12px">${[["carrego", "Carrego"], ["composicao", "Composição"]].map(([k, t]) =>
+          `<button data-k="${k}" class="${k === SUB_CART_INF ? "ativo" : ""}">${t}</button>`).join("")}</div>`);
+        document.getElementById("sub-cart-inf").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; SUB_CART_INF = b.dataset.k; limparGraficos(); desenhar.carteiraNova(); }); };
+      if (INF && SUB_CART_INF === "carrego") {
+        area().innerHTML = '<div id="cart-inf"></div>';
+        await desenharCarregoFundo(document.getElementById("cart-inf"), cnpj);
+        seletorInf();
+        return;
+      }
       const ct = f.carteira || {}, tipos = (ct.tipos || []).filter((t) => t[1] > 0 && !/a pagar/i.test(t[0]));  // valores a pagar são passivo, não entram na pizza
       desenhar.carteira();
       // a pizza substitui a tabela de composição por tipo; "fundos que investem nele" não entra no padrão
@@ -3263,7 +3331,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
       [...area().querySelectorAll(".painel")].filter((el) => /^Maiores ativos abertos/.test(el.querySelector("h2")?.textContent || "") && !el.querySelector("table")).forEach((el) => el.remove());
       [...area().querySelectorAll(".painel h2")].forEach((h) => { if (/^Maiores ativos abertos/.test(h.textContent)) h.textContent = `Carteira aberta (${mesCvm(M.carteira_mes)})`; });
       if (!area().querySelector(".painel") ) area().insertAdjacentHTML("beforeend", `<div class="painel"><p class="sub">Sem carteira aberta em ${mesCvm(M.carteira_mes)}: os ativos estão sob sigilo ou o fundo investe só por meio de outro fundo.</p></div>`);
-      if (!tipos.length) return;
+      if (!tipos.length) { seletorInf(); return; }
       const tot = tipos.reduce((a, t) => a + t[1], 0);
       area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><h2>Carteira por tipo de ativo (${mesCvm(M.carteira_mes)})</h2>
         <div id="g-fundo-pizza" class="grafico" style="height:420px"></div>
@@ -3273,6 +3341,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
       g.setOption({ color: [...PALETA_DATAS, "#2E4A10", "#A8D46F", "#707070", "#D9EEC0", "#3A3A3A", "#7FA94A"], textStyle: { fontFamily: "Montserrat" },
         tooltip: { trigger: "item", formatter: (q) => `${esc(q.name)}<br><b>${reais(q.value)}</b> · ${num(q.percent, 2)}%` },
         series: [{ type: "pie", radius: ["35%", "70%"], data: tipos.map(([t, v]) => ({ name: t, value: v })), label: { formatter: (q) => `${q.name}\n${num(q.percent, 1)}%`, color: COR.texto, fontSize: 11 } }] });
+      seletorInf();
     },
     resumo: () => {
       area().innerHTML = `<div class="grade-cartoes">

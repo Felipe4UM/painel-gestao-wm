@@ -177,7 +177,8 @@ def _do_leitor(r, b, ntnb_hoje):
     txt += f", duration {_num(dur)} anos" if dur else ""
     txt += f"; leitor automático, {r['modelo']}, {r['origem']}, {r.get('ativos') or ''}{' ativos, ' if r.get('ativos') else ''}{_num(r['cobertura'])}% do PL lido"
     return {"ticker": r.get("ticker"), "indexador": idx, "taxa": taxa, "duration": dur, "base": "carteira", "liquida": False,
-            "pagina": r.get("pagina"), "texto": txt, "url": r.get("url"), "relatorio": r.get("relatorio"), "automatico": True}
+            "pagina": r.get("pagina"), "texto": txt, "url": r.get("url"), "relatorio": r.get("relatorio"), "automatico": True,
+            "divulgado": r.get("divulgado")}
 
 
 def gerar():
@@ -252,7 +253,7 @@ def gerar():
         except (OSError, ValueError):
             hoje, taxa_adm = {}, None
         reg = {"ticker": fi["ticker"], "nome": fi["nome"], "benchmark": (bench.get(cnpj) or {}).get("benchmark"), "taxa_adm": taxa_adm, "meses": [],
-               "fonte_carteira": {k: x.get(k) for k in ("relatorio", "url", "pagina", "texto", "base", "liquida", "mes")}}
+               "fonte_carteira": {k: x.get(k) for k in ("relatorio", "url", "pagina", "texto", "base", "liquida", "mes", "divulgado")}}
         if x.get("sem_taxa"):
             reg.update(tipo=None, hoje={**hoje, "sem_taxa": x["sem_taxa"]})
             saida["fundos"][cnpj] = reg
@@ -282,6 +283,51 @@ def gerar():
             h.update(_bruta(reg if dur else {**reg, "hoje": {**h, "duration": 5.0}}, h["taxa_preco"], ref))
         saida["fundos"][cnpj] = reg
         print(fi["ticker"], tipo, {k: h.get(k) for k in ("ref", "pvp", "taxa", "taxa_preco", "premio", "taxa_bruta", "premio_bruto")})
+    # histórico mês a mês dos fundos com leitor de carteira (site/config/fiinfra_carteira_hist.json, pipeline.fiinfra_leitor --historico)
+    arq_h = DIR_DADOS_SITE.parent / "config" / "fiinfra_carteira_hist.json"
+    hist = json.loads(arq_h.read_text(encoding="utf-8")).get("fundos", {}) if arq_h.exists() else {}
+    for cnpj, hx in hist.items():
+        reg = saida["fundos"].get(cnpj)
+        if not reg or reg.get("meses"):
+            continue
+        try:
+            pvp, _, _ = _pvp_mensal(cnpj)
+        except (OSError, ValueError):
+            pvp = {}
+        meses = []
+        for m, r in sorted(hx["meses"].items()):
+            if m not in ntnb and m not in cdi:
+                continue
+            conv = _do_leitor(r, bench.get(cnpj) or {}, ntnb.get(m) or ntnb[max(ntnb)])
+            if not conv or conv["indexador"] == "PRE":
+                continue
+            dur = conv.get("duration")
+            if conv["indexador"] == "CDI":
+                if m not in cdi:
+                    continue
+                ref = cdi[m]
+                nivel = ref + conv["taxa"]
+            else:
+                if m not in ntnb:
+                    continue
+                ref = _ref_ntnb(ntnb[m], dur or 5.0)
+                nivel = conv["taxa"]
+            linha = {"mes": m, "duration": dur, "spread": round(nivel - ref, 2), "ref": round(ref, 2), "taxa": round(nivel, 2),
+                     "cobertura": r.get("cobertura"), "url": r.get("url"), "indexador": conv["indexador"], "divulgado": r.get("divulgado")}
+            p = pvp.get(m)
+            if p:
+                linha["pvp"] = round(p, 3)
+                linha["taxa_preco"] = round(nivel / p, 2)
+                linha["premio"] = round(linha["taxa_preco"] - ref, 2)
+            meses.append(linha)
+        reg["meses"] = meses
+        h = reg.get("hoje") or {}
+        hp = [x["premio"] for x in meses if x.get("premio") is not None]
+        if hp and h.get("premio") is not None:
+            h["premio_media"] = round(sum(hp) / len(hp), 2)
+            h["premio_min"], h["premio_max"] = min(hp), max(hp)
+            h["percentil"] = round(sum(1 for v in hp if v <= h["premio"]) / len(hp) * 100)
+        print(reg["ticker"], "histórico:", len(meses), "meses")
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     return saida
 

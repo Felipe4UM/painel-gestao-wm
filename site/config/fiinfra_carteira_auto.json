@@ -13,7 +13,13 @@
    "duration": 4.7,
    "cobertura": 100.0,
    "pagina": 8,
-   "obs": "taxa a mercado IPCA+ e duration do total de ativos"
+   "obs": "taxa a mercado IPCA+ e duration do total de ativos",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.45,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   }
   },
   "42294971000131": {
    "ticker": "BIDB11",
@@ -26,7 +32,13 @@
    "cobertura": 93.9,
    "duration": 5.01,
    "referencia": "NTN-B",
-   "spread": 1.6
+   "spread": 1.6,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.4,
+    "base": "carteira",
+    "trecho": "stribuição Yield mês5 Cota Patrimonial4 R$77,01IPCA+9,40% 58 Emissores4,9 Anos 11.713R$192MM Objetiv"
+   }
   },
   "55239865000105": {
    "ticker": "BINC11",
@@ -39,7 +51,13 @@
    "cobertura": 90.2,
    "duration": 4.03,
    "referencia": "CDI",
-   "spread": 1.3
+   "spread": 1.3,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.24,
+    "base": "carteira",
+    "trecho": "Nº de Cotistas R$ 97,74 Cota de Mercado CDI+ 1,24% a.a. Carrego da Carteira R$ 0,20 Última Distribuição 2"
+   }
   },
   "41771670000199": {
    "ticker": "BODB11",
@@ -69,6 +87,12 @@
      "spread": 2.07,
      "duration": 4.58
     }
+   },
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.69,
+    "base": "carteira",
+    "trecho": "teira de crédito privado apresentou uma taxa de carrego de IPCA+ 10,69 % . Desde o início, o fundo apr"
    }
   },
   "64026723000142": {
@@ -94,6 +118,12 @@
      "spread": 2.97,
      "duration": 3.01
     }
+   },
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 2.57,
+    "base": "carteira",
+    "trecho": "setores distintos, com carrego bruto da carteira de crédito de CDI + 2,57 % a . a . Com o fim do primeiro"
    }
   },
   "48973783000116": {
@@ -106,7 +136,13 @@
    "ativos": 388,
    "cobertura": 88.9,
    "duration": 5.33,
-   "spread": 1.1
+   "spread": 1.1,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.0,
+    "base": "carteira",
+    "trecho": "a.a.) R$ 2,7 bilhões Patrimônio Líquido CDI + 1,0% Carrego da Carteira (a.a.) R$ 90,48 Cota de Merca"
+   }
   },
   "38065012000177": {
    "ticker": "CPTI11",
@@ -121,7 +157,13 @@
    "obs": "taxa MTM em IPCA+ (ativos CDI+ já convertidos pelo gestor), ponderada pelo % do PL",
    "indexador": "IPCA",
    "taxa": 9.81,
-   "spread": 2.31
+   "spread": 2.31,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.8,
+    "base": "carteira",
+    "trecho": "tion de 4,54 anos e rating médio AA-. O carrego bruto encerrou o período em IPCA + 9,80% a.a., equivalente a aproximad"
+   }
   },
   "58390457000130": {
    "ticker": "DIVS11",
@@ -133,7 +175,13 @@
    "ativos": 353,
    "cobertura": 86.8,
    "duration": 5.22,
-   "spread": 0.62
+   "spread": 0.62,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 8.6,
+    "base": "carteira",
+    "trecho": " Distribuição R$ 94,75 Cota Patrimonial IPCA + 8,6% Carrego da Carteira (a.a.) 5,0 anos Duration do R"
+   }
   },
   "54803944000126": {
    "ticker": "EXIF11",
@@ -146,7 +194,13 @@
    "cobertura": 99.4,
    "duration": 4.38,
    "indexador": "IPCA",
-   "taxa": 10.67
+   "taxa": 10.67,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.7,
+    "base": "carteira",
+    "trecho": "1 R$ 44,3 Milhões em Patrimônio Líquido IPCA + 10,7% Retorno médio dos Ativos Alvo investidos 99% Investido"
+   }
   },
   "34633510000118": {
    "ticker": "IFRA11",
@@ -155,11 +209,17 @@
    "modelo": "Itaú",
    "origem": "total do gestor",
    "indexador": "IPCA",
-   "taxa": 9.02,
+   "taxa": 9.03,
    "duration": 5.31,
-   "cobertura": 100.0,
+   "cobertura": 99.92,
    "pagina": 7,
-   "obs": "taxa MtM do total do fundo (já com caixa e despesas); duration do total em crédito"
+   "obs": "taxa MtM e duration do total em crédito",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.03,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   }
   },
   "53556099000179": {
    "ticker": "IFRI11",
@@ -168,11 +228,17 @@
    "modelo": "Itaú",
    "origem": "total do gestor",
    "indexador": "CDI",
-   "taxa": 1.39,
+   "taxa": 1.49,
    "duration": 5.38,
-   "cobertura": 100.0,
+   "cobertura": 93.78,
    "pagina": 7,
-   "obs": "taxa MtM do total do fundo (já com caixa e despesas); duration do total em crédito"
+   "obs": "taxa MtM e duration do total em crédito",
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.49,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   }
   },
   "55940336000126": {
    "ticker": "IRIF11",
@@ -196,7 +262,8 @@
      "taxa": 10.58,
      "duration": 5.26
     }
-   }
+   },
+   "divulgado": null
   },
   "42730834000100": {
    "ticker": "JURO11",
@@ -208,7 +275,13 @@
    "ativos": 330,
    "cobertura": 88.1,
    "duration": 5.31,
-   "spread": 1.57
+   "spread": 1.57,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.3,
+    "base": "carteira",
+    "trecho": "m 12m (a.a.) R$ 100,03 Cota Patrimonial IPCA + 9,3% Carrego da Carteira (a.a.) 3,5 anos Duration R$ 2"
+   }
   },
   "26324298000189": {
    "ticker": "KDIF11",
@@ -221,7 +294,13 @@
    "duration": 6.3,
    "cobertura": 100.0,
    "pagina": 7,
-   "obs": "taxa MTM e duration do total da carteira"
+   "obs": "taxa MTM e duration do total da carteira",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.98,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   }
   },
   "48969881000180": {
    "ticker": "SNID11",
@@ -234,7 +313,13 @@
    "cobertura": 96.8,
    "duration": 4.55,
    "referencia": "CDI",
-   "spread": 2.2
+   "spread": 2.2,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 2.14,
+    "base": "carteira",
+    "trecho": "de Mercado/Patrimonial R$ 10,12/R$ 9,67 Carrego da carteira CDI + 2,14% Rating ponderado AA- 9.841 Nú"
+   }
   }
  }
 }

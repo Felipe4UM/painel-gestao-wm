@@ -68,18 +68,12 @@ def itau(pags):
     if not cab:
         return None
     idx = re.search(r"Taxa \(MtM\) \((IPCA|CDI)\+\)", pags[cab - 1]).group(1)
-    dur = taxa = pg = None
     for i, ln in _linhas(pags):
-        m = re.match(rf"Total em Crédito ({N})% ({N})% ({N}) ", ln)
+        m = re.match(rf"Total em Crédito ({N})% ({N})% ({N}) .*?({N})%$", ln)
         if m:
-            dur = f_(m.group(3))
-        m = re.match(rf"Total fundo ({N})% ({N})% ", ln)
-        if m:
-            taxa, pg = f_(m.group(2)), i
-    if taxa is None:
-        return None
-    return {"modelo": "Itaú", "origem": "total do gestor", "indexador": idx, "taxa": taxa, "duration": dur, "cobertura": 100.0, "pagina": pg,
-            "obs": "taxa MtM do total do fundo (já com caixa e despesas); duration do total em crédito"}
+            return {"modelo": "Itaú", "origem": "total do gestor", "indexador": idx, "taxa": f_(m.group(2)), "duration": f_(m.group(3)),
+                    "cobertura": f_(m.group(4)), "pagina": i, "obs": "taxa MtM e duration do total em crédito"}
+    return None
 
 
 def kinea(pags):
@@ -114,12 +108,13 @@ def btg_spread_ntnb(pags):
 
 
 def btg_bps(pags):
-    L, pg = [], None
+    L, pg, vist = [], None, set()
     for i, ln in _linhas(pags):
         if "Spread (bps.)" not in pags[i - 1]:
             continue
         m = re.search(rf" (-?\d+) ({N}) [\d.,]+ ({N})%$", ln)
-        if m:
+        if m and ln not in vist:
+            vist.add(ln)
             L.append({"peso": f_(m.group(3)), "dur": f_(m.group(2)), "spread": int(m.group(1)) / 100})
             pg = pg or i
     r = _resumo(L, "BTG (spread em bps sobre CDI)", pg, referencia="CDI")
@@ -208,6 +203,30 @@ def sparta(pags):
 LEITORES = [itau, kinea, btg_total, btg_spread_ntnb, btg_bps, capitania, iridium, exes, bocaina, suno, sparta]
 
 
+# carrego da carteira que o próprio gestor escreve no relatório (para conferir a conta do leitor)
+DIVULGADO = [
+    (r"(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?(?:\(?a\.a\.\)? )?Carrego da Carteira", "carteira"),                # Sparta, BTG (BINC)
+    (r"[Cc]arrego da carteira:? (IPCA|CDI) ?\+ ?(\d+,\d+) ?%", "carteira"),                              # Suno, BTG
+    (r"carrego bruto (?:encerrou o período em |de )(IPCA|CDI) ?\+ ?(\d+,\d+) ?%", "carteira"),           # Capitânia
+    (r"taxa de carrego de (IPCA|CDI) ?\+ ?(\d+,\d+) ?%", "carteira"),                                    # Bocaina (carteira de crédito)
+    (r"carteira de crédito[^%]{0,25}?(IPCA|CDI) ?\+ ?(\d+,\d+) ?%", "carteira"),                         # BTG (BIDB)
+    (r"retorno médio dos ativos[- ]alvo[^%]{0,25}?(IPCA|CDI) ?\+ ?(\d+,\d+) ?%", "carteira"),            # Exes
+    (r"(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?(?:de )?taxa líquida", "líquida de taxas"),                         # BTG (BDIF)
+    (r"R\$ ?[\d.,]+ ?(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?\d+ Emissores", "carteira"),                         # BTG (BIDB, quadro de resumo)
+    (r"(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?Retorno médio dos Ativos", "carteira"),                              # Exes (quadro de resumo)
+]
+
+
+def divulgado(pags):
+    t = re.sub(r"\s+", " ", " ".join(pags[:16]))
+    t = re.sub(r"(\d) ?, ?(\d)", r"\1,\2", t)
+    for rx, base in DIVULGADO:
+        m = re.search(rx, t)
+        if m:
+            return {"indexador": m.group(1), "taxa": f_(m.group(2)), "base": base, "trecho": t[max(0, m.start() - 40):m.end() + 30]}
+    return None
+
+
 def ler(pags):
     for f in LEITORES:
         try:
@@ -215,6 +234,10 @@ def ler(pags):
         except (ValueError, AttributeError):
             r = None
         if r:
+            if r["origem"] == "total do gestor":
+                r["divulgado"] = {"indexador": r.get("indexador"), "taxa": r.get("taxa"), "base": "carteira", "trecho": "total da tabela de carteira"}
+            else:
+                r["divulgado"] = divulgado(pags)
             return r
     return None
 
@@ -262,11 +285,95 @@ def gravar():
     return out
 
 
+POR_MODELO = {"Itaú": "itau", "Kinea": "kinea", "BTG (taxa a mercado)": "btg_total", "BTG (spread sobre NTN-B)": "btg_spread_ntnb",
+              "BTG (spread em bps sobre CDI)": "btg_bps", "Capitânia": "capitania", "Iridium": "iridium", "Exes": "exes", "Bocaina": "bocaina",
+              "Suno": "suno", "Sparta": "sparta"}
+MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
+HIST = Path(__file__).resolve().parent.parent / "site" / "config" / "fiinfra_carteira_hist.json"
+
+
+def _mes_ref(nome, entrega):
+    """Mês de referência AAAA-MM pelo nome do documento ("Setembro/2026", "Set/26"); sem isso, o mês anterior à entrega."""
+    m = re.search(r"(?i)\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*[/\-]?\s*(\d{4}|\d{2})\b", nome or "")
+    if m:
+        a = int(m.group(2))
+        return f"{a + 2000 if a < 100 else a}-{MESES[m.group(1).lower()]:02d}"
+    d = re.match(r"(\d{2})/(\d{2})/(\d{4})", entrega or "")
+    if not d:
+        return None
+    mm, aa = int(d.group(2)) - 1, int(d.group(3))
+    return f"{aa - 1}-12" if mm == 0 else f"{aa}-{mm:02d}"
+
+
+def historico(meses=24):
+    """Lê a tabela de carteira de cada relatório mensal (B3) dos FI-Infra com leitor e grava site/config/fiinfra_carteira_hist.json:
+    {cnpj: {ticker, meses: {AAAA-MM: resultado do leitor + url}}}. Um relatório por mês (o último entregue, que inclui reapresentações)."""
+    import gzip
+    import json
+    from datetime import date, datetime
+    import pypdf
+    from pipeline import fundosnet as fn
+    try:
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
+    raiz = Path(__file__).resolve().parent.parent
+    auto = json.loads(SAIDA.read_text(encoding="utf-8")).get("fundos", {})
+    fi = {f["cnpj"]: f for f in json.loads(gzip.decompress((raiz / "site" / "dados" / "estruturados" / "fiinfra.json.gz").read_bytes()))["fundos"]}
+    antigo = json.loads(HIST.read_text(encoding="utf-8")).get("fundos", {}) if HIST.exists() else {}
+    corte = f"{date.today().year - meses // 12}-{date.today().month:02d}"
+    rel = re.compile(r"(?i)relat[óo]rio (gerencial|mensal)|carta (do|ao)s? (gestor|cotistas)|carta mensal")
+    s, out = fn._sessao(), {}
+    for cnpj, a in auto.items():
+        f = fi.get(cnpj) or {}
+        por_mes = {}
+        for x in f.get("documentos") or []:
+            nome = f"{x.get('tipo') or ''} {x.get('especie') or ''}"
+            if not rel.search(nome) or not x.get("link"):
+                continue
+            m = _mes_ref(x.get("especie") or x.get("tipo"), x.get("data"))
+            if not m or m < corte:
+                continue
+            quando = datetime.strptime(x["data"][:10], "%d/%m/%Y") if x.get("data") else datetime(1900, 1, 1)
+            if m not in por_mes or quando > por_mes[m][0]:
+                por_mes[m] = (quando, x)
+        velho = (antigo.get(cnpj) or {}).get("meses", {})
+        lidos = {}
+        for m, (_, x) in sorted(por_mes.items()):
+            if m in velho and velho[m].get("url") == x["link"] and "--reler" not in sys.argv:
+                lidos[m] = velho[m]
+                continue
+            did = re.sub(r"\W", "", x.get("id") or x["link"].rsplit("/", 1)[-1])[:60]
+            try:
+                pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, cnpj, {"id": did, "url": x["link"]}))).pages]
+            except Exception as e:  # noqa: BLE001
+                print(a["ticker"], m, "não abriu:", e.__class__.__name__)
+                continue
+            fx = next((f for f in LEITORES if f.__name__ == POR_MODELO.get(a["modelo"])), None)
+            try:
+                r = fx(pags) if fx else ler(pags)
+            except (ValueError, AttributeError):
+                r = None
+            if r and "divulgado" not in r:
+                r["divulgado"] = ({"indexador": r.get("indexador"), "taxa": r.get("taxa"), "base": "carteira", "trecho": "total da tabela de carteira"}
+                                  if r.get("origem") == "total do gestor" else divulgado(pags))
+            if r and (r.get("cobertura") or 0) >= 70:
+                lidos[m] = {**r, "url": x["link"], "relatorio": x.get("especie") or x.get("tipo")}
+        out[cnpj] = {"ticker": a["ticker"], "meses": lidos}
+        print(a["ticker"], len(por_mes), "relatórios,", len(lidos), "lidos:", ", ".join(f"{m}:{(v.get('taxa') if v.get('taxa') is not None else v.get('spread'))}" for m, v in lidos.items()))
+    HIST.write_text(json.dumps({"lido_em": date.today().isoformat(), "fonte": "tabela de carteira dos relatórios mensais (B3), pipeline/fiinfra_leitor.py",
+                                "fundos": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
     import json
     sys.stdout.reconfigure(encoding="utf-8")
     if "--gravar" in sys.argv:
         gravar()
+    elif "--historico" in sys.argv:
+        historico()
     else:
         for a in sorted(Path(sys.argv[1]).glob("*.txt")):
             print(a.stem, json.dumps(ler(paginas_txt(a)), ensure_ascii=False))
