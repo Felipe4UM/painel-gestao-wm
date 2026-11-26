@@ -2012,6 +2012,11 @@ function desenharAcompanhamento(el, R) {
         `<div style="margin-top:10px"><h3 style="margin:4px 0">${t}</h3><table class="tabela tabela-compacta" style="width:100%"><tr><th style="text-align:left;white-space:normal">Ativo</th><th>${s ? "Variação" : "Valor"}</th><th>% do PL</th></tr>
           ${l.length ? l.map((x) => linhaMv(x, s)).join("") : '<tr><td class="sub" colspan="3">Nenhum.</td></tr>'}</table></div>`).join("")}</div>
       <div class="nota">Ativo sob sigilo não aparece. Ativos agregados pela CVM (como "DEB") não mostram o emissor.</div></div>` : "";
+  const IND = R.indicadores;
+  const tabInd = IND ? `<div class="painel" style="margin-top:14px"><h2>${esc(IND.titulo || "Indicadores do relatório")}</h2><div class="rolagem"><table class="tabela tabela-compacta">
+      <tr><th style="text-align:left">Relatório</th>${IND.colunas.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>
+      ${IND.linhas.map((l) => `<tr><td style="text-align:left">${porMes[l.m] && porMes[l.m].url ? `<a href="${esc(porMes[l.m].url)}" target="_blank" rel="noopener">${mesAno(l.m + "-01")}</a>` : mesAno(l.m + "-01")}</td>
+        ${l.v.map((v) => `<td>${esc(v ?? "—")}</td>`).join("")}</tr>`).join("")}</table></div>${IND.nota ? `<div class="nota">${esc(IND.nota)}</div>` : ""}</div>` : "";
   const EV = R.eventos || [];
   const tabEventos = EV.length ? `<div class="painel" style="margin-top:14px"><h2>Fatos relevantes, assembleias e comunicados</h2>
       <div class="rolagem rolagem-y" style="max-height:460px"><table class="tabela tabela-compacta"><tr><th>Data</th><th>Tipo</th><th style="text-align:left">O que foi decidido ou comunicado</th><th></th></tr>
@@ -2037,6 +2042,7 @@ function desenharAcompanhamento(el, R) {
         ${MODO_ACOMP === "tri" || !rels.length ? sel("acomp-tri", tris.map((t) => [t.tri, t.tri + (t.parcial ? " (parcial)" : "")]), TRI_ACOMP) : sel("acomp-mes", rels.map((r) => [r.mes, mesAno(r.mes + "-01")]), MES_ACOMP)}</div></div>
       ${corpo}</div>
     ${tabDados}
+    ${tabInd}
     ${tabMv}
     ${tabEventos}
     ${!P.length && R.nota_promessas ? `<div class="painel" style="margin-top:14px"><h2>O que o gestor disse e o que aconteceu</h2><p class="sub">${esc(R.nota_promessas)}</p></div>` : ""}
@@ -2045,9 +2051,9 @@ function desenharAcompanhamento(el, R) {
         ${P.map((x) => `<tr><td>${mesAno(x.quando + "-01")}</td><td style="text-align:left">${esc(x.o_que)}</td><td class="${STATUS_ACOMP[x.status] || ""}" style="white-space:nowrap">${esc(x.status)}</td>
           <td style="text-align:left">${esc(x.detalhe)} ${x.ref ? cita(x.ref.m, x.ref.p) : ""}</td></tr>`).join("")}</table></div></div>` : ""}
     ${F.length && R.foco ? `<div class="painel" style="margin-top:14px"><h2>Foco: ${esc(R.foco.titulo)}</h2><div class="sub">${esc(R.foco.descricao)}</div>
-      <div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela tabela-compacta"><tr><th>Mês</th><th style="text-align:left">Ativo</th><th style="text-align:left">Inquilino</th><th style="text-align:left">Evento</th><th></th></tr>
+      <div class="rolagem rolagem-y" style="max-height:420px"><table class="tabela tabela-compacta"><tr><th>Mês</th>${(R.foco.colunas || ["Ativo", "Inquilino", "Evento"]).map((c) => `<th style="text-align:left">${esc(c)}</th>`).join("")}<th></th></tr>
         ${F.slice().reverse().map((x) => `<tr><td>${mesAno(x.m + "-01")}</td><td style="text-align:left">${esc(x.ativo)}</td><td style="text-align:left">${esc(x.inquilino)}</td>
-          <td style="text-align:left" class="${/prevista/.test(x.evento) ? "" : "neg"}">${esc(x.evento)}</td><td>${cita(x.m, x.p)}</td></tr>`).join("")}</table></div></div>` : ""}
+          <td style="text-align:left" class="${/^saída(?! prevista)/.test(x.evento) ? "neg" : ""}">${esc(x.evento)}</td><td>${cita(x.m, x.p)}</td></tr>`).join("")}</table></div></div>` : ""}
     <div class="nota" style="margin-top:8px">Resumo só com o que está nos relatórios do gestor, com a página citada; sem opinião nem recomendação. ${R.leitura ? `Leitura: ${R.leitura.relatorios} relatórios, ${num(R.leitura.paginas, 0)} páginas.` : ""}</div>`;
   el.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => { MODO_ACOMP = b.dataset.modo; desenharAcompanhamento(el, R); }));
   const st = el.querySelector("#acomp-tri"), sm = el.querySelector("#acomp-mes");
