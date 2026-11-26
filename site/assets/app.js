@@ -1571,6 +1571,14 @@ async function paginaEstruturados(tipo = "") {
   // FI-Infra: benchmark do regulamento (site/config/fiinfra_benchmark.json) e dividend yield de 12 meses sobre a cotação
   const INFRA = tipo === "fiinfra";
   const BENCH = INFRA ? ((await dados("config/fiinfra_benchmark.json").catch(() => null)) || {}).fundos || {} : {};
+  const CAR = INFRA ? ((await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null)) || {}).fundos || {} : {};
+  // benchmark resumido: CDI, IPCA (NTN-B, IMA-B, IMA-B 5, IDkA IPCA) ou PRE
+  const bSimples = (c) => { const g = (BENCH[c] || {}).simples || ""; return g === "CDI" ? "CDI" : g === "Pré" ? "PRE" : /IPCA|IMA-B|IDkA/.test(g) ? "IPCA" : "—"; };
+  // carrego no preço sempre como CDI + x, IPCA + x ou % (pré)
+  const carTxt = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}, b = bSimples(c);
+    if (b === "CDI") { const v = bruto ? h.premio_bruto : h.premio; return v == null ? "—" : `CDI ${v >= 0 ? "+" : "−"} ${num(Math.abs(v), 2)}%`; }
+    const v = bruto ? h.taxa_bruta : h.taxa_preco; return v == null ? "—" : b === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`; };
+  const carNum = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}; return bSimples(c) === "CDI" ? (bruto ? h.premio_bruto : h.premio) ?? null : (bruto ? h.taxa_bruta : h.taxa_preco) ?? null; };
   const DY = {};
   if (INFRA) {
     const um = new Date(); um.setFullYear(um.getFullYear() - 1); const corte = um.toISOString().slice(0, 10);
@@ -1599,11 +1607,14 @@ async function paginaEstruturados(tipo = "") {
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      ${INFRA ? `${[["nome", "Fundo", 1], ["ticker", "Ticker", 1], ["bench", "Benchmark", 1], ["pvp", "P/VP"], ["gestor", "Gestor", 1], ["pl", "Patrimônio"], ["dy", "Dividend yield (12 meses)"]].map(([k, n, esq]) =>
+      ${INFRA ? `${[["ticker", "Ticker", 1], ["bench", "Benchmark"], ["pvp", "P/VP"], ["gestor", "Gestor", 1], ["pl", "Patrimônio"], ["vol", "Volume médio diário"], ["dur", "Duration"],
+        ["car", "Carrego no preço (líquido)"], ["carb", "Carrego no preço (bruto)"], ["dy", "Dividend yield (12 meses)"]].map(([k, n, esq]) =>
         `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
-      <div id="mais-fundos" style="margin-top:10px"></div>${INFRA ? '</div><div id="carrego-infra">' : ""}
+      <div id="mais-fundos" style="margin-top:10px"></div>${INFRA ? `<div class="nota">Ticker: abre a página do fundo (o nome aparece ao passar o mouse). Benchmark do regulamento, resumido em CDI, IPCA ou PRE.
+        Volume médio diário negociado na B3 nos últimos 21 pregões. Duration e carrego: do último relatório do gestor (só os fundos já lidos; ver Acompanhamento).
+        Carrego no preço = (referência + spread da carteira) ÷ P/VP, em CDI + x, IPCA + x ou % (pré); bruto = equivalente a um título tributado em 15% de IR (o FI-Infra é isento para pessoa física).</div>` : ""}
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
   const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])} ${TICKER[f[C.cnpj]] || ""}`));
@@ -1612,7 +1623,7 @@ async function paginaEstruturados(tipo = "") {
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
       && (!INFRA || F.prazo || !(BENCH[f[C.cnpj]] || {}).prazo_determinado)
       && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
-    const chaveCat = (f) => (INFRA ? (BENCH[f[C.cnpj]] || {}).grupo || "A definir" : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
+    const chaveCat = (f) => (INFRA ? (bSimples(f[C.cnpj]) === "—" ? "Sem benchmark" : bSimples(f[C.cnpj])) : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
     const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
     const n = {};
     base.forEach((f) => { const k = chaveCat(f) || "Não informado"; n[k] = (n[k] || 0) + 1; });
@@ -1620,7 +1631,9 @@ async function paginaEstruturados(tipo = "") {
       ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
     if (INFRA && ORD_INFRA.col) {
-      const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (BENCH[f[C.cnpj]] || {}).simples || null,
+      const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (bSimples(f[C.cnpj]) === "—" ? null : bSimples(f[C.cnpj])),
+        vol: (f) => (COT[f[C.cnpj]] || {}).vol21 ?? null, dur: (f) => ((CAR[f[C.cnpj]] || {}).hoje || {}).duration ?? null,
+        car: (f) => carNum(f[C.cnpj], false), carb: (f) => carNum(f[C.cnpj], true),
         pvp: (f) => PVP[f[C.cnpj]] ?? null, gestor: (f) => gestorCurto(f[C.gestor] || "") || null, pl: (f) => f[C.pl] ?? null, dy: (f) => DY[f[C.cnpj]] ?? null }[ORD_INFRA.col];
       lista.sort((x, y) => { const a = v(x), b = v(y); if (a == null || a === "—") return 1; if (b == null || b === "—") return -1;
         const c = typeof a === "number" ? a - b : String(a).localeCompare(String(b), "pt-BR"); return ORD_INFRA.asc ? c : -c; });
@@ -1629,10 +1642,13 @@ async function paginaEstruturados(tipo = "") {
       : F.ordem === "pvp" ? (x, y) => (PVP[x[C.cnpj]] ?? Infinity) - (PVP[y[C.cnpj]] ?? Infinity) : (x, y) => (y[k] ?? -Infinity) - (x[k] ?? -Infinity));
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
     document.getElementById("corpo-fundos").innerHTML = INFRA ? lista.slice(0, F.limite).map((f) => { const b = BENCH[f[C.cnpj]] || {}; return `<tr>
-      <td style="text-align:left"><a href="#/produtos/fundo/${f[C.cnpj]}">${esc(f[C.nome])}</a></td><td style="text-align:left"><b>${esc(TICKER[f[C.cnpj]] || "—")}</b></td>
-      <td style="text-align:left" title="${esc(b.benchmark || "")}">${esc(b.simples || "—")}</td>
+      <td style="text-align:left" title="${esc(f[C.nome])}"><a href="#/produtos/fundo/${f[C.cnpj]}"><b>${esc(TICKER[f[C.cnpj]] || cnpjBR(f[C.cnpj]))}</b></a></td>
+      <td title="${esc(b.benchmark || "")}">${bSimples(f[C.cnpj])}</td>
       <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td><td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestorCurto(f[C.gestor] || "—"))}</td>
-      <td>${reais(f[C.pl])}</td><td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="sub">Nenhum fundo com esses filtros.</td></tr>`
+      <td>${reais(f[C.pl])}</td><td>${(COT[f[C.cnpj]] || {}).vol21 != null ? reais(COT[f[C.cnpj]].vol21) : "—"}</td>
+      <td>${((CAR[f[C.cnpj]] || {}).hoje || {}).duration != null ? `${num(CAR[f[C.cnpj]].hoje.duration, 1)} anos` : "—"}</td>
+      <td><b>${carTxt(f[C.cnpj], false)}</b></td><td>${carTxt(f[C.cnpj], true)}</td>
+      <td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`
       : lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>
@@ -1765,7 +1781,7 @@ async function desenharCarregoInfra(el, so = null) {
   const D = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
   if (!el || !D || !Object.keys(D.fundos || {}).length) return;
   const F = Object.entries(D.fundos).filter(([c]) => !so || so.includes(c)), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
-  const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
+  const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `CDI ${v - f.hoje.ref >= 0 ? "+" : "−"} ${num(Math.abs(v - f.hoje.ref), 2)}%` : `IPCA + ${num(v, 2)}%`);
   const sinal = (h) => (h.premio == null || h.premio_media == null ? "" : h.premio > h.premio_max - 0.0001 ? "pos" : h.premio < h.premio_media ? "neg" : "");
   el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço</h2>
     <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3, e o prêmio sobre o título público equivalente (NTN-B de mesma duration nos fundos IPCA+; CDI nos fundos CDI).</div>
