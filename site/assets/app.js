@@ -610,7 +610,7 @@ const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["etf", "ETFs"], ["
 const abasProdutos = () => "";
 const rotaClasse = (k) => (TIPOS_ESTRUTURADOS.some(([t]) => t === k) ? `#/produtos/estruturados/${k}` : `#/produtos/${k}`);
 const abasClasse = (k, aba) => (k ? `<div class="abas"><a href="${rotaClasse(k)}" class="${aba === "fundos" ? "ativo" : ""}">Fundos</a>
-  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Acompanhamento</a></div>` : "");
+  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Monitoramento</a></div>` : "");
 const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
 const SITUACAO_FUNDO = { N: "Em funcionamento", P: "Pré-operacional", L: "Em liquidação" };
 const FILTRO_FUNDOS = { q: "", anbima: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
@@ -1751,9 +1751,6 @@ const NOME_CLASSE_ACOMP = () => ({ ...Object.fromEntries(CLASSES_PRODUTOS), etf:
 async function paginaAcompanhamentoClasse(classe) {
   const nomeC = NOME_CLASSE_ACOMP()[classe];
   const est = TIPOS_ESTRUTURADOS.some(([t]) => t === classe);
-  let servidor = false, manual = {};
-  try { const r = await fetch("/api/acompanhamento", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { manual = (await r.json()).classes || {}; servidor = true; } } catch (e) { /* sem servidor */ }
-  if (!servidor) manual = ((await dados("config/acompanhamento_classes.json").catch(() => null)) || {}).classes || {};
   const [L, E, T, TK, FI] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null),
     dadosGz("dados/estruturados/indice.json.gz").catch(() => null), dadosGz("dados/etfs/indice.json.gz").catch(() => null),
     dados("dados/estruturados/tickers.json").catch(() => null), dadosGz("dados/estruturados/fiinfra.json.gz").catch(() => null)]);
@@ -1769,34 +1766,19 @@ async function paginaAcompanhamentoClasse(classe) {
   try { const r = await fetch("/api/monitoramento", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) monit = ((await r.json()).lista || []).map((x) => x.cnpj); } catch (e) { /* */ }
   if (!monit.length) monit = (((await dados("dados/monitoramento/lista.json").catch(() => null)) || {}).lista || []).map((x) => (typeof x === "string" ? x : x.cnpj)).filter(Boolean);
   const doMonit = monit.filter((c) => daClasse[c]);
-  const manuais = (manual[classe] || []).filter((c) => !doMonit.includes(c));
-  const sel = [...doMonit.map((c) => [c, "Monitoramento"]), ...manuais.map((c) => [c, "Escolhido"])];
+  const sel = doMonit.map((c) => [c, "Monitoramento"]);
   const rotaF = (c) => (classe === "etf" ? `#/produtos/etf/${c}` : est && classe !== "fiinfra" ? `#/produtos/estruturado/${c}` : `#/produtos/fundo/${c}`);
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/todos">Fundos</a> › ${est ? '<a href="#/produtos/estruturados">Fundos estruturados</a>' : '<a href="#/produtos">Fundos líquidos</a>'} › ${esc(nomeC)}</div>
-      <h1>${esc(nomeC)} · Acompanhamento</h1><div class="sub">Fundos da classe no Monitoramento (carteira) e os escolhidos para acompanhar, que não estão necessariamente na carteira.</div></div></div>
+      <h1>${esc(nomeC)} · Monitoramento</h1><div class="sub">Fundos da classe que estão no Monitoramento (carteira).</div></div></div>
     ${abasClasse(classe, "acompanhamento")}
-    ${servidor ? `<div class="painel" style="margin-bottom:14px"><div class="filtros-fundos" style="justify-content:flex-start">
-        <input id="acomp-novo" class="filtro" list="acomp-opcoes" placeholder="Incluir fundo: ticker, nome ou CNPJ" style="min-width:380px">
-        <datalist id="acomp-opcoes">${Object.entries(daClasse).slice(0, 3000).map(([c, x]) => `<option value="${esc(x.ticker ? `${x.ticker} · ` : "")}${esc(x.nome)} · ${cnpjBR(c)}">`).join("")}</datalist>
-        <button id="acomp-incluir" class="botao">Incluir</button><span id="acomp-msg" class="sub"></span></div></div>` : ""}
-    <div class="painel"><h2>Fundos acompanhados (${sel.length})</h2>${sel.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Ticker</th><th style="text-align:left">Gestor</th><th>Patrimônio</th><th>Origem</th>${servidor ? "<th></th>" : ""}</tr>
+    <div class="painel"><h2>Fundos monitorados (${sel.length})</h2>${sel.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Ticker</th><th style="text-align:left">Gestor</th><th>Patrimônio</th></tr>
       ${sel.map(([c, o]) => { const x = daClasse[c] || {}; return `<tr><td style="text-align:left"><a href="${rotaF(c)}">${esc(x.nome || cnpjBR(c))}</a></td><td><b>${esc(x.ticker || "—")}</b></td>
-        <td style="text-align:left">${esc(gestorCurto(x.gestor || "—"))}</td><td>${x.pl != null ? reais(x.pl) : "—"}</td><td>${o}</td>
-        ${servidor ? `<td>${o === "Escolhido" ? `<button class="botao acomp-tirar" data-c="${c}">Retirar</button>` : '<span class="sub">pelo Monitoramento</span>'}</td>` : ""}</tr>`; }).join("")}</table></div>`
-      : '<p class="sub">Nenhum fundo desta classe no Monitoramento ou escolhido.</p>'}
-      <div class="nota">Para tirar um fundo que vem do Monitoramento, retire-o no cadastro do Monitoramento.</div></div>
+        <td style="text-align:left">${esc(gestorCurto(x.gestor || "—"))}</td><td>${x.pl != null ? reais(x.pl) : "—"}</td></tr>`; }).join("")}</table></div>`
+      : '<p class="sub">Nenhum fundo desta classe no Monitoramento.</p>'}
+      <div class="nota">A lista vem do cadastro do Monitoramento; para incluir ou retirar um fundo, use o Monitoramento.</div></div>
     <div id="acomp-analise"></div>`;
   if (classe === "fiinfra") desenharCarregoInfra(document.getElementById("acomp-analise"), sel.map(([c]) => c));
   else document.getElementById("acomp-analise").innerHTML = '<div class="painel" style="margin-top:14px"><p class="sub">A análise desta classe ainda será definida.</p></div>';
-  if (!servidor) return;
-  const post = async (corpo) => (await fetch("/api/acompanhamento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classe, ...corpo }) })).json();
-  document.getElementById("acomp-incluir").addEventListener("click", async () => {
-    const v = document.getElementById("acomp-novo").value.trim(), dig = (v.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/) || [""])[0].replace(/\D/g, "");
-    const c = dig.length === 14 ? dig : Object.keys(daClasse).find((k) => (daClasse[k].ticker || "").toUpperCase() === v.toUpperCase());
-    if (!c || !daClasse[c]) { document.getElementById("acomp-msg").innerHTML = '<span class="neg">Escolha um fundo da lista.</span>'; return; }
-    await post({ adicionar: [c] }); paginaAcompanhamentoClasse(classe);
-  });
-  document.querySelectorAll(".acomp-tirar").forEach((b) => b.addEventListener("click", async () => { await post({ remover: [b.dataset.c] }); paginaAcompanhamentoClasse(classe); }));
 }
 
 // ---------- FI-Infra: carrego com o P/VP do dia ----------
