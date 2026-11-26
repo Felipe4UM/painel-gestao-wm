@@ -116,7 +116,7 @@ def _bruta(f, taxa, ref):
     """Taxa bruta equivalente (o que um título tributado precisaria pagar para render o mesmo líquido) e o prêmio bruto."""
     if taxa is None:
         return {}
-    if f["tipo"] == "CDI":
+    if f["tipo"] in ("CDI", "PRE"):
         b = taxa / (1 - IR)
         return {"taxa_bruta": round(b, 2), "premio_bruto": round(b - ref, 2)}
     pi, d = _implicita(f["hoje"]["duration"])
@@ -203,6 +203,50 @@ def gerar():
         h.update(_bruta(reg, h.get("taxa_preco"), ref_hoje))
         saida["fundos"][cnpj] = reg
         print(fi["ticker"], tipo, h)
+    # Demais FI-Infra: taxa e duration lidas no último relatório de cada gestora (site/config/fiinfra_carteira.json, leitura
+    # do chat), sem histórico. base "carteira": taxa sobre a cota patrimonial; "mercado": o gestor já informa sobre a cota de mercado
+    man = json.loads((DIR_DADOS_SITE.parent / "config" / "fiinfra_carteira.json").read_text(encoding="utf-8")).get("fundos", {})
+    pre = json.loads((DIR_DADOS_SITE / "tesouro.json").read_text(encoding="utf-8"))["curvas"]["hoje"].get("prefixado") or []
+    todos = {f["cnpj"]: f for f in json.loads(gzip.decompress((DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz").read_bytes()).decode("utf-8"))["fundos"]}
+    for cnpj, x in man.items():
+        if cnpj in saida["fundos"] or cnpj not in todos:
+            continue
+        fi = todos[cnpj]
+        try:
+            _, hoje, taxa_adm = _pvp_mensal(cnpj)
+        except (OSError, ValueError):
+            hoje, taxa_adm = {}, None
+        reg = {"ticker": fi["ticker"], "nome": fi["nome"], "benchmark": (bench.get(cnpj) or {}).get("benchmark"), "taxa_adm": taxa_adm, "meses": [],
+               "fonte_carteira": {k: x.get(k) for k in ("relatorio", "url", "pagina", "texto", "base", "liquida", "mes")}}
+        if x.get("sem_taxa"):
+            reg.update(tipo=None, hoje={**hoje, "sem_taxa": x["sem_taxa"]})
+            saida["fundos"][cnpj] = reg
+            continue
+        tipo = {"CDI": "CDI", "IPCA": "IPCA+", "PRE": "PRE"}[x["indexador"]]
+        dur = x.get("duration")
+        if tipo == "CDI":
+            ref, ref_data = cdi[max(cdi)], cdi_data
+        elif tipo == "IPCA+":
+            ref, ref_data = _ref_ntnb(ntnb[max(ntnb)], dur or 5.0), ntnb_data
+        else:
+            c = sorted((y["anos"], y["taxa"]) for y in pre)
+            alvo = dur or 2.0
+            ref = next((v0 + (v1 - v0) * (alvo - a0) / (a1 - a0) for (a0, v0), (a1, v1) in zip(c, c[1:]) if a0 <= alvo <= a1), c[0][1] if c else None)
+            ref_data = ntnb_data
+        h = {"ref": round(ref, 2) if ref else None, "ref_data": ref_data, **hoje, "relatorio": x.get("mes"), "duration": dur, "duration_estimada": dur is None}
+        p = hoje.get("pvp")
+        nivel = (cdi[max(cdi)] + x["taxa"]) if tipo == "CDI" else x["taxa"]   # taxa em nível: CDI + x vira a taxa nominal
+        if p and ref is not None:
+            if x["base"] == "mercado":
+                h["taxa_preco"], h["taxa"] = round(nivel, 2), round(nivel * p, 2)
+            else:
+                h["taxa"], h["taxa_preco"] = round(nivel, 2), round(nivel / p, 2)
+            h["premio"] = round(h["taxa_preco"] - ref, 2)
+        reg.update(tipo=tipo, hoje=h)
+        if h.get("taxa_preco") is not None:
+            h.update(_bruta(reg if dur else {**reg, "hoje": {**h, "duration": 5.0}}, h["taxa_preco"], ref))
+        saida["fundos"][cnpj] = reg
+        print(fi["ticker"], tipo, {k: h.get(k) for k in ("ref", "pvp", "taxa", "taxa_preco", "premio", "taxa_bruta", "premio_bruto")})
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     return saida
 
