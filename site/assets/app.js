@@ -1776,9 +1776,7 @@ async function paginaAcompanhamentoClasse(classe) {
         <td style="text-align:left">${esc(gestorCurto(x.gestor || "—"))}</td><td>${x.pl != null ? reais(x.pl) : "—"}</td></tr>`; }).join("")}</table></div>`
       : '<p class="sub">Nenhum fundo desta classe no Monitoramento.</p>'}
       <div class="nota">A lista vem do cadastro do Monitoramento; para incluir ou retirar um fundo, use o Monitoramento.</div></div>
-    <div id="acomp-analise"></div>`;
-  if (classe === "fiinfra") desenharCarregoInfra(document.getElementById("acomp-analise"), sel.map(([c]) => c));
-  else document.getElementById("acomp-analise").innerHTML = '<div class="painel" style="margin-top:14px"><p class="sub">A análise desta classe ainda será definida.</p></div>';
+`;
 }
 
 // ---------- FI-Infra: carrego com o P/VP do dia ----------
