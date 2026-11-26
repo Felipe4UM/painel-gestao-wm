@@ -1,0 +1,175 @@
+"""
+Produtos › Fundos estruturados › FI-Infra: carrego da carteira sobre o preço de mercado (monitoramento de entrada).
+
+Só os FI-Infra do Monitoramento (config/monitoramento.csv) e os de EXTRA (exemplos pedidos pelo usuário).
+Para cada relatório mensal do gestor (pipeline.relatorios_gerenciais, texto em data/raw/fundosnet/{cnpj}):
+- da tabela da carteira: spread de crédito e duration médios ponderados pelo % do PL, % alocado e caixa;
+- referência no fim do mês: NTN-B de mesma duration (taxa do IMA-B 5 e do IMA-B, ANBIMA, interpoladas pela duration)
+  para fundos IPCA+; CDI (Banco Central, SGS 4389) para fundos CDI;
+- P/VP no fim do mês: fechamento na B3 ÷ cota patrimonial da CVM.
+Medidas:
+- taxa da carteira = referência + spread (antes da taxa de administração);
+- taxa no preço = taxa da carteira ÷ P/VP (quem compra com desconto leva a mesma carteira pagando menos; supõe desconto constante);
+- prêmio no preço = taxa no preço − referência;
+- momento = prêmio de hoje contra a média, o mínimo e o máximo dos meses lidos.
+Hoje: último relatório + P/VP e referência mais recentes.
+
+Saída: site/dados/estruturados/fiinfra_carrego.json
+Uso: py -m pipeline.fiinfra_carrego
+"""
+
+import csv
+import gzip
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+import requests
+
+from config.config import RAW_DIR
+from pipeline import DIR_DADOS_SITE
+from pipeline import fundosnet as fn
+
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
+RAIZ = DIR_DADOS_SITE.parent.parent
+SAIDA = DIR_DADOS_SITE / "estruturados" / "fiinfra_carrego.json"
+EXTRA = {"48973783000116"}   # CDII11: exemplo pedido pelo usuário em 26/11/2026 (fora do Monitoramento)
+# linha da tabela de carteira dos relatórios da Sparta: "# tipo código emissor setor rating SPREAD% DURATION %PL%"
+LINHA = re.compile(r"^\s*\d+\s+(.*?)\s+(-?\d+,\d+)%\s+(\d+,\d+)\s+(\d+,\d+)%\s*$")
+f_ = lambda s: float(s.replace(",", "."))  # noqa: E731
+
+
+def _fundos():
+    fi = json.loads(gzip.decompress((DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz").read_bytes()).decode("utf-8"))["fundos"]
+    infra = {f["cnpj"]: f for f in fi}
+    with open(RAIZ / "config" / "monitoramento.csv", encoding="utf-8") as a:
+        monit = {r["cnpj"] for r in csv.DictReader(a, delimiter=";")}
+    return {c: infra[c] for c in (monit | EXTRA) if c in infra}
+
+
+def _carteira(cnpj, ident):
+    pasta = RAW_DIR / "fundosnet" / cnpj
+    arq = next(pasta.glob(re.sub(r"\W", "", ident)[:60] + ".pdf"), None) or next(pasta.glob(ident[:40] + "*.pdf"), None)
+    if not arq:
+        return None
+    linhas, caixa = [], 0.0
+    for ln in fn._texto_pdf(arq).splitlines():
+        m = LINHA.match(ln)
+        if not m:
+            continue
+        nome, sp, du, pl = m.group(1), f_(m.group(2)), f_(m.group(3)), f_(m.group(4))
+        if re.search(r"caixa", nome, re.I):
+            caixa += pl
+        else:
+            linhas.append((sp, du, pl))
+    w = sum(x[2] for x in linhas)
+    if not w:
+        return None
+    return {"ativos": len(linhas), "alocado": round(w, 1), "caixa": round(caixa, 1),
+            "spread": round(sum(x[0] * x[2] for x in linhas) / w, 2), "duration": round(sum(x[1] * x[2] for x in linhas) / w, 2)}
+
+
+def _ntnb():
+    """{mês: (taxa IMA-B 5, duration anos, taxa IMA-B, duration anos)} das taxas ANBIMA guardadas pelo painel."""
+    r = json.loads((DIR_DADOS_SITE / "indices_rf.json").read_text(encoding="utf-8"))
+    out = {}
+    for i, m in enumerate(r["meses"]):
+        a, b = r["taxas"]["IMA-B 5"][i], r["taxas"]["IMA-B"][i]
+        if a and b and a.get("taxa") and b.get("taxa"):
+            out[m] = (a["taxa"], (a.get("duration") or 0) / 252, b["taxa"], (b.get("duration") or 0) / 252)
+    return out, r["datas"][-1]
+
+
+def _ref_ntnb(t, dur):
+    a, da, b, db = t
+    if db <= da:
+        return a
+    return a + (b - a) * (min(max(dur, da), db + 3) - da) / (db - da)   # interpola (e estende até 3 anos além) pela duration
+
+
+def _cdi():
+    r = requests.get("https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados?formato=json&dataInicial=01/01/2024", timeout=60)
+    r.raise_for_status()
+    out = {}
+    for x in r.json():
+        d, mm, a = x["data"].split("/")
+        out[f"{a}-{mm}"] = float(x["valor"])   # fica o último dia útil de cada mês
+    return out, max(f"{x['data'][6:]}-{x['data'][3:5]}-{x['data'][:2]}" for x in r.json())
+
+
+def _pvp_mensal(cnpj):
+    c = json.loads(gzip.decompress((DIR_DADOS_SITE / "estruturados" / "cotacoes.json.gz").read_bytes()).decode("utf-8"))
+    x = c["fundos"].get(cnpj) or {}
+    fech = dict(zip(c["meses"], x.get("fech") or []))
+    g = json.loads(gzip.decompress((DIR_DADOS_SITE / "fundos" / "f" / f"{cnpj[:3]}.json.gz").read_bytes()).decode("utf-8"))
+    f = g["fundos"].get(cnpj) or {}
+    cota = f.get("serie", {}).get("c") or []
+    meses = g["meta"]["meses"][-len(cota):] if cota else []
+    vp = dict(zip(meses, cota))
+    pvp = {m: fech[m] / vp[m] for m in fech if m in vp and vp[m] and fech[m]}
+    hoje = {"pvp": x.get("pvp"), "preco": (x.get("ult") or {}).get("preco"), "data": (x.get("ult") or {}).get("data"),
+            "vp": (f.get("ind") or {}).get("cota"), "vp_data": (f.get("ind") or {}).get("data")}
+    return pvp, hoje, ((f.get("anbima") or {}).get("Taxa global") or {}).get("valor")
+
+
+def gerar():
+    bench = json.loads((DIR_DADOS_SITE.parent / "config" / "fiinfra_benchmark.json").read_text(encoding="utf-8"))["fundos"]
+    ntnb, ntnb_data = _ntnb()
+    cdi, cdi_data = _cdi()
+    saida = {"gerado_em": date.today().isoformat(), "fontes": {
+        "carteira": "tabela de carteira do relatório mensal do gestor (spread, duration e % do PL de cada ativo)",
+        "ntnb": f"taxas do IMA-B 5 e do IMA-B (ANBIMA), interpoladas pela duration; última em {ntnb_data}",
+        "cdi": f"CDI anual (Banco Central, SGS 4389); último em {cdi_data}", "pvp": "fechamento na B3 ÷ cota patrimonial da CVM"},
+        "fundos": {}}
+    for cnpj, fi in _fundos().items():
+        b = bench.get(cnpj) or {}
+        tipo = "CDI" if b.get("simples") == "CDI" else "IPCA+"
+        a = RAW_DIR.parent / "relatorios" / cnpj / "_indice.json"
+        if not a.exists():
+            continue
+        idx = json.loads(a.read_text(encoding="utf-8"))
+        pvp, hoje, taxa_adm = _pvp_mensal(cnpj)
+        meses = []
+        for m, x in sorted(idx.items()):
+            cart = _carteira(cnpj, x["id"])
+            if not cart:
+                continue
+            ref = (cdi.get(m) if tipo == "CDI" else (_ref_ntnb(ntnb[m], cart["duration"]) if m in ntnb else None))
+            p = pvp.get(m)
+            linha = {"mes": m, **cart, "ref": round(ref, 2) if ref else None, "pvp": round(p, 3) if p else None, "url": x.get("url")}
+            if ref is not None:
+                linha["taxa"] = round(ref + cart["spread"], 2)
+                if p:
+                    linha["taxa_preco"] = round(linha["taxa"] / p, 2)
+                    linha["premio"] = round(linha["taxa_preco"] - ref, 2)
+            meses.append(linha)
+        if not meses:
+            continue
+        u = meses[-1]
+        ref_hoje = cdi[max(cdi)] if tipo == "CDI" else _ref_ntnb(ntnb[max(ntnb)], u["duration"])
+        h = {"ref": round(ref_hoje, 2), "ref_data": cdi_data if tipo == "CDI" else ntnb_data, **hoje, "relatorio": u["mes"],
+             "spread": u["spread"], "duration": u["duration"], "caixa": u["caixa"]}
+        if hoje.get("pvp"):
+            h["taxa"] = round(ref_hoje + u["spread"], 2)
+            h["taxa_preco"] = round(h["taxa"] / hoje["pvp"], 2)
+            h["premio"] = round(h["taxa_preco"] - ref_hoje, 2)
+            hist = [x["premio"] for x in meses if x.get("premio") is not None]
+            if hist:
+                h["premio_media"] = round(sum(hist) / len(hist), 2)
+                h["premio_min"], h["premio_max"] = min(hist), max(hist)
+                h["percentil"] = round(sum(1 for v in hist if v <= h["premio"]) / len(hist) * 100)
+        saida["fundos"][cnpj] = {"ticker": fi["ticker"], "nome": fi["nome"], "tipo": tipo, "benchmark": b.get("benchmark"),
+                                 "taxa_adm": taxa_adm, "hoje": h, "meses": meses}
+        print(fi["ticker"], tipo, h)
+    SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
+    return saida
+
+
+if __name__ == "__main__":
+    gerar()

@@ -1598,7 +1598,7 @@ async function paginaEstruturados(tipo = "") {
         `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
-      <div id="mais-fundos" style="margin-top:10px"></div>
+      <div id="mais-fundos" style="margin-top:10px"></div>${INFRA ? '</div><div id="carrego-infra">' : ""}
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
   const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   const textos = fundos.map((f) => normal(`${f[C.nome]} ${f[C.gestor]} ${f[C.cnpj]} ${cnpjBR(f[C.cnpj])} ${TICKER[f[C.cnpj]] || ""}`));
@@ -1640,6 +1640,7 @@ async function paginaEstruturados(tipo = "") {
       ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
   };
   desenhar();
+  if (INFRA) desenharCarregoInfra(document.getElementById("carrego-infra"));
   if (INFRA) app.querySelector(".tabela-fundos thead").addEventListener("click", (ev) => {
     const th = ev.target.closest("th[data-ord]"); if (!th) return;
     const k = th.dataset.ord;
@@ -1660,6 +1661,34 @@ async function paginaEstruturados(tipo = "") {
     const b = ev.target.closest("button[data-cat]"); if (!b) return;
     FILTRO_EST.categoria = b.dataset.cat; FILTRO_EST.limite = 100; desenhar();
   });
+}
+
+// ---------- FI-Infra: carrego da carteira sobre o preço (pipeline/fiinfra_carrego.py; só monitorados + exemplos) ----------
+async function desenharCarregoInfra(el) {
+  const D = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
+  if (!el || !D || !Object.keys(D.fundos || {}).length) return;
+  const F = Object.entries(D.fundos), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
+  const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
+  const sinal = (h) => (h.premio == null || h.premio_media == null ? "" : h.premio > h.premio_max - 0.0001 ? "pos" : h.premio < h.premio_media ? "neg" : "");
+  el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço · fundos monitorados</h2>
+    <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3, e o prêmio sobre o título público equivalente (NTN-B de mesma duration nos fundos IPCA+; CDI nos fundos CDI).</div>
+    <div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Referência</th><th>Spread da carteira</th><th>Duration</th><th>Caixa</th>
+      <th>Taxa da carteira</th><th>P/VP</th><th>Taxa no preço</th><th>Prêmio no preço</th><th>Prêmio: média · mín · máx</th><th>Relatório</th></tr>
+      ${F.map(([c, f]) => { const h = f.hoje; return `<tr><td style="text-align:left"><a href="#/produtos/fundo/${c}"><b>${esc(f.ticker)}</b></a></td>
+        <td>${f.tipo === "CDI" ? `CDI ${num(h.ref, 2)}%` : `NTN-B ${num(h.duration, 1)} anos: IPCA + ${num(h.ref, 2)}%`}</td>
+        <td>${p2(h.spread)}</td><td>${num(h.duration, 1)} anos</td><td>${p2(h.caixa)}</td><td>${taxaTxt(f, h.taxa)}</td><td>${h.pvp != null ? num(h.pvp, 2) : "—"}</td>
+        <td><b>${taxaTxt(f, h.taxa_preco)}</b></td><td class="${sinal(h)}"><b>${h.premio != null ? `${h.premio > 0 ? "+" : ""}${num(h.premio, 2)} p.p.` : "—"}</b></td>
+        <td>${h.premio_media != null ? `${num(h.premio_media, 2)} · ${num(h.premio_min, 2)} · ${num(h.premio_max, 2)}` : "—"}</td>
+        <td>${f.meses.length ? `<a href="${esc(f.meses[f.meses.length - 1].url || "#")}" target="_blank" rel="noopener">${mesAno(h.relatorio + "-01")}</a>` : "—"}</td></tr>`; }).join("")}</table></div>
+    <div class="nota">Spread, duration e caixa: média da tabela de carteira do último relatório do gestor, ponderada pelo % do PL. Taxa da carteira = referência + spread, antes da taxa de administração.
+      Taxa no preço = taxa da carteira ÷ P/VP (supõe o desconto constante). Prêmio no preço = taxa no preço − referência; média, mínimo e máximo dos meses lidos (verde: maior prêmio da série; vermelho: abaixo da média).
+      NTN-B: taxas do IMA-B 5 e do IMA-B (ANBIMA) interpoladas pela duration. P/VP de hoje: ${esc(F[0][1].hoje.data ? dataBR(F[0][1].hoje.data) : "—")}.</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Prêmio no preço, mês a mês</h2><div id="g-carrego-infra" class="grafico" style="height:320px"></div>
+      <div class="nota">Fim de cada mês: taxa da carteira do relatório do mês ÷ P/VP do último pregão, menos a referência do mesmo dia.</div></div>`;
+  const meses = [...new Set(F.flatMap(([, f]) => f.meses.map((x) => x.mes)))].sort();
+  const cores = [COR.azul, COR.ambar, COR.verde || "#2e7d32", COR.roxo || "#6a1b9a"];
+  grafico(document.getElementById("g-carrego-infra"), { rotulos: meses.map((m) => mesAno(m + "-01")), eixoEsq: "pp", janela: 1000,
+    series: F.map(([, f], i) => { const pm = Object.fromEntries(f.meses.map((x) => [x.mes, x.premio])); return { nome: f.ticker, tipo: "line", cor: cores[i % cores.length], valores: meses.map((m) => pm[m] ?? null) }; }) });
 }
 
 // ---------- página de um fundo estruturado ----------
