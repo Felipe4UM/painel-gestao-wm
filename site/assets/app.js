@@ -1887,6 +1887,28 @@ function desenharDocumentosInfra(el, docsCvm, INF, ent) {
   document.getElementById("cat-doc").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; FILTRO_DOC_INF = b.dataset.k; desenharDocumentosInfra(el, docsCvm, INF, ent); });
 }
 
+// ---------- página do FI-Infra › Carteira › Alertas: ativos com sinal de dificuldade (pipeline/fiinfra_alertas.py, skill IAgo) ----------
+async function desenharAlertasFundo(el, cnpj) {
+  const d = await dados("config/fiinfra_alertas.json").catch(() => null);
+  const f = d && d.fundos[cnpj];
+  if (!f) { el.innerHTML = '<div class="painel"><p class="sub">Sem tabela de carteira legível no relatório deste fundo; não há como cruzar os ativos.</p></div>'; return; }
+  const cor = { rating: "neg", taxa: "", balanco: "neg", evento: "neg" };
+  const nome = { rating: "Rating", taxa: "Taxa de mercado", balanco: "Balanço", evento: "Fato relevante" };
+  el.innerHTML = `<div class="painel"><h2>Ativos com sinal de alerta (${f.alertas.length})</h2>
+    <div class="sub">${esc(f.relatorio || "Último relatório")} · ${num(f.ativos_lidos, 0)} ativos lidos (${num(f.peso_lido, 1)}% do PL) ·
+      com alerta: <b>${num(f.peso_alerta, 1)}% do PL</b>${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}</div>
+    ${f.alertas.length ? `<div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th>Código</th><th style="text-align:left">Ativo</th><th>% do PL</th><th>Rating</th>
+      <th style="text-align:left">Sinais</th></tr>
+      ${f.alertas.map((a) => `<tr><td><b>${esc(a.codigo || "—")}</b></td><td style="text-align:left;white-space:normal">${esc(a.descricao || "")}</td>
+        <td>${a.peso != null ? num(a.peso, 2) + "%" : "—"}</td><td>${esc(a.rating || "—")}</td>
+        <td style="text-align:left;white-space:normal">${a.sinais.map((x) => `<div><span class="etiqueta">${nome[x.tipo] || x.tipo}</span> <span class="${cor[x.tipo] || ""}">${esc(x.t)}</span>${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td></tr>`).join("")}</table></div>`
+      : '<p class="sub">Nenhum ativo com sinal de alerta.</p>'}
+    <div class="nota">Sinais: rating B- ou pior na tabela do gestor; spread de mercado de 5% ou mais (ou taxa de IPCA + 15% / CDI + 5%);
+      balanço fraco do emissor ou do grupo quando é empresa aberta da seção Empresas (patrimônio líquido negativo, EBITDA negativo, prejuízo em 12 meses,
+      dívida líquida/EBITDA acima de 5x fora energia e saneamento); fato relevante ou comunicado dos últimos 180 dias com recuperação judicial ou extrajudicial,
+      vencimento antecipado, waiver, reestruturação de dívida ou rebaixamento. O casamento com a empresa é pelo código da debênture. Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
+}
+
 // ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
 async function desenharCarregoFundo(el, cnpj) {
   const d = await carregoInfraHoje();
@@ -2366,7 +2388,14 @@ function desenharAcompanhamento(el, R) {
   const corpo = (MODO_ACOMP === "tri" || !rels.length) && T ? `
       ${T.atencao && T.atencao.length ? `<div style="border-left:4px solid ${COR.ambar};background:var(--fundo-suave, #FFF8EC);padding:8px 12px;border-radius:6px">
         <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
-      ${secoes(T.secoes || [], T.meses[T.meses.length - 1])}
+      ${(() => {   // trimestre = os comentários dos meses juntos, seção por seção (mês mais antigo primeiro)
+        const ms = (T.meses || []).filter((m) => porMes[m] && (porMes[m].secoes || []).length);
+        if (!ms.length) return secoes(T.secoes || [], T.meses[T.meses.length - 1]);
+        const ordem = [], por = {};
+        ms.forEach((m) => porMes[m].secoes.forEach((sc) => { if (!por[sc.nome]) { por[sc.nome] = []; ordem.push(sc.nome); }
+          sc.itens.forEach((x) => por[sc.nome].push({ ...x, p: x.p === null ? null : x.p && x.p.m ? x.p : { m, p: x.p } })); }));
+        return secoes(ordem.map((nome) => ({ nome, itens: por[nome] })), ms[ms.length - 1]);
+      })()}
       ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
     : M ? `<div style="font-weight:800;margin-top:4px">Comentário do mês · ${mesAno(M.mes + "-01")}</div>${secoes(M.secoes || [], M.mes)}
       <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
@@ -3425,12 +3454,12 @@ async function paginaFundoCvm(cnpj, INF = null) {
     carteiraNova: async () => {
       // FI-Infra: subseções Composição (CVM) e Carrego (tabela de carteira dos relatórios do gestor)
       const seletorInf = () => { if (!INF) return;
-        area().insertAdjacentHTML("afterbegin", `<div class="seletor" id="sub-cart-inf" style="margin-bottom:12px">${[["carrego", "Carrego"], ["composicao", "Composição"]].map(([k, t]) =>
+        area().insertAdjacentHTML("afterbegin", `<div class="seletor" id="sub-cart-inf" style="margin-bottom:12px">${[["carrego", "Carrego"], ["alertas", "Alertas"], ["composicao", "Composição"]].map(([k, t]) =>
           `<button data-k="${k}" class="${k === SUB_CART_INF ? "ativo" : ""}">${t}</button>`).join("")}</div>`);
         document.getElementById("sub-cart-inf").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; SUB_CART_INF = b.dataset.k; limparGraficos(); desenhar.carteiraNova(); }); };
-      if (INF && SUB_CART_INF === "carrego") {
+      if (INF && (SUB_CART_INF === "carrego" || SUB_CART_INF === "alertas")) {
         area().innerHTML = '<div id="cart-inf"></div>';
-        await desenharCarregoFundo(document.getElementById("cart-inf"), cnpj);
+        await (SUB_CART_INF === "alertas" ? desenharAlertasFundo : desenharCarregoFundo)(document.getElementById("cart-inf"), cnpj);
         seletorInf();
         return;
       }

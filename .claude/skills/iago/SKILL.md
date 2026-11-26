@@ -93,7 +93,14 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
     próximos meses (ex.: "em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem");
   - **Desempenho do mês:** rendimento do fundo no mês, o que mais pesou (marcação de crédito, marcação do índice,
     carrego) e o rendimento do índice de referência (IMA-B 5) com o seu motor;
-  - **Fatos relevantes, comunicados e assembleias** (regra acima).
+  - **Fatos relevantes, comunicados e assembleias** (regra acima);
+  - **Posições** (logo depois dos fatos relevantes): os ativos da carteira com sinal de dificuldade, vindos de
+    `py -m pipeline.fiinfra_alertas` (→ `site/config/fiinfra_alertas.json`, aba Carteira › Alertas). Um item por emissor
+    ou grupo, do maior % do PL para o menor: código, % do PL, rating, spread e o sinal (rating B- ou pior, spread de 5% ou
+    mais, balanço fraco na seção Empresas, fato relevante de recuperação judicial/extrajudicial, vencimento antecipado,
+    waiver, reestruturação de dívida, rebaixamento). Junte séries do mesmo emissor; posições abaixo de 0,1% do PL só se o
+    sinal for grave (rating C/D ou recuperação). Sem página inventada: `"p": null` e um item final com a fonte e o link do
+    relatório. Modelo: JURO11, out/26.
 
   Eventos de crédito (rating baixo, inadimplência) e o deságio da cota vão nos **pontos de atenção do trimestre**, não no
   comentário do mês, salvo quando o gestor tratar deles no texto do mês.
@@ -179,6 +186,8 @@ Quando sair relatório novo de um FI-Infra:
 1. `py -m pipeline.fiinfra` (lista de documentos da B3, inclusive todos desde o início em `fiinfra_docs`).
 2. `py -m pipeline.fiinfra_leitor --gravar` e `--historico` (tabela de carteira de cada gestora → `site/config/fiinfra_carteira_auto.json` e `fiinfra_carteira_hist.json`).
 3. `py -m pipeline.fiinfra_carrego` (→ `site/dados/estruturados/fiinfra_carrego.json`).
+4. `py -m pipeline.fiinfra_alertas` (ativos com sinal de dificuldade → seção "Posições" do comentário do mês). Depende
+   de `site/dados/empresas.json` e `site/dados/eventos/` atualizados (seção Empresas).
 
 Regras do carrego (decididas com o usuário em 26–27/11/2026):
 - **Taxa da carteira** muda só quando sai relatório novo. Fontes, nesta ordem: total da tabela do gestor (Kinea, Itaú,
@@ -203,4 +212,8 @@ O que o usuário corrigir (sobrou, faltou, o que importa) entra aqui como regra,
   do mês: o parágrafo de posicionamento (duration de risco de mercado e carteira de crédito, p. 3), o de distribuição e
   guidance (p. 4) e o de desempenho do mês contra o IMA-B 5 (p. 6). Pediu também o resumo dos fatos relevantes,
   comunicados e assembleias do mês. Virou o padrão do FI-Infra na seção 3; o JURO11 de ago a out/26 é o modelo.
+- **27/11/2026:** o usuário pediu cruzar a carteira com empresas que podem estar com dificuldade e pôr isso numa seção
+  "Posições" depois dos fatos relevantes. Calibração dos sinais: alavancagem acima de 5x não conta em energia e
+  saneamento (regulados); "reestruturação" só de dívida (não de diretoria); na Capitânia, a taxa dos ativos CDI já vem
+  convertida, então só o spread conta.
 - (FIIs HGLG11 e VISC11 e os demais pilotos: aguardando o retorno do usuário)

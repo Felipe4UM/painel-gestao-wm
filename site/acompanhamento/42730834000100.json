@@ -240,6 +240,45 @@
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-04T19-07-23-pdf"
       }
      ]
+    },
+    {
+     "nome": "Posições",
+     "itens": [
+      {
+       "t": "CEEE Geração (CGEE23, 1,7% do PL): rating CCC+ e spread de mercado de 7,90%.",
+       "p": null
+      },
+      {
+       "t": "Braskem (BRKMA6, BRKMA8 e BRKMB6, 0,6% do PL): rating C e spread de 34% a 51%; patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x e prejuízo em 12 meses (balanço de 30/09/2026); recuperação extrajudicial em andamento (comunicados da Braskem de 25/09, 24/11 e 25/11/2026).",
+       "p": null
+      },
+      {
+       "t": "Telecom com spread alto: Brasil TecPar (TEPA13 e TEPA23, 0,7% do PL, spread de 10,7% a 14,9%) e Vero (ANET12, 0,6%, spread de 12,2%).",
+       "p": null
+      },
+      {
+       "t": "UTE Bromélia (UBRO11 e UBRO21, 0,7% do PL, sem rating): spread de 5,2% a 7,7%.",
+       "p": null
+      },
+      {
+       "t": "Aegea/Águas do Rio (RIS414, RISP22, RIS422, RISP14 e RIS412, 1,5% do PL, rating AA-): spread de 5,3% a 6,1%.",
+       "p": null
+      },
+      {
+       "t": "CEEE-D/Equatorial (CEED12, CEED13 e CEED15, 0,5% do PL, rating AA+): a distribuidora tem patrimônio líquido negativo e prejuízo em 12 meses (balanço de 30/09/2026).",
+       "p": null
+      },
+      {
+       "t": "CSN Mineração (CMIN11, 0,3% do PL, rating BBB): spread de 6,7%.",
+       "p": null
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório de out/26 (% do PL, rating e spread de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf"
+      }
+     ],
+     "nota": "Ativos com rating B- ou pior, spread de 5% ou mais, balanço fraco do emissor (seção Empresas) ou fato relevante de dificuldade; % do PL da tabela do relatório."
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
@@ -385,34 +424,58 @@
    "titulo": "Relatório gerencial",
    "secoes": [
     {
-     "nome": "Taxa e duration",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de mercado mantida 1,5 ano acima do IMA-B 5; carrego de IPCA + 9,5%.",
+       "t": "Duration de risco de mercado mantida 1,5 ano acima do IMA-B 5, para capturar uma eventual normalização das taxas reais; o carrego do IMA-B 5 foi para IPCA + 8,4% e o carrego total do fundo para IPCA + 9,5%.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Carteira",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Spread de 1,1%, duration de crédito de 4,7 anos, caixa de 9%.",
+       "t": "Spread médio de 1,1% a.a., duration de crédito reduzida para 4,7 anos e caixa subindo para 9%.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Rendimento",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Distribuição retomada; cota patrimonial em R$ 100,41.",
+       "t": "Distribuição de R$ 0,75/cota anunciada em 30/07/2026, para quem tinha posição em 31/07/2026; cota patrimonial em R$ 100,41 após a distribuição.",
        "p": 4
+      },
+      {
+       "t": "Intenção de retomar distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,0% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +1,2%, com maior contribuição do carrego.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/07: comunicado de distribuição de rendimentos de R$ 0,75/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-07-30T17-20-07-110-pdf"
       }
      ]
     }
    ],
-   "url_obs": "a B3 publicou o relatório de julho do JURO11 com o arquivo do CPTI11"
+   "url_obs": "a B3 publicou o relatório de julho do JURO11 com o arquivo do CPTI11",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-06",
