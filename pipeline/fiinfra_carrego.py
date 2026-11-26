@@ -159,6 +159,8 @@ def _num(v):
 def _do_leitor(r, b, ntnb_hoje):
     """Resultado do leitor de carteira → registro no formato de config/fiinfra_carteira.json (taxa em nível IPCA+ ou spread CDI+)."""
     simples = "CDI" if b.get("simples") == "CDI" else "PRE" if b.get("simples") == "Pré" else "IPCA" if b.get("simples") else None
+    if r.get("modelo") == "texto do relatório":   # sem tabela de ativos: fica a leitura manual
+        return None
     dur, idx, taxa = r.get("duration"), r.get("indexador"), r.get("taxa")
     if idx == "misto":   # carteira mista: fica a parte dominante
         idx, p = max(r["partes"].items(), key=lambda kv: kv[1]["peso"])

@@ -19,7 +19,8 @@
     "taxa": 10.45,
     "base": "carteira",
     "trecho": "total da tabela de carteira"
-   }
+   },
+   "divulgado_spread": null
   },
   "42294971000131": {
    "ticker": "BIDB11",
@@ -38,7 +39,8 @@
     "taxa": 9.4,
     "base": "carteira",
     "trecho": "stribuição Yield mês5 Cota Patrimonial4 R$77,01IPCA+9,40% 58 Emissores4,9 Anos 11.713R$192MM Objetiv"
-   }
+   },
+   "divulgado_spread": null
   },
   "55239865000105": {
    "ticker": "BINC11",
@@ -56,6 +58,10 @@
     "indexador": "CDI",
     "taxa": 1.24,
     "base": "carteira",
+    "trecho": "Nº de Cotistas R$ 97,74 Cota de Mercado CDI+ 1,24% a.a. Carrego da Carteira R$ 0,20 Última Distribuição 2"
+   },
+   "divulgado_spread": {
+    "spread": 1.24,
     "trecho": "Nº de Cotistas R$ 97,74 Cota de Mercado CDI+ 1,24% a.a. Carrego da Carteira R$ 0,20 Última Distribuição 2"
    }
   },
@@ -93,7 +99,8 @@
     "taxa": 10.69,
     "base": "carteira",
     "trecho": "teira de crédito privado apresentou uma taxa de carrego de IPCA+ 10,69 % . Desde o início, o fundo apr"
-   }
+   },
+   "divulgado_spread": null
   },
   "64026723000142": {
    "ticker": "BODI11",
@@ -124,6 +131,10 @@
     "taxa": 2.57,
     "base": "carteira",
     "trecho": "setores distintos, com carrego bruto da carteira de crédito de CDI + 2,57 % a . a . Com o fim do primeiro"
+   },
+   "divulgado_spread": {
+    "spread": 2.57,
+    "trecho": "setores distintos, com carrego bruto da carteira de crédito de CDI + 2,57 % a . a . Com o fim do primeiro"
    }
   },
   "48973783000116": {
@@ -142,6 +153,10 @@
     "taxa": 1.0,
     "base": "carteira",
     "trecho": "a.a.) R$ 2,7 bilhões Patrimônio Líquido CDI + 1,0% Carrego da Carteira (a.a.) R$ 90,48 Cota de Merca"
+   },
+   "divulgado_spread": {
+    "spread": 1.0,
+    "trecho": "em 12m (a.a.) R$ 99,38 Cota Patrimonial 1,0% Spread de Crédito (a.a.) R$ 2,7 bilhões Patrimô"
    }
   },
   "38065012000177": {
@@ -163,6 +178,10 @@
     "taxa": 9.8,
     "base": "carteira",
     "trecho": "tion de 4,54 anos e rating médio AA-. O carrego bruto encerrou o período em IPCA + 9,80% a.a., equivalente a aproximad"
+   },
+   "divulgado_spread": {
+    "spread": 2.3,
+    "trecho": "tindo um carrego bruto de IPCA + 9,80%, Spread over B de 230 bps e duration de 4,54 anos. A co"
    }
   },
   "58390457000130": {
@@ -181,6 +200,10 @@
     "taxa": 8.6,
     "base": "carteira",
     "trecho": " Distribuição R$ 94,75 Cota Patrimonial IPCA + 8,6% Carrego da Carteira (a.a.) 5,0 anos Duration do R"
+   },
+   "divulgado_spread": {
+    "spread": 0.6,
+    "trecho": "o Líquido R$ 89,79 Cota de Mercado (B3) 0,6% Spread de Crédito (a.a.) 4,6 anos Duration do S"
    }
   },
   "54803944000126": {
@@ -200,7 +223,8 @@
     "taxa": 10.7,
     "base": "carteira",
     "trecho": "1 R$ 44,3 Milhões em Patrimônio Líquido IPCA + 10,7% Retorno médio dos Ativos Alvo investidos 99% Investido"
-   }
+   },
+   "divulgado_spread": null
   },
   "34633510000118": {
    "ticker": "IFRA11",
@@ -211,13 +235,18 @@
    "indexador": "IPCA",
    "taxa": 9.03,
    "duration": 5.31,
+   "spread": 1.58,
    "cobertura": 99.92,
    "pagina": 7,
-   "obs": "taxa MtM e duration do total em crédito",
+   "obs": "taxa MtM, spread MtM e duration do total em crédito",
    "divulgado": {
     "indexador": "IPCA",
     "taxa": 9.03,
     "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 1.58,
     "trecho": "total da tabela de carteira"
    }
   },
@@ -230,13 +259,18 @@
    "indexador": "CDI",
    "taxa": 1.49,
    "duration": 5.38,
+   "spread": 1.49,
    "cobertura": 93.78,
    "pagina": 7,
-   "obs": "taxa MtM e duration do total em crédito",
+   "obs": "taxa MtM, spread MtM e duration do total em crédito",
    "divulgado": {
     "indexador": "CDI",
     "taxa": 1.49,
     "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 1.49,
     "trecho": "total da tabela de carteira"
    }
   },
@@ -263,7 +297,8 @@
      "duration": 5.26
     }
    },
-   "divulgado": null
+   "divulgado": null,
+   "divulgado_spread": null
   },
   "42730834000100": {
    "ticker": "JURO11",
@@ -281,6 +316,10 @@
     "taxa": 9.3,
     "base": "carteira",
     "trecho": "m 12m (a.a.) R$ 100,03 Cota Patrimonial IPCA + 9,3% Carrego da Carteira (a.a.) 3,5 anos Duration R$ 2"
+   },
+   "divulgado_spread": {
+    "spread": 1.5,
+    "trecho": "o Líquido R$ 91,79 Cota de Mercado (B3) 1,5% Spread de Crédito (a.a.) 5,2 anos Duration do S"
    }
   },
   "26324298000189": {
@@ -292,6 +331,7 @@
    "indexador": "IPCA",
    "taxa": 9.98,
    "duration": 6.3,
+   "spread": 1.95,
    "cobertura": 100.0,
    "pagina": 7,
    "obs": "taxa MTM e duration do total da carteira",
@@ -300,7 +340,41 @@
     "taxa": 9.98,
     "base": "carteira",
     "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 1.95,
+    "trecho": "total da tabela de carteira"
    }
+  },
+  "46420627000100": {
+   "ticker": "OGIN11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN-2026-10-08T18-22-28-pdf",
+   "modelo": "texto do relatório",
+   "origem": "divulgado pelo gestor",
+   "spread": 0.76,
+   "duration": null,
+   "cobertura": 100.0,
+   "divulgado_spread": {
+    "spread": 0.76,
+    "trecho": "endo Mensal R$ - 0,01 Reserva de Lucro¹ 0,76% Spread de Crédito² a.a. sobre o CDI 4,38 Durati"
+   },
+   "obs": "sem tabela de ativos legível; spread escrito pelo gestor"
+  },
+  "65654838000144": {
+   "ticker": "PREE11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/PREE-2026-10-05T19-10-42-pdf",
+   "modelo": "texto do relatório",
+   "origem": "divulgado pelo gestor",
+   "spread": 0.1,
+   "duration": null,
+   "cobertura": 100.0,
+   "divulgado_spread": {
+    "spread": 0.1,
+    "trecho": "monial 13,8% Carrego da carteira (a.a.) 0,1% Spread de Crédito (a.a.) 0,5 ano Duration do Sp"
+   },
+   "obs": "sem tabela de ativos legível; spread escrito pelo gestor"
   },
   "48969881000180": {
    "ticker": "SNID11",
@@ -318,6 +392,10 @@
     "indexador": "CDI",
     "taxa": 2.14,
     "base": "carteira",
+    "trecho": "de Mercado/Patrimonial R$ 10,12/R$ 9,67 Carrego da carteira CDI + 2,14% Rating ponderado AA- 9.841 Nú"
+   },
+   "divulgado_spread": {
+    "spread": 2.14,
     "trecho": "de Mercado/Patrimonial R$ 10,12/R$ 9,67 Carrego da carteira CDI + 2,14% Rating ponderado AA- 9.841 Nú"
    }
   }

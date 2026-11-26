@@ -1586,6 +1586,20 @@ async function paginaEstruturados(tipo = "") {
     const v = bruto ? h.taxa_bruta : h.taxa_preco; return v == null ? "—" : b === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`; };
   const carNum = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}; return carTipo(c) === "CDI" ? (bruto ? h.premio_bruto : h.premio) ?? null : (bruto ? h.taxa_bruta : h.taxa_preco) ?? null; };
   const gestInfra = (g) => { const x = gestorCurto(g || "—"); return /^VINLAND/.test(x) ? "VINLAND" : /^CAPIT[AÂ]NIA/.test(x) ? "CAPITÂNIA" : x; };
+  // memória de cálculo do carrego (bolinha "i" no cabeçalho), com um exemplo no CDI de hoje
+  const cdiHoje = (Object.values(CAR).find((x) => x.tipo === "CDI" && (x.hoje || {}).ref) || { hoje: {} }).hoje.ref;
+  const exCdi = cdiHoje ? (() => { const t = cdiHoje + 2, tp = t / 0.9; return `<p><b>Exemplo</b> (CDI de hoje ${num(cdiHoje, 2)}%, spread de 2%, P/VP 0,90): (${num(cdiHoje, 2)}% + 2%) ÷ 0,90 = ${num(tp, 2)}% → <b>CDI + ${num(tp - cdiHoje, 2)}%</b>.
+    Bruto: ${num(tp, 2)}% ÷ 0,85 = ${num(tp / 0.85, 2)}% → <b>CDI + ${num(tp / 0.85 - cdiHoje, 2)}%</b>.</p>`; })() : "";
+  const memCarLiq = INFRA ? botaoCalc("infra-car-liq", "Carrego no preço (líquido)", `<p>Quanto a carteira rende sobre o preço pago na B3. Quem compra com desconto (P/VP abaixo de 1) leva a mesma carteira pagando menos.</p>
+    <p><b>Fundos CDI:</b> taxa da carteira = CDI + spread (do relatório do gestor). Carrego no preço = (CDI + spread) ÷ P/VP, mostrado como CDI + (resultado − CDI).
+    O desconto vale sobre a taxa inteira, não só sobre o spread; por isso o número muda quando o CDI muda.</p>
+    <p><b>Fundos IPCA:</b> taxa real da carteira (IPCA + x) do relatório; quando o relatório só traz o spread, NTN-B de mesma duration + spread. Carrego no preço = x ÷ P/VP.</p>
+    <p><b>Prefixado:</b> taxa nominal da carteira ÷ P/VP.</p>${exCdi}<p>Supõe que o desconto continua (rendimento corrente). O FI-Infra é isento de IR para pessoa física.</p>`) : "";
+  const memCarBru = INFRA ? botaoCalc("infra-car-bru", "Carrego no preço (bruto)", `<p>O que um título tributado (CDB, debênture comum, NTN-B) precisaria pagar para render, depois de 15% de IR, o mesmo que o FI-Infra isento.</p>
+    <p><b>Fundos CDI:</b> carrego no preço (taxa total) ÷ (1 − 15%), mostrado como CDI + (resultado − CDI).</p>
+    <p><b>Fundos IPCA:</b> o IR incide sobre o rendimento nominal. Taxa nominal = (1 + inflação implícita) × (1 + taxa real no preço) − 1; divide por 0,85; volta para real
+    dividindo por (1 + inflação implícita). Inflação implícita do Tesouro (prefixado × IPCA+) no prazo da duration.</p>
+    <p><b>Prefixado:</b> taxa no preço ÷ 0,85.</p>${exCdi}`) : "";
   const DY = {};
   if (INFRA) {
     const um = new Date(); um.setFullYear(um.getFullYear() - 1); const corte = um.toISOString().slice(0, 10);
@@ -1616,7 +1630,7 @@ async function paginaEstruturados(tipo = "") {
     <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="${INFRA ? "" : "rolagem"}"><table class="tabela tabela-fundos${INFRA ? " tabela-infra" : ""}"><thead><tr>
       ${INFRA ? `${[["ticker", "Ticker", 1], ["gestor", "Gestora", 1], ["pl", "Patrimônio"], ["vol", "Liquidez diária"], ["bench", "Benchmark"], ["pvp", "P/VP"],
         ["dy", "DY 12m"], ["dur", "Duration"], ["car", "Carrego líq."], ["carb", "Carrego bruto"]].map(([k, n, esq]) =>
-        `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
+        `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}${k === "car" ? memCarLiq : k === "carb" ? memCarBru : ""}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>${INFRA ? `<div class="nota">Ticker: abre a página do fundo (o nome aparece ao passar o mouse). Benchmark do regulamento, resumido em CDI, IPCA ou PRE.
@@ -1671,6 +1685,7 @@ async function paginaEstruturados(tipo = "") {
   };
   desenhar();
   if (INFRA) app.querySelector(".tabela-fundos thead").addEventListener("click", (ev) => {
+    if (ev.target.closest(".info-calc")) return;
     const th = ev.target.closest("th[data-ord]"); if (!th) return;
     const k = th.dataset.ord;
     ORD_INFRA.asc = ORD_INFRA.col === k ? !ORD_INFRA.asc : !["pl", "dy"].includes(k);
@@ -1835,11 +1850,34 @@ async function desenharCarregoFundo(el, cnpj) {
   // carrego que o gestor escreve no relatório (para conferir a conta), no mesmo formato: CDI + x ou IPCA + x
   const divTxt = (dv) => (!dv || dv.taxa == null ? "—" : `${dv.indexador} + ${num(dv.taxa, 2)}%${dv.base && dv.base !== "carteira" ? ` (${esc(dv.base)})` : ""}`);
   const divHoje = fonte.divulgado || (M.length ? M[M.length - 1].divulgado : null);
+  // memória de cálculo com os números do fundo
+  const n2 = (v) => (v == null ? "—" : num(v, 2)), pv = h.pvp != null ? num(h.pvp, 4) : "—";
+  const spr = h.taxa != null && h.ref != null ? h.taxa - h.ref : null, bru = h.taxa_preco != null ? h.taxa_preco / 0.85 : null;
+  const memLiq = cdi
+    ? `<p>CDI de ${h.ref_data ? dataBR(h.ref_data) : "hoje"}: <b>${n2(h.ref)}%</b> (Banco Central). Spread da carteira: <b>${n2(spr)}%</b>.</p>
+       <p>Taxa da carteira = ${n2(h.ref)}% + ${n2(spr)}% = <b>${n2(h.taxa)}%</b>.</p>
+       <p>No preço = ${n2(h.taxa)}% ÷ ${pv} (P/VP) = <b>${n2(h.taxa_preco)}%</b> → ${n2(h.taxa_preco)}% − ${n2(h.ref)}% = <b>CDI + ${n2(h.premio)}%</b>.</p>
+       <p>Muda com o CDI e com o P/VP: o desconto vale sobre a taxa inteira, não só sobre o spread.</p>`
+    : f.tipo === "PRE"
+      ? `<p>Taxa da carteira: <b>${n2(h.taxa)}%</b>. No preço = ${n2(h.taxa)}% ÷ ${pv} (P/VP) = <b>${n2(h.taxa_preco)}%</b>.</p>`
+      : `<p>Taxa real da carteira: <b>IPCA + ${n2(h.taxa)}%</b> (relatório${h.relatorio ? ` de ${mesAno(h.relatorio + "-01")}` : ""}).</p>
+         <p>No preço = ${n2(h.taxa)}% ÷ ${pv} (P/VP) = <b>IPCA + ${n2(h.taxa_preco)}%</b>.</p>`;
+  const memBru = cdi
+    ? `<p>No preço (taxa total): <b>${n2(h.taxa_preco)}%</b>.</p><p>Bruto = ${n2(h.taxa_preco)}% ÷ (1 − 15%) = <b>${n2(bru)}%</b>
+       → ${n2(bru)}% − ${n2(h.ref)}% = <b>CDI + ${n2(h.premio_bruto)}%</b>.</p>
+       <p>É o que um CDB ou debênture comum precisaria pagar para render, depois de 15% de IR, o mesmo que o FI-Infra (isento para pessoa física).</p>`
+    : f.tipo === "PRE"
+      ? `<p>Bruto = ${n2(h.taxa_preco)}% ÷ 0,85 = <b>${n2(h.taxa_bruta)}%</b>.</p>`
+      : (() => { const pi = h.inflacao_implicita, nom = pi != null && h.taxa_preco != null ? ((1 + pi / 100) * (1 + h.taxa_preco / 100) - 1) * 100 : null;
+          return `<p>Inflação implícita do Tesouro no prazo da duration${h.implicita_data ? ` (${dataBR(h.implicita_data)})` : ""}: <b>${n2(pi)}%</b>.</p>
+         <p>Taxa nominal no preço = (1 + ${n2(pi)}%) × (1 + ${n2(h.taxa_preco)}%) − 1 = <b>${n2(nom)}%</b>.</p>
+         <p>÷ 0,85 = <b>${n2(nom != null ? nom / 0.85 : null)}%</b>; de volta a real: (1 + ${n2(nom != null ? nom / 0.85 : null)}%) ÷ (1 + ${n2(pi)}%) − 1 = <b>IPCA + ${n2(h.taxa_bruta)}%</b>.</p>
+         <p>O IR de 15% incide sobre o rendimento nominal (inflação incluída), por isso a conta passa pela taxa nominal.</p>`; })();
   el.innerHTML = `<div class="grade-cartoes">
       ${cartao("Carrego da carteira", txt(em(h.taxa, h.ref)), h.relatorio ? `relatório de ${mesAno(h.relatorio + "-01")}` : "")}
       ${cartao("Divulgado pelo gestor", divTxt(divHoje), divHoje && divHoje.trecho ? `<span title="${esc(divHoje.trecho)}">carrego da carteira no relatório</span>` : "o relatório não traz o número")}
-      ${cartao("Carrego no preço", `<b>${txt(em(h.taxa_preco, h.ref))}</b>`, h.pvp != null ? `P/VP ${num(h.pvp, 2)}${h.data ? ` em ${dataBR(h.data)}` : ""}` : "")}
-      ${cartao("Carrego bruto no preço", txt(cdi ? h.premio_bruto : h.taxa_bruta), "equivalente a título com 15% de IR")}
+      ${cartao(`Carrego no preço${botaoCalc(`car-liq-${cnpj}`, "Carrego no preço (líquido)", memLiq)}`, `<b>${txt(em(h.taxa_preco, h.ref))}</b>`, h.pvp != null ? `P/VP ${num(h.pvp, 2)}${h.data ? ` em ${dataBR(h.data)}` : ""}` : "")}
+      ${cartao(`Carrego bruto no preço${botaoCalc(`car-bru-${cnpj}`, "Carrego no preço (bruto)", memBru)}`, txt(cdi ? h.premio_bruto : h.taxa_bruta), "equivalente a título com 15% de IR")}
       ${cartao("Duration da carteira", h.duration != null ? `${num(h.duration, 2)} anos` : "—", durMed != null ? `média de ${M.length} meses: ${num(durMed, 2)} anos` : "")}
       ${cartao("Carrego no preço: média", txt(med(ps)), ps.length ? `${ps.length} meses · mín ${txt(Math.min(...ps))} · máx ${txt(Math.max(...ps))}` : "")}</div>
     ${M.length ? `<div class="painel" style="margin-top:14px"><h2>Carrego da carteira (calculado e divulgado) e carrego no preço (${cdi ? "spread sobre o CDI, % a.a." : f.tipo === "PRE" ? "% a.a." : "IPCA + % a.a."})</h2>
@@ -4324,6 +4362,32 @@ function ultimo(serie) {
   const n = serie.valores.length;
   return { data: serie.datas[n - 1], valor: serie.valores[n - 1] };
 }
+// bolinha "i" de memória de cálculo: abre uma caixinha flutuante com a conta; fecha ao clicar fora ou de novo
+const MEMORIA_CALC = {};
+function botaoCalc(k, titulo, html) {
+  MEMORIA_CALC[k] = { titulo, html };
+  return `<button type="button" class="info-criterio info-calc" data-calc="${k}" title="Memória de cálculo" aria-label="Memória de cálculo">i</button>`;
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest(".info-calc");
+  if (!b) {
+    if (!ev.target.closest(".caixa-calc")) { document.querySelectorAll(".caixa-calc").forEach((x) => x.remove()); document.querySelectorAll(".info-calc.ativo").forEach((x) => x.classList.remove("ativo")); }
+    return;
+  }
+  ev.stopPropagation(); ev.preventDefault();
+  const aberta = b.classList.contains("ativo");
+  document.querySelectorAll(".caixa-calc").forEach((x) => x.remove()); document.querySelectorAll(".info-calc.ativo").forEach((x) => x.classList.remove("ativo"));
+  if (aberta) return;
+  const m = MEMORIA_CALC[b.dataset.calc]; if (!m) return;
+  const caixa = document.createElement("div");
+  caixa.className = "caixa-criterio caixa-calc";
+  caixa.innerHTML = `<div class="caixa-titulo">${m.titulo}</div>${m.html}`;
+  document.body.appendChild(caixa);
+  const q = b.getBoundingClientRect(), w = caixa.offsetWidth;
+  caixa.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, q.left + window.scrollX - w / 2 + 6))}px`;
+  caixa.style.top = `${q.bottom + window.scrollY + 6}px`;
+  b.classList.add("ativo");
+}, true);
 function cartao(rotulo, valor, det = "") {
   return `<div class="cartao"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div><div class="det">${det}</div></div>`;
 }

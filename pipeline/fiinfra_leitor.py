@@ -71,16 +71,19 @@ def itau(pags):
     for i, ln in _linhas(pags):
         m = re.match(rf"Total em Crédito ({N})% ({N})% ({N}) .*?({N})%$", ln)
         if m:
-            return {"modelo": "Itaú", "origem": "total do gestor", "indexador": idx, "taxa": f_(m.group(2)), "duration": f_(m.group(3)),
-                    "cobertura": f_(m.group(4)), "pagina": i, "obs": "taxa MtM e duration do total em crédito"}
+            sp = re.match(rf"Total em Crédito {N}% {N}% {N} ({N})% ({N})% ", ln)
+            spread = f_(m.group(2)) if idx == "CDI" else (f_(sp.group(2)) if sp else None)
+            return {"modelo": "Itaú", "origem": "total do gestor", "indexador": idx, "taxa": f_(m.group(2)), "duration": f_(m.group(3)), "spread": spread,
+                    "cobertura": f_(m.group(4)), "pagina": i, "obs": "taxa MtM, spread MtM e duration do total em crédito"}
     return None
 
 
 def kinea(pags):
     for i, ln in _linhas(pags):
-        m = re.match(rf"[\d.]+ 100% Total (IPCA|CDI) \+ ({N})% ({N})", ln)
+        m = re.match(rf"[\d.]+ 100% Total (IPCA|CDI) \+ ({N})% ({N})(?: ({N})% ({N})%)?", ln)
         if m:
             return {"modelo": "Kinea", "origem": "total do gestor", "indexador": m.group(1), "taxa": f_(m.group(2)), "duration": f_(m.group(3)),
+                    "spread": f_(m.group(5)) if m.group(5) else (f_(m.group(2)) if m.group(1) == "CDI" else None),
                     "cobertura": 100.0, "pagina": i, "obs": "taxa MTM e duration do total da carteira"}
     return None
 
@@ -217,6 +220,27 @@ DIVULGADO = [
 ]
 
 
+SPREAD_DIV = [
+    (r"(\d+,\d+) ?% ?Spread de Crédito", 1),                       # Sparta (quadro de resumo)
+    (r"spread de crédito de (\d+,\d+) ?% ?a\.a\.", 1),             # Sparta (texto)
+    (r"Spread over B de (\d+) ?bps", 100),                          # Capitânia
+    (r"spread (?:da carteira |médio )?(?:de |em )?(\d+,\d+) ?% ?(?:sobre|acima) (?:a|da) NTN", 1),
+]
+
+
+def spread_divulgado(pags, div=None):
+    """Spread de crédito que o gestor escreve no relatório; nos fundos CDI, o "CDI + x" divulgado já é o spread."""
+    t = re.sub(r"\s+", " ", " ".join(pags[:16]))
+    t = re.sub(r"(\d) ?, ?(\d)", r"\1,\2", t)
+    for rx, div_ in SPREAD_DIV:
+        m = re.search(rx, t, re.I)
+        if m:
+            return {"spread": round(f_(m.group(1)) / div_, 2), "trecho": t[max(0, m.start() - 40):m.end() + 30]}
+    if div and div.get("indexador") == "CDI" and div.get("taxa") is not None:
+        return {"spread": div["taxa"], "trecho": div.get("trecho")}
+    return None
+
+
 def divulgado(pags):
     t = re.sub(r"\s+", " ", " ".join(pags[:16]))
     t = re.sub(r"(\d) ?, ?(\d)", r"\1,\2", t)
@@ -236,9 +260,16 @@ def ler(pags):
         if r:
             if r["origem"] == "total do gestor":
                 r["divulgado"] = {"indexador": r.get("indexador"), "taxa": r.get("taxa"), "base": "carteira", "trecho": "total da tabela de carteira"}
+                r["divulgado_spread"] = {"spread": r["spread"], "trecho": "total da tabela de carteira"} if r.get("spread") is not None else spread_divulgado(pags)
             else:
                 r["divulgado"] = divulgado(pags)
+                r["divulgado_spread"] = spread_divulgado(pags, r["divulgado"])
             return r
+    # sem tabela legível: fica o spread que o gestor escreve no relatório, se houver
+    d = spread_divulgado(pags, divulgado(pags))
+    if d:
+        return {"modelo": "texto do relatório", "origem": "divulgado pelo gestor", "spread": d["spread"], "duration": None, "cobertura": 100.0,
+                "divulgado_spread": d, "obs": "sem tabela de ativos legível; spread escrito pelo gestor"}
     return None
 
 
@@ -358,6 +389,8 @@ def historico(meses=24):
             if r and "divulgado" not in r:
                 r["divulgado"] = ({"indexador": r.get("indexador"), "taxa": r.get("taxa"), "base": "carteira", "trecho": "total da tabela de carteira"}
                                   if r.get("origem") == "total do gestor" else divulgado(pags))
+                r["divulgado_spread"] = ({"spread": r["spread"], "trecho": "total da tabela de carteira"}
+                                         if r.get("origem") == "total do gestor" and r.get("spread") is not None else spread_divulgado(pags, r["divulgado"]))
             if r and (r.get("cobertura") or 0) >= 70:
                 lidos[m] = {**r, "url": x["link"], "relatorio": x.get("especie") or x.get("tipo")}
         out[cnpj] = {"ticker": a["ticker"], "meses": lidos}
