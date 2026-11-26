@@ -55,7 +55,8 @@
    "documento": "Anexo da classe",
    "trecho": " cinco por cento) dos seus recursos em cotas de fundos de investimento que invistam, no mínimo, 85% (oitenta e cinco por cento) do seu patrimônio líquido em Ativos de Infraestrutura. Parágrafo Terceiro – O Fundo visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 9 5% (noventa e cinco por cento) das taxas médias diárias referenciais para depósitos interfina",
    "regulamento_id": "DOC_ANEXO_41627_42659_2026_02",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "vencimento no nome do fundo"
   },
   "41771670000199": {
    "ticker": "BODB11",
@@ -198,7 +199,8 @@
    "documento": "Anexo da classe",
    "trecho": "",
    "regulamento_id": "DOC_ANEXO_36225_60170_2026_10|DOC_REGUL_72795_205511_2026_10_1xExED",
-   "simples": "—"
+   "simples": "—",
+   "prazo_determinado": "prazo determinado no extrato da CVM"
   },
   "55940336000126": {
    "ticker": "IRIF11",
@@ -220,7 +222,8 @@
    "documento": "Anexo da classe",
    "trecho": " pelo FUNDO, conforme descrito no Complemento I ao presente Regulamento (“Ativos Financeiros”). Para fins deste Regulamento, são considerados “Ativos” as cotas dos FI-Infra e os Ativos Financeiros. 3.2. A CLASSE visa proporcionar a seus Cotistas uma rentabilidade alvo que busque acompanhar a variação de 96% (noventa e seis por cento) das taxas médias diárias referenciais para depósitos interfinanc",
    "regulamento_id": "DOC_ANEXO_21418_50494_2026_05|DOC_REGUL_88866_190822_2026_05",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "vencimento no nome do fundo"
   },
   "60365671000188": {
    "ticker": "ISET11",
@@ -231,7 +234,8 @@
    "documento": "Anexo da classe",
    "trecho": "t (http://www.b3.com.br/pt_br/) expre ssas na forma percentual e calculadas diariamente sob forma de ca pitalização composta, com base em um ano de 252 (du zentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
    "regulamento_id": "DOC_ANEXO_21416_32879_2025_11|DOC_REGUL_88864_167771_2025_11",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "vencimento no nome do fundo"
   },
   "62573018000130": {
    "ticker": "ISNN11",
@@ -242,7 +246,8 @@
    "documento": "Anexo da classe",
    "trecho": "a) alterar a denominação do Fundo e da Classe, (b) alterar o Prazo de Duração da Classe, considerando o disposto no item “1.” do Anexo , (c) alterar a Política de Investimento da Classe considerando o disposto no item “3.1.” do Anexo , (d) alterar a Rentabilidade Alvo da Classe, considerando o disposto no item “3.2.” do Anexo, (e) alterar o site de acesso à descrição completa da Taxa Global, e (f)",
    "regulamento_id": "DOC_ANEXO_38203_32970_2025_11|DOC_REGUL_91526_167877_2025_11",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "prazo determinado no extrato da CVM"
   },
   "60365430000139": {
    "ticker": "ISNT11",
@@ -253,7 +258,8 @@
    "documento": "Anexo da classe",
    "trecho": "t (http://www.b3.com.br/pt_br/) expre ssas na forma percentual e calculadas diariamente sob forma de ca pitalização composta, com base em um ano de 252 (du zentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
    "regulamento_id": "DOC_ANEXO_21415_32885_2025_11|DOC_REGUL_88863_167777_2025_11",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "vencimento no nome do fundo"
   },
   "61351720000196": {
    "ticker": "ISTT11",
@@ -264,7 +270,8 @@
    "documento": "Anexo da classe",
    "trecho": "rnet (http://www.b3.com.br/pt_br/) expressas na forma percentual e calculadas diariamente sob forma de capitalização composta, com base em um ano de 252 (duzentos e cinquenta e dois) Dias Úteis (“Taxa DI” e “Rentabil idade Alvo”, respectivamente). A Rentabilidade Alvo ora descrita não representa promessa ou garantia de rentabilidade ou isenção de riscos para seus Cotistas. 3.3. Os investimentos da",
    "regulamento_id": "DOC_ANEXO_29353_32903_2025_11|DOC_REGUL_89988_167798_2025_11",
-   "simples": "CDI"
+   "simples": "CDI",
+   "prazo_determinado": "prazo determinado no extrato da CVM"
   },
   "55276939000175": {
    "ticker": "JMBI11",

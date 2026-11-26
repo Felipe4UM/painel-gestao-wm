@@ -1594,6 +1594,7 @@ async function paginaEstruturados(tipo = "") {
         `<option ${FILTRO_EST.publico === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
       <select class="filtro" id="ordem">${[["pl", "Maior patrimônio"], ["cotistas", "Mais cotistas"], ...(semPvp ? [] : [["pvp", "Menor P/VP (B3)"]]), ...(INFRA ? [["dy", "Maior dividend yield"]] : []), ...(cols && !INFRA ? [["a", `Maior ${cols[0][0].toLowerCase()}`], ["b", `Maior ${cols[1][0].toLowerCase()}`]] : []),
         ["nome", "Nome (A-Z)"]].map(([k, n]) => `<option value="${k}" ${FILTRO_EST.ordem === k ? "selected" : ""}>${n}</option>`).join("")}</select>
+      ${INFRA ? `<label class="marcar" title="Fundos com data de vencimento (ex.: Itaú Isento, Bradesco Isento 2031)"><input type="checkbox" id="prazo" ${FILTRO_EST.prazo ? "checked" : ""}> Incluir prazo determinado</label>` : ""}
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
@@ -1609,6 +1610,7 @@ async function paginaEstruturados(tipo = "") {
   const desenhar = () => {
     const F = FILTRO_EST, q = normal(F.q.trim()).split(/\s+/).filter(Boolean);
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
+      && (!INFRA || F.prazo || !(BENCH[f[C.cnpj]] || {}).prazo_determinado)
       && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
     const chaveCat = (f) => (INFRA ? (BENCH[f[C.cnpj]] || {}).grupo || "A definir" : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
     const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
