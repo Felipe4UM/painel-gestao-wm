@@ -171,7 +171,10 @@ def _do_leitor(r, b, ntnb_hoje):
     if taxa is None and r.get("spread") is not None:
         ref = r.get("referencia") or ("CDI" if simples == "CDI" else "NTN-B")
         dv = r.get("divulgado") or {}
-        if ref == "CDI":
+        if r.get("modelo") == "Bocaina" and dv.get("indexador") in ("CDI", "IPCA") and dv.get("taxa") is not None:
+            # carteira mista (IPCA e CDI): a Bocaina converte tudo para o indexador do fundo; a média da tabela misturaria referências
+            idx, taxa = dv["indexador"], dv["taxa"]
+        elif ref == "CDI":
             idx, taxa = "CDI", r["spread"]
         elif dv.get("indexador") == "IPCA" and dv.get("taxa") is not None:
             idx, taxa = "IPCA", dv["taxa"]
