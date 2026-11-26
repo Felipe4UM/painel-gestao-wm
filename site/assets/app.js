@@ -516,10 +516,12 @@ function menuProdutos(lado, secao, emEmpresas) {
   const onshore = `<div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado">Onshore</a>
       ${item("#/produtos/monitoramento", "Monitoramento", P && secao === "monitoramento")}
       ${item("#/produtos/indices", "Índices", P && secao === "indices")}
-      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo" || secao === "etf" || CLASSES_PRODUTOS.some(([k]) => k === secao)), PAI)}
-      ${[...CLASSES_PRODUTOS, ["etf", "ETFs"]].map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem")).join("")}
-      ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado"), PAI)}
-      ${TIPOS_ESTRUTURADOS.map(([k, s]) => item(`#/produtos/estruturados/${k}`, s, false, "lateral-subitem")).join("")}
+      ${item("#/produtos/todos", "Fundos", P && ["todos", "", "fundo", "etf", "estruturados", "estruturado"].concat(CLASSES_PRODUTOS.map(([k]) => k)).includes(secao), PAI)}
+      ${item("#/produtos/todos", "Todos", P && secao === "todos", "lateral-subitem")}
+      ${item("#/produtos", "Fundos líquidos", P && (!secao || secao === "fundo"), "lateral-subitem")}
+      ${[...CLASSES_PRODUTOS, ["etf", "ETFs"]].map(([k, s]) => item(`#/produtos/${k}`, s, P && k === secao, "lateral-subitem lateral-neto")).join("")}
+      ${item("#/produtos/estruturados", "Fundos estruturados", P && (secao === "estruturados" || secao === "estruturado") && !h[3], "lateral-subitem")}
+      ${TIPOS_ESTRUTURADOS.map(([k, s]) => item(`#/produtos/estruturados/${k}`, s, P && secao === "estruturados" && h[3] === k, "lateral-subitem lateral-neto")).join("")}
       ${item("#/on/empresas", "Empresas (Brasil)", emEmpresas && lado === "on", PAI)}
       ${ABAS_EMPRESAS.map(([k, n]) => item(`#/on/empresas/${k}`, n, emEmpresas && lado === "on" && abaEmp === k, "lateral-subitem")).join("")}
       ${item("#/produtos/realestate/br", "Real Estate (Brasil)", emRe && pais === "br", PAI)}
@@ -604,8 +606,11 @@ async function dadosGz(caminho) {
 // Fundos em geral por classe CVM (sem Cambial e FGTS); a classe ANBIMA subdivide cada seção
 const CLASSES_PRODUTOS = [["rf", "Renda Fixa"], ["multi", "Multimercado"], ["acoes", "Ações"]];
 const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["etf", "ETFs"], ["estruturados", "Fundos estruturados"]];
-const abasProdutos = (ativa) => `<div class="abas">${SECOES_PRODUTOS.map(([k, n]) =>
-  `<a href="#/produtos${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+// Cada classe tem duas abas: Fundos (todos, para consulta) e Acompanhamento (Monitoramento + escolhidos à mão)
+const abasProdutos = () => "";
+const rotaClasse = (k) => (TIPOS_ESTRUTURADOS.some(([t]) => t === k) ? `#/produtos/estruturados/${k}` : `#/produtos/${k}`);
+const abasClasse = (k, aba) => (k ? `<div class="abas"><a href="${rotaClasse(k)}" class="${aba === "fundos" ? "ativo" : ""}">Fundos</a>
+  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Acompanhamento</a></div>` : "");
 const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
 const SITUACAO_FUNDO = { N: "Em funcionamento", P: "Pré-operacional", L: "Em liquidação" };
 const FILTRO_FUNDOS = { q: "", anbima: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
@@ -623,7 +628,7 @@ async function paginaProdutos(secao = "") {
   app.innerHTML = `<div class="cabecalho"><div><h1>${nomeClasse ? `Fundos de ${esc(nomeClasse)}` : "Produtos"}</h1>
       <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas${nomeClasse ? "" : " de Renda Fixa, Multimercado e Ações"}
       · informe diário até ${dataBR(meta.diario_ate)} · fonte: dados abertos da CVM (cadastro, informe diário, perfil mensal, carteira, lâmina, extrato e documentos)</div></div></div>
-    ${abasProdutos(secao)}
+    ${abasClasse(secao, "fundos")}
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
       <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ ou gestor" value="${esc(FILTRO_FUNDOS.q)}">
       <select class="filtro" id="anbima"></select>${sel("publico", "publico", "Público-alvo: todos")}
@@ -693,7 +698,7 @@ async function paginaEtfs() {
   const normal = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   app.innerHTML = `<div class="cabecalho"><div><h1>ETFs</h1>
       <div class="sub">Fundos de índice listados na B3 · ${num(E.fundos.length, 0)} ETFs · fonte: ${esc(E.meta.fonte || "B3")} · atualizado em ${dataBR(String(E.meta.gerado_em || "").slice(0, 10))}</div></div></div>
-    ${abasProdutos("etf")}
+    ${abasClasse("etf", "fundos")}
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos" id="filtros-etf">
       <input class="filtro" id="q" type="search" placeholder="Código, nome, CNPJ ou administrador" value="${esc(FILTRO_ETF.q)}">
       <select class="filtro" id="tipo"><option value="">Tipo: todos</option>${Object.entries(T).map(([k, n]) => `<option value="${k}" ${FILTRO_ETF.tipo === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
@@ -891,8 +896,7 @@ const COLUNAS_EST = {
   fip: [["Capital comprometido", (v) => reais(v)], ["% integralizado", (v) => pct(v)]],
 };
 const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
-const abasEstruturados = (ativa) => `<div class="abas">${[["", "Todos"], ...TIPOS_ESTRUTURADOS].map(([k, n]) =>
-  `<a href="#/produtos/estruturados${k ? `/${k}` : ""}" class="${k === ativa ? "ativo" : ""}">${n}</a>`).join("")}</div>`;
+const abasEstruturados = () => "";
 
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
@@ -1582,7 +1586,7 @@ async function paginaEstruturados(tipo = "") {
   app.innerHTML = `<div class="cabecalho"><div><h1>${tipo ? `Fundos estruturados · ${NOME_TIPO_EST[tipo]}` : "Fundos estruturados"}</h1>
       <div class="sub">Pesquisa de fundos da CVM · ${num(fundos.length, 0)} classes ativas · fonte: dados abertos da CVM (cadastro, informes mensais
       e quadrimestrais, documentos)${!tipo || tipo === "fiinfra" ? "; FI-Infra: os listados na B3, com rendimentos e documentos da B3" : ""}.</div></div></div>
-    ${abasProdutos("estruturados")}${abasEstruturados(tipo)}
+    ${abasClasse(tipo, "fundos")}
     <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos">
       <input class="filtro" id="q" type="search" placeholder="Nome, CNPJ, gestor ou ticker" value="${esc(FILTRO_EST.q)}">
       <select class="filtro" id="categoria"></select>
@@ -1640,7 +1644,6 @@ async function paginaEstruturados(tipo = "") {
       ? `<div class="seletor"><button id="botao-mais">Mostrar mais ${num(Math.min(100, lista.length - F.limite), 0)} (de ${num(lista.length, 0)})</button></div>` : "";
   };
   desenhar();
-  if (INFRA) desenharCarregoInfra(document.getElementById("carrego-infra"));
   if (INFRA) app.querySelector(".tabela-fundos thead").addEventListener("click", (ev) => {
     const th = ev.target.closest("th[data-ord]"); if (!th) return;
     const k = th.dataset.ord;
@@ -1663,14 +1666,106 @@ async function paginaEstruturados(tipo = "") {
   });
 }
 
+// ---------- Produtos › Fundos › Todos: busca em todas as classes (líquidos, ETFs e estruturados) ----------
+let FILTRO_TODOS = "";
+async function paginaTodosFundos() {
+  const [L, E, T] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null), dadosGz("dados/estruturados/indice.json.gz").catch(() => null),
+    dadosGz("dados/etfs/indice.json.gz").catch(() => null)]);
+  const linhas = [];
+  const nomeLiq = Object.fromEntries(CLASSES_PRODUTOS.map(([k, n]) => [n, [k, n]]));
+  if (L) {
+    const C = Object.fromEntries(L.meta.colunas.map((c, i) => [c, i]));
+    L.fundos.forEach((f) => { const k = nomeLiq[f[C.classe]]; if (k && f[C.situacao] === "N") linhas.push({ cnpj: f[C.cnpj], nome: f[C.nome], gestor: f[C.gestor], pl: f[C.pl], classe: k[1], rota: `#/produtos/fundo/${f[C.cnpj]}` }); });
+  }
+  if (E) {
+    const C = Object.fromEntries(E.meta.colunas.map((c, i) => [c, i]));
+    E.fundos.forEach((f) => { if (f[C.situacao] === "N") linhas.push({ cnpj: f[C.cnpj], nome: f[C.nome], gestor: f[C.gestor], pl: f[C.pl], classe: NOME_TIPO_EST[f[C.tipo]],
+      rota: `#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}` }); });
+  }
+  if (T) {
+    const C = Object.fromEntries(T.meta.colunas.map((c, i) => [c, i]));
+    T.fundos.forEach((f) => linhas.push({ cnpj: f[C.cnpj], nome: `${f[C.codigo] || ""} · ${f[C.nome] || ""}`, gestor: f[C.administrador] || "", pl: null, classe: "ETF", rota: `#/produtos/etf/${f[C.cnpj]}` }));
+  }
+  const vistos = new Set(), todos = linhas.filter((x) => (vistos.has(x.cnpj + x.classe) ? false : vistos.add(x.cnpj + x.classe)));
+  const normal = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const txt = todos.map((x) => normal(`${x.nome} ${x.gestor} ${x.cnpj} ${cnpjBR(x.cnpj)}`));
+  app.innerHTML = `<div class="cabecalho"><div><h1>Fundos · Todos</h1><div class="sub">Busca em todas as classes: fundos líquidos, ETFs e fundos estruturados (${num(todos.length, 0)} em funcionamento).</div></div></div>
+    <div class="painel" style="margin-bottom:14px"><div class="filtros-fundos"><input class="filtro" id="q-todos" type="search" placeholder="Nome, CNPJ, gestor ou ticker" value="${esc(FILTRO_TODOS)}" style="min-width:360px"></div></div>
+    <div class="painel"><h2 id="t-todos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr><th style="text-align:left">Fundo</th><th>Classe</th><th style="text-align:left">Gestor</th><th>Patrimônio</th></tr></thead><tbody id="c-todos"></tbody></table></div></div>`;
+  const desenhar = () => {
+    const q = normal(FILTRO_TODOS.trim()).split(/\s+/).filter(Boolean);
+    const l = todos.filter((x, i) => q.every((p) => txt[i].includes(p))).sort((a, b) => (b.pl ?? -1) - (a.pl ?? -1));
+    document.getElementById("t-todos").textContent = `Fundos (${num(l.length, 0)})${l.length > 200 ? " · mostrando os 200 maiores" : ""}`;
+    document.getElementById("c-todos").innerHTML = l.slice(0, 200).map((x) => `<tr><td style="text-align:left"><a href="${x.rota}">${esc(x.nome)}</a></td><td>${esc(x.classe)}</td>
+      <td style="text-align:left">${esc(gestorCurto(x.gestor || "—"))}</td><td>${x.pl != null ? reais(x.pl) : "—"}</td></tr>`).join("") || '<tr><td colspan="4" class="sub">Nenhum fundo.</td></tr>';
+  };
+  desenhar();
+  document.getElementById("q-todos").addEventListener("input", (ev) => { FILTRO_TODOS = ev.target.value; desenhar(); });
+}
+
+// ---------- Produtos › Fundos › classe › Acompanhamento ----------
+// Fundos da classe que estão no Monitoramento (carteira) + os escolhidos à mão (site/config/acompanhamento_classes.json).
+// A análise de cada classe é definida aos poucos com o usuário: FI-Infra já tem o carrego sobre o preço.
+const NOME_CLASSE_ACOMP = () => ({ ...Object.fromEntries(CLASSES_PRODUTOS), etf: "ETFs", ...NOME_TIPO_EST });
+async function paginaAcompanhamentoClasse(classe) {
+  const nomeC = NOME_CLASSE_ACOMP()[classe];
+  const est = TIPOS_ESTRUTURADOS.some(([t]) => t === classe);
+  let servidor = false, manual = {};
+  try { const r = await fetch("/api/acompanhamento", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) { manual = (await r.json()).classes || {}; servidor = true; } } catch (e) { /* sem servidor */ }
+  if (!servidor) manual = ((await dados("config/acompanhamento_classes.json").catch(() => null)) || {}).classes || {};
+  const [L, E, T, TK, FI] = await Promise.all([dadosGz("dados/fundos/indice.json.gz").catch(() => null),
+    dadosGz("dados/estruturados/indice.json.gz").catch(() => null), dadosGz("dados/etfs/indice.json.gz").catch(() => null),
+    dados("dados/estruturados/tickers.json").catch(() => null), dadosGz("dados/estruturados/fiinfra.json.gz").catch(() => null)]);
+  // fundos da classe (nome, gestor, PL) e opções da caixa de inclusão
+  const daClasse = {};
+  if (classe === "etf" && T) { const C = Object.fromEntries(T.meta.colunas.map((c, i) => [c, i])); T.fundos.forEach((f) => { daClasse[f[C.cnpj]] = { nome: f[C.nome], ticker: f[C.codigo], gestor: f[C.administrador], pl: null }; }); }
+  else if (est && E) { const C = Object.fromEntries(E.meta.colunas.map((c, i) => [c, i])); E.fundos.filter((f) => f[C.tipo] === classe).forEach((f) => { daClasse[f[C.cnpj]] = { nome: f[C.nome], gestor: f[C.gestor], pl: f[C.pl] }; }); }
+  else if (L) { const C = Object.fromEntries(L.meta.colunas.map((c, i) => [c, i])); L.fundos.filter((f) => f[C.classe] === nomeC).forEach((f) => { daClasse[f[C.cnpj]] = { nome: f[C.nome], gestor: f[C.gestor], pl: f[C.pl] }; }); }
+  const TICK = { ...Object.fromEntries(((FI || {}).fundos || []).map((x) => [x.cnpj, x.ticker])), ...((TK || {}).tickers || {}) };
+  Object.entries(daClasse).forEach(([c, x]) => { if (!x.ticker && TICK[c]) x.ticker = TICK[c]; });
+  // Monitoramento: a lista do projeto pelo servidor local; no site publicado, a lista publicada
+  let monit = [];
+  try { const r = await fetch("/api/monitoramento", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) monit = ((await r.json()).lista || []).map((x) => x.cnpj); } catch (e) { /* */ }
+  if (!monit.length) monit = (((await dados("dados/monitoramento/lista.json").catch(() => null)) || {}).lista || []).map((x) => (typeof x === "string" ? x : x.cnpj)).filter(Boolean);
+  const doMonit = monit.filter((c) => daClasse[c]);
+  const manuais = (manual[classe] || []).filter((c) => !doMonit.includes(c));
+  const sel = [...doMonit.map((c) => [c, "Monitoramento"]), ...manuais.map((c) => [c, "Escolhido"])];
+  const rotaF = (c) => (classe === "etf" ? `#/produtos/etf/${c}` : est && classe !== "fiinfra" ? `#/produtos/estruturado/${c}` : `#/produtos/fundo/${c}`);
+  app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/todos">Fundos</a> › ${est ? '<a href="#/produtos/estruturados">Fundos estruturados</a>' : '<a href="#/produtos">Fundos líquidos</a>'} › ${esc(nomeC)}</div>
+      <h1>${esc(nomeC)} · Acompanhamento</h1><div class="sub">Fundos da classe no Monitoramento (carteira) e os escolhidos para acompanhar, que não estão necessariamente na carteira.</div></div></div>
+    ${abasClasse(classe, "acompanhamento")}
+    ${servidor ? `<div class="painel" style="margin-bottom:14px"><div class="filtros-fundos" style="justify-content:flex-start">
+        <input id="acomp-novo" class="filtro" list="acomp-opcoes" placeholder="Incluir fundo: ticker, nome ou CNPJ" style="min-width:380px">
+        <datalist id="acomp-opcoes">${Object.entries(daClasse).slice(0, 3000).map(([c, x]) => `<option value="${esc(x.ticker ? `${x.ticker} · ` : "")}${esc(x.nome)} · ${cnpjBR(c)}">`).join("")}</datalist>
+        <button id="acomp-incluir" class="botao">Incluir</button><span id="acomp-msg" class="sub"></span></div></div>` : ""}
+    <div class="painel"><h2>Fundos acompanhados (${sel.length})</h2>${sel.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Ticker</th><th style="text-align:left">Gestor</th><th>Patrimônio</th><th>Origem</th>${servidor ? "<th></th>" : ""}</tr>
+      ${sel.map(([c, o]) => { const x = daClasse[c] || {}; return `<tr><td style="text-align:left"><a href="${rotaF(c)}">${esc(x.nome || cnpjBR(c))}</a></td><td><b>${esc(x.ticker || "—")}</b></td>
+        <td style="text-align:left">${esc(gestorCurto(x.gestor || "—"))}</td><td>${x.pl != null ? reais(x.pl) : "—"}</td><td>${o}</td>
+        ${servidor ? `<td>${o === "Escolhido" ? `<button class="botao acomp-tirar" data-c="${c}">Retirar</button>` : '<span class="sub">pelo Monitoramento</span>'}</td>` : ""}</tr>`; }).join("")}</table></div>`
+      : '<p class="sub">Nenhum fundo desta classe no Monitoramento ou escolhido.</p>'}
+      <div class="nota">Para tirar um fundo que vem do Monitoramento, retire-o no cadastro do Monitoramento.</div></div>
+    <div id="acomp-analise"></div>`;
+  if (classe === "fiinfra") desenharCarregoInfra(document.getElementById("acomp-analise"), sel.map(([c]) => c));
+  else document.getElementById("acomp-analise").innerHTML = '<div class="painel" style="margin-top:14px"><p class="sub">A análise desta classe ainda será definida.</p></div>';
+  if (!servidor) return;
+  const post = async (corpo) => (await fetch("/api/acompanhamento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classe, ...corpo }) })).json();
+  document.getElementById("acomp-incluir").addEventListener("click", async () => {
+    const v = document.getElementById("acomp-novo").value.trim(), dig = (v.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/) || [""])[0].replace(/\D/g, "");
+    const c = dig.length === 14 ? dig : Object.keys(daClasse).find((k) => (daClasse[k].ticker || "").toUpperCase() === v.toUpperCase());
+    if (!c || !daClasse[c]) { document.getElementById("acomp-msg").innerHTML = '<span class="neg">Escolha um fundo da lista.</span>'; return; }
+    await post({ adicionar: [c] }); paginaAcompanhamentoClasse(classe);
+  });
+  document.querySelectorAll(".acomp-tirar").forEach((b) => b.addEventListener("click", async () => { await post({ remover: [b.dataset.c] }); paginaAcompanhamentoClasse(classe); }));
+}
+
 // ---------- FI-Infra: carrego da carteira sobre o preço (pipeline/fiinfra_carrego.py; só monitorados + exemplos) ----------
-async function desenharCarregoInfra(el) {
+async function desenharCarregoInfra(el, so = null) {
   const D = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
   if (!el || !D || !Object.keys(D.fundos || {}).length) return;
-  const F = Object.entries(D.fundos), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
+  const F = Object.entries(D.fundos).filter(([c]) => !so || so.includes(c)), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
   const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
   const sinal = (h) => (h.premio == null || h.premio_media == null ? "" : h.premio > h.premio_max - 0.0001 ? "pos" : h.premio < h.premio_media ? "neg" : "");
-  el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço · fundos monitorados</h2>
+  el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço</h2>
     <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3, e o prêmio sobre o título público equivalente (NTN-B de mesma duration nos fundos IPCA+; CDI nos fundos CDI).</div>
     <div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Referência</th><th>Spread da carteira</th><th>Duration</th><th>Caixa</th>
       <th>Taxa da carteira</th><th>P/VP</th><th>Taxa no preço</th><th>Prêmio no preço</th><th>Taxa bruta equivalente</th><th>Prêmio bruto</th><th>Prêmio: média · mín · máx</th><th>Relatório</th></tr>
@@ -4081,9 +4176,12 @@ async function rotear() {
     if (secao === "fundo") return executar(paginaFundo, parametro);
     if (secao === "monitoramento") return executar(paginaMonitoramento);
     if (secao === "indices") return executar(paginaIndices);
-    if (secao === "etf") return parametro ? executar(paginaEtf, parametro) : executar(paginaEtfs);
+    if (secao === "todos") return executar(paginaTodosFundos);
+    if (secao === "etf") return parametro === "acompanhamento" ? executar(paginaAcompanhamentoClasse, "etf") : parametro ? executar(paginaEtf, parametro) : executar(paginaEtfs);
+    if (CLASSES_PRODUTOS.some(([k]) => k === secao) && parametro === "acompanhamento") return executar(paginaAcompanhamentoClasse, secao);
     if (secao === "contatos") return executar(paginaContatos);
     if (secao === "off") return parametro === "indices" ? executar(paginaOffshorePendente, "indices") : executar(paginaMonitoramentoOffshore);
+    if (secao === "estruturados" && NOME_TIPO_EST[parametro] && partes[3] === "acompanhamento") return executar(paginaAcompanhamentoClasse, parametro);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA

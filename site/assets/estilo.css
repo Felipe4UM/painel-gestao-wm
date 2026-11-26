@@ -373,3 +373,4 @@ body[data-produtos="sim"] table.tabela th, body[data-produtos="sim"] table.tabel
 .tabela.tabela-info { width: 100%; table-layout: fixed; }
 .tabela.tabela-info td { white-space: normal; overflow-wrap: anywhere; }
 .tabela.tabela-info tr td:first-child { width: 28%; }
+.lateral-subitem.lateral-neto { padding-left: 82px; font-size: 12.5px; }

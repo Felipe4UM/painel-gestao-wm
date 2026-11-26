@@ -23,6 +23,7 @@ import csv
 import gzip
 import http.server
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -44,6 +45,9 @@ PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
 # Monitoramento offshore: só a agenda de verificação (não há dados automáticos desses ativos). Fica em site/config
 # (versionado), então o site publicado também mostra a lista (só leitura lá)
 ARQ_OFFSHORE = SITE / "config" / "monitoramento_offshore.json"
+# Acompanhamento por classe (Produtos › Fundos › classe › Acompanhamento): fundos escolhidos à mão, além dos do
+# Monitoramento. Não estão necessariamente na carteira. Versionado: o site publicado mostra só para leitura
+ARQ_ACOMP = SITE / "config" / "acompanhamento_classes.json"
 CAMPOS_OFFSHORE = ("nome", "tipo", "identificador", "desde", "atualizacao", "prazo", "objetivo")
 # Contatos das gestoras (nome, cargo, e-mail, telefone): dado pessoal, fica SÓ neste computador (fora do Git e do site publicado)
 ARQ_CONTATOS = RAIZ / "config" / "contatos.local.json"
@@ -120,6 +124,13 @@ def base_fundos():
 def ler_previs():
     try:
         return json.loads(ARQ_PREVIS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def ler_acomp():
+    try:
+        return json.loads(ARQ_ACOMP.read_text(encoding="utf-8")).get("classes", {})
     except (OSError, ValueError):
         return {}
 
@@ -268,6 +279,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             return self._json({"lista": ler_empresas(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_offshore"):
             return self._json({"lista": ler_offshore(), "git": _estado["git"]})
+        if self.path.startswith("/api/acompanhamento"):
+            return self._json({"classes": ler_acomp(), "git": _estado["git"]})
         if self.path.startswith("/api/contatos"):
             return self._json({"lista": ler_contatos()})
         if self.path.startswith("/api/gestoras"):
@@ -302,6 +315,12 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             except ValueError:
                 return self._json({"erro": "pedido inválido"}, 400)
             return self._contatos(corpo)
+        if self.path.startswith("/api/acompanhamento"):
+            try:
+                corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
+            except ValueError:
+                return self._json({"erro": "pedido inválido"}, 400)
+            return self._acomp(corpo)
         if not self.path.startswith("/api/monitoramento"):
             return self._json({"erro": "endereço desconhecido"}, 404)
         try:
@@ -356,6 +375,24 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             threading.Thread(target=salvar_no_git, args=(f"Monitoramento de empresas: {' e '.join(partes)}", ARQ_EMPRESAS), daemon=True).start()
         return self._json({"lista": lista, "novos": novos, "removidos": removidos, "recusados": recusados, "repetidos": repetidos})
 
+
+    def _acomp(self, corpo):
+        """{classe, adicionar: [cnpj], remover: [cnpj]}"""
+        classe = re.sub(r"[^a-z]", "", str(corpo.get("classe") or ""))[:20]
+        if not classe:
+            return self._json({"erro": "classe faltando"}, 400)
+        with _trava:
+            cl = ler_acomp()
+            atual = cl.get(classe, [])
+            novos = [c for c in ("".join(ch for ch in str(x) if ch.isdigit()).zfill(14) for x in corpo.get("adicionar") or []) if c not in atual and c != "0" * 14]
+            fora = {"".join(ch for ch in str(x) if ch.isdigit()).zfill(14) for x in corpo.get("remover") or []}
+            cl[classe] = sorted([c for c in atual if c not in fora] + novos)
+            if novos or fora:
+                ARQ_ACOMP.parent.mkdir(parents=True, exist_ok=True)
+                ARQ_ACOMP.write_text(json.dumps({"classes": cl}, ensure_ascii=False, indent=1), encoding="utf-8")
+        if novos or fora:
+            threading.Thread(target=salvar_no_git, args=(f"Acompanhamento {classe}: {len(novos)} incluído(s), {len(fora)} retirado(s)", ARQ_ACOMP), daemon=True).start()
+        return self._json({"classes": ler_acomp()})
 
     def _offshore(self, corpo):
         """{adicionar: [{nome, tipo, identificador, prazo, objetivo}], remover: [id], editar: {id: {campo: valor}}}"""

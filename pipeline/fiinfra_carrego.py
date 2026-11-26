@@ -1,7 +1,8 @@
 """
 Produtos › Fundos estruturados › FI-Infra: carrego da carteira sobre o preço de mercado (monitoramento de entrada).
 
-Só os FI-Infra do Monitoramento (config/monitoramento.csv) e os de EXTRA (exemplos pedidos pelo usuário).
+Só os FI-Infra acompanhados: os do Monitoramento (config/monitoramento.csv) e os escolhidos na aba Acompanhamento
+(site/config/acompanhamento_classes.json).
 Para cada relatório mensal do gestor (pipeline.relatorios_gerenciais, texto em data/raw/fundosnet/{cnpj}):
 - da tabela da carteira: spread de crédito e duration médios ponderados pelo % do PL, % alocado e caixa;
 - referência no fim do mês: NTN-B de mesma duration (taxa do IMA-B 5 e do IMA-B, ANBIMA, interpoladas pela duration)
@@ -39,7 +40,7 @@ except ImportError:
 
 RAIZ = DIR_DADOS_SITE.parent.parent
 SAIDA = DIR_DADOS_SITE / "estruturados" / "fiinfra_carrego.json"
-EXTRA = {"48973783000116"}   # CDII11: exemplo pedido pelo usuário em 26/11/2026 (fora do Monitoramento)
+ARQ_ACOMP = DIR_DADOS_SITE.parent / "config" / "acompanhamento_classes.json"   # FI-Infra escolhidos à mão (aba Acompanhamento)
 # linha da tabela de carteira dos relatórios da Sparta: "# tipo código emissor setor rating SPREAD% DURATION %PL%"
 LINHA = re.compile(r"^\s*\d+\s+(.*?)\s+(-?\d+,\d+)%\s+(\d+,\d+)\s+(\d+,\d+)%\s*$")
 f_ = lambda s: float(s.replace(",", "."))  # noqa: E731
@@ -50,7 +51,8 @@ def _fundos():
     infra = {f["cnpj"]: f for f in fi}
     with open(RAIZ / "config" / "monitoramento.csv", encoding="utf-8") as a:
         monit = {r["cnpj"] for r in csv.DictReader(a, delimiter=";")}
-    return {c: infra[c] for c in (monit | EXTRA) if c in infra}
+    extra = set((json.loads(ARQ_ACOMP.read_text(encoding="utf-8")).get("classes") or {}).get("fiinfra") or []) if ARQ_ACOMP.exists() else set()
+    return {c: infra[c] for c in (monit | extra) if c in infra}
 
 
 def _carteira(cnpj, ident):
