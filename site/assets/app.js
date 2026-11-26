@@ -1830,6 +1830,61 @@ async function desenharCarregoInfra(el, so = null) {
     series: F.map(([, f], i) => { const pm = Object.fromEntries(f.meses.map((x) => [x.mes, x.premio])); return { nome: f.ticker, tipo: "line", cor: cores[i % cores.length], valores: meses.map((m) => pm[m] ?? null) }; }) });
 }
 
+// ---------- página do FI-Infra › Documentos: essenciais no topo, lista única (CVM + B3) e filtro por categoria ----------
+const CATS_DOC = [   // ordem de teste: a primeira que casar vale (rendimento antes de comunicado; oferta antes de comunicado)
+  ["rel", "Relatórios e cartas", /relat[óo]rio (gerencial|mensal)|carta (do|ao)s? (gestor|cotistas)|carta mensal|informe mensal/i],
+  ["rend", "Rendimentos e amortizações", /rendiment|amortiza|distribui[çc][ãa]o de|provent/i],
+  ["assemb", "Assembleias e atas", /assembl|\bata\b|consulta formal|carta consulta|edital|convoca|\bAG[OE]\b/i],
+  ["regul", "Regulamento e oferta", /regulamento|REGUL FDO|SGF ANEXO|prospec|l[âa]mina|an[úu]ncio|oferta|emiss[ãa]o|libera[çc][ãa]o para negocia|suplemento/i],
+  ["demo", "Demonstrações e informes", /demonstra|DEMONST|informe (trimestral|anual)|balancete|parecer/i],
+  ["fato", "Fatos relevantes e comunicados", /fato relev|comunicado|aviso ao mercado|ato do administrador|recompra/i],
+];
+let FILTRO_DOC_INF = "";
+function desenharDocumentosInfra(el, docsCvm, INF, ent) {
+  const iso = (d) => { const m = String(d || "").match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(d || "").slice(0, 10); };
+  const cat = (t) => { for (const [k, , re] of CATS_DOC) if (re.test(t)) return k; return "outros"; };
+  const L = [];
+  docsCvm.forEach(([rec, comp, t, l]) => L.push({ data: iso(rec), comp: iso(comp), nome: t, link: l, origem: "CVM" }));
+  (INF.documentos || []).forEach((d) => L.push({ data: iso(d.data), comp: "", nome: `${d.tipo}${d.especie ? ` · ${d.especie}` : ""}`, link: d.link, origem: "B3", catB3: d.categoria }));
+  L.forEach((x) => { x.cat = cat(`${x.nome} ${x.catB3 || ""}`); });
+  // o mesmo documento na CVM e na B3: fica um só (mesma data e mesma categoria), com as duas origens
+  const vist = {};
+  const docs = [];
+  L.sort((a, b) => (a.origem === "B3" ? -1 : 1) - (b.origem === "B3" ? -1 : 1)).forEach((x) => {
+    const k = `${x.data}|${x.cat}`;
+    if (vist[k]) { if (!vist[k].origens.includes(x.origem)) vist[k].origens.push(x.origem); if (!vist[k].comp && x.comp) vist[k].comp = x.comp; return; }
+    vist[k] = { ...x, origens: [x.origem] }; docs.push(vist[k]);
+  });
+  docs.sort((a, b) => (a.data < b.data ? 1 : -1));
+  const ult = (k, re) => docs.find((x) => x.cat === k && (!re || re.test(x.nome)));
+  const ess = [["Regulamento vigente", ult("regul", /regulamento|REGUL FDO/i)], ["Último relatório gerencial", ult("rel")], ["Última demonstração financeira", ult("demo", /demonstra|DEMONST/i)],
+    ["Último fato relevante", ult("fato", /fato relev/i)], ["Última assembleia", ult("assemb")]];
+  const nCat = {}; docs.forEach((x) => { nCat[x.cat] = (nCat[x.cat] || 0) + 1; });
+  const cats = [...CATS_DOC.map(([k, n]) => [k, n]), ["outros", "Outros"]].filter(([k]) => nCat[k]);
+  if (FILTRO_DOC_INF && !nCat[FILTRO_DOC_INF]) FILTRO_DOC_INF = "";
+  const lista = docs.filter((x) => !FILTRO_DOC_INF || x.cat === FILTRO_DOC_INF);
+  const nomeCat = Object.fromEntries(cats);
+  el.innerHTML = `<div class="painel"><h2>Essenciais</h2><table class="tabela tabela-compacta"><tbody>${ess.map(([t, d]) => `<tr>
+      <td style="text-align:left;width:220px" class="sub">${t}</td><td style="width:100px">${d ? dataBR(d.data) : "—"}</td>
+      <td style="text-align:left;white-space:normal">${d ? esc(d.nome) : '<span class="sub">não encontrado nos documentos</span>'}</td>
+      <td>${d && d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("")}</tbody></table></div>
+    <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Documentos (${num(lista.length, 0)})</h2>
+      <div class="seletor" id="cat-doc"><button data-k="" class="${!FILTRO_DOC_INF ? "ativo" : ""}">Todos (${docs.length})</button>${cats.map(([k, n]) =>
+        `<button data-k="${k}" class="${k === FILTRO_DOC_INF ? "ativo" : ""}">${n} (${nCat[k]})</button>`).join("")}</div></div>
+      <div class="rolagem rolagem-y" style="max-height:640px"><table class="tabela"><tr><th>Data</th><th style="text-align:left">Documento</th><th style="text-align:left">Categoria</th><th>Origem</th><th></th></tr>
+      ${lista.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="text-align:left;white-space:normal">${esc(x.nome)}${x.comp ? ` <span class="sub">(competência ${dataBR(x.comp)})</span>` : ""}</td>
+        <td style="text-align:left">${esc(nomeCat[x.cat] || "Outros")}</td><td>${x.origens.map((o) => `<span class="etiqueta">${o}</span>`).join(" ")}</td>
+        <td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="5" class="sub">Nenhum documento.</td></tr>'}</table></div>
+      <div class="nota">Documentos eventuais da CVM${docsCvm.length ? "" : " (nenhum no período)"} e documentos da B3 (${esc(INF.ticker)}${INF.todos ? ", todos desde o início" : `, últimos 12 meses; ${num(INF.total_documentos || 0, 0)} no total na B3`}).
+        O mesmo documento publicado nas duas fontes na mesma data aparece uma vez, com as duas etiquetas.</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Entregas à CVM (últimos meses)</h2>
+      ${ent.reap_diario ? `<div class="sub" style="margin-bottom:8px">Informe diário reapresentado ${num(ent.reap_diario, 0)} vez(es) no período.</div>` : ""}
+      ${ent.docs.length ? `<div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Documento</th><th>Competência</th><th>Entregue em</th><th>Apresentação</th></tr>
+      ${ent.docs.map(([t, c, e, a]) => `<tr><td style="text-align:left">${esc(t)}</td><td>${dataBR(c)}</td><td>${esc(e ? `${dataBR(e.slice(0, 10))} ${e.slice(11)}` : "—")}</td><td>${esc(a)}</td></tr>`).join("")}</table></div>`
+      : '<p class="sub">Nenhuma entrega além do informe diário.</p>'}</div>`;
+  document.getElementById("cat-doc").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; FILTRO_DOC_INF = b.dataset.k; desenharDocumentosInfra(el, docsCvm, INF, ent); });
+}
+
 // ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
 async function desenharCarregoFundo(el, cnpj) {
   const d = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
@@ -1873,14 +1928,9 @@ async function desenharCarregoFundo(el, cnpj) {
          <p>Taxa nominal no preço = (1 + ${n2(pi)}%) × (1 + ${n2(h.taxa_preco)}%) − 1 = <b>${n2(nom)}%</b>.</p>
          <p>÷ 0,85 = <b>${n2(nom != null ? nom / 0.85 : null)}%</b>; de volta a real: (1 + ${n2(nom != null ? nom / 0.85 : null)}%) ÷ (1 + ${n2(pi)}%) − 1 = <b>IPCA + ${n2(h.taxa_bruta)}%</b>.</p>
          <p>O IR de 15% incide sobre o rendimento nominal (inflação incluída), por isso a conta passa pela taxa nominal.</p>`; })();
-  el.innerHTML = `<div class="grade-cartoes">
-      ${cartao("Carrego da carteira", txt(em(h.taxa, h.ref)), h.relatorio ? `relatório de ${mesAno(h.relatorio + "-01")}` : "")}
-      ${cartao("Divulgado pelo gestor", divTxt(divHoje), divHoje && divHoje.trecho ? `<span title="${esc(divHoje.trecho)}">carrego da carteira no relatório</span>` : "o relatório não traz o número")}
-      ${cartao(`Carrego no preço${botaoCalc(`car-liq-${cnpj}`, "Carrego no preço (líquido)", memLiq)}`, `<b>${txt(em(h.taxa_preco, h.ref))}</b>`, h.pvp != null ? `P/VP ${num(h.pvp, 2)}${h.data ? ` em ${dataBR(h.data)}` : ""}` : "")}
-      ${cartao(`Carrego bruto no preço${botaoCalc(`car-bru-${cnpj}`, "Carrego no preço (bruto)", memBru)}`, txt(cdi ? h.premio_bruto : h.taxa_bruta), "equivalente a título com 15% de IR")}
-      ${cartao("Duration da carteira", h.duration != null ? `${num(h.duration, 2)} anos` : "—", durMed != null ? `média de ${M.length} meses: ${num(durMed, 2)} anos` : "")}
-      ${cartao("Carrego no preço: média", txt(med(ps)), ps.length ? `${ps.length} meses · mín ${txt(Math.min(...ps))} · máx ${txt(Math.max(...ps))}` : "")}</div>
-    ${M.length ? `<div class="painel" style="margin-top:14px"><h2>Carrego da carteira (calculado e divulgado) e carrego no preço (${cdi ? "spread sobre o CDI, % a.a." : f.tipo === "PRE" ? "% a.a." : "IPCA + % a.a."})</h2>
+  el.innerHTML = `
+    ${M.length ? `<div class="painel"><h2>Carrego da carteira (calculado e divulgado) e carrego no preço (${cdi ? "spread sobre o CDI, % a.a." : f.tipo === "PRE" ? "% a.a." : "IPCA + % a.a."})
+      <span class="sub" style="font-weight:400;text-transform:none;letter-spacing:0">· líquido${botaoCalc(`car-liq-${cnpj}`, "Carrego no preço (líquido)", memLiq)} · bruto${botaoCalc(`car-bru-${cnpj}`, "Carrego no preço (bruto)", memBru)}</span></h2>
       <div id="g-car-fundo" class="grafico" style="height:360px"></div>
       <div class="nota">Carrego da carteira: taxa média dos ativos no fim de cada mês, pela tabela de carteira do relatório do gestor. Carrego no preço = taxa da carteira ÷ P/VP do último pregão do mês
         (quem compra com desconto leva a mesma carteira pagando menos). Tracejado: o carrego que o gestor escreve no relatório do mês, quando escreve.${cdi ? " Fundos CDI: CDI do fim do mês + spread; mostrado como spread sobre o CDI." : ""}</div></div>
@@ -3177,7 +3227,9 @@ async function paginaFundoCvm(cnpj, INF = null) {
   }
   const M = grupo.meta, cl = f.classe, fu = f.fundo, I = f.ind || {};
   // fundo monitorado: histórico completo desde o início disponível na CVM (pipeline/monitoramento.py)
-  const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null), H = hist && hist.serie;
+  const hist = await dadosGz(`dados/monitoramento/h/${cnpj}.json.gz`).catch(() => null);
+  const hinf = INF && !(hist && hist.serie) ? await dadosGz(`dados/estruturados/fiinfra_h/${cnpj}.json.gz`).catch(() => null) : null;
+  const H = (hist && hist.serie) || (hinf && hinf.serie);
   const [RF, BM] = await Promise.all([dados("dados/indices_rf.json").catch(() => null), dados("dados/benchmarks.json").catch(() => null)]);
   // benchmark do fundo: o do cadastro, quando o painel tem a série; senão CDI (Ibovespa para fundos de ações)
   const BMR = INF ? (((await dados("config/fiinfra_benchmark.json").catch(() => null)) || {}).fundos || {})[cnpj] : null;
@@ -3258,14 +3310,13 @@ async function paginaFundoCvm(cnpj, INF = null) {
         ["Taxa de performance", perf], ["Aplicação inicial mínima", aplic], ["Cotização do resgate", dmais(L.QT_DIA_CONVERSAO_COTA_RESGATE)],
         ["Pagamento do resgate", dmais(L.QT_DIA_PAGTO_RESGATE)],
         sec("Números"), ["Patrimônio", `${reais(I.pl)}${I.data ? ` (em ${dataBR(I.data)})` : ""}`], ["Cotistas", num(I.cotst, 0)],
-        ["Captação líquida em 12 meses", { html: `<span class="${classeSinal(I.capt12)}">${reais(I.capt12)}</span>` }],
+        ...(INF ? [] : [["Captação líquida em 12 meses", { html: `<span class="${classeSinal(I.capt12)}">${reais(I.capt12)}</span>` }],
         ["Rentabilidade em 12 meses", r12 ? `${pct(r12.f, 2)}${r12.b != null ? ` · ${B.nome} ${pct(r12.b, 2)}${B.cdi && r12.b ? ` · ${num((r12.f / r12.b) * 100, 0)}% do CDI` : ""}` : ""}` : pct(I.m12, 2)],
         sec("Risco"), ["Volatilidade em 12 meses", I.vol12 != null ? `${pct(I.vol12, 2)} (anualizada)` : null], ["Maior queda", pct(I.queda, 2)],
         ["VaR da carteira", p.PR_VAR_CARTEIRA ? `${num(n(p.PR_VAR_CARTEIRA), 2)}% do PL` : null],
         ["Prazo médio dos títulos", n(p.PRAZO_CARTEIRA_TITULO) >= 1 ? `${num(n(p.PRAZO_CARTEIRA_TITULO), 0)} dias úteis` : null],
         ["Crédito privado", p.PR_ATIVO_CRED_PRIV ? `${num(n(p.PR_ATIVO_CRED_PRIV), 2)}% do PL` : null],
-        ["Principal tipo de cotista", cot && cot[1] ? `${cot[0]} (${num(cot[1], 1)}% do PL)` : null],
-        ...(INF ? linhasMercado(CTI, I.cota, INF.cotas != null ? +INF.cotas : null, INF.rend_12m != null ? +INF.rend_12m : null) : []),
+        ["Principal tipo de cotista", cot && cot[1] ? `${cot[0]} (${num(cot[1], 1)}% do PL)` : null]]),
       ];
       const th = `style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0"`;
       area().innerHTML = `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0"><thead><tr><th colspan="2" ${th}>Informações</th></tr></thead><tbody>
@@ -3283,6 +3334,25 @@ async function paginaFundoCvm(cnpj, INF = null) {
       if (!opc.some(([k]) => k === JANELA_FUNDO)) JANELA_FUNDO = "36";
       const ini = JANELA_FUNDO === "ytd" ? ms.findIndex((x) => x.startsWith(ano)) : JANELA_FUNDO === "tudo" ? 0 : Math.max(0, nT - +JANELA_FUNDO);
       const fat = (k) => (s[k] || []).slice(ini), rot = ms.slice(ini).map((x) => mesAno(`${x}-01`));
+      if (INF) {   // FI-Infra: patrimônio líquido, P/VP histórico e volume médio diário negociado na B3
+        const posC = CTI ? Object.fromEntries(COTACOES_FUNDOS.meses.map((x, i) => [x, i])) : {}, cotas = fat("c"), pg = COTACOES_FUNDOS.pregoes || [];
+        const pvpL = ms.slice(ini).map((x, j) => { const pr = x in posC ? CTI.fech[posC[x]] : null; return pr != null && cotas[j] ? +(pr / cotas[j]).toFixed(3) : null; });
+        const volL = ms.slice(ini).map((x) => { const i = posC[x]; const v = i != null && CTI && CTI.vol ? CTI.vol[i] : null; return v != null && pg[i] ? Math.round(v / pg[i]) : null; });
+        area().innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Patrimônio líquido</h2>
+            <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+            <div id="g-pat" class="grafico" style="height:360px"></div>
+            <div class="nota">Informe diário da CVM: patrimônio no último dia de cada mês.</div></div>
+          <div class="painel" style="margin-top:14px"><h2>P/VP</h2><div id="g-pvp" class="grafico" style="height:320px"></div>
+            <div class="nota">Fechamento do último pregão do mês na B3 ÷ cota patrimonial do último dia do mês (informe diário da CVM). Linha tracejada: 1,00 (preço igual ao patrimonial).</div></div>
+          <div class="painel" style="margin-top:14px"><h2>Volume negociado (média diária)</h2><div id="g-fluxo" class="grafico" style="height:320px"></div>
+            <div class="nota">Volume financeiro negociado na B3 (mercado à vista) no mês ÷ pregões do mês; fonte: COTAHIST da B3. O mês corrente aparece quando a B3 publica o arquivo do mês.</div></div>`;
+        document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
+        grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }] });
+        grafico(document.getElementById("g-pvp"), { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.azul, valores: pvpL },
+          { nome: "1,00", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 1) }] });
+        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "line", cor: COR.ambar, valores: volL }] });
+        return;
+      }
       const temAR = s.a && s.r;
       const visoes = [["pl", "Patrimônio líquido"], ["cotistas", "Cotistas"], ...(CTI ? [["pvp", "P/VP"]] : [])];
       if (!visoes.some(([k]) => k === MODO_PAT)) MODO_PAT = "pl";
@@ -3527,6 +3597,11 @@ async function paginaFundoCvm(cnpj, INF = null) {
     },
     documentos: () => {
       const docs = (hist && hist.documentos) || f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
+      if (INF) {   // FI-Infra: todos os documentos da B3 desde o início (pipeline/fiinfra.py), senão os dos últimos 12 meses
+        dadosGz(`dados/estruturados/fiinfra_docs/${cnpj}.json.gz`).catch(() => null).then((T) =>
+          desenharDocumentosInfra(area(), docs, T ? { ...INF, documentos: T.documentos, todos: true } : INF, ent));
+        return;
+      }
       area().innerHTML = `<div class="grade">
         <div class="painel"><h2>Documentos (${docs.length})</h2>${docs.length ? `<div class="rolagem rolagem-y" style="max-height:640px"><table class="tabela"><tr><th>Recebido</th><th>Competência</th><th style="text-align:left">Tipo</th><th></th></tr>
           ${docs.map(([r, c, t, l]) => `<tr><td>${dataBR(r)}</td><td>${dataBR(c)}</td><td style="text-align:left">${esc(t)}</td>

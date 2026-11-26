@@ -8,7 +8,7 @@ a etapa mantém o arquivo anterior.
 Saída: site/dados/estruturados/cotacoes.json.gz
   {gerado_em, fonte, meses, fundos: {cnpj: {ticker, fech: [fechamento do último pregão de cada mês], ult: {data, preco},
    vol21: volume médio diário (R$) dos últimos 21 pregões, neg21: pregões com negócio entre os últimos 21,
-   vol: volume negociado (R$) em cada mês, alinhado a `meses`}}}
+   vol: volume negociado (R$) em cada mês, alinhado a `meses`}}, pregoes: pregões da B3 em cada mês (volume médio diário = vol ÷ pregoes)}
 Sem o banco, `py -m pipeline.cotacoes_fundos --volume` preenche só o volume mensal a partir dos arquivos COTAHIST mensais
 públicos da B3 (bvmf.bmfbovespa.com.br/InstDados/SerHist), guardados em data/raw/cotahist.
 Uso: py -m pipeline.cotacoes_fundos
@@ -72,6 +72,9 @@ def gerar():
     vol_mes = {}
     for t, m, v in lv:
         vol_mes.setdefault(t, {})[m] = round(float(v or 0))
+    _, lp = banco.consulta("""SELECT CONVERT(char(7), data_pregao, 120), COUNT(DISTINCT data_pregao) FROM [4UM_B3].dbo.cotacoes_vista
+        WHERE data_pregao >= ? GROUP BY CONVERT(char(7), data_pregao, 120)""", INICIO)
+    pregoes = {m: int(n) for m, n in lp}
     # últimos 21 pregões do mercado: último preço, volume médio e pregões com negócio
     _, dias = banco.consulta("SELECT DISTINCT TOP 21 data_pregao FROM [4UM_B3].dbo.cotacoes_vista ORDER BY data_pregao DESC")
     d0 = min(str(d[0])[:10] for d in dias)
@@ -117,7 +120,7 @@ def gerar():
         if p and (vp.get(c) or 0) > 0 and tipo.get(c) not in ("fidc", "fip"):   # sem P/VP: patrimônio negativo, FIDC ou FIP
             fundos[c]["pvp"] = round(p / vp[c], 4)
     saida = {"gerado_em": datetime.now().isoformat(timespec="minutes"), "fonte": "B3, COTAHIST (banco da 4UM, 4UM_B3.dbo.cotacoes_vista)",
-             "meses": meses, "fundos": fundos}
+             "meses": meses, "pregoes": [pregoes.get(m) for m in meses], "fundos": fundos}
     SAIDA.write_bytes(gzip.compress(json.dumps(saida, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
     banco.registrar("B3 cotações de fundos listados", "banco")
     return {"fundos": len(fundos), "tickers": len(por_ticker), "ultimo_mes": meses[-1] if meses else None, "hoje": date.today().isoformat()}
@@ -133,12 +136,15 @@ def _cotahist_mes(m):
         if r.status_code != 200 or r.content[:2] != b"PK":
             return None
         arq.write_bytes(r.content)
-    out = {}
+    out, dias = {}, set()
     with zipfile.ZipFile(arq) as z, z.open(z.namelist()[0]) as f:
         for ln in io.TextIOWrapper(f, encoding="latin-1"):
-            if ln[:2] == "01" and ln[24:27] == "010":
-                t = ln[12:24].strip()
-                out[t] = out.get(t, 0) + int(ln[170:188]) / 100
+            if ln[:2] == "01":
+                dias.add(ln[2:10])
+                if ln[24:27] == "010":
+                    t = ln[12:24].strip()
+                    out[t] = out.get(t, 0) + int(ln[170:188]) / 100
+    out["__pregoes__"] = len(dias)
     return out
 
 
@@ -156,6 +162,7 @@ def volume_cotahist():
             por_mes[m] = None
     for x in d["fundos"].values():
         x["vol"] = [round(por_mes[m].get(x["ticker"], 0)) if por_mes.get(m) is not None else None for m in meses]
+    d["pregoes"] = [por_mes[m]["__pregoes__"] if por_mes.get(m) is not None else None for m in meses]
     d["fonte_volume"] = "B3, arquivos COTAHIST mensais (volume do mercado à vista)"
     SAIDA.write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
     return {"meses": len([m for m in alvo if por_mes.get(m) is not None]), "fundos": len(d["fundos"])}
