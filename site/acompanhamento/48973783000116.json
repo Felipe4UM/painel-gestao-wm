@@ -1,0 +1,554 @@
+{
+ "cnpj": "48973783000116",
+ "nome": "SPARTA INFRA CDI FI FINANCEIRO EM COTAS DE FUNDOS INCENTIVADOS DE INVESTIMENTO EM INFRAESTRUTURA RF",
+ "ticker": "CDII11",
+ "tipo": "fiinfra",
+ "gestor": "Sparta",
+ "foco": null,
+ "atualizado_em": "2026-11-26",
+ "fonte": "Relatórios gerenciais publicados na B3, de mai/26 a out/26 (6 relatórios), e comunicados do período",
+ "nota_fonte": "O CDII11 não entrega no Fundos.NET e não está no Monitoramento: a lista de documentos foi consultada direto na B3. As \"cartas aos cotistas\" são convites para lives e ficaram de fora.",
+ "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
+ "leitura": {
+  "relatorios": 16,
+  "paginas": 167,
+  "tokens_brutos": 60994,
+  "tokens_lidos": 43074
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Retorno bem abaixo do CDI: 61% em 2026 e 66% em 12 meses, por causa da marcação de crédito (−3,6% em 12 meses).",
+     "p": {
+      "m": "2026-10",
+      "p": [
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "t": "A cota patrimonial caiu abaixo de R$ 100 (R$ 99,39 em set, CVM) enquanto a distribuição mínima de R$ 1,00/cota segue mantida.",
+     "p": null
+    },
+    {
+     "t": "Deságio subiu de ~5% (ago) para ~9% (out).",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Duration de crédito estendida para 5,0 anos e spread de 1,0%.",
+       "p": {
+        "m": "2026-10",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Abertura de ~0,40 p.p. nos spreads em setembro: fundo −0,58% no mês.",
+     "p": {
+      "m": "2026-09",
+      "p": [
+       3,
+       5
+      ]
+     }
+    },
+    {
+     "t": "Distribuição de julho equivalente a só 81% do CDI.",
+     "p": {
+      "m": "2026-07",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread subiu de 0,7% para 1,1% e o caixa caiu de 13% para 7%.",
+       "p": {
+        "m": "2026-09",
+        "p": 3
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "XP como segundo formador de mercado desde set/26.",
+       "p": {
+        "m": "2026-08",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "parcial": true,
+   "meses": [
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Resgates de mais de R$ 14 bi nos fundos abertos de incentivadas em maio.",
+     "p": {
+      "m": "2026-05",
+      "p": 3
+     }
+    },
+    {
+     "t": "Distribuições de 92% e 89% do CDI.",
+     "p": {
+      "m": "2026-06",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Novos emissores; spread de 0,7% e caixa de 12% a 13%.",
+       "p": {
+        "m": "2026-06",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-08",
+   "o_que": "Distribuir pelo menos R$ 1,00/cota por mês em 2026",
+   "status": "em andamento",
+   "detalhe": "Mantido até out/26, com a cota patrimonial já abaixo de R$ 100.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2026-07",
+   "o_que": "Manter a cota patrimonial acima de R$ 100 com reserva conservadora",
+   "status": "não cumprido",
+   "detalhe": "R$ 99,39 em set/26 (CVM).",
+   "ref": null
+  }
+ ],
+ "eventos": [
+  {
+   "data": "2026-11-04",
+   "tipo": "AGO",
+   "t": "Demonstrações do exercício encerrado em 30/06/26 aprovadas.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-11-04T16-39-06-pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2026-05-15",
+   "tipo": "Ato do administrador",
+   "t": "Remuneração dos prestadores passa a ser divulgada pela plataforma de taxas da ANBIMA; sem mudança de valores.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII_2026-05-15T12-34-45-523-pdf",
+   "paginas": 17
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "05/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-11-05T15-44-16-pdf",
+   "paginas": 24,
+   "tokens_lidos": 7972,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Duration de crédito aumentada para 5,0 anos aproveitando a volatilidade; spread de 1,0% a.a., caixa de ~9,9%; patrimônio de R$ 2,7 bi.",
+       "p": [
+        2,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Taxa e duration",
+     "itens": [
+      {
+       "t": "Hedge integral e permanente do risco de juros: o retorno depende do CDI e do spread de crédito.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Posições de rating baixo: CEEE Geração (CCC+, 0,9% do PL), Braskem (4 séries, rating C, ~0,3% do PL) e CSN (BBB, ~0,7%).",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +1,00% no mês (93% do CDI); 2026 +7,11% (61% do CDI); 12 meses +9,47% (66% do CDI). Atribuição de 12 meses: carrego de crédito +0,4% e marcação de crédito −3,6%.",
+       "p": [
+        5,
+        6
+       ]
+      },
+      {
+       "t": "Compromisso de distribuir pelo menos R$ 1,00/cota por mês em 2026.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de ~9% na B3.",
+       "p": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "05/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-10-05T19-18-52-pdf",
+   "paginas": 24,
+   "tokens_lidos": 7445,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Spreads das incentivadas abriram ~0,40 p.p.; resgates dos fundos hedgeados de ~R$ 1 bi.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 1,1%, duration de 4,7 anos, caixa de ~7%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo −0,58% no mês, pela marcação dos spreads.",
+       "p": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "04/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-09-04T14-31-03-pdf",
+   "paginas": 23,
+   "tokens_lidos": 7061,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 0,7%, duration de 4,5 anos, caixa de 11%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Caixa, emissões e mercado",
+     "itens": [
+      {
+       "t": "Deságio de ~5% na B3; XP contratada como segundo formador de mercado a partir de 03/09.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +0,79% no mês; distribuição mínima de R$ 1,00/cota por mês mantida.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "06/08/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/48973783000116_20260731_RM-pdf",
+   "paginas": 23,
+   "tokens_lidos": 6968,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Duration de crédito subiu para 4,4 anos, spread de 0,7%, caixa de 13%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +1,09% no mês. Distribuição equivalente a 81% do CDI; a gestora mantém reserva conservadora para sustentar a cota patrimonial acima de R$ 100.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "06/07/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII_2026-07-06T14-24-48-297-pdf",
+   "paginas": 23,
+   "tokens_lidos": 6752,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Spread de 0,7%, duration de 4,3 anos, caixa de 13%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +1,22% no mês. Distribuição equivalente a 89% do CDI do período.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "05/06/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII_2026-06-08T09-25-46-440-pdf",
+   "paginas": 22,
+   "tokens_lidos": 6876,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Exposição a novos emissores e ajustes: spread de 0,7% a.a., duration de crédito de 4,3 anos, caixa de 12%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Resgates líquidos acima de R$ 14 bi nos fundos abertos de incentivadas no mês; spreads estáveis.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento",
+     "itens": [
+      {
+       "t": "Fundo +0,79% no mês. Distribuição equivalente a 92% do CDI do período, sobre a cota de abril; gestora fez live para explicar o ajuste na distribuição.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 104.261662,
+    "pl": 1395747072,
+    "cotistas": 0,
+    "rent_tri": -0.013503918990773633,
+    "capt_tri": 1000000000,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 102.5,
+    "pvp": 0.9831034536932665
+   },
+   {
+    "mes": "2025-03",
+    "vp": 104.2745604,
+    "pl": 1395919744,
+    "cotistas": 48756,
+    "rent_tri": 0.0001237118203620824,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 104.9,
+    "pvp": 1.005998007544705
+   },
+   {
+    "mes": "2025-06",
+    "vp": 104.9183848,
+    "pl": 1404538496,
+    "cotistas": 48892,
+    "rent_tri": 0.006174319004849105,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 106.08,
+    "pvp": 1.0110716077283721
+   },
+   {
+    "mes": "2025-09",
+    "vp": 105.3406385,
+    "pl": 1410191232,
+    "cotistas": 47738,
+    "rent_tri": 0.004024592075115407,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 110.7,
+    "pvp": 1.050876485811314
+   },
+   {
+    "mes": "2025-12",
+    "vp": 103.426056,
+    "pl": 2842265600,
+    "cotistas": 0,
+    "rent_tri": -0.01817515564043215,
+    "capt_tri": 1465653248,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 111.68,
+    "pvp": 1.0798052668662141
+   },
+   {
+    "mes": "2026-03",
+    "vp": 102.3860112,
+    "pl": 2813684224,
+    "cotistas": 70156,
+    "rent_tri": -0.01005592633252883,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 105.19,
+    "pvp": 1.027386444370049
+   },
+   {
+    "mes": "2026-06",
+    "vp": 101.078996,
+    "pl": 2777765888,
+    "cotistas": 75611,
+    "rent_tri": -0.012765564208247926,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 101.5,
+    "pvp": 1.0041650987510797
+   },
+   {
+    "mes": "2026-09",
+    "vp": 99.39463165,
+    "pl": 2731477504,
+    "cotistas": 78309,
+    "rent_tri": -0.01666384131872467,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 94.7,
+    "pvp": 0.9527677544343514
+   }
+  ]
+ }
+}

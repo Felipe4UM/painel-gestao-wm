@@ -22,6 +22,8 @@ import gzip
 import json
 import re
 import sys
+
+import requests
 from collections import Counter
 from datetime import datetime
 
@@ -47,14 +49,28 @@ MESES_NOME = {"jan": "01", "fev": "02", "mar": "03", "abr": "04", "mai": "05", "
               "nov": "11", "dez": "12"}
 
 
+def _lista_b3_ao_vivo(cnpj):
+    """Lista de documentos da B3 (pipeline/b3fundos.py) para um FI-Infra listado, no formato do arquivo fnet do painel."""
+    a = DIR_DADOS_SITE / "estruturados" / "tickers.json"
+    tk = (json.loads(a.read_text(encoding="utf-8")).get("tickers") or {}).get(cnpj) if a.exists() else None
+    if not tk:
+        return None
+    from pipeline import b3fundos
+    s = requests.Session()
+    docs = b3fundos.listar(s, tk[:4])
+    return {"fonte": "B3", "documentos": [{"id": x["id"], "link": x["url"], "categoria": x["categoriaDocumento"], "tipo": x["tipoDocumento"],
+                                           "especie": x.get("especieDocumento"), "referencia": x.get("dataReferencia"), "entrega": x.get("dataEntrega")}
+                                          for x in docs if x.get("situacaoDocumento") == "A"]}
+
+
 def _docs_b3(cnpj):
     """Documentos da B3 (FI-Infra e ETFs listados, que não entregam no Fundos.NET), já listados pelo pipeline em
     site/dados/monitoramento/fnet/{cnpj}.json.gz, no formato do Fundos.NET. A carta mensal do gestor conta como relatório."""
     arq = DIR_DADOS_SITE / "monitoramento" / "fnet" / f"{cnpj}.json.gz"
-    if not arq.exists():
-        return []
-    d = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
-    if d.get("fonte") != "B3":
+    d = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8")) if arq.exists() else None
+    if not d:   # FI-Infra fora do Monitoramento (ex.: CDII11): consulta a B3 na hora, pelo código de negociação
+        d = _lista_b3_ao_vivo(cnpj)
+    if not d or d.get("fonte") != "B3":
         return []
     out = []
     for x in d.get("documentos") or []:
