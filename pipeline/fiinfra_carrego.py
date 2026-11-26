@@ -93,6 +93,38 @@ def _ref_ntnb(t, dur):
     return a + (b - a) * (min(max(dur, da), db + 3) - da) / (db - da)   # interpola (e estende até 3 anos além) pela duration
 
 
+IR = 0.15   # alíquota do IR na NTN-B/CDB para prazo acima de 720 dias (FI-Infra é isento para pessoa física)
+
+
+def _implicita(anos):
+    """Inflação implícita do Tesouro (prefixado × IPCA+) no prazo `anos`, interpolada; (taxa % a.a., data)."""
+    t = json.loads((DIR_DADOS_SITE / "tesouro.json").read_text(encoding="utf-8"))["curvas"]["hoje"]
+    c = sorted((x["anos"], x["taxa"]) for x in t.get("inflacao_implicita") or [])
+    if not c:
+        return None, None
+    if anos <= c[0][0]:
+        return c[0][1], t.get("data")
+    for (a0, v0), (a1, v1) in zip(c, c[1:]):
+        if a0 <= anos <= a1:
+            return v0 + (v1 - v0) * (anos - a0) / (a1 - a0), t.get("data")
+    return c[-1][1], t.get("data")
+
+
+def _bruta(f, taxa, ref):
+    """Taxa bruta equivalente (o que um título tributado precisaria pagar para render o mesmo líquido) e o prêmio bruto."""
+    if taxa is None:
+        return {}
+    if f["tipo"] == "CDI":
+        b = taxa / (1 - IR)
+        return {"taxa_bruta": round(b, 2), "premio_bruto": round(b - ref, 2)}
+    pi, d = _implicita(f["hoje"]["duration"])
+    if pi is None:
+        return {}
+    nominal = (1 + pi / 100) * (1 + taxa / 100) - 1
+    b = ((1 + nominal / (1 - IR)) / (1 + pi / 100) - 1) * 100
+    return {"taxa_bruta": round(b, 2), "premio_bruto": round(b - ref, 2), "inflacao_implicita": round(pi, 2), "implicita_data": d}
+
+
 def _cdi():
     r = requests.get("https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados?formato=json&dataInicial=01/01/2024", timeout=60)
     r.raise_for_status()
@@ -125,7 +157,8 @@ def gerar():
     saida = {"gerado_em": date.today().isoformat(), "fontes": {
         "carteira": "tabela de carteira do relatório mensal do gestor (spread, duration e % do PL de cada ativo)",
         "ntnb": f"taxas do IMA-B 5 e do IMA-B (ANBIMA), interpoladas pela duration; última em {ntnb_data}",
-        "cdi": f"CDI anual (Banco Central, SGS 4389); último em {cdi_data}", "pvp": "fechamento na B3 ÷ cota patrimonial da CVM"},
+        "cdi": f"CDI anual (Banco Central, SGS 4389); último em {cdi_data}", "pvp": "fechamento na B3 ÷ cota patrimonial da CVM",
+        "bruta": "taxa no preço ÷ (1 − 15% de IR); fundos IPCA+: sobre a taxa nominal com a inflação implícita do Tesouro no prazo da duration"},
         "fundos": {}}
     for cnpj, fi in _fundos().items():
         b = bench.get(cnpj) or {}
@@ -164,8 +197,9 @@ def gerar():
                 h["premio_media"] = round(sum(hist) / len(hist), 2)
                 h["premio_min"], h["premio_max"] = min(hist), max(hist)
                 h["percentil"] = round(sum(1 for v in hist if v <= h["premio"]) / len(hist) * 100)
-        saida["fundos"][cnpj] = {"ticker": fi["ticker"], "nome": fi["nome"], "tipo": tipo, "benchmark": b.get("benchmark"),
-                                 "taxa_adm": taxa_adm, "hoje": h, "meses": meses}
+        reg = {"ticker": fi["ticker"], "nome": fi["nome"], "tipo": tipo, "benchmark": b.get("benchmark"), "taxa_adm": taxa_adm, "hoje": h, "meses": meses}
+        h.update(_bruta(reg, h.get("taxa_preco"), ref_hoje))
+        saida["fundos"][cnpj] = reg
         print(fi["ticker"], tipo, h)
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     return saida

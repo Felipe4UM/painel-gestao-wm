@@ -1673,15 +1673,18 @@ async function desenharCarregoInfra(el) {
   el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço · fundos monitorados</h2>
     <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3, e o prêmio sobre o título público equivalente (NTN-B de mesma duration nos fundos IPCA+; CDI nos fundos CDI).</div>
     <div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Referência</th><th>Spread da carteira</th><th>Duration</th><th>Caixa</th>
-      <th>Taxa da carteira</th><th>P/VP</th><th>Taxa no preço</th><th>Prêmio no preço</th><th>Prêmio: média · mín · máx</th><th>Relatório</th></tr>
+      <th>Taxa da carteira</th><th>P/VP</th><th>Taxa no preço</th><th>Prêmio no preço</th><th>Taxa bruta equivalente</th><th>Prêmio bruto</th><th>Prêmio: média · mín · máx</th><th>Relatório</th></tr>
       ${F.map(([c, f]) => { const h = f.hoje; return `<tr><td style="text-align:left"><a href="#/produtos/fundo/${c}"><b>${esc(f.ticker)}</b></a></td>
         <td>${f.tipo === "CDI" ? `CDI ${num(h.ref, 2)}%` : `NTN-B ${num(h.duration, 1)} anos: IPCA + ${num(h.ref, 2)}%`}</td>
         <td>${p2(h.spread)}</td><td>${num(h.duration, 1)} anos</td><td>${p2(h.caixa)}</td><td>${taxaTxt(f, h.taxa)}</td><td>${h.pvp != null ? num(h.pvp, 2) : "—"}</td>
         <td><b>${taxaTxt(f, h.taxa_preco)}</b></td><td class="${sinal(h)}"><b>${h.premio != null ? `${h.premio > 0 ? "+" : ""}${num(h.premio, 2)} p.p.` : "—"}</b></td>
+        <td>${taxaTxt(f, h.taxa_bruta)}</td><td>${h.premio_bruto != null ? `${h.premio_bruto > 0 ? "+" : ""}${num(h.premio_bruto, 2)} p.p.` : "—"}</td>
         <td>${h.premio_media != null ? `${num(h.premio_media, 2)} · ${num(h.premio_min, 2)} · ${num(h.premio_max, 2)}` : "—"}</td>
         <td>${f.meses.length ? `<a href="${esc(f.meses[f.meses.length - 1].url || "#")}" target="_blank" rel="noopener">${mesAno(h.relatorio + "-01")}</a>` : "—"}</td></tr>`; }).join("")}</table></div>
     <div class="nota">Spread, duration e caixa: média da tabela de carteira do último relatório do gestor, ponderada pelo % do PL. Taxa da carteira = referência + spread, antes da taxa de administração.
       Taxa no preço = taxa da carteira ÷ P/VP (supõe o desconto constante). Prêmio no preço = taxa no preço − referência; média, mínimo e máximo dos meses lidos (verde: maior prêmio da série; vermelho: abaixo da média).
+      Taxa bruta equivalente: o que um título tributado (NTN-B, CDB) precisaria pagar para render o mesmo que o FI-Infra, isento para pessoa física: taxa no preço ÷ (1 − 15% de IR);
+      nos fundos IPCA+, sobre a taxa nominal com a inflação implícita do Tesouro no prazo da duration${(F.find(([, f]) => f.hoje.inflacao_implicita) || [, { hoje: {} }])[1].hoje.inflacao_implicita ? ` (${num(F.find(([, f]) => f.hoje.inflacao_implicita)[1].hoje.inflacao_implicita, 2)}% a.a.)` : ""}. Prêmio bruto = taxa bruta − referência.
       NTN-B: taxas do IMA-B 5 e do IMA-B (ANBIMA) interpoladas pela duration. P/VP de hoje: ${esc(F[0][1].hoje.data ? dataBR(F[0][1].hoje.data) : "—")}.</div></div>
     <div class="painel" style="margin-top:14px"><h2>Prêmio no preço, mês a mês</h2><div id="g-carrego-infra" class="grafico" style="height:320px"></div>
       <div class="nota">Fim de cada mês: taxa da carteira do relatório do mês ÷ P/VP do último pregão, menos a referência do mesmo dia.</div></div>`;
