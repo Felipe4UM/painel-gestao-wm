@@ -1582,6 +1582,7 @@ async function paginaEstruturados(tipo = "") {
     if (b === "CDI") { const v = bruto ? h.premio_bruto : h.premio; return v == null ? "—" : `CDI ${v >= 0 ? "+" : "−"} ${num(Math.abs(v), 2)}%`; }
     const v = bruto ? h.taxa_bruta : h.taxa_preco; return v == null ? "—" : b === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`; };
   const carNum = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}; return carTipo(c) === "CDI" ? (bruto ? h.premio_bruto : h.premio) ?? null : (bruto ? h.taxa_bruta : h.taxa_preco) ?? null; };
+  const gestInfra = (g) => { const x = gestorCurto(g || "—"); return /^VINLAND/.test(x) ? "VINLAND" : /^CAPIT[AÂ]NIA/.test(x) ? "CAPITÂNIA" : x; };
   const DY = {};
   if (INFRA) {
     const um = new Date(); um.setFullYear(um.getFullYear() - 1); const corte = um.toISOString().slice(0, 10);
@@ -1609,14 +1610,14 @@ async function paginaEstruturados(tipo = "") {
       <label class="marcar"><input type="checkbox" id="exclusivos" ${FILTRO_EST.exclusivos ? "checked" : ""}> Incluir exclusivos</label>
       <label class="marcar"><input type="checkbox" id="todas" ${FILTRO_EST.todas ? "checked" : ""}> Incluir pré-operacionais e em liquidação</label>
     </div></div>
-    <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="rolagem"><table class="tabela tabela-fundos"><thead><tr>
-      ${INFRA ? `${[["ticker", "Ticker", 1], ["bench", "Benchmark"], ["pvp", "P/VP"], ["gestor", "Gestor", 1], ["pl", "Patrimônio"], ["vol", "Volume médio diário"], ["dur", "Duration"],
-        ["car", "Carrego no preço (líquido)"], ["carb", "Carrego no preço (bruto)"], ["dy", "Dividend yield (12 meses)"]].map(([k, n, esq]) =>
+    <div class="painel"><h2 id="titulo-fundos">Fundos</h2><div class="${INFRA ? "" : "rolagem"}"><table class="tabela tabela-fundos${INFRA ? " tabela-infra" : ""}"><thead><tr>
+      ${INFRA ? `${[["ticker", "Ticker", 1], ["gestor", "Gestora", 1], ["pl", "Patrimônio"], ["vol", "Liquidez diária"], ["bench", "Benchmark"], ["pvp", "P/VP"],
+        ["dy", "DY 12m"], ["dur", "Duration"], ["car", "Carrego líq."], ["carb", "Carrego bruto"]].map(([k, n, esq]) =>
         `<th data-ord="${k}" style="cursor:pointer${esq ? ";text-align:left" : ""}" title="Clique para ordenar">${n}<span class="seta-ord" data-k="${k}"></span></th>`).join("")}</tr></thead>` : `
       <th style="text-align:left">Fundo</th><th style="text-align:left">Ticker</th>${semPvp ? "" : "<th>P/VP</th>"}<th>CNPJ</th><th style="text-align:left">Gestor</th>${tipo ? "" : "<th>Tipo</th>"}<th style="text-align:left">Categoria</th>
       <th>Patrimônio</th><th>Cotistas</th>${cols ? cols.map(([n]) => `<th>${n}</th>`).join("") : ""}</tr></thead>`}<tbody id="corpo-fundos"></tbody></table></div>
       <div id="mais-fundos" style="margin-top:10px"></div>${INFRA ? `<div class="nota">Ticker: abre a página do fundo (o nome aparece ao passar o mouse). Benchmark do regulamento, resumido em CDI, IPCA ou PRE.
-        Volume médio diário negociado na B3 nos últimos 21 pregões. Duration e carrego: do último relatório do gestor (só os fundos já lidos; ver Acompanhamento).
+        Liquidez diária: volume médio negociado na B3 nos últimos 21 pregões. DY 12m: rendimentos pagos nos últimos 12 meses ÷ cotação. Duration em anos. Duration e carrego: do último relatório do gestor (só os fundos já lidos; ver Acompanhamento).
         Carrego no preço = (referência + spread da carteira) ÷ P/VP, em CDI + x, IPCA + x ou % (pré); bruto = equivalente a um título tributado em 15% de IR (o FI-Infra é isento para pessoa física).</div>` : ""}
       ${Object.keys(meta.avisos || {}).length ? `<div class="sub" style="margin-top:8px">Partes que não atualizaram nesta rodada: ${esc(Object.keys(meta.avisos).join(", "))}.</div>` : ""}</div>`;
   const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
@@ -1637,7 +1638,7 @@ async function paginaEstruturados(tipo = "") {
       const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (bSimples(f[C.cnpj]) === "—" ? null : bSimples(f[C.cnpj])),
         vol: (f) => (COT[f[C.cnpj]] || {}).vol21 ?? null, dur: (f) => ((CAR[f[C.cnpj]] || {}).hoje || {}).duration ?? null,
         car: (f) => carNum(f[C.cnpj], false), carb: (f) => carNum(f[C.cnpj], true),
-        pvp: (f) => PVP[f[C.cnpj]] ?? null, gestor: (f) => gestorCurto(f[C.gestor] || "") || null, pl: (f) => f[C.pl] ?? null, dy: (f) => DY[f[C.cnpj]] ?? null }[ORD_INFRA.col];
+        pvp: (f) => PVP[f[C.cnpj]] ?? null, gestor: (f) => gestInfra(f[C.gestor]) || null, pl: (f) => f[C.pl] ?? null, dy: (f) => DY[f[C.cnpj]] ?? null }[ORD_INFRA.col];
       lista.sort((x, y) => { const a = v(x), b = v(y); if (a == null || a === "—") return 1; if (b == null || b === "—") return -1;
         const c = typeof a === "number" ? a - b : String(a).localeCompare(String(b), "pt-BR"); return ORD_INFRA.asc ? c : -c; });
     } else if (INFRA && F.ordem === "dy") lista.sort((x, y) => (DY[y[C.cnpj]] ?? -Infinity) - (DY[x[C.cnpj]] ?? -Infinity));
@@ -1646,12 +1647,13 @@ async function paginaEstruturados(tipo = "") {
     document.getElementById("titulo-fundos").textContent = `Fundos (${num(lista.length, 0)})`;
     document.getElementById("corpo-fundos").innerHTML = INFRA ? lista.slice(0, F.limite).map((f) => { const b = BENCH[f[C.cnpj]] || {}; return `<tr>
       <td style="text-align:left" title="${esc(f[C.nome])}"><a href="#/produtos/fundo/${f[C.cnpj]}"><b>${esc(TICKER[f[C.cnpj]] || cnpjBR(f[C.cnpj]))}</b></a></td>
-      <td title="${esc(b.benchmark || "")}">${bSimples(f[C.cnpj])}</td>
-      <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td><td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestorCurto(f[C.gestor] || "—"))}</td>
+      <td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestInfra(f[C.gestor]))}</td>
       <td>${reais(f[C.pl])}</td><td>${(COT[f[C.cnpj]] || {}).vol21 != null ? reais(COT[f[C.cnpj]].vol21) : "—"}</td>
-      <td>${((CAR[f[C.cnpj]] || {}).hoje || {}).duration != null ? `${num(CAR[f[C.cnpj]].hoje.duration, 1)} anos` : "—"}</td>
-      <td title="${esc(carTit(f[C.cnpj]))}"><b>${carTxt(f[C.cnpj], false)}</b></td><td title="${esc(carTit(f[C.cnpj]))}">${carTxt(f[C.cnpj], true)}</td>
-      <td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`
+      <td title="${esc(b.benchmark || "")}">${bSimples(f[C.cnpj])}</td>
+      <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td>
+      <td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td>
+      <td>${((CAR[f[C.cnpj]] || {}).hoje || {}).duration != null ? num(CAR[f[C.cnpj]].hoje.duration, 1) : "—"}</td>
+      <td title="${esc(carTit(f[C.cnpj]))}"><b>${carTxt(f[C.cnpj], false)}</b></td><td title="${esc(carTit(f[C.cnpj]))}">${carTxt(f[C.cnpj], true)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`
       : lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>

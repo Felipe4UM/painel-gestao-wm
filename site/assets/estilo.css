@@ -227,6 +227,10 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .tabela-fundos td a { font-weight: 600; }
 .tabela-fundos td:first-child, .tabela-fundos td:nth-child(3), .tabela-fundos td:nth-child(5) { white-space: normal; min-width: 160px; }
 .tabela-fundos td:first-child { min-width: 220px; }
+.tabela-infra { width: 100%; table-layout: auto; }
+.tabela-infra th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+.tabela-infra td, .tabela-infra td:first-child, .tabela-infra td:nth-child(3), .tabela-infra td:nth-child(5) { min-width: 0; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.tabela-infra td:nth-child(2) { white-space: normal; }
 /* novidades do Monitoramento: etiqueta por categoria */
 .tabela-novidades td { vertical-align: top; }
 .tabela-novidades td:nth-child(2), .tabela-novidades td:nth-child(3), .tabela-novidades td:nth-child(4) { white-space: normal; }
