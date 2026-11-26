@@ -1576,6 +1576,9 @@ async function paginaEstruturados(tipo = "") {
   const bSimples = (c) => { const g = (BENCH[c] || {}).simples || ""; return g === "CDI" ? "CDI" : g === "Pré" ? "PRE" : /IPCA|IMA-B|IDkA/.test(g) ? "IPCA" : "—"; };
   // carrego no preço sempre como CDI + x, IPCA + x ou % (pré)
   const carTipo = (c) => ({ CDI: "CDI", "IPCA+": "IPCA", PRE: "PRE" })[(CAR[c] || {}).tipo] || bSimples(c);   // indexador da carteira
+  // benchmark da tabela: o do regulamento; sem ele, o indicador do carrego (CDI, IPCA ou PRE)
+  const bTab = (c) => { const b = bSimples(c); if (b !== "—") return b; const k = ({ CDI: "CDI", "IPCA+": "IPCA", PRE: "PRE" })[(CAR[c] || {}).tipo];
+    return k && ((CAR[c] || {}).hoje || {}).taxa_preco != null ? k : "—"; };
   const carTit = (c) => { const x = CAR[c] || {}, f = x.fonte_carteira || {}; return x.hoje && x.hoje.sem_taxa ? x.hoje.sem_taxa
     : f.texto ? `${f.relatorio || "relatório"}: ${f.texto}${f.base === "mercado" ? " (taxa já sobre a cota de mercado)" : ""}` : x.meses && x.meses.length ? "calculado pela tabela de carteira do relatório" : ""; };
   const carTxt = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}, b = carTipo(c);
@@ -1627,7 +1630,7 @@ async function paginaEstruturados(tipo = "") {
     const base = fundos.map((f, i) => [f, i]).filter(([f, i]) => (F.exclusivos || f[C.exclusivo] !== "S") && (F.todas || f[C.situacao] === "N")
       && (!INFRA || F.prazo || !(BENCH[f[C.cnpj]] || {}).prazo_determinado)
       && (!F.publico || f[C.publico] === F.publico) && q.every((p) => textos[i].includes(p))).map(([f]) => f);
-    const chaveCat = (f) => (INFRA ? (bSimples(f[C.cnpj]) === "—" ? "Sem benchmark" : bSimples(f[C.cnpj])) : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
+    const chaveCat = (f) => (INFRA ? (bTab(f[C.cnpj]) === "—" ? "Sem benchmark" : bTab(f[C.cnpj])) : tipo ? f[C.categoria] : NOME_TIPO_EST[f[C.tipo]]);
     const lista = base.filter((f) => !F.categoria || chaveCat(f) === F.categoria);
     const n = {};
     base.forEach((f) => { const k = chaveCat(f) || "Não informado"; n[k] = (n[k] || 0) + 1; });
@@ -1635,7 +1638,7 @@ async function paginaEstruturados(tipo = "") {
       ...Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<option value="${esc(k)}" ${F.categoria === k ? "selected" : ""}>${esc(k)} (${num(c, 0)})</option>`)].join("");
     const k = { pl: C.pl, cotistas: C.cotistas, a: C.a, b: C.b }[F.ordem];
     if (INFRA && ORD_INFRA.col) {
-      const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (bSimples(f[C.cnpj]) === "—" ? null : bSimples(f[C.cnpj])),
+      const v = { nome: (f) => String(f[C.nome]), ticker: (f) => TICKER[f[C.cnpj]] || null, bench: (f) => (bTab(f[C.cnpj]) === "—" ? null : bTab(f[C.cnpj])),
         vol: (f) => (COT[f[C.cnpj]] || {}).vol21 ?? null, dur: (f) => ((CAR[f[C.cnpj]] || {}).hoje || {}).duration ?? null,
         car: (f) => carNum(f[C.cnpj], false), carb: (f) => carNum(f[C.cnpj], true),
         pvp: (f) => PVP[f[C.cnpj]] ?? null, gestor: (f) => gestInfra(f[C.gestor]) || null, pl: (f) => f[C.pl] ?? null, dy: (f) => DY[f[C.cnpj]] ?? null }[ORD_INFRA.col];
@@ -1649,7 +1652,7 @@ async function paginaEstruturados(tipo = "") {
       <td style="text-align:left" title="${esc(f[C.nome])}"><a href="#/produtos/fundo/${f[C.cnpj]}"><b>${esc(TICKER[f[C.cnpj]] || cnpjBR(f[C.cnpj]))}</b></a></td>
       <td style="text-align:left" title="${esc(f[C.gestor] || "")}">${esc(gestInfra(f[C.gestor]))}</td>
       <td>${reais(f[C.pl])}</td><td>${(COT[f[C.cnpj]] || {}).vol21 != null ? reais(COT[f[C.cnpj]].vol21) : "—"}</td>
-      <td title="${esc(b.benchmark || "")}">${bSimples(f[C.cnpj])}</td>
+      <td title="${esc(b.benchmark || (bTab(f[C.cnpj]) !== "—" ? "sem benchmark no regulamento; indicador do carrego" : ""))}">${bTab(f[C.cnpj])}</td>
       <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td>
       <td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td>
       <td>${((CAR[f[C.cnpj]] || {}).hoje || {}).duration != null ? num(CAR[f[C.cnpj]].hoje.duration, 1) : "—"}</td>
@@ -3193,12 +3196,14 @@ async function paginaFundoCvm(cnpj, INF = null) {
           <div class="seletor" id="pat-modo">${visoes.map(([k, t]) => `<button data-k="${k}" class="${k === MODO_PAT ? "ativo" : ""}">${t}</button>`).join("")}</div></div></div>
           <div id="g-pat" class="grafico" style="height:400px"></div>
           ${MODO_PAT === "pvp" ? '<div class="nota">P/VP: fechamento do último pregão do mês (B3) ÷ cota patrimonial do último dia do mês (informe diário da CVM).</div>' : ""}</div>
+        ${CTI ? `<div class="painel" style="margin-top:14px"><h2>Volume negociado no mês</h2><div id="g-fluxo" class="grafico" style="height:380px"></div>
+          <div class="nota">Volume financeiro negociado na B3 (mercado à vista) em cada mês, fonte: COTAHIST da B3. O mês corrente é parcial.</div></div>` : `
         <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${MODO_FLUXO === "liquida" ? "Captação líquida no mês" : "Captações e resgates no mês"}</h2>
           <div class="seletor" id="fluxo-modo">${[["liquida", "Captação líquida"], ["bruta", "Captações e resgates"]].map(([k, t]) => `<button data-k="${k}" class="${k === MODO_FLUXO ? "ativo" : ""}">${t}</button>`).join("")}</div></div>
           <div id="g-fluxo" class="grafico" style="height:380px"></div>
-          <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês. Mês sem movimentação fica em branco. O mês corrente é parcial.</div></div>`;
+          <div class="nota">Informe diário da CVM: patrimônio e cotistas no último dia do mês; captações e resgates somados no mês. Mês sem movimentação fica em branco. O mês corrente é parcial.</div></div>`}`;
       document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
-      document.getElementById("fluxo-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_FLUXO = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
+      document.getElementById("fluxo-modo")?.addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_FLUXO = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
       document.getElementById("pat-modo").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; MODO_PAT = b.dataset.k; limparGraficos(); desenhar.patrimonio(); });
       const posC = CTI ? Object.fromEntries(COTACOES_FUNDOS.meses.map((x, i) => [x, i])) : {}, cotas = fat("c");
       const pvpL = ms.slice(ini).map((x, j) => { const p = x in posC ? CTI.fech[posC[x]] : null; return p != null && cotas[j] ? +(p / cotas[j]).toFixed(3) : null; });
@@ -3206,6 +3211,11 @@ async function paginaFundoCvm(cnpj, INF = null) {
         ? { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.ambar, valores: pvpL }] }
         : { rotulos: rot, eixoEsq: MODO_PAT === "pl" ? "reais" : "qtd", janela: 1000,
           series: [MODO_PAT === "pl" ? { nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") } : { nome: "Cotistas", tipo: "bar", cor: COR.ambar, valores: fat("n") }] });
+      if (CTI) {   // FI-Infra listado: volume negociado na B3 no lugar da captação
+        const volL = ms.slice(ini).map((x) => (x in posC && CTI.vol ? CTI.vol[posC[x]] ?? null : null));
+        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume negociado", tipo: "bar", cor: COR.ambar, valores: volL }] });
+        return;
+      }
       grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000,
         // sem captação e resgate no mês (ou sem o dado), a barra fica em branco
         series: MODO_FLUXO === "bruta"

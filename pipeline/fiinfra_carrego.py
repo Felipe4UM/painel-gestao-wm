@@ -152,6 +152,34 @@ def _pvp_mensal(cnpj):
     return pvp, hoje, ((f.get("anbima") or {}).get("Taxa global") or {}).get("valor")
 
 
+def _num(v):
+    return f"{v:.2f}".replace(".", ",")
+
+
+def _do_leitor(r, b, ntnb_hoje):
+    """Resultado do leitor de carteira → registro no formato de config/fiinfra_carteira.json (taxa em nível IPCA+ ou spread CDI+)."""
+    simples = "CDI" if b.get("simples") == "CDI" else "PRE" if b.get("simples") == "Pré" else "IPCA" if b.get("simples") else None
+    dur, idx, taxa = r.get("duration"), r.get("indexador"), r.get("taxa")
+    if idx == "misto":   # carteira mista: fica a parte dominante
+        idx, p = max(r["partes"].items(), key=lambda kv: kv[1]["peso"])
+        taxa, dur = p["taxa"], p.get("duration") or dur
+    if taxa is None and r.get("spread") is not None:
+        ref = r.get("referencia") or ("CDI" if simples == "CDI" else "NTN-B")
+        if ref == "CDI":
+            idx, taxa = "CDI", r["spread"]
+        else:
+            idx, taxa = "IPCA", round(_ref_ntnb(ntnb_hoje, dur or 5.0) + r["spread"], 2)
+    if taxa is None or idx not in ("IPCA", "CDI", "PRE"):
+        return None
+    txt = f"{'CDI' if idx == 'CDI' else 'IPCA'} + {_num(taxa)}%" if idx != "PRE" else f"{_num(taxa)}%"
+    if r.get("spread") is not None and r.get("taxa") is None:
+        txt += f" (spread médio de {_num(r['spread'])}% sobre {'o CDI' if idx == 'CDI' else 'a NTN-B de mesma duration'})"
+    txt += f", duration {_num(dur)} anos" if dur else ""
+    txt += f"; leitor automático, {r['modelo']}, {r['origem']}, {r.get('ativos') or ''}{' ativos, ' if r.get('ativos') else ''}{_num(r['cobertura'])}% do PL lido"
+    return {"ticker": r.get("ticker"), "indexador": idx, "taxa": taxa, "duration": dur, "base": "carteira", "liquida": False,
+            "pagina": r.get("pagina"), "texto": txt, "url": r.get("url"), "relatorio": r.get("relatorio"), "automatico": True}
+
+
 def gerar():
     bench = json.loads((DIR_DADOS_SITE.parent / "config" / "fiinfra_benchmark.json").read_text(encoding="utf-8"))["fundos"]
     ntnb, ntnb_data = _ntnb()
@@ -206,6 +234,13 @@ def gerar():
     # Demais FI-Infra: taxa e duration lidas no último relatório de cada gestora (site/config/fiinfra_carteira.json, leitura
     # do chat), sem histórico. base "carteira": taxa sobre a cota patrimonial; "mercado": o gestor já informa sobre a cota de mercado
     man = json.loads((DIR_DADOS_SITE.parent / "config" / "fiinfra_carteira.json").read_text(encoding="utf-8")).get("fundos", {})
+    # leitura automática da tabela de carteira (pipeline/fiinfra_leitor.py) tem prioridade sobre a leitura manual
+    arq_auto = DIR_DADOS_SITE.parent / "config" / "fiinfra_carteira_auto.json"
+    auto = json.loads(arq_auto.read_text(encoding="utf-8")).get("fundos", {}) if arq_auto.exists() else {}
+    for cnpj, r in auto.items():
+        conv = _do_leitor(r, bench.get(cnpj) or {}, ntnb[max(ntnb)])
+        if conv:
+            man[cnpj] = conv
     pre = json.loads((DIR_DADOS_SITE / "tesouro.json").read_text(encoding="utf-8"))["curvas"]["hoje"].get("prefixado") or []
     todos = {f["cnpj"]: f for f in json.loads(gzip.decompress((DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz").read_bytes()).decode("utf-8"))["fundos"]}
     for cnpj, x in man.items():
