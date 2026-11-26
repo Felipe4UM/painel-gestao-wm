@@ -1808,31 +1808,30 @@ async function carregoInfraHoje() {
 async function desenharCarregoInfra(el, so = null) {
   const D = await carregoInfraHoje();
   if (!el || !D || !Object.keys(D.fundos || {}).length) return;
-  const F = Object.entries(D.fundos).filter(([c, f]) => (!so || so.includes(c)) && f.tipo && f.hoje && f.hoje.taxa_preco != null), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
-  const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `CDI ${v - f.hoje.ref >= 0 ? "+" : "−"} ${num(Math.abs(v - f.hoje.ref), 2)}%` : f.tipo === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
-  const sinal = (h) => (h.premio == null || h.premio_media == null ? "" : h.premio > h.premio_max - 0.0001 ? "pos" : h.premio < h.premio_media ? "neg" : "");
+  const F = Object.entries(D.fundos).filter(([c, f]) => (!so || so.includes(c)) && f.tipo && f.hoje && f.hoje.taxa_preco != null);
+  // sempre como CDI + x (fundos CDI), IPCA + x (fundos IPCA) ou % (prefixado); sem NTN-B
+  const em = (f, v, ref) => (v == null ? null : f.tipo === "CDI" ? v - ref : v);
+  const txt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `CDI ${v >= 0 ? "+" : "−"} ${num(Math.abs(v), 2)}%` : f.tipo === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
+  const media = (f) => { const v = f.meses.map((x) => em(f, x.taxa_preco, x.ref)).filter((x) => x != null); return v.length ? [v.reduce((a, b) => a + b, 0) / v.length, Math.min(...v), Math.max(...v), v.length] : null; };
   el.innerHTML = `<div class="painel" style="margin-top:14px"><h2>Carrego sobre o preço</h2>
-    <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3, e o prêmio sobre o título público equivalente (NTN-B de mesma duration nos fundos IPCA+; CDI nos fundos CDI).</div>
-    <div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Referência</th><th>Spread da carteira</th><th>Duration</th><th>Caixa</th>
-      <th>Taxa da carteira</th><th>P/VP</th><th>Taxa no preço</th><th>Prêmio no preço</th><th>Taxa bruta equivalente</th><th>Prêmio bruto</th><th>Prêmio: média · mín · máx</th><th>Relatório</th></tr>
-      ${F.map(([c, f]) => { const h = f.hoje; return `<tr><td style="text-align:left"><a href="#/produtos/fundo/${c}"><b>${esc(f.ticker)}</b></a></td>
-        <td>${f.tipo === "CDI" ? `CDI ${num(h.ref, 2)}%` : f.tipo === "PRE" ? `Prefixado ${num(h.ref, 2)}%` : `NTN-B ${h.duration ? num(h.duration, 1) : "5 (est.)"} anos: IPCA + ${num(h.ref, 2)}%`}</td>
-        <td>${p2(h.spread)}</td><td>${num(h.duration, 1)} anos</td><td>${p2(h.caixa)}</td><td>${taxaTxt(f, h.taxa)}</td><td>${h.pvp != null ? num(h.pvp, 2) : "—"}</td>
-        <td><b>${taxaTxt(f, h.taxa_preco)}</b></td><td class="${sinal(h)}"><b>${h.premio != null ? `${h.premio > 0 ? "+" : ""}${num(h.premio, 2)} p.p.` : "—"}</b></td>
-        <td>${taxaTxt(f, h.taxa_bruta)}</td><td>${h.premio_bruto != null ? `${h.premio_bruto > 0 ? "+" : ""}${num(h.premio_bruto, 2)} p.p.` : "—"}</td>
-        <td>${h.premio_media != null ? `${num(h.premio_media, 2)} · ${num(h.premio_min, 2)} · ${num(h.premio_max, 2)}` : "—"}</td>
-        <td>${h.relatorio ? `<a href="${esc((f.meses.length ? f.meses[f.meses.length - 1].url : (f.fonte_carteira || {}).url) || "#")}" target="_blank" rel="noopener">${mesAno(h.relatorio + "-01")}</a>` : "—"}</td></tr>`; }).join("")}</table></div>
-    <div class="nota">Spread, duration e caixa: média da tabela de carteira do último relatório do gestor, ponderada pelo % do PL. Taxa da carteira = referência + spread, antes da taxa de administração.
-      Taxa no preço = taxa da carteira ÷ P/VP (supõe o desconto constante). Prêmio no preço = taxa no preço − referência; média, mínimo e máximo dos meses lidos (verde: maior prêmio da série; vermelho: abaixo da média).
-      Taxa bruta equivalente: o que um título tributado (NTN-B, CDB) precisaria pagar para render o mesmo que o FI-Infra, isento para pessoa física: taxa no preço ÷ (1 − 15% de IR);
-      nos fundos IPCA+, sobre a taxa nominal com a inflação implícita do Tesouro no prazo da duration${(F.find(([, f]) => f.hoje.inflacao_implicita) || [, { hoje: {} }])[1].hoje.inflacao_implicita ? ` (${num(F.find(([, f]) => f.hoje.inflacao_implicita)[1].hoje.inflacao_implicita, 2)}% a.a.)` : ""}. Prêmio bruto = taxa bruta − referência.
-      NTN-B: taxas do IMA-B 5 e do IMA-B (ANBIMA) interpoladas pela duration. P/VP de hoje: ${esc(F[0][1].hoje.data ? dataBR(F[0][1].hoje.data) : "—")}.</div></div>
-    <div class="painel" style="margin-top:14px"><h2>Prêmio no preço, mês a mês</h2><div id="g-carrego-infra" class="grafico" style="height:320px"></div>
-      <div class="nota">Fim de cada mês: taxa da carteira do relatório do mês ÷ P/VP do último pregão, menos a referência do mesmo dia.</div></div>`;
+    <div class="sub">Quanto a carteira rende sobre o preço pago hoje na B3.</div>
+    <div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Taxa da carteira</th><th>Duration</th><th>P/VP</th>
+      <th>Carrego no preço (líquido)</th><th>Carrego no preço (bruto)</th><th>Carrego no preço: média · mín · máx</th><th>Relatório</th></tr>
+      ${F.map(([c, f]) => { const h = f.hoje, m = media(f); return `<tr><td style="text-align:left"><a href="#/produtos/fundo/${c}"><b>${esc(f.ticker)}</b></a></td>
+        <td>${txt(f, em(f, h.taxa, h.ref))}</td><td>${h.duration != null ? num(h.duration, 1) : "—"}</td><td>${h.pvp != null ? num(h.pvp, 2) : "—"}</td>
+        <td><b>${txt(f, em(f, h.taxa_preco, h.ref))}</b></td><td>${txt(f, em(f, h.taxa_bruta, h.ref))}</td>
+        <td>${m ? `${txt(f, m[0])} · ${num(m[1], 2)} · ${num(m[2], 2)} <span class="sub">(${m[3]} meses)</span>` : "—"}</td>
+        <td>${(() => { const u = f.meses.length ? f.meses[f.meses.length - 1] : null, mes = h.relatorio || (u && u.mes), url = (u && u.url) || (f.fonte_carteira || {}).url;
+          return mes ? `<a href="${esc(url || "#")}" target="_blank" rel="noopener">${mesAno(mes + "-01")}</a>` : "—"; })()}</td></tr>`; }).join("")}</table></div>
+    <div class="nota">Taxa da carteira: do relatório do gestor (total da carteira, média dos ativos ou o número que o gestor divulga); muda só quando sai relatório novo.
+      Fundos CDI: CDI + spread da carteira. Carrego no preço = taxa da carteira ÷ P/VP do último pregão (${esc(F.length && F[0][1].hoje.data ? dataBR(F[0][1].hoje.data) : "—")}).
+      Bruto: o que um título tributado precisaria pagar para render o mesmo, depois de 15% de IR (o FI-Infra é isento para pessoa física); nos fundos IPCA, a conta passa pela taxa nominal com a inflação implícita do Tesouro.</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Carrego no preço, mês a mês</h2><div id="g-carrego-infra" class="grafico" style="height:320px"></div>
+      <div class="nota">Fim de cada mês: taxa da carteira do relatório do mês ÷ P/VP do último pregão do mês. Fundos CDI em CDI + x; fundos IPCA em IPCA + x.</div></div>`;
   const meses = [...new Set(F.flatMap(([, f]) => f.meses.map((x) => x.mes)))].sort();
   const cores = [COR.azul, COR.ambar, COR.verde || "#2e7d32", COR.roxo || "#6a1b9a"];
   grafico(document.getElementById("g-carrego-infra"), { rotulos: meses.map((m) => mesAno(m + "-01")), eixoEsq: "pp", janela: 1000,
-    series: F.map(([, f], i) => { const pm = Object.fromEntries(f.meses.map((x) => [x.mes, x.premio])); return { nome: f.ticker, tipo: "line", cor: cores[i % cores.length], valores: meses.map((m) => pm[m] ?? null) }; }) });
+    series: F.map(([, f], i) => { const pm = Object.fromEntries(f.meses.map((x) => [x.mes, em(f, x.taxa_preco, x.ref)])); return { nome: `${f.ticker} (${f.tipo === "CDI" ? "CDI +" : f.tipo === "PRE" ? "pré" : "IPCA +"})`, tipo: "line", cor: cores[i % cores.length], valores: meses.map((m) => pm[m] ?? null) }; }) });
 }
 
 // ---------- página do FI-Infra › Documentos: essenciais no topo, lista única (CVM + B3) e filtro por categoria ----------
