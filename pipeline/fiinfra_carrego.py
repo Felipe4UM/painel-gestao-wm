@@ -61,7 +61,10 @@ def _carteira(cnpj, ident):
     if not arq:
         return None
     linhas, caixa = [], 0.0
-    for ln in fn._texto_pdf(arq).splitlines():
+    texto = fn._texto_pdf(arq)
+    from pipeline.fiinfra_leitor import divulgado
+    div = divulgado([texto])
+    for ln in texto.splitlines():
         m = LINHA.match(ln)
         if not m:
             continue
@@ -74,7 +77,7 @@ def _carteira(cnpj, ident):
     if not w:
         return None
     return {"ativos": len(linhas), "alocado": round(w, 1), "caixa": round(caixa, 1),
-            "spread": round(sum(x[0] * x[2] for x in linhas) / w, 2), "duration": round(sum(x[1] * x[2] for x in linhas) / w, 2)}
+            "spread": round(sum(x[0] * x[2] for x in linhas) / w, 2), "duration": round(sum(x[1] * x[2] for x in linhas) / w, 2), "divulgado": div}
 
 
 def _ntnb():
@@ -167,15 +170,18 @@ def _do_leitor(r, b, ntnb_hoje):
         taxa, dur = p["taxa"], p.get("duration") or dur
     if taxa is None and r.get("spread") is not None:
         ref = r.get("referencia") or ("CDI" if simples == "CDI" else "NTN-B")
+        dv = r.get("divulgado") or {}
         if ref == "CDI":
             idx, taxa = "CDI", r["spread"]
+        elif dv.get("indexador") == "IPCA" and dv.get("taxa") is not None:
+            idx, taxa = "IPCA", dv["taxa"]
         else:
-            idx, taxa = "IPCA", round(_ref_ntnb(ntnb_hoje, dur or 5.0) + r["spread"], 2)
+            return None
     if taxa is None or idx not in ("IPCA", "CDI", "PRE"):
         return None
     txt = f"{'CDI' if idx == 'CDI' else 'IPCA'} + {_num(taxa)}%" if idx != "PRE" else f"{_num(taxa)}%"
     if r.get("spread") is not None and r.get("taxa") is None:
-        txt += f" (spread médio de {_num(r['spread'])}% sobre {'o CDI' if idx == 'CDI' else 'a NTN-B de mesma duration'})"
+        txt += f" (spread médio de {_num(r['spread'])}% sobre o CDI)" if idx == "CDI" else " (taxa da carteira divulgada pelo gestor)"
     txt += f", duration {_num(dur)} anos" if dur else ""
     txt += f"; leitor automático, {r['modelo']}, {r['origem']}, {r.get('ativos') or ''}{' ativos, ' if r.get('ativos') else ''}{_num(r['cobertura'])}% do PL lido"
     return {"ticker": r.get("ticker"), "indexador": idx, "taxa": taxa, "duration": dur, "base": "carteira", "liquida": False,
@@ -209,9 +215,12 @@ def gerar():
             ref = (cdi.get(m) if tipo == "CDI" else (_ref_ntnb(ntnb[m], cart["duration"]) if m in ntnb else None))
             p = pvp.get(m)
             linha = {"mes": m, **cart, "ref": round(ref, 2) if ref else None, "pvp": round(p, 3) if p else None, "url": x.get("url")}
-            if ref is not None:
-                linha["taxa"] = round(ref + cart["spread"], 2)
-                if p:
+            # CDI: CDI do fim do mês + spread. IPCA: a taxa da carteira que o gestor divulga (sem NTN-B estimada)
+            dv = cart.get("divulgado") or {}
+            taxa_m = (ref + cart["spread"]) if tipo == "CDI" and ref is not None else (dv.get("taxa") if dv.get("indexador") == "IPCA" else None)
+            if taxa_m is not None:
+                linha["taxa"] = round(taxa_m, 2)
+                if p and ref is not None:
                     linha["taxa_preco"] = round(linha["taxa"] / p, 2)
                     linha["premio"] = round(linha["taxa_preco"] - ref, 2)
             meses.append(linha)
@@ -221,8 +230,9 @@ def gerar():
         ref_hoje = cdi[max(cdi)] if tipo == "CDI" else _ref_ntnb(ntnb[max(ntnb)], u["duration"])
         h = {"ref": round(ref_hoje, 2), "ref_data": cdi_data if tipo == "CDI" else ntnb_data, **hoje, "relatorio": u["mes"],
              "spread": u["spread"], "duration": u["duration"], "caixa": u["caixa"]}
-        if hoje.get("pvp"):
-            h["taxa"] = round(ref_hoje + u["spread"], 2)
+        taxa_hoje = (ref_hoje + u["spread"]) if tipo == "CDI" else u.get("taxa")   # IPCA: a do último relatório, fixa até o próximo
+        if hoje.get("pvp") and taxa_hoje is not None:
+            h["taxa"] = round(taxa_hoje, 2)
             h["taxa_preco"] = round(h["taxa"] / hoje["pvp"], 2)
             h["premio"] = round(h["taxa_preco"] - ref_hoje, 2)
             hist = [x["premio"] for x in meses if x.get("premio") is not None]

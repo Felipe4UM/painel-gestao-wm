@@ -1571,7 +1571,7 @@ async function paginaEstruturados(tipo = "") {
   // FI-Infra: benchmark do regulamento (site/config/fiinfra_benchmark.json) e dividend yield de 12 meses sobre a cotação
   const INFRA = tipo === "fiinfra";
   const BENCH = INFRA ? ((await dados("config/fiinfra_benchmark.json").catch(() => null)) || {}).fundos || {} : {};
-  const CAR = INFRA ? ((await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null)) || {}).fundos || {} : {};
+  const CAR = INFRA ? ((await carregoInfraHoje()) || {}).fundos || {} : {};
   // benchmark resumido: CDI, IPCA (NTN-B, IMA-B, IMA-B 5, IDkA IPCA) ou PRE
   const bSimples = (c) => { const g = (BENCH[c] || {}).simples || ""; return g === "CDI" ? "CDI" : g === "Pré" ? "PRE" : /IPCA|IMA-B|IDkA/.test(g) ? "IPCA" : "—"; };
   // carrego no preço sempre como CDI + x, IPCA + x ou % (pré)
@@ -1799,9 +1799,32 @@ async function paginaAcompanhamentoClasse(classe) {
   document.querySelectorAll(".acomp-tirar").forEach((b) => b.addEventListener("click", async () => { await post({ remover: [b.dataset.c] }); paginaAcompanhamentoClasse(classe); }));
 }
 
+// ---------- FI-Infra: carrego com o P/VP do dia ----------
+// A taxa da carteira (muda só com relatório novo), o CDI e a inflação implícita vêm de pipeline/fiinfra_carrego.py; o P/VP é o do
+// último pregão (cotações da B3, rotina diária). Assim o carrego no preço acompanha o preço todo dia, sem rodar o cálculo de novo.
+async function carregoInfraHoje() {
+  const d = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
+  if (!d) return null;
+  const cot = (await cotacoesFundos()).fundos || {};
+  Object.entries(d.fundos || {}).forEach(([c, f]) => {
+    const h = f.hoje || {}, x = cot[c];
+    if (h.taxa == null || !x || !x.pvp) return;
+    h.pvp = x.pvp; if (x.ult && x.ult.data) h.data = x.ult.data;
+    h.taxa_preco = h.taxa / x.pvp;
+    if (h.ref != null) h.premio = h.taxa_preco - h.ref;
+    if (f.tipo === "CDI" || f.tipo === "PRE") h.taxa_bruta = h.taxa_preco / 0.85;
+    else if (h.inflacao_implicita != null) {
+      const pi = h.inflacao_implicita / 100, nom = (1 + pi) * (1 + h.taxa_preco / 100) - 1;
+      h.taxa_bruta = ((1 + nom / 0.85) / (1 + pi) - 1) * 100;
+    }
+    if (h.taxa_bruta != null && h.ref != null) h.premio_bruto = h.taxa_bruta - h.ref;
+  });
+  return d;
+}
+
 // ---------- FI-Infra: carrego da carteira sobre o preço (pipeline/fiinfra_carrego.py; só monitorados + exemplos) ----------
 async function desenharCarregoInfra(el, so = null) {
-  const D = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
+  const D = await carregoInfraHoje();
   if (!el || !D || !Object.keys(D.fundos || {}).length) return;
   const F = Object.entries(D.fundos).filter(([c, f]) => (!so || so.includes(c)) && f.tipo && f.hoje && f.hoje.taxa_preco != null), p2 = (v, s = "") => (v == null ? "—" : `${s}${num(v, 2)}%`);
   const taxaTxt = (f, v) => (v == null ? "—" : f.tipo === "CDI" ? `CDI ${v - f.hoje.ref >= 0 ? "+" : "−"} ${num(Math.abs(v - f.hoje.ref), 2)}%` : f.tipo === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`);
@@ -1887,7 +1910,7 @@ function desenharDocumentosInfra(el, docsCvm, INF, ent) {
 
 // ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
 async function desenharCarregoFundo(el, cnpj) {
-  const d = await dados("dados/estruturados/fiinfra_carrego.json").catch(() => null);
+  const d = await carregoInfraHoje();
   const f = d && d.fundos[cnpj];
   if (!f || (!f.meses.length && !(f.hoje || {}).taxa_preco)) {
     el.innerHTML = `<div class="painel"><p class="sub">${f && f.hoje && f.hoje.sem_taxa ? `Sem carrego: ${esc(f.hoje.sem_taxa)}.` : "Sem leitura da tabela de carteira para este fundo (o relatório do gestor não traz a taxa dos ativos ou não foi publicado)."}</p></div>`;
