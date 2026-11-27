@@ -610,8 +610,8 @@ const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["etf", "ETFs"], ["
 const abasProdutos = () => "";
 const rotaClasse = (k) => (TIPOS_ESTRUTURADOS.some(([t]) => t === k) ? `#/produtos/estruturados/${k}` : `#/produtos/${k}`);
 const abasClasse = (k, aba) => (k ? `<div class="abas"><a href="${rotaClasse(k)}" class="${aba === "fundos" ? "ativo" : ""}">Fundos</a>
-  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Monitoramento</a>
-  ${k === "fiinfra" ? `<a href="${rotaClasse(k)}/credito" class="${aba === "credito" ? "ativo" : ""}">Monitor de crédito</a>` : ""}</div>` : "");
+  ${k === "fiinfra" ? `<a href="${rotaClasse(k)}/credito" class="${aba === "credito" ? "ativo" : ""}">Monitor de crédito</a>` : ""}
+  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Monitoramento</a></div>` : "");
 const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
 const SITUACAO_FUNDO = { N: "Em funcionamento", P: "Pré-operacional", L: "Em liquidação" };
 const FILTRO_FUNDOS = { q: "", anbima: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
@@ -1803,8 +1803,23 @@ async function paginaMonitorCredito() {
       <h1>FI-Infra · Monitor de crédito</h1><div class="sub">Carteira dos fundos do Monitoramento por rating e, abaixo de A e sem rating, por grupo controlador.</div></div></div>
     ${abasClasse("fiinfra", "credito")}`;
   if (!d) { app.innerHTML = head + '<div class="painel"><p class="sub">Monitor ainda não gerado (py -m pipeline.monitor_credito).</p></div>'; return; }
-  const F = Object.values(d.fundos).filter((f) => f.monitorado !== false), ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
+  // fundos no monitor: os do Monitoramento + os incluídos só para acompanhar a carteira de crédito
+  // (padrão: site/config/monitor_credito_fundos.json; a escolha feita na página fica salva neste navegador)
+  const cfg = await dados("config/monitor_credito_fundos.json").catch(() => null);
+  let escolha = null;
+  try { escolha = JSON.parse(localStorage.getItem("monitor_credito_fundos") || "null"); } catch (e) { escolha = null; }
+  const padrao = new Set([...Object.keys(d.fundos).filter((c) => d.fundos[c].monitorado), ...((cfg && cfg.incluidos) || [])]);
+  const sel = new Set(Array.isArray(escolha) ? escolha : [...padrao]);
+  const F = Object.entries(d.fundos).filter(([c]) => sel.has(c)).map(([, f]) => f).sort((a, b) => a.ticker.localeCompare(b.ticker)),
+    ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
   const tk = F.map((f) => f.ticker).sort();
+  const todos = Object.entries(d.fundos).sort((a, b) => a[1].ticker.localeCompare(b[1].ticker));
+  const secFundos = `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px;align-items:flex-start"><div><h2 style="margin:0">Fundos no monitor (${F.length})</h2>
+      <div class="sub">Marque os fundos cuja carteira de crédito entra no monitor. Os do Monitoramento vêm marcados; os demais entram só para acompanhar a carteira de crédito.</div></div>
+      <div class="seletor"><button id="cred-padrao">Voltar ao padrão</button></div></div>
+    <div id="cred-fundos" style="display:flex;flex-wrap:wrap;gap:6px 14px">${todos.map(([c, f]) => `<label style="white-space:nowrap;cursor:pointer"><input type="checkbox" data-c="${c}"${sel.has(c) ? " checked" : ""}>
+      ${esc(f.ticker)}${f.monitorado ? ' <span class="sub">(Monitoramento)</span>' : ""}</label>`).join("")}</div>
+    <div class="nota">Só aparecem fundos com tabela de carteira legível no relatório do gestor (${todos.length}). A escolha fica salva neste navegador; para fixar um fundo para todos, peça para incluí-lo em site/config/monitor_credito_fundos.json.</div></div>`;
   // grupos com exposição em algum fundo do Monitoramento; séries, valor e situação só desses fundos
   d.grupos = d.grupos.filter((g) => tk.some((t) => g.exposicao[t] != null)).map((g) => {
     const series = g.series.filter((x) => tk.includes(x.fundo)), sit = situacaoCredito(g, series, d.ordem_ratings);
@@ -1815,6 +1830,7 @@ async function paginaMonitorCredito() {
   const n = { alerta: 0, "atenção": 0, normal: 0 }; d.grupos.forEach((g) => { n[g.situacao] = (n[g.situacao] || 0) + 1; });
   const G = d.grupos.filter((g) => !FILTRO_CRED || g.situacao === FILTRO_CRED);
   app.innerHTML = `${head}
+    ${secFundos}
     <div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Relatório</th>
       ${ORD.map((k) => `<th class="${["S/R"].includes(k) ? "" : d.ordem_ratings.indexOf(k) <= d.ordem_ratings.indexOf("BBB+") ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
       ${F.map((f) => { const m = Object.fromEntries(f.dist); return `<tr><td style="text-align:left"><b>${esc(f.ticker)}</b></td><td>${mesAno(f.mes + "-01")}</td>
@@ -1838,6 +1854,10 @@ async function paginaMonitorCredito() {
         🔴 alerta: rating CCC+ ou pior, recuperação judicial ou extrajudicial, balanço com patrimônio negativo ou prejuízo com alavancagem alta, ou fato relevante de dificuldade.
         🟡 atenção: rating B ou BB, spread de 3% ou mais, taxa de IPCA + 11% ou mais, ou grupo a confirmar. Valor exposto = % do PL × patrimônio de cada fundo (CVM). Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
   document.getElementById("filtro-cred").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; FILTRO_CRED = b.dataset.k; paginaMonitorCredito(); });
+  const salvar = (v) => { try { v == null ? localStorage.removeItem("monitor_credito_fundos") : localStorage.setItem("monitor_credito_fundos", JSON.stringify(v)); } catch (e) { /* sem armazenamento: vale só nesta visita */ } };
+  document.getElementById("cred-fundos").addEventListener("change", () => {
+    salvar([...document.querySelectorAll("#cred-fundos input:checked")].map((i) => i.dataset.c)); paginaMonitorCredito(); });
+  document.getElementById("cred-padrao").addEventListener("click", () => { salvar(null); paginaMonitorCredito(); });
 }
 
 // ---------- FI-Infra: carrego com o P/VP do dia ----------
@@ -2462,8 +2482,6 @@ function desenharAcompanhamento(el, R) {
   const T = tris.find((t) => t.tri === TRI_ACOMP), M = porMes[MES_ACOMP];
   const sel = (id, ops, atual) => `<select id="${id}" class="filtro" style="width:150px">${ops.map(([v, n]) => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   const corpo = (MODO_ACOMP === "tri" || !rels.length) && T ? `
-      ${T.atencao && T.atencao.length ? `<div style="border-left:4px solid ${COR.ambar};background:var(--fundo-suave, #FFF8EC);padding:8px 12px;border-radius:6px">
-        <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
       ${(() => {   // trimestre = os comentários dos meses juntos, seção por seção (mês mais antigo primeiro)
         const ms = (T.meses || []).filter((m) => porMes[m] && (porMes[m].secoes || []).length);
         if (!ms.length) return secoes(T.secoes || [], T.meses[T.meses.length - 1]);
@@ -2477,21 +2495,28 @@ function desenharAcompanhamento(el, R) {
             if (!tit[m[1]]) { tit[m[1]] = { t: m[1], p: null, filhos: [] }; out.push(tit[m[1]]); }
             // sem página: mostra ao menos o mês, para saber de qual carta veio a operação
             tit[m[1]].filhos.push({ ...x, t: m[2][0].toUpperCase() + m[2].slice(1), p: x.p === null && !x.url ? { m: x._m, p: null } : x.p }); });
-          return out; };
+          // títulos (Vendeu, Comprou, …) primeiro, na ordem do exemplo do usuário; depois os demais fatos, em ordem cronológica
+          const pr = (x) => (x.filhos ? ["Vendeu", "Comprou"].indexOf(x.t) + 1 || 3 : 4);
+          return out.map((x, i) => [x, i]).sort((a, b) => pr(a[0]) - pr(b[0]) || a[1] - b[1]).map(([x]) => x); };
         const meta = {}; ms.forEach((m) => porMes[m].secoes.forEach((sc) => { if (sc.nota && !meta[sc.nome]) meta[sc.nome] = { nota: sc.nota, url: sc.url }; }));
         // fatos dos meses em ordem cronológica e, no fim, o comentário do gestor resumindo o trimestre
         // (T.comentarios[seção], escrito pelo IAgo; sem ele, os comentários de cada mês, em ordem)
         const doGestor = (x) => /^(O gestor|Segundo o gestor)/.test(x.t || "");
         const C = T.comentarios || {};
+        // Posições: só as do último relatório do trimestre; fatos relevantes e demais seções, todos os meses
+        const ultPos = [...ms].reverse().find((m) => porMes[m].secoes.some((sc) => sc.nome === "Posições"));
+        if (ultPos) por["Posições"] = por["Posições"].filter((x) => x._m === ultPos);
         return secoes(ordem.map((nome) => {
           const fatos = por[nome].filter((x) => !doGestor(x)).map((x) => (x.p === null && !x.url && !meta[nome] ? { ...x, p: { m: x._m, p: null } } : x));
           const com = C[nome] ? [C[nome]] : por[nome].filter(doGestor);
           return { nome, ...(meta[nome] || {}), itens: [...agrupar(fatos), ...com] };
         }), ms[ms.length - 1]);
       })()}
+      ${T.atencao && T.atencao.length ? secoes([{ nome: "Outros destaques do trimestre", itens: T.atencao }], T.meses[T.meses.length - 1]) : ""}
       ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
     : M ? `<div style="font-weight:800;margin-top:4px">Comentário do mês · ${mesAno(M.mes + "-01")}</div>${secoes(M.secoes || [], M.mes)}
-      <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
+      <div class="nota">${!M.url && !M.paginas ? `${esc(M.titulo || "Sem relatório do mês")}: comentário feito com os comunicados e documentos publicados no mês.`
+        : `${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.`}</div>` : '<p class="sub">Sem resumo.</p>';
   const P = R.promessas || [];
   const F = R.foco_eventos || [];
   // título colado no topo (align-items:flex-start) e seletor numa linha só, com largura fixa, para não mudar de posição

@@ -81,10 +81,24 @@ def _docs_b3(cnpj):
         if "carta do gestor" in nome or "relatório gerencial" in nome or "relatorio gerencial" in nome:
             tipo = "Relatório Gerencial" if "gerencial" in nome else "Relatório do Gestor"
         ref = (x.get("referencia") or x.get("entrega") or "")[:10]
-        m = re.search(r"\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\s*[/\-]\s*(\d{2,4})", esp + " " + str(x.get("tipo")), re.I)
-        if m and tipo.startswith("Relatório"):   # mês de referência do relatório, não o da entrega
-            ano = m.group(2) if len(m.group(2)) == 4 else "20" + m.group(2)
-            ref = f"01/{MESES_NOME[m.group(1).lower()[:3]]}/{ano}"
+        # mês de referência do relatório, não o da entrega ("Jul/26", "Julho/2026" ou "Julho 2026")
+        m = re.search(r"\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\s*[/\-]?\s*(\d{4}|\d{2})\b", esp + " " + str(x.get("tipo")), re.I)
+        ent = (x.get("entrega") or "")[:10].split("/")
+        anterior = None
+        if len(ent) == 3 and ent[1].isdigit():   # carta mensal sai no mês seguinte ao de referência
+            a_, m_ = int(ent[2][:4]), int(ent[1]) - 1
+            a_, m_ = (a_ - 1, 12) if m_ == 0 else (a_, m_)
+            anterior = (a_, m_)
+        if tipo.startswith("Relatório"):
+            if m:
+                ano = int(m.group(2) if len(m.group(2)) == 4 else "20" + m.group(2))
+                mt = int(MESES_NOME[m.group(1).lower()[:3]])
+                # título com o mês errado (IFRA11: carta de fevereiro publicada como "Janeiro 2026" em 11/03): vale o mês anterior à entrega
+                if anterior and (anterior[0] * 12 + anterior[1]) - (ano * 12 + mt) >= 1:
+                    ano, mt = anterior
+                ref = f"01/{mt:02d}/{ano}"
+            elif anterior:   # título sem mês: o mês anterior ao da entrega
+                ref = f"01/{anterior[1]:02d}/{anterior[0]}"
         cat = {"Ata da Assembleia": "Assembleia"}.get(tipo, x.get("categoria"))
         out.append({"id": re.sub(r"\W", "", x["id"])[:60], "url": x["link"], "categoriaDocumento": cat, "tipoDocumento": tipo,
                     "especieDocumento": esp if esp != "None" else ("Ata da Assembleia" if "ata" in tipo.lower() else None),

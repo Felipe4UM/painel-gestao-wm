@@ -156,23 +156,155 @@
   },
   {
    "tri": "2T26",
-   "parcial": true,
    "meses": [
+    "2026-04",
+    "2026-05",
     "2026-06"
    ],
    "atencao": [
     {
-     "t": "Sem distribuição em junho; duration de mercado aumentada para 3,5 anos.",
-     "p": {
-      "m": "2026-06",
-      "p": [
-       3,
-       4
-      ]
-     }
+     "t": "Distribuição reduzida para R$ 0,75/cota (abr) e R$ 0,50/cota (mai), sem distribuição em junho, com a regra de preservar a cota patrimonial em R$ 100.",
+     "p": null
+    },
+    {
+     "t": "Ativos da Aegea (1,6% do PL) reprecificados em abril, depois do atraso das demonstrações financeiras do grupo.",
+     "p": null
+    },
+    {
+     "t": "Duration de risco de mercado elevada em 0,5 ano, para 3,5 anos, em junho.",
+     "p": null
     }
    ],
-   "secoes": []
+   "secoes": [],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor vê os resgates da indústria como oportunidade de alocação a spreads mais altos para veículos listados e, em junho, com a alta das taxas reais, aumentou a exposição ao risco de mercado.",
+     "refs": [
+      [
+       "2026-04",
+       3
+      ],
+      [
+       "2026-06",
+       3
+      ]
+     ]
+    },
+    "Carteira de crédito": {
+     "t": "O gestor diz que a reprecificação da Aegea em abril não altera de forma material a leitura de crédito, mas reforça a atenção à alavancagem do grupo.",
+     "refs": [
+      [
+       "2026-04",
+       3
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor cortou a distribuição com a queda da reserva e condiciona os pagamentos a manter a cota patrimonial acima de R$ 100, com a intenção de voltar a cerca de R$ 1,00/cota.",
+     "refs": [
+      [
+       "2026-04",
+       4
+      ],
+      [
+       "2026-06",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui o resultado de abril à marcação de crédito e o de junho à alocação dinâmica e à alta das taxas reais.",
+     "refs": [
+      [
+       "2026-04",
+       6
+      ],
+      [
+       "2026-06",
+       [
+        4,
+        6
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "atencao": [
+    {
+     "t": "Entrada em 10 novos emissores (Copel, Way 306, Axia Energia, Claro, Compagas, TotalEnergies, Neoenergia, EDP, Coruripe e Paranaíba) e saída de Arteris.",
+     "p": null
+    },
+    {
+     "t": "Spread de crédito da carteira subiu de 0,6% para 1,0% a.a.; caixa caiu de 11% para 8%.",
+     "p": null
+    },
+    {
+     "t": "Distribuição de R$ 1,00/cota nos três meses; a reserva acumulada caiu de R$ 2,59 para R$ 1,21/cota.",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor manteve postura cautelosa no trimestre: em janeiro, com spreads de mercado negativos, preferiu mais caixa e menor duration; depois passou a esperar mais volatilidade de spreads e, em março, viu a abertura como técnica, sem antecipar alocações e com o veículo fechado permitindo atuar de forma contracíclica.",
+     "refs": [
+      [
+       "2026-01",
+       3
+      ],
+      [
+       "2026-02",
+       3
+      ],
+      [
+       "2026-03",
+       3
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor manteve no trimestre a indicação de distribuições alinhadas ao carrego, de pelo menos R$ 1,00/cota até o fim do 1º semestre de 2026, se o mercado permitir.",
+     "refs": [
+      [
+       "2026-01",
+       4
+      ],
+      [
+       "2026-02",
+       4
+      ],
+      [
+       "2026-03",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui os resultados ao crédito: contribuição positiva em janeiro e marcação de crédito pesando em fevereiro e março; no IMA-B 5, a maior contribuição foi do carrego nos três meses.",
+     "refs": [
+      [
+       "2026-01",
+       6
+      ],
+      [
+       "2026-02",
+       6
+      ],
+      [
+       "2026-03",
+       6
+      ]
+     ]
+    }
+   }
   }
  ],
  "promessas": [
@@ -324,7 +456,7 @@
        "p": null
       },
       {
-       "t": "UTE Bromélia Geração de Energia - SR / 0,70% do PL.",
+       "t": "Usina Bromélia SPE - SR / 0,70% do PL.",
        "p": null
       },
       {
@@ -413,6 +545,45 @@
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-09-30T11-40-35-pdf"
       }
      ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-10-05T19-13-40-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - SR / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - C / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - CCC+ / 1,80% do PL.",
+       "p": null
+      }
+     ]
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
@@ -492,6 +663,49 @@
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-08-28T09-57-35-pdf"
       }
      ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-09-04T14-06-16-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Auren Geração de Energia - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - C / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,60% do PL.",
+       "p": null
+      }
+     ]
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
@@ -561,6 +775,45 @@
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-07-30T17-20-07-110-pdf"
       }
      ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CPTI-2026-10-09T14-44-46-pdf",
+     "itens": [
+      {
+       "t": "CSN - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Orizon - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - D / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,60% do PL.",
+       "p": null
+      }
+     ]
     }
    ],
    "url_obs": "a B3 publicou o relatório de julho do JURO11 com o arquivo do CPTI11",
@@ -575,29 +828,633 @@
    "titulo": "Relatório gerencial",
    "secoes": [
     {
-     "nome": "Taxa e duration",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de risco de mercado subiu 0,5 ano, para 3,5 anos (hedge reduzido desde dez/24). Carrego total de IPCA + 9,9%.",
+       "t": "Duration de risco de mercado elevada em cerca de 0,5 ano, para 3,5 anos, mantendo a redução temporária do hedge (desde dez/24); carrego do IMA-B 5 em IPCA + 8,7% e carrego total do fundo em IPCA + 9,9%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a alta das taxas reais tornou mais atrativa a exposição adicional ao risco de mercado; em simulação, uma queda de 2% nas taxas reais em 1 ano daria ganho de cerca de 7% na marcação.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Carteira",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Spread de crédito de 1,1% a.a., duration de crédito de 4,8 anos, caixa de 8%.",
+       "t": "Spread de crédito de 1,1% a.a., duration de crédito de 4,8 anos e caixa de 8%.",
        "p": 3
       }
      ]
     },
     {
-     "nome": "Rendimento",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Sem distribuição em junho: a cota patrimonial fechou em R$ 100,15, perto da referência de R$ 100.",
+       "t": "Sem distribuição em junho; cota patrimonial em R$ 100,15, com R$ 0,15 de reserva acumulada.",
+       "p": null
+      },
+      {
+       "t": "O gestor lembra que a distribuição depende de preservar a cota patrimonial acima de R$ 100 e pretende retomar distribuições em torno de R$ 1,00/cota.",
        "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo 0,0% no mês; IMA-B 5 +0,2%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à alocação dinâmica e à alta das taxas reais; no IMA-B 5, a maior contribuição foi do carrego.",
+       "p": [
+        4,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "Nenhum documento publicado no mês.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-07-06T14-47-48-937-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "TotalEnergies Óleo e Gás - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Alupar Transmissão de Energia - SR / 0,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - D / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-05",
+   "entrega": null,
+   "url": null,
+   "paginas": null,
+   "titulo": "Sem relatório gerencial do mês na B3",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,50/cota para quem tinha posição em 29/05/2026, pagos em 15/06/2026.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-28T18-46-15-100-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/05: carta aos cotistas convidando para a live de atualização dos fundos listados (07/05).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-04T14-54-00-063-pdf"
+      },
+      {
+       "t": "11/05: carta aos cotistas convidando para live com o gestor (12/05).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-11T14-12-10-937-pdf"
+      },
+      {
+       "t": "13/05: carta aos cotistas convidando para participação em live (13/05).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-13T14-19-51-913-pdf"
+      },
+      {
+       "t": "15/05: ato do administrador: a remuneração dos prestadores de serviços passa a ser divulgada na plataforma de taxas da ANBIMA, sem mudança de valores; regulamento consolidado vale a partir de 15/05.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-15T12-59-37-350-pdf"
+      },
+      {
+       "t": "26/05: carta aos cotistas convidando para a live dos fundos de infra da Sparta (26/05).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-26T17-58-37-560-pdf"
+      },
+      {
+       "t": "28/05: comunicado de distribuição de rendimentos de R$ 0,50/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-28T18-46-15-100-pdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-04",
+   "entrega": "07/05/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-07T13-52-47-310-pdf",
+   "paginas": 16,
+   "titulo": "Relatório gerencial",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: exposição em novo emissor, CPFL Energia.",
+       "p": null
+      },
+      {
+       "t": "Redução temporária do hedge: impacto acumulado de −0,3% até abril.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que, para veículos listados como o JURO11, os resgates da indústria tendem a virar oportunidades de alocação a spreads mais altos.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Spread de crédito subiu para 1,3% a.a.; duration de crédito mantida em 4,7 anos; caixa mantido em 8%.",
+       "p": null
+      },
+      {
+       "t": "Exposição de 1,6% do PL ao grupo Aegea, em debêntures de subsidiárias operacionais (exposição à holding praticamente nula); os ativos da Aegea foram reprecificados após o atraso das demonstrações financeiras.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que o evento da Aegea não altera de forma material a leitura de crédito, mas reforça a atenção à alavancagem do grupo.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota anunciada em 29/04/2026, paga em 15/05; cota patrimonial em R$ 99,91 após a distribuição, sem reserva acumulada.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a redução à queda da reserva com a volatilidade do mercado e indica R$ 1,00/cota até o fim do 1º semestre, desde que a cota patrimonial fique acima de R$ 100.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −0,5% no mês; IMA-B 5 +1,3%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; no IMA-B 5, a maior contribuição foi do IPCA.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/04: comunicado de distribuição de rendimentos de R$ 0,75/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-04-29T17-45-03-060-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-05-07T13-52-47-310-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "TotalEnergies Óleo e Gás - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - CCC- / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-03",
+   "entrega": "07/04/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-04-07T17-25-29-703-pdf",
+   "paginas": 16,
+   "titulo": "Relatório gerencial",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: exposição em 7 novos emissores: Claro, Compagas, TotalEnergies, Neoenergia, EDP, Coruripe (ACR Energia) e Paranaíba.",
+       "p": null
+      },
+      {
+       "t": "Redução temporária do hedge: impacto acumulado de −0,3% até março.",
+       "p": null
+      },
+      {
+       "t": "O gestor vê a abertura dos spreads como predominantemente técnica e mantém postura cautelosa, sem antecipar alocações; diz que o veículo fechado permite atuar de forma contracíclica.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Spread de crédito subiu para 1,0% a.a.; duration de crédito caiu para 4,7 anos; caixa caiu para 8%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota anunciada em 27/03/2026, para quem tinha posição em 31/03/2026, paga em 15/04; cota patrimonial em R$ 101,21, com R$ 1,21 de reserva acumulada.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica distribuições mensais alinhadas ao carrego, de pelo menos R$ 1,00/cota até o fim do 1º semestre de 2026, se o mercado permitir.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,2% no mês; IMA-B 5 +1,4%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; no IMA-B 5, a maior contribuição foi do carrego.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "03/03: carta aos cotistas convidando para a live dos fundos de infra da Sparta (03/03).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-03-04T09-46-47-080-pdf"
+      },
+      {
+       "t": "27/03: comunicado de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-03-27T17-44-16-860-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-04-07T17-25-29-703-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - SR / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "TotalEnergies Óleo e Gás - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - CCC- / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-02",
+   "entrega": "04/03/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-03-04T17-45-23-740-pdf",
+   "paginas": 15,
+   "titulo": "Relatório gerencial",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: zerou Arteris.",
+       "p": null
+      },
+      {
+       "t": "Comprou: exposição em novo emissor, Axia Energia.",
+       "p": null
+      },
+      {
+       "t": "Redução temporária do hedge: impacto acumulado de +0,1% até fevereiro.",
+       "p": null
+      },
+      {
+       "t": "O gestor espera mais volatilidade de spreads, sem mudança relevante na qualidade de crédito dos emissores, ambiente que favorece ajustes táticos de duration, caixa e risco.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Spread de crédito subiu para 0,8% a.a.; duration de crédito subiu para 4,8 anos; caixa caiu para 9%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota anunciada em 25/02/2026, para quem tinha posição em 27/02/2026; cota patrimonial em R$ 102,02, com R$ 2,02 de reserva acumulada.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica distribuições mensais alinhadas ao carrego, de pelo menos R$ 1,00/cota até o fim do 1º semestre de 2026, se o mercado permitir.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,4% no mês; IMA-B 5 +1,2%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; no IMA-B 5, a maior contribuição foi do carrego.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/02: demonstrações financeiras do exercício encerrado em 30/06/2025 publicadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-02-25T15-21-40-773-pdf"
+      },
+      {
+       "t": "25/02: comunicado de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-02-26T09-39-23-853-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-03-04T17-45-23-740-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - CC / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-01",
+   "entrega": "05/02/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-02-06T08-49-23-710-pdf",
+   "paginas": 15,
+   "titulo": "Relatório gerencial",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: exposição em 2 novos emissores, Copel e Way 306; demais ajustes na carteira pela gestão ativa.",
+       "p": null
+      },
+      {
+       "t": "Redução temporária do hedge (desde dez/24): impacto acumulado de +0,0% até janeiro.",
+       "p": null
+      },
+      {
+       "t": "O gestor mantém alocação mais cautelosa, com mais caixa e menor duration, porque o spread médio do mercado (−0,67%) praticamente elimina o diferencial frente às debêntures não incentivadas.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Spread de crédito caiu para 0,6% a.a.; duration de crédito subiu para 4,7 anos; caixa caiu para 11%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota anunciada em 29/01/2026, para quem tinha posição em 30/01/2026; cota patrimonial em R$ 102,59 após a distribuição, com R$ 2,59 de reserva acumulada.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica distribuições mensais alinhadas ao carrego, de pelo menos R$ 1,00/cota até o fim do 1º semestre de 2026, se o mercado permitir.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +2,5% no mês; IMA-B 5 +1,2%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à contribuição positiva do crédito; no IMA-B 5, a maior contribuição foi do carrego.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/01: carta aos cotistas convidando para a live do CDII11 e JURO11 (19/01).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-01-19T17-57-52-373-pdf"
+      },
+      {
+       "t": "27/01: carta aos cotistas convidando para a live de planos para 2026 (27/01).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-01-28T08-47-12-040-pdf"
+      },
+      {
+       "t": "29/01: comunicado de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-01-30T09-57-09-160-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2026-02-06T08-49-23-710-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Bromélia SPE - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - CC / 0,50% do PL.",
+       "p": null
       }
      ]
     }

@@ -117,15 +117,17 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
     O grupo vem do cadastro `site/config/grupos_credito.json` (emissor → grupo, com fonte e "confirmado"/"a confirmar").
     Emissor novo sem grupo: pesquisar o controlador (tabela da Kinea, Formulário de Referência, RI, notícias) e cadastrar.
 
-  Eventos de crédito (rating baixo, inadimplência) e o deságio da cota vão nos **pontos de atenção do trimestre**, não no
-  comentário do mês, salvo quando o gestor tratar deles no texto do mês.
+  Eventos de crédito (rating baixo, inadimplência, recuperação judicial) vão em **Carteira de crédito** no comentário do
+  mês. O campo `atencao` do trimestre aparece como **"Outros destaques do trimestre"**, depois de Posições (pedido do
+  usuário, 27/11/2026): o que aconteceu no fundo no período (emissões, mudanças de rendimento, eventos de crédito,
+  assembleias), em fatos.
 
 Regras:
 - Só o que está no documento, com a página: `{"t": "...", "p": 5}`.
   - Para outro mês, use `{"m": "AAAA-MM", "p": 5}`.
   - Quando o próprio texto já diz a fonte (AGE de tal data, dado da CVM), use `"p": null`.
 - Números com unidade e data. Nada de opinião ou recomendação.
-- "Pontos de atenção": no máximo 3 por trimestre. Inclua o que mudou de rumo, os números que pioraram e a divergência entre
+- "Outros destaques do trimestre" (`atencao`): no máximo 3 por trimestre. Inclua o que mudou de rumo, os números que pioraram e a divergência entre
   o relatório e a CVM, sempre como fato.
 - **Promessas**: tudo o que o gestor projetou ou prometeu (guidance, prazos de obra, incorporação, alavancagem, vacância
   projetada). Cada uma tem um status:
@@ -149,9 +151,17 @@ Regras:
  trimestres: [{tri, parcial?, meses, atencao: [item], secoes: [{nome, itens: [item]}],   # mais recente primeiro
               comentarios?: {"<seção>": {t: "O gestor …", refs: [[mes, pág], …]}}}],
    # Visão do trimestre (pedido do usuário, 27/11/2026): em cada seção, os fatos dos meses em ordem cronológica
-   # (com o mês) e, no fim, UM comentário do gestor resumindo os meses — escreva `comentarios[seção]` quando o gestor
-   # comentou o assunto em mais de um mês; sem ele, a página mostra os comentários de cada mês, em ordem.
+   # (com o mês) e, no fim, UM comentário do gestor que compila e resume os 3 meses — escreva `comentarios[seção]`
+   # sempre que o gestor comentou o assunto no trimestre (sem ele, a página mostra os comentários de cada mês, em ordem).
    # "Vendeu:"/"Comprou:" dos vários meses ficam sob um só título, cada operação como subitem.
+   # Posições: só as do último relatório do trimestre; fatos relevantes, comunicados e assembleias: o período todo.
+   # Seções padronizadas (iguais em todos os fundos da classe): nada de "Rendimento", "Caixa, emissões e mercado",
+   # "Eventos de crédito" etc. Tudo o que envolver problema com empresa da carteira (recuperação judicial, rating
+   # rebaixado, reestruturação, reprecificação) vai em **Carteira de crédito**.
+   # Mês sem relatório do gestor na B3 (JURO11 mai/26): entrada com titulo "Sem relatório gerencial do mês na B3",
+   # url e paginas nulos, só com rendimento e fatos do mês.
+   # Mês de referência das cartas da B3: pipeline.relatorios_gerenciais lê "Julho 2026" e corrige título com mês
+   # errado (vale o mês anterior ao da entrega) — confira o _indice.json antes de resumir.
  promessas: [{quando, o_que, status, detalhe, ref: {m, p} | null}],
  foco_eventos?: [{m, ativo, inquilino, evento, p}],
  eventos?: [{data, tipo, t, url, paginas}],                                                # mais recente primeiro
