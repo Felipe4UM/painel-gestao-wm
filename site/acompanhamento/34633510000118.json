@@ -60,11 +60,15 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Vendeu cerca de R$ 13,4 milhões (reduziu ITPE13, SDOM11, NNAE12 e QMCT14 e zerou VACR11) e comprou R$ 13,5 milhões de nova emissão da 360 Energy (usinas solares para a Stellantis), 15 anos, a IPCA + 9,5%, com rating preliminar AAA (S&P).",
-       "p": 4
+       "t": "Vendeu: cerca de R$ 13,4 milhões",
+       "p": null,
+       "sub": [
+        "Reduziu ITPE13, SDOM11, NNAE12 e QMCT14",
+        "Zerou VACR11"
+       ]
       },
       {
-       "t": "Contexto citado pelo gestor: resgates líquidos de R$ 12,8 bilhões nos fundos abertos de infraestrutura em outubro (R$ 6 bilhões em setembro) e só R$ 2 bilhões de novas emissões incentivadas.",
+       "t": "Comprou: R$ 13,5 milhões de nova emissão da 360 Energy (usinas solares para a Stellantis), 15 anos, a IPCA + 9,5%, com rating preliminar AAA (S&P).",
        "p": 4
       }
      ]
@@ -116,90 +120,87 @@
     },
     {
      "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf",
      "itens": [
       {
-       "t": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório.",
-       "p": null,
-       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf"
-      },
-      {
-       "t": "FIDC Itaú Pirineus: 3,93% do PL.",
+       "t": "FIDC Itaú Pirineus - SR / 3,93% do PL.",
        "p": null
       },
       {
-       "t": "Brazil Tower Company: 2,26% do PL.",
+       "t": "Brazil Tower Company - SR / 2,26% do PL.",
        "p": null
       },
       {
-       "t": "AXS Energia: 1,57% do PL.",
+       "t": "AXS Energia - SR / 1,57% do PL.",
        "p": null
       },
       {
-       "t": "Usina São Domingos: 1,53% do PL.",
+       "t": "Usina São Domingos - SR / 1,53% do PL.",
        "p": null
       },
       {
-       "t": "Urbia: 1,42% do PL.",
+       "t": "Urbia - SR / 1,42% do PL.",
        "p": null
       },
       {
-       "t": "Mez Energia: 1,31% do PL.",
+       "t": "Mez Energia - SR / 1,31% do PL.",
        "p": null
       },
       {
-       "t": "Agrovale: 1,05% do PL.",
+       "t": "Agrovale - SR / 1,05% do PL.",
        "p": null
       },
       {
-       "t": "Helexia: 0,98% do PL.",
+       "t": "Helexia - SR / 0,98% do PL.",
        "p": null
       },
       {
-       "t": "Via Campo: 0,88% do PL.",
+       "t": "Via Campo - SR / 0,88% do PL.",
        "p": null
       },
       {
-       "t": "Órigo Energia: 0,84% do PL.",
+       "t": "Órigo Energia - SR / 0,84% do PL.",
        "p": null
       },
       {
-       "t": "Ineer Energia: 0,83% do PL.",
+       "t": "Ineer Energia - SR / 0,83% do PL.",
        "p": null
       },
       {
-       "t": "Pedra Agroindustrial: 0,81% do PL.",
+       "t": "Pedra Agroindustrial - SR / 0,81% do PL.",
        "p": null
       },
       {
-       "t": "Usina Pitangueiras: 0,68% do PL.",
+       "t": "Usina Pitangueiras - SR / 0,68% do PL.",
        "p": null
       },
       {
-       "t": "Usina Ferrari: 0,46% do PL.",
+       "t": "Usina Ferrari - SR / 0,46% do PL.",
        "p": null
       },
       {
-       "t": "Bevap: 0,33% do PL.",
+       "t": "Bevap - SR / 0,33% do PL.",
        "p": null
       },
       {
-       "t": "Evoltz: 0,31% do PL.",
+       "t": "Evoltz - SR / 0,31% do PL.",
        "p": null
       },
       {
-       "t": "Usina São José: 0,30% do PL.",
+       "t": "Usina São José - SR / 0,30% do PL.",
        "p": null
       },
       {
-       "t": "CSN: 0,90% do PL.",
+       "t": "CSN - CCC+ / 0,90% do PL.",
        "p": null
       },
       {
-       "t": "Conasa: 2,01% do PL.",
+       "t": "Conasa - BB / 2,01% do PL.",
        "p": null
       },
       {
-       "t": "GDSun: 1,00% do PL.",
+       "t": "GDSun - BBB / 1,00% do PL.",
        "p": null
       }
      ]
@@ -218,12 +219,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Investiu R$ 10 milhões, aumentando CONF11, GSTS14 e GSTS24 (emissores já na carteira), a IPCA + 9,72% em média.",
-       "p": 4
-      },
-      {
-       "t": "Contexto citado pelo gestor: resgates líquidos de R$ 5,9 bilhões nos fundos abertos de infraestrutura (R$ 3,3 bilhões em agosto) e venda de debêntures por tesourarias de bancos.",
-       "p": 4
+       "t": "Comprou: R$ 10 milhões, a IPCA + 9,72% em média.",
+       "p": 4,
+       "sub": [
+        "Aumentou CONF11, GSTS14 e GSTS24 (emissores já na carteira)"
+       ]
       }
      ]
     },
@@ -289,8 +289,15 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Vendeu cerca de R$ 33 milhões a spread médio de 0,90% e investiu R$ 19 milhões em seis emissores a spread médio de 1,76%; maior alocação de R$ 10 milhões na Via Araucária (rodovia do Pátria), 2 anos, a CDI + 2,0%.",
-       "p": 4
+       "t": "Vendeu: cerca de R$ 33 milhões, a spread médio de 0,90%.",
+       "p": null
+      },
+      {
+       "t": "Comprou: R$ 19 milhões em seis emissores, a spread médio de 1,76%.",
+       "p": 4,
+       "sub": [
+        "Maior alocação: R$ 10 milhões na Via Araucária (rodovia do Pátria), 2 anos, a CDI + 2,0%"
+       ]
       }
      ]
     },

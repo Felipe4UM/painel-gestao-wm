@@ -175,7 +175,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Integralizou R$ 121 milhões nas debêntures convencionais da Vita Sertão (saneamento, CDI + 2,4%), parte dos R$ 500 milhões subscritos em março/2026; uma operação já comprometida foi cancelada pela empresa, com multa de rescisão paga aos fundos.",
+       "t": "Comprou: R$ 121 milhões nas debêntures convencionais da Vita Sertão (saneamento), a CDI + 2,4%, parte dos R$ 500 milhões subscritos em mar/26.",
+       "p": 4
+      },
+      {
+       "t": "Cancelou: uma operação já comprometida foi cancelada pela empresa, com multa de rescisão paga aos fundos.",
        "p": 4
       },
       {
@@ -235,38 +239,35 @@
     },
     {
      "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
      "itens": [
       {
-       "t": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório.",
-       "p": null,
-       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf"
-      },
-      {
-       "t": "Perfin: 2,10% do PL.",
+       "t": "Perfin - SR / 2,10% do PL.",
        "p": null
       },
       {
-       "t": "Ecorodovias: 1,90% do PL.",
+       "t": "Ecorodovias - SR / 1,90% do PL.",
        "p": null
       },
       {
-       "t": "GVS Holding: 1,00% do PL.",
+       "t": "GVS Holding - SR / 1,00% do PL.",
        "p": null
       },
       {
-       "t": "Motiva: 0,40% do PL.",
+       "t": "Motiva - SR / 0,40% do PL.",
        "p": null
       },
       {
-       "t": "Thopen Energia: 2,80% do PL.",
+       "t": "Thopen Energia - CC / 2,80% do PL.",
        "p": null
       },
       {
-       "t": "Conasa: 3,80% do PL.",
+       "t": "Conasa - B- / 3,80% do PL.",
        "p": null
       },
       {
-       "t": "Rota do Pará: 4,10% do PL.",
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
        "p": null
       }
      ]
@@ -286,8 +287,12 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Investiu R$ 127,7 milhões em debêntures da GVS Portfolio 3 SPE (geração solar distribuída, vencimento em dez/2041): R$ 112,7 milhões incentivadas a NTN-B 2035 + 2,60% (IPCA + 10,42%) e R$ 15 milhões não incentivadas a NTN-B 2029 + 3,15%.",
-       "p": 5
+       "t": "Comprou: R$ 127,7 milhões em debêntures da GVS Portfolio 3 SPE (geração solar distribuída, vencimento em dez/2041).",
+       "p": 5,
+       "sub": [
+        "R$ 112,7 milhões incentivadas, a NTN-B 2035 + 2,60% (IPCA + 10,42%)",
+        "R$ 15 milhões não incentivadas, a NTN-B 2029 + 3,15%"
+       ]
       },
       {
        "t": "Alocação de 93% do PL em debêntures, a IPCA + 9,85% (prêmio médio de 2,1 p.p. sobre a NTN-B).",

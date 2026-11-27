@@ -2412,8 +2412,10 @@ function desenharAcompanhamento(el, R) {
   // p: página do relatório do mês; {m, p}: outro mês; null: o próprio texto já diz a fonte (assembleia, fato relevante, CVM)
   const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null
     ? (x.url ? `<span class="sub">(<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>)</span>` : "")
-    : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}</li>`).join("")}</ul>`;
-  const secoes = (ss, mes) => ss.map((s) => `<div style="margin-top:10px"><div style="font-weight:700">${esc(s.nome)}</div>${itens(s.itens, mes)}</div>`).join("");
+    : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}${x.sub && x.sub.length
+    ? `<ul style="margin:2px 0 0 18px;padding:0;list-style:circle">${x.sub.map((y) => `<li style="margin-bottom:2px">${esc(y)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>`;
+  const secoes = (ss, mes) => ss.map((s) => `<div style="margin-top:10px"><div style="font-weight:700">${esc(s.nome)}${s.nota
+    ? ` <span style="font-weight:400" class="sub">(${esc(s.nota)}${s.url ? ` - <a href="${esc(s.url)}" target="_blank" rel="noopener">abrir</a>` : ""})</span>` : ""}</div>${itens(s.itens, mes)}</div>`).join("");
   const D = (R.dados_trimestre || {}).linhas || [];
   // colunas por tipo: FII (cota, cotação, rendimento) e FIDC (subordinação, inadimplência, cedente, captação)
   const reaisOu = (v, c = 2) => (v != null ? `R$ ${num(v, c)}` : "—");

@@ -243,46 +243,43 @@
     },
     {
      "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf",
      "itens": [
       {
-       "t": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório.",
-       "p": null,
-       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf"
-      },
-      {
-       "t": "Orizon: 1,80% do PL.",
+       "t": "Orizon - SR / 1,80% do PL.",
        "p": null
       },
       {
-       "t": "Pedra Agroindustrial: 1,70% do PL.",
+       "t": "Pedra Agroindustrial - SR / 1,70% do PL.",
        "p": null
       },
       {
-       "t": "Eneva: 1,10% do PL.",
+       "t": "Eneva - SR / 1,10% do PL.",
        "p": null
       },
       {
-       "t": "Helexia: 1,10% do PL.",
+       "t": "Helexia - SR / 1,10% do PL.",
        "p": null
       },
       {
-       "t": "UTE Bromélia Geração de Energia: 0,70% do PL.",
+       "t": "UTE Bromélia Geração de Energia - SR / 0,70% do PL.",
        "p": null
       },
       {
-       "t": "Coruripe: 0,50% do PL.",
+       "t": "Coruripe - SR / 0,50% do PL.",
        "p": null
       },
       {
-       "t": "Aegea: 0,40% do PL.",
+       "t": "Aegea - SR / 0,40% do PL.",
        "p": null
       },
       {
-       "t": "Braskem: 0,60% do PL.",
+       "t": "Braskem - C / 0,60% do PL.",
        "p": null
       },
       {
-       "t": "CSN: 2,00% do PL.",
+       "t": "CSN - CCC+ / 2,00% do PL.",
        "p": null
       }
      ]

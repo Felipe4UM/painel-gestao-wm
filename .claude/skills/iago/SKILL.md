@@ -86,7 +86,12 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
   - Marcação e desinvestimentos.
 - **FI-Infra** (calibrado pelos grifos do usuário nos relatórios do JURO11 de ago, set e out/26):
   - **Posicionamento:** mudança na duration de risco de mercado (de juros) e contra o quê (ex.: "1,5 ano acima do
-    IMA-B 5"), com o motivo que o gestor dá (eleições, nível das taxas reais) e se a posição ajudou ou atrapalhou;
+    IMA-B 5"), com o motivo que o gestor dá (eleições, nível das taxas reais) e se a posição ajudou ou atrapalhou.
+    **Só o que houve dentro do fundo** (sem contexto de mercado, como resgates da indústria). Quando o relatório cita
+    compras e vendas, usar este formato (pedido do usuário, 27/11/2026), com sublista no campo `"sub"` do item:
+    - "Vendeu: cerca de R$ 13,4 milhões" → sub: "Reduziu ITPE13, SDOM11, NNAE12 e QMCT14", "Zerou VACR11";
+    - "Comprou: R$ 13,5 milhões de nova emissão da 360 Energy (…), 15 anos, a IPCA + 9,5%, com rating …" e a página;
+    - outros fatos da carteira no mesmo padrão ("Cancelou: …"); alocação do PL do mês pode ficar como último item;
   - **Carteira de crédito:** spread de crédito, duration de crédito e % em caixa no fim do mês, com a direção
     (subiu/caiu) quando o relatório disser;
   - **Rendimento e guidance:** valor anunciado por cota, data do anúncio e data-com; a intenção do gestor para os
@@ -98,8 +103,10 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
     (`py -m pipeline.monitor_credito` → `site/config/monitor_credito.json`, aba FI-Infra › Monitor de crédito).
     Texto limpo, pedido do usuário (27/11/2026): **sem cores, sem rating, spread nem sinais** — só as empresas
     (grupo controlador, sem o parêntese) com ativo abaixo de A (BBB+ ou pior) ou sem rating e o % do PL:
-    1. primeiro item: "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório." com o link;
-    2. um item por empresa, "Empresa: x,xx% do PL.", na ordem S/R primeiro e depois do pior rating ao melhor
+    1. a explicação vai no título da seção, campos `"nota": "Empresas com rating abaixo de A ou sem rating, pela tabela
+       de carteira do relatório"` e `"url"` do relatório → "Posições (… - abrir)";
+    2. um item por empresa, "Empresa - RATING / x,xx% do PL." (pior rating da empresa no fundo; S/R escrito "SR"),
+       na ordem SR primeiro e depois do pior rating ao melhor
        (dentro de cada um, o maior % primeiro). Sem página inventada (`"p": null`).
     Novos dados entram só quando o usuário pedir.
     O grupo vem do cadastro `site/config/grupos_credito.json` (emissor → grupo, com fonte e "confirmado"/"a confirmar").
