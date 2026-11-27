@@ -1,13 +1,13 @@
 {
  "cnpj": "26324298000189",
- "atualizado_em": "2026-11-25",
+ "atualizado_em": "2026-11-27",
  "nome": "KINEA INFRA FIF CIC INCENTIVADOS EM INFRAESTRUTURA RF CP",
  "ticker": "KDIF11",
  "tipo": "fiinfra",
  "gestor": "Kinea Investimentos",
  "foco": null,
  "fonte": "Cartas do gestor publicadas na B3, de mai/26 a out/26 (6 cartas), e comunicados do período",
- "nota_fonte": "O KDIF11 deixou de entregar no Fundos.NET em 2021; as cartas mensais estão no site de fundos listados da B3.",
+ "nota_fonte": "O KDIF11 deixou de entregar no Fundos.NET em 2021; as cartas mensais estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
  "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
  "leitura": {
   "relatorios": 17,
@@ -172,60 +172,90 @@
    "titulo": "Carta do gestor",
    "secoes": [
     {
-     "nome": "Rendimento",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Cota rendeu −2,21% contra −1,03% do IMA-B; em 12 meses, +3,1% contra +11,5%. O gestor atribui à alta dos prêmios de crédito na marcação.",
-       "p": [
-        1,
-        2
-       ]
+       "t": "Integralizou R$ 121 milhões nas debêntures convencionais da Vita Sertão (saneamento, CDI + 2,4%), parte dos R$ 500 milhões subscritos em março/2026; uma operação já comprometida foi cancelada pela empresa, com multa de rescisão paga aos fundos.",
+       "p": 4
       },
       {
-       "t": "Rendimento de R$ 1,15/cota (R$ 0,15 a mais que em setembro).",
-       "p": 2
-      }
-     ]
-    },
-    {
-     "nome": "Taxa e duration",
-     "itens": [
-      {
-       "t": "Debêntures (93% do PL) a IPCA + 10,38%, spread de 2,12% sobre o IMA-B, 81 emissões; carteira total a IPCA + 10,66%, duration de 6,1 anos.",
+       "t": "Alocação de 93% do PL em debêntures, a IPCA + 10,38% (prêmio médio de 2,3 p.p. sobre a NTN-B de referência), e 7% em títulos públicos.",
        "p": [
-        1,
+        2,
         6
        ]
       }
      ]
     },
     {
-     "nome": "Carteira",
+     "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Nova integralização de R$ 121 mi na Vita Sertão (saneamento, PE) a CDI + 2,4%, parte dos R$ 500 mi subscritos em mar/26.",
-       "p": 4
-      },
-      {
-       "t": "Uma operação comprometida foi cancelada pela empresa, que pagou a multa de rescisão aos fundos da Kinea.",
-       "p": 4
-      },
-      {
-       "t": "Maiores posições: Portocem 6,7% (A+), Rio+ Saneamento 4,2%, Rota do Pará 4,1% (BBB-), Águas do Sertão 3,8% (B-); Thopen Solar 55 com 1,7% (CC).",
+       "t": "Carteira total a IPCA + 10,66% (MTM), duration de 6,1 anos e spread de crédito de 2,12% (1,95% em setembro).",
        "p": 6
       }
      ]
     },
     {
-     "nome": "Caixa, emissões e mercado",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Deságio de 8,35% na B3 (R$ 103,55 contra R$ 114,24 da cota patrimonial).",
+       "t": "R$ 1,15/cota referente a outubro, pagos em 09/11/2026, R$ 0,15 a mais que em setembro.",
        "p": 2
       }
      ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −2,21% no mês contra −1,03% do IMA-B; em 12 meses, +3,1% contra +11,5%. O gestor atribui a diferença à alta dos prêmios de crédito na marcação a mercado.",
+       "p": 2
+      },
+      {
+       "t": "Cota com deságio de 8,35% na B3 no fim do mês (R$ 103,55 contra R$ 114,24 da cota patrimonial).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: comunicado de pagamento de rendimentos de R$ 1,15/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-30T18-02-37-pdf"
+      },
+      {
+       "t": "06/11: demonstrações financeiras de 30/06/2026 publicadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-06T19-07-28-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "itens": [
+      {
+       "t": "Águas do Sertão (ASER12, 3,8% do PL): rating B- (Moody's).",
+       "p": 6
+      },
+      {
+       "t": "Thopen Solar 55, 12 e 07 SPE (TSOL11, TPSO11 e RZKS11, 2,8% do PL): rating CC (era CCC- em agosto); o grupo Thopen Energia está em recuperação judicial desde agosto/2026.",
+       "p": [
+        6,
+        7
+       ]
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório (% do PL e rating de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-09",
@@ -236,37 +266,86 @@
    "titulo": "Carta do gestor",
    "secoes": [
     {
-     "nome": "Rendimento",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Cota rendeu +1,08% contra +3,15% do IMA-B.",
-       "p": 1
-      }
-     ]
-    },
-    {
-     "nome": "Eventos de crédito",
-     "itens": [
-      {
-       "t": "Thopen: ainda sem autorização para os credores com garantia real executarem as garantias; a Intrag elevou a PDD em 10% da parcela em Thopen.",
-       "p": 3
+       "t": "Investiu R$ 127,7 milhões em debêntures da GVS Portfolio 3 SPE (geração solar distribuída, vencimento em dez/2041): R$ 112,7 milhões incentivadas a NTN-B 2035 + 2,60% (IPCA + 10,42%) e R$ 15 milhões não incentivadas a NTN-B 2029 + 3,15%.",
+       "p": 5
       },
       {
-       "t": "Portocem: a New Fortress concluiu a reestruturação em 11/09 e os ativos no Brasil passaram para a Arxen.",
-       "p": 3
-      }
-     ]
-    },
-    {
-     "nome": "Caixa, emissões e mercado",
-     "itens": [
-      {
-       "t": "Deságio de 2,2% na B3 (R$ 114,33).",
+       "t": "Alocação de 93% do PL em debêntures, a IPCA + 9,85% (prêmio médio de 2,1 p.p. sobre a NTN-B).",
        "p": 2
       }
      ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,98% (MTM), duration de 6,3 anos e spread de crédito de 1,95% (1,62% em agosto).",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a setembro, pagos em 07/10/2026, mesmo valor desde julho, com complemento da reserva de lucros acumulados; dividend yield de 13,2% em 12 meses.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,08% no mês contra +3,15% do IMA-B; em 12 meses, +6,2% contra +13,9%. Diferença atribuída à alta dos prêmios de crédito na marcação a mercado, mais intensa neste mês.",
+       "p": 2
+      },
+      {
+       "t": "Cota com deságio de 2,2% na B3 (R$ 114,33 contra R$ 118,00 da cota patrimonial).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: comunicado de pagamento de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-30T18-44-01-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "itens": [
+      {
+       "t": "Thopen Energia: processo de recuperação judicial segue no Rio de Janeiro; ainda falta autorização para os credores com garantia real (caso da Kinea) executarem as garantias. A Intrag (administradora) elevou a PDD em 10% da parcela investida no grupo.",
+       "p": 3
+      },
+      {
+       "t": "Portocem (PTCE11, 6,3% do PL, maior posição): a New Fortress concluiu a reestruturação em 11/09; os ativos no Brasil passaram à Arxen, com novos controladores que aportaram mais de R$ 350 milhões no projeto; obras com 99% de avanço.",
+       "p": [
+        3,
+        7
+       ]
+      },
+      {
+       "t": "Águas do Sertão (ASER12): rating B- (Moody's).",
+       "p": 7
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório (% do PL e rating de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-06T18-49-31-pdf"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-08",
@@ -277,33 +356,78 @@
    "titulo": "Carta do gestor",
    "secoes": [
     {
-     "nome": "Rendimento",
+     "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Cota rendeu +0,66% contra +1,58% do IMA-B.",
-       "p": 1
-      }
-     ]
-    },
-    {
-     "nome": "Eventos de crédito",
-     "itens": [
+       "t": "Sem investimentos em novos emissores no mês; nova operação exclusiva para os fundos de infra da Kinea em negociação final, com liquidação prevista para setembro.",
+       "p": 4
+      },
       {
-       "t": "Thopen pediu recuperação judicial em 07/08 (deferida em 19/08); os ativos foram reprecificados pelo administrador.",
-       "p": 3
-      }
-     ]
-    },
-    {
-     "nome": "Caixa, emissões e mercado",
-     "itens": [
-      {
-       "t": "Deságio de 2,57% na B3 (R$ 113,69).",
+       "t": "Alocação de 92% do PL em debêntures, a IPCA + 9,94% (prêmio médio de 1,7 p.p. sobre a NTN-B).",
        "p": 2
       }
      ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,87% (MTM), duration de 6,3 anos e spread de crédito de 1,62% (1,53% em julho).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a agosto, pagos em 08/09/2026, igual a julho; complemento com a reserva de lucros, porque o IPCA de agosto (−0,10%) e o número menor de dias úteis reduziram o resultado. O gestor mantém a normalização sazonal dos rendimentos no meio do ano.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,66% no mês contra +1,58% do IMA-B; em 12 meses, +6,8% contra +11,0%. Cota com deságio de 2,57% na B3.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso aos cotistas de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-08-31T18-20-53-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "itens": [
+      {
+       "t": "Thopen Energia: pediu recuperação judicial em 07/08/2026, deferida em 19/08. O KDIF11 tem debêntures incentivadas sênior com garantia real (Thopen Solar 55, 12 e 07 SPE, rating CCC-); os ativos foram reprecificados pelo administrador.",
+       "p": [
+        3,
+        6
+       ]
+      },
+      {
+       "t": "Águas do Sertão (ASER12): rating B- (Moody's).",
+       "p": 6
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório (% do PL e rating de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-04T18-14-03-pdf"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
   },
   {
    "mes": "2026-07",

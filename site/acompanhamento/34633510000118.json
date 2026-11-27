@@ -1,0 +1,393 @@
+{
+ "cnpj": "34633510000118",
+ "atualizado_em": "2026-11-27",
+ "nome": "ITAÚ FIF - CIC FIF INCENTIVADOS EM INFRA RF CRED PRIV - RESP LIMITADA",
+ "ticker": "IFRA11",
+ "tipo": "fiinfra",
+ "gestor": "Itaú Asset Management",
+ "foco": null,
+ "fonte": "Cartas do gestor publicadas na B3, de ago/26 a out/26 (3 cartas), e comunicados do período",
+ "nota_fonte": "As cartas mensais do IFRA11 estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
+ "modelo": "FI-Infra (IAgo): posicionamento, carteira de crédito, rendimento e guidance, desempenho do mês, fatos relevantes e posições",
+ "leitura": {
+  "relatorios": 3,
+  "paginas": 63
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [],
+   "secoes": []
+  },
+  {
+   "tri": "3T26",
+   "parcial": true,
+   "meses": [
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [],
+   "secoes": []
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-09",
+   "o_que": "Rendimentos sobem quando o IPCA voltar a positivo",
+   "status": "cumprido",
+   "detalhe": "R$ 1,00/cota em outubro, contra R$ 0,85 em agosto e setembro.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  }
+ ],
+ "eventos": [],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "12/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu cerca de R$ 13,4 milhões (reduziu ITPE13, SDOM11, NNAE12 e QMCT14 e zerou VACR11) e comprou R$ 13,5 milhões de nova emissão da 360 Energy (usinas solares para a Stellantis), 15 anos, a IPCA + 9,5%, com rating preliminar AAA (S&P).",
+       "p": 4
+      },
+      {
+       "t": "Contexto citado pelo gestor: resgates líquidos de R$ 12,8 bilhões nos fundos abertos de infraestrutura em outubro (R$ 6 bilhões em setembro) e só R$ 2 bilhões de novas emissões incentivadas.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (99,5% do PL) a IPCA + 9,30% (MtM), duration de 5,34 anos e spread de 1,71% (1,58% em setembro). O gestor diz que a carteira segue sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a outubro, contra R$ 0,85 em setembro: com o IPCA de volta ao terreno positivo, os dividendos sobem junto.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −2,4% e cota de mercado −7,3% no mês; IMA-B −1,03%. O gestor atribui à volatilidade dos spreads (IDA IPCA-Infra abriu 33 pontos-base e depois fechou 36) e à alta da curva real (vértice de 2033 +30 pontos-base).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: comunicado de pagamento de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-30T17-20-42-pdf"
+      },
+      {
+       "t": "09/11: demonstrações financeiras de 30/06/2026 publicadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-09T14-40-57-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "itens": [
+      {
+       "t": "CEEE Geração (CGEE23, 0,9% do PL): rating CCC+ e spread de mercado de 7,93%.",
+       "p": 6
+      },
+      {
+       "t": "CEEE-D/Equatorial (CEED19, 0,9% do PL, rating AA+): a distribuidora tem patrimônio líquido negativo e prejuízo em 12 meses (balanço de 30/09/2026).",
+       "p": 6
+      },
+      {
+       "t": "Águas do Rio (RISP22, RIS424 e RISP24, 0,6% do PL, rating A): spread de 5,2% a 5,4%.",
+       "p": 7
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório (% do PL e rating de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "16/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Investiu R$ 10 milhões, aumentando CONF11, GSTS14 e GSTS24 (emissores já na carteira), a IPCA + 9,72% em média.",
+       "p": 4
+      },
+      {
+       "t": "Contexto citado pelo gestor: resgates líquidos de R$ 5,9 bilhões nos fundos abertos de infraestrutura (R$ 3,3 bilhões em agosto) e venda de debêntures por tesourarias de bancos.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito a IPCA + 9,03% (MtM), duration de 5,31 anos e spread de 1,58% acima do benchmark, segundo o gestor.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,85/cota, pagos em 07/10/2026 (0,90% no mês e 11,6% em 12 meses), afetados pelo IPCA de agosto (−0,32%); o gestor espera alta dos rendimentos quando o IPCA voltar a positivo.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −0,24% no mês contra +3,15% do IMA-B. Os spreads do IDA IPCA-Infra abriram 38 pontos-base; o fechamento da NTN-B 2037 (−44 pontos-base) compensou em parte.",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: comunicado de pagamento de rendimentos de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-09-30T18-48-08-pdf"
+      },
+      {
+       "t": "16/10: carta de setembro reapresentada (a primeira versão saiu em 13/10).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "11/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-09-11T19-44-20-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu cerca de R$ 33 milhões a spread médio de 0,90% e investiu R$ 19 milhões em seis emissores a spread médio de 1,76%; maior alocação de R$ 10 milhões na Via Araucária (rodovia do Pátria), 2 anos, a CDI + 2,0%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito a IPCA + 8,81% (MtM), duration de 5,28 anos e spread de 1,29%; o gestor diz que a carteira segue sem intercorrências.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,85/cota (R$ 0,90 em julho), 0,90% no mês e 11,6% em 12 meses; queda por menos dias úteis e pelo IPCA de agosto esperado negativo (−0,28%), já que mais de 90% da carteira é indexada ao IPCA.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial +0,47% no mês contra +1,58% do IMA-B; spreads praticamente estáveis (IDA IPCA-Infra +3 pontos-base).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso aos cotistas de distribuição de rendimentos de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-08-31T18-29-19-pdf"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 96.7452772,
+    "pl": 1498782336,
+    "cotistas": 30411,
+    "rent_tri": -0.06114270502072583,
+    "capt_tri": 0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 88.9,
+    "pvp": 0.9189079050982346
+   },
+   {
+    "mes": "2025-03",
+    "vp": 97.9759315,
+    "pl": 1517847680,
+    "cotistas": 31831,
+    "rent_tri": 0.012720562032768612,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 98.96,
+    "pvp": 1.0100439820773737
+   },
+   {
+    "mes": "2025-06",
+    "vp": 100.6308971,
+    "pl": 1558978560,
+    "cotistas": 33682,
+    "rent_tri": 0.027098140934745718,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 96.83,
+    "pvp": 0.9622293231051798
+   },
+   {
+    "mes": "2025-09",
+    "vp": 101.7423383,
+    "pl": 1576197120,
+    "cotistas": 34188,
+    "rent_tri": 0.011044731111713446,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 97.95,
+    "pvp": 0.9627260552158944
+   },
+   {
+    "mes": "2025-12",
+    "vp": 100.8146882,
+    "pl": 1561825920,
+    "cotistas": 34504,
+    "rent_tri": -0.009117640851389774,
+    "capt_tri": 0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 99.9,
+    "pvp": 0.9909270343802938
+   },
+   {
+    "mes": "2026-03",
+    "vp": 100.4225354,
+    "pl": 1555750656,
+    "cotistas": 35240,
+    "rent_tri": -0.0038898379492285917,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 100.52,
+    "pvp": 1.0009705451033653
+   },
+   {
+    "mes": "2026-06",
+    "vp": 94.3936472,
+    "pl": 1462350848,
+    "cotistas": 36858,
+    "rent_tri": -0.0600352119769324,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 92.6,
+    "pvp": 0.9809982212447025
+   },
+   {
+    "mes": "2026-09",
+    "vp": 93.2911335,
+    "pl": 1445270656,
+    "cotistas": 34221,
+    "rent_tri": -0.011679956572331784,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 90.99,
+    "pvp": 0.9753338456328221
+   }
+  ]
+ }
+}
