@@ -2457,7 +2457,7 @@ function desenharAcompanhamento(el, R) {
   if (!TRI_ACOMP || !tris.some((t) => t.tri === TRI_ACOMP)) TRI_ACOMP = tris.length ? tris[0].tri : null;
   if (!MES_ACOMP || !porMes[MES_ACOMP]) MES_ACOMP = rels.length ? rels[0].mes : null;
   const T = tris.find((t) => t.tri === TRI_ACOMP), M = porMes[MES_ACOMP];
-  const sel = (id, ops, atual) => `<select id="${id}" class="filtro">${ops.map(([v, n]) => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  const sel = (id, ops, atual) => `<select id="${id}" class="filtro" style="width:150px">${ops.map(([v, n]) => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   const corpo = (MODO_ACOMP === "tri" || !rels.length) && T ? `
       ${T.atencao && T.atencao.length ? `<div style="border-left:4px solid ${COR.ambar};background:var(--fundo-suave, #FFF8EC);padding:8px 12px;border-radius:6px">
         <div style="font-weight:700;margin-bottom:2px">Pontos de atenção</div>${itens(T.atencao)}</div>` : ""}
@@ -2474,9 +2474,10 @@ function desenharAcompanhamento(el, R) {
       <div class="nota">${esc(M.titulo || "Relatório")} de ${mesAno(M.mes + "-01")}, entregue em ${dataBR(M.entrega)} · ${M.paginas} páginas${M.url ? ` · <a href="${esc(M.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}.</div>` : '<p class="sub">Sem resumo.</p>';
   const P = R.promessas || [];
   const F = R.foco_eventos || [];
-  el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><div><h2 style="margin:0">Acompanhamento do gestor</h2>
+  // título colado no topo (align-items:flex-start) e seletor numa linha só, com largura fixa, para não mudar de posição
+  el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:6px;align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><h2 style="margin:0">Acompanhamento do gestor</h2>
         <div class="sub">${esc(R.fonte)} · resumo feito em ${dataBR(R.atualizado_em)}</div>${R.nota_fonte ? `<div class="sub">${esc(R.nota_fonte)}</div>` : ""}</div>
-      <div class="seletor"><button data-modo="tri" class="${MODO_ACOMP === "tri" || !rels.length ? "ativo" : ""}">${R.tipo === "fip" ? "Período" : "Trimestre"}</button>${rels.length ? `<button data-modo="mes" class="${MODO_ACOMP === "mes" ? "ativo" : ""}">${R.tipo === "fidc" ? "Informe" : R.tipo === "fip" ? "Relatório" : "Mês"}</button>` : ""}
+      <div class="seletor" style="flex-wrap:nowrap;flex-shrink:0;align-items:center"><button data-modo="tri" class="${MODO_ACOMP === "tri" || !rels.length ? "ativo" : ""}">${R.tipo === "fip" ? "Período" : "Trimestre"}</button>${rels.length ? `<button data-modo="mes" class="${MODO_ACOMP === "mes" ? "ativo" : ""}">${R.tipo === "fidc" ? "Informe" : R.tipo === "fip" ? "Relatório" : "Mês"}</button>` : ""}
         ${MODO_ACOMP === "tri" || !rels.length ? sel("acomp-tri", tris.map((t) => [t.tri, t.tri + (t.parcial ? " (parcial)" : "")]), TRI_ACOMP) : sel("acomp-mes", rels.map((r) => [r.mes, mesAno(r.mes + "-01")]), MES_ACOMP)}</div></div>
       ${corpo}</div>
     ${tabDados}
