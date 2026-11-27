@@ -180,7 +180,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de risco de mercado reduzida em 0,5 ano após o 1º turno das eleições, revertendo o aumento de exposição feito em junho.",
+       "t": "Duration de risco de mercado reduzida em 0,5 ano, revertendo o aumento de exposição feito em junho.",
+       "p": null
+      },
+      {
+       "t": "O gestor fez a redução após o 1º turno das eleições.",
        "p": 3
       }
      ]
@@ -199,10 +203,10 @@
      "itens": [
       {
        "t": "Distribuição de R$ 0,75/cota anunciada em 30/10/2026, para quem tinha posição em 30/10/2026.",
-       "p": 4
+       "p": null
       },
       {
-       "t": "Intenção de distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+       "t": "O gestor indica distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
@@ -211,7 +215,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Fundo +0,6% no mês, afetado pela marcação do IMA-B 5; o IMA-B 5 rendeu +0,5%, com contribuição negativa da marcação.",
+       "t": "Fundo +0,6% no mês; IMA-B 5 +0,5%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação do IMA-B 5, que teve contribuição negativa no índice.",
        "p": 6
       }
      ]
@@ -299,7 +307,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de risco de mercado mantida cerca de 1,5 ano acima da do IMA-B 5; a posição contribuiu positivamente para o resultado.",
+       "t": "Duration de risco de mercado mantida cerca de 1,5 ano acima da do IMA-B 5.",
+       "p": null
+      },
+      {
+       "t": "Segundo o gestor, a posição contribuiu positivamente para o resultado.",
        "p": 3
       }
      ]
@@ -318,10 +330,10 @@
      "itens": [
       {
        "t": "Distribuição de R$ 0,75/cota anunciada em 30/09/2026, para quem tinha posição em 30/09/2026.",
-       "p": 4
+       "p": null
       },
       {
-       "t": "Intenção de distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+       "t": "O gestor indica distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
@@ -330,7 +342,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Fundo +0,7% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +2,0%, puxado pela marcação.",
+       "t": "Fundo +0,7% no mês; IMA-B 5 +2,0%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; o IMA-B 5 foi puxado pela marcação.",
        "p": 6
       }
      ]
@@ -360,7 +376,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de risco de mercado cerca de 1,5 ano acima da do IMA-B 5, para capturar o nível atual das taxas reais; gestão ativa da carteira de crédito com foco nos preços relativos.",
+       "t": "Duration de risco de mercado cerca de 1,5 ano acima da do IMA-B 5.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a posição busca capturar o nível atual das taxas reais e que a gestão da carteira de crédito é ativa, com foco nos preços relativos.",
        "p": 3
       }
      ]
@@ -379,10 +399,10 @@
      "itens": [
       {
        "t": "Distribuição de R$ 1,00/cota anunciada em 27/08/2026, para quem tinha posição em 31/08/2026.",
-       "p": 4
+       "p": null
       },
       {
-       "t": "Intenção de manter distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+       "t": "O gestor indica que pretende manter distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
@@ -391,7 +411,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Fundo +0,9% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +1,3%, puxado pela marcação.",
+       "t": "Fundo +0,9% no mês; IMA-B 5 +1,3%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; o IMA-B 5 foi puxado pela marcação.",
        "p": 6
       }
      ]
@@ -431,7 +455,11 @@
      "nome": "Posicionamento",
      "itens": [
       {
-       "t": "Duration de risco de mercado mantida 1,5 ano acima do IMA-B 5, para capturar uma eventual normalização das taxas reais; o carrego do IMA-B 5 foi para IPCA + 8,4% e o carrego total do fundo para IPCA + 9,5%.",
+       "t": "Duration de risco de mercado mantida 1,5 ano acima do IMA-B 5; carrego do IMA-B 5 em IPCA + 8,4% e carrego total do fundo em IPCA + 9,5%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a posição busca capturar uma eventual normalização das taxas reais.",
        "p": 3
       }
      ]
@@ -450,10 +478,10 @@
      "itens": [
       {
        "t": "Distribuição de R$ 0,75/cota anunciada em 30/07/2026, para quem tinha posição em 31/07/2026; cota patrimonial em R$ 100,41 após a distribuição.",
-       "p": 4
+       "p": null
       },
       {
-       "t": "Intenção de retomar distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+       "t": "O gestor indica que pretende retomar distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
        "p": 4
       }
      ]
@@ -462,7 +490,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Fundo +1,0% no mês, afetado pela marcação de crédito; o IMA-B 5 rendeu +1,2%, com maior contribuição do carrego.",
+       "t": "Fundo +1,0% no mês; IMA-B 5 +1,2%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à marcação de crédito; no IMA-B 5, a maior contribuição foi do carrego.",
        "p": 6
       }
      ]

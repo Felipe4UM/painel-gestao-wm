@@ -77,7 +77,11 @@
      "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Crédito (99,5% do PL) a IPCA + 9,30% (MtM), duration de 5,34 anos e spread de 1,71% (1,58% em setembro). O gestor diz que a carteira segue sem intercorrências de crédito.",
+       "t": "Crédito (99,5% do PL) a IPCA + 9,30% (MtM), duration de 5,34 anos e spread de 1,71% (1,58% em setembro).",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sem intercorrências de crédito.",
        "p": [
         4,
         7
@@ -89,7 +93,11 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "R$ 1,00/cota referente a outubro, contra R$ 0,85 em setembro: com o IPCA de volta ao terreno positivo, os dividendos sobem junto.",
+       "t": "R$ 1,00/cota referente a outubro, contra R$ 0,85 em setembro.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a alta à volta do IPCA ao terreno positivo.",
        "p": 4
       }
      ]
@@ -98,7 +106,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Cota patrimonial −2,4% e cota de mercado −7,3% no mês; IMA-B −1,03%. O gestor atribui à volatilidade dos spreads (IDA IPCA-Infra abriu 33 pontos-base e depois fechou 36) e à alta da curva real (vértice de 2033 +30 pontos-base).",
+       "t": "Cota patrimonial −2,4% e cota de mercado −7,3% no mês; IMA-B −1,03%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à volatilidade dos spreads (IDA IPCA-Infra abriu 33 pontos-base e depois fechou 36) e à alta da curva real (vértice de 2033 +30 pontos-base).",
        "p": 4
       }
      ]
@@ -231,7 +243,7 @@
      "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Crédito a IPCA + 9,03% (MtM), duration de 5,31 anos e spread de 1,58% acima do benchmark, segundo o gestor.",
+       "t": "Crédito a IPCA + 9,03% (MtM), duration de 5,31 anos e spread de 1,58% acima do benchmark.",
        "p": [
         4,
         7
@@ -243,7 +255,11 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "R$ 0,85/cota, pagos em 07/10/2026 (0,90% no mês e 11,6% em 12 meses), afetados pelo IPCA de agosto (−0,32%); o gestor espera alta dos rendimentos quando o IPCA voltar a positivo.",
+       "t": "R$ 0,85/cota, pagos em 07/10/2026 (0,90% no mês e 11,6% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o valor ao IPCA de agosto (−0,32%) e espera alta dos rendimentos quando o IPCA voltar a positivo.",
        "p": 4
       }
      ]
@@ -252,7 +268,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Cota patrimonial −0,24% no mês contra +3,15% do IMA-B. Os spreads do IDA IPCA-Infra abriram 38 pontos-base; o fechamento da NTN-B 2037 (−44 pontos-base) compensou em parte.",
+       "t": "Cota patrimonial −0,24% no mês; IMA-B +3,15%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à abertura dos spreads (IDA IPCA-Infra +38 pontos-base), compensada em parte pelo fechamento da NTN-B 2037 (−44 pontos-base).",
        "p": [
         3,
         4
@@ -305,7 +325,11 @@
      "nome": "Carteira de crédito",
      "itens": [
       {
-       "t": "Crédito a IPCA + 8,81% (MtM), duration de 5,28 anos e spread de 1,29%; o gestor diz que a carteira segue sem intercorrências.",
+       "t": "Crédito a IPCA + 8,81% (MtM), duration de 5,28 anos e spread de 1,29%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sem intercorrências.",
        "p": [
         4,
         7
@@ -317,7 +341,11 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "R$ 0,85/cota (R$ 0,90 em julho), 0,90% no mês e 11,6% em 12 meses; queda por menos dias úteis e pelo IPCA de agosto esperado negativo (−0,28%), já que mais de 90% da carteira é indexada ao IPCA.",
+       "t": "R$ 0,85/cota (R$ 0,90 em julho), 0,90% no mês e 11,6% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a queda a menos dias úteis e ao IPCA de agosto esperado negativo (−0,28%), já que mais de 90% da carteira é indexada ao IPCA.",
        "p": 4
       }
      ]
@@ -326,7 +354,11 @@
      "nome": "Desempenho do mês",
      "itens": [
       {
-       "t": "Cota patrimonial +0,47% no mês contra +1,58% do IMA-B; spreads praticamente estáveis (IDA IPCA-Infra +3 pontos-base).",
+       "t": "Cota patrimonial +0,47% no mês; IMA-B +1,58%.",
+       "p": null
+      },
+      {
+       "t": "O gestor cita spreads praticamente estáveis no mês (IDA IPCA-Infra +3 pontos-base).",
        "p": [
         3,
         4

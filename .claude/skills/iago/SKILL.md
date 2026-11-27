@@ -98,6 +98,11 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
     próximos meses (ex.: "em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem");
   - **Desempenho do mês:** rendimento do fundo no mês, o que mais pesou (marcação de crédito, marcação do índice,
     carrego) e o rendimento do índice de referência (IMA-B 5) com o seu motor;
+  - **Regra de todas as seções (pedido do usuário, 27/11/2026): fatos primeiro, comentário do gestor depois, em itens
+    separados.** Primeiro os números e o que aconteceu ("Cota patrimonial −2,4% e cota de mercado −7,3% no mês; IMA-B
+    −1,03%."; "R$ 1,00/cota referente a outubro, contra R$ 0,85 em setembro."); depois, se o gestor comentou o assunto,
+    um item próprio começando por "O gestor atribui / diz / indica / espera …", com a citação da página. Sem comentário
+    do gestor, só os fatos, com a citação;
   - **Fatos relevantes, comunicados e assembleias** (regra acima);
   - **Posições** (logo depois dos fatos relevantes), a partir do monitor de crédito
     (`py -m pipeline.monitor_credito` → `site/config/monitor_credito.json`, aba FI-Infra › Monitor de crédito).
