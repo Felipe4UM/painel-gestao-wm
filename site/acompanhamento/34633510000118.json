@@ -118,41 +118,89 @@
      "nome": "Posições",
      "itens": [
       {
-       "t": "Por rating (% do PL): S/R 19,5% · CCC+ 0,9% · BB 2,0% · BBB 1,0% · A- 2,1% · A 9,7% · A+ 4,9% · AA- 13,2% · AA 19,0% · AA+ 12,3% · AAA 15,0%. Abaixo de A: 3,9%; sem rating: 19,5%.",
-       "p": null
-      },
-      {
-       "t": "🔴 CSN (CGEE23; 0,90% do PL; CCC+; spread de 7,9%): rating CCC+, balanço fraco, spread de até 7,9%; CSNA3, balanço de 2026-09-30: prejuízo de R$ 3,3 bi em 12 meses, dívida líquida/EBITDA de 7,6x; também em JURO11 (2,00%).",
-       "p": null
-      },
-      {
-       "t": "🟡 AXS Energia (AXS911; 1,57% do PL; S/R; spread de 3,5%): spread de até 3,5%; grupo controlador a confirmar.",
-       "p": null
-      },
-      {
-       "t": "🟡 Órigo Energia (VILB11; 0,84% do PL; S/R; spread de 3,0%): spread de até 3,0%; grupo controlador a confirmar.",
-       "p": null
-      },
-      {
-       "t": "🟡 Conasa (VIMT13; 2,01% do PL; BB; spread de 4,0%): rating BB, spread de até 4,0%; também em KDIF11 (3,80%).",
-       "p": null
-      },
-      {
-       "t": "🟢 FIDC Itaú Pirineus (Itaú Asset) (ITAÚ, ITAÚ; 3,93% do PL; S/R).",
-       "p": null
-      },
-      {
-       "t": "🟢 Pedra Agroindustrial (família Biagi) (PEAG12; 0,81% do PL; S/R; spread de 1,4%): também em JURO11 (1,70%).",
-       "p": null
-      },
-      {
-       "t": "Sem rating, sem outro sinal e com grupo controlador ainda a confirmar: Helexia (Voltalia) (0,98%), Brazil Tower Company (2,26%), Usina São Domingos (1,53%), Urbia (1,42%), Mez Energia (1,31%), Agrovale (1,05%), Via Campo (0,88%), Ineer Energia (0,83%), Usina Pitangueiras (0,68%), Usina Ferrari (0,46%), Bevap (0,33%), Evoltz (0,31%), Usina São José (0,30%), GDSun (1,00%).",
-       "p": null
-      },
-      {
-       "t": "Fonte: tabela de carteira do relatório de out/26 (rating e % do PL de cada ativo); grupo controlador pelo cadastro do monitor de crédito; balanços e comunicados da CVM na seção Empresas. Detalhe em FI-Infra › Monitor de crédito.",
+       "t": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório.",
        "p": null,
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf"
+      },
+      {
+       "t": "FIDC Itaú Pirineus: 3,93% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company: 2,26% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia: 1,57% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos: 1,53% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia: 1,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia: 1,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale: 1,05% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia: 0,98% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo: 0,88% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia: 0,84% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia: 0,83% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial: 0,81% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras: 0,68% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari: 0,46% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap: 0,33% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz: 0,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José: 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN: 0,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa: 2,01% do PL.",
+       "p": null
+      },
+      {
+       "t": "GDSun: 1,00% do PL.",
+       "p": null
       }
      ]
     }

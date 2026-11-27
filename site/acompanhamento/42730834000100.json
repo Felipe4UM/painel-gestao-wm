@@ -245,45 +245,45 @@
      "nome": "Posições",
      "itens": [
       {
-       "t": "Por rating (% do PL): S/R 7,3% · C 0,6% · CCC+ 1,7% · BBB 0,3% · A 1,9% · A+ 9,2% · AA- 7,7% · AA 8,5% · AA+ 13,0% · AAA 47,0%. Abaixo de A: 2,6%; sem rating: 7,3%.",
-       "p": null
-      },
-      {
-       "t": "🔴 Braskem (Novonor e Petrobras) (BRKMA6, BRKMA8, BRKMB6; 0,60% do PL; C; spread de 34,0% a 50,7%): rating C, balanço fraco, fato relevante de dificuldade, recuperação judicial/extrajudicial, spread de até 50,7%; BRKM3, balanço de 2026-09-30: patrimônio líquido negativo, prejuízo de R$ 7,7 bi em 12 meses, dívida líquida/EBITDA de 6,3x.",
-       "p": null
-      },
-      {
-       "t": "🔴 CSN (CGEE23, CMIN11, CMIN21, CMIN12, CMIN22, CSNAA4; 2,00% do PL; CCC+/BBB; spread de 6,6% a 26,7%): rating CCC+, balanço fraco, spread de até 26,7%; CSNA3, balanço de 2026-09-30: prejuízo de R$ 3,3 bi em 12 meses, dívida líquida/EBITDA de 7,6x; também em IFRA11 (0,90%).",
-       "p": null
-      },
-      {
-       "t": "🟡 a confirmar (UTE Bromélia Geração de Energia) (UBRO21, UBRO11; 0,70% do PL; S/R; spread de 5,2% a 7,7%): spread de até 7,7%; grupo controlador a confirmar.",
-       "p": null
-      },
-      {
-       "t": "🟡 Coruripe (SAUC16; 0,50% do PL; S/R; spread de 4,0%): spread de até 4,0%.",
-       "p": null
-      },
-      {
-       "t": "🟢 Pedra Agroindustrial (família Biagi) (PEAG13; 1,70% do PL; S/R; spread de 0,6%): também em IFRA11 (0,81%).",
-       "p": null
-      },
-      {
-       "t": "🟢 Orizon (ECOA11; 1,80% do PL; S/R; spread de 0,8%): ORVR3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,5x.",
-       "p": null
-      },
-      {
-       "t": "🟢 Eneva (CESE11; 1,10% do PL; S/R; spread de -1,1%): ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x.",
-       "p": null
-      },
-      {
-       "t": "Sem rating, sem outro sinal e com grupo controlador ainda a confirmar: Helexia (Voltalia) (1,10%), Aegea (exposição indireta, via Águas Guariroba) (0,40%).",
-       "p": null
-      },
-      {
-       "t": "Fonte: tabela de carteira do relatório de out/26 (rating e % do PL de cada ativo); grupo controlador pelo cadastro do monitor de crédito; balanços e comunicados da CVM na seção Empresas. Detalhe em FI-Infra › Monitor de crédito.",
+       "t": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório.",
        "p": null,
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf"
+      },
+      {
+       "t": "Orizon: 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial: 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Eneva: 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia: 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "UTE Bromélia Geração de Energia: 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe: 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea: 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem: 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN: 2,00% do PL.",
+       "p": null
       }
      ]
     }

@@ -94,14 +94,14 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
   - **Desempenho do mês:** rendimento do fundo no mês, o que mais pesou (marcação de crédito, marcação do índice,
     carrego) e o rendimento do índice de referência (IMA-B 5) com o seu motor;
   - **Fatos relevantes, comunicados e assembleias** (regra acima);
-  - **Posições** (logo depois dos fatos relevantes), por **grupo controlador**, a partir do monitor de crédito
-    (`py -m pipeline.monitor_credito` → `site/config/monitor_credito.json`, aba FI-Infra › Monitor de crédito):
-    1. primeira linha: % do PL em cada rating (S/R primeiro, do pior ao melhor), % abaixo de A e % sem rating;
-    2. um item por grupo com ativo abaixo de A (BBB+ ou pior) ou sem rating: 🔴 alerta, 🟡 atenção, 🟢 normal — séries,
-       % do PL, rating, spread ou taxa, sinais (só das séries deste fundo; balanço, fatos relevantes e recuperação valem
-       para o grupo) e "também em" outros fundos do Monitoramento;
-    3. grupos sem rating, sem outro sinal e com controlador a confirmar: numa linha só;
-    4. último item: a fonte e o link do relatório. Sem página inventada (`"p": null`).
+  - **Posições** (logo depois dos fatos relevantes), a partir do monitor de crédito
+    (`py -m pipeline.monitor_credito` → `site/config/monitor_credito.json`, aba FI-Infra › Monitor de crédito).
+    Texto limpo, pedido do usuário (27/11/2026): **sem cores, sem rating, spread nem sinais** — só as empresas
+    (grupo controlador, sem o parêntese) com ativo abaixo de A (BBB+ ou pior) ou sem rating e o % do PL:
+    1. primeiro item: "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório." com o link;
+    2. um item por empresa, "Empresa: x,xx% do PL.", na ordem S/R primeiro e depois do pior rating ao melhor
+       (dentro de cada um, o maior % primeiro). Sem página inventada (`"p": null`).
+    Novos dados entram só quando o usuário pedir.
     O grupo vem do cadastro `site/config/grupos_credito.json` (emissor → grupo, com fonte e "confirmado"/"a confirmar").
     Emissor novo sem grupo: pesquisar o controlador (tabela da Kinea, Formulário de Referência, RI, notícias) e cadastrar.
 
