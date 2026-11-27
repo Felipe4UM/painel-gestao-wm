@@ -146,7 +146,12 @@ Regras:
 ```
 {cnpj, nome, ticker, tipo, gestor, foco: {titulo, descricao} | null, atualizado_em, fonte, nota_fonte?, modelo,
  leitura: {relatorios, paginas, tokens_brutos, tokens_lidos},
- trimestres: [{tri, parcial?, meses, atencao: [item], secoes: [{nome, itens: [item]}]}],   # mais recente primeiro
+ trimestres: [{tri, parcial?, meses, atencao: [item], secoes: [{nome, itens: [item]}],   # mais recente primeiro
+              comentarios?: {"<seção>": {t: "O gestor …", refs: [[mes, pág], …]}}}],
+   # Visão do trimestre (pedido do usuário, 27/11/2026): em cada seção, os fatos dos meses em ordem cronológica
+   # (com o mês) e, no fim, UM comentário do gestor resumindo os meses — escreva `comentarios[seção]` quando o gestor
+   # comentou o assunto em mais de um mês; sem ele, a página mostra os comentários de cada mês, em ordem.
+   # "Vendeu:"/"Comprou:" dos vários meses ficam sob um só título, cada operação como subitem.
  promessas: [{quando, o_que, status, detalhe, ref: {m, p} | null}],
  foco_eventos?: [{m, ativo, inquilino, evento, p}],
  eventos?: [{data, tipo, t, url, paginas}],                                                # mais recente primeiro

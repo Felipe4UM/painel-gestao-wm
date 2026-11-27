@@ -99,7 +99,60 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor manteve no trimestre a duration de risco de mercado cerca de 1,5 ano acima da do IMA-B 5, para capturar o nível das taxas reais, com gestão ativa da carteira de crédito pelos preços relativos; em setembro, diz que a posição contribuiu positivamente para o resultado.",
+     "refs": [
+      [
+       "2026-07",
+       3
+      ],
+      [
+       "2026-08",
+       3
+      ],
+      [
+       "2026-09",
+       3
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor manteve no trimestre a indicação de distribuições alinhadas ao carrego, em torno de R$ 1,00/cota, se a cota patrimonial e o mercado permitirem.",
+     "refs": [
+      [
+       "2026-07",
+       4
+      ],
+      [
+       "2026-08",
+       4
+      ],
+      [
+       "2026-09",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui o resultado dos três meses à marcação de crédito; no IMA-B 5, a maior contribuição foi do carrego em julho e da marcação em agosto e setembro.",
+     "refs": [
+      [
+       "2026-07",
+       6
+      ],
+      [
+       "2026-08",
+       6
+      ],
+      [
+       "2026-09",
+       6
+      ]
+     ]
+    }
+   }
   },
   {
    "tri": "2T26",

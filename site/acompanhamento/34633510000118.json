@@ -31,7 +31,41 @@
     "2026-09"
    ],
    "atencao": [],
-   "secoes": []
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor atribui os rendimentos menores do trimestre (R$ 0,85/cota em agosto e setembro, contra R$ 0,90 em julho) ao IPCA negativo de agosto e a menos dias úteis, já que mais de 90% da carteira é indexada ao IPCA, e espera alta quando o IPCA voltar a positivo.",
+     "refs": [
+      [
+       "2026-08",
+       4
+      ],
+      [
+       "2026-09",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor descreve spreads praticamente estáveis em agosto (IDA IPCA-Infra +3 pontos-base) e abertura em setembro (+38 pontos-base), compensada em parte pelo fechamento da NTN-B 2037 (−44 pontos-base).",
+     "refs": [
+      [
+       "2026-08",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-09",
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    }
+   }
   }
  ],
  "promessas": [

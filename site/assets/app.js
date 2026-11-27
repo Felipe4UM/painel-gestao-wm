@@ -2412,6 +2412,7 @@ function desenharAcompanhamento(el, R) {
   // p: página do relatório do mês; {m, p}: outro mês; null: o próprio texto já diz a fonte (assembleia, fato relevante, CVM)
   const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => x.filhos
     ? `<li style="margin-bottom:4px">${esc(x.t)}${itens(x.filhos, mesPadrao).replace("<ul style=\"", "<ul style=\"list-style:circle;")}</li>`
+    : x.refs ? `<li style="margin-bottom:4px">${esc(x.t)} ${x.refs.map(([m, p]) => cita(m, p)).join(" ")}</li>`
     : `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null
     ? (x.url ? `<span class="sub">(<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>)</span>` : "")
     : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}${x.sub && x.sub.length
@@ -2478,7 +2479,15 @@ function desenharAcompanhamento(el, R) {
             tit[m[1]].filhos.push({ ...x, t: m[2][0].toUpperCase() + m[2].slice(1), p: x.p === null && !x.url ? { m: x._m, p: null } : x.p }); });
           return out; };
         const meta = {}; ms.forEach((m) => porMes[m].secoes.forEach((sc) => { if (sc.nota && !meta[sc.nome]) meta[sc.nome] = { nota: sc.nota, url: sc.url }; }));
-        return secoes(ordem.map((nome) => ({ nome, ...(meta[nome] || {}), itens: agrupar(por[nome]) })), ms[ms.length - 1]);
+        // fatos dos meses em ordem cronológica e, no fim, o comentário do gestor resumindo o trimestre
+        // (T.comentarios[seção], escrito pelo IAgo; sem ele, os comentários de cada mês, em ordem)
+        const doGestor = (x) => /^(O gestor|Segundo o gestor)/.test(x.t || "");
+        const C = T.comentarios || {};
+        return secoes(ordem.map((nome) => {
+          const fatos = por[nome].filter((x) => !doGestor(x)).map((x) => (x.p === null && !x.url && !meta[nome] ? { ...x, p: { m: x._m, p: null } } : x));
+          const com = C[nome] ? [C[nome]] : por[nome].filter(doGestor);
+          return { nome, ...(meta[nome] || {}), itens: [...agrupar(fatos), ...com] };
+        }), ms[ms.length - 1]);
       })()}
       ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
     : M ? `<div style="font-weight:800;margin-top:4px">Comentário do mês · ${mesAno(M.mes + "-01")}</div>${secoes(M.secoes || [], M.mes)}
