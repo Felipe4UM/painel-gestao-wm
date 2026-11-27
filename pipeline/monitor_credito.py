@@ -1,7 +1,7 @@
 """
 Monitor de crédito (skill IAgo): fundos de crédito do Monitoramento olhados por rating e por grupo controlador.
 
-Para cada FI-Infra do Monitoramento (config/monitoramento.csv), lê a tabela de carteira do último relatório
+Para cada FI-Infra com tabela de carteira legível (os do Monitoramento, config/monitoramento.csv, ficam marcados), lê a tabela de carteira do último relatório
 (data/relatorios/{cnpj}/AAAA-MM.txt, extrator pipeline.relatorios_gerenciais) com o leitor da gestora
 (pipeline.fiinfra_alertas.PADROES) e calcula:
   - % do PL em cada rating (S/R primeiro, do pior ao melhor);
@@ -13,7 +13,8 @@ Situação: "alerta" (rating CCC+ ou pior, recuperação judicial/extrajudicial,
 com dívida/EBITDA > 5x fora de energia e saneamento); "atenção" (rating B/BB, spread ≥ 3% ou taxa ≥ IPCA + 11%, grupo a
 confirmar); "normal" nos demais.
 
-Saída: site/config/monitor_credito.json (versionado; aba Crédito do FI-Infra). Uso: py -m pipeline.monitor_credito
+Saída: site/config/monitor_credito.json (versionado). A aba Monitor de crédito do FI-Infra mostra só os fundos do
+Monitoramento; a aba Carteira › Alertas de cada fundo usa o mesmo critério para o próprio fundo. Uso: py -m pipeline.monitor_credito
 """
 
 import csv
@@ -24,6 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from pipeline import fiinfra_alertas as A
+from pipeline import fiinfra_leitor as L
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "config" / "monitor_credito.json"
@@ -107,21 +109,28 @@ def gerar():
             emp.setdefault(t[:4], x)
     fundos, grupos = {}, {}
     for cnpj, r in auto.items():
-        if cnpj not in monit or r.get("modelo") not in A.PADROES:
+        if r.get("modelo") not in A.PADROES and r.get("modelo") != "Bocaina":
             continue
+        # texto do último relatório: o do extrator (fundos acompanhados) ou o do leitor de carteira (demais FI-Infra)
         pasta = RAIZ / "data" / "relatorios" / cnpj
         txts = sorted(pasta.glob("20??-??.txt")) if pasta.exists() else []
-        if not txts:
-            continue
-        mes = txts[-1].stem
-        pags = re.split(r"\[p\. \d+\]", txts[-1].read_text(encoding="utf-8"))[1:]
+        if txts:
+            mes = txts[-1].stem
+            pags = re.split(r"\[p\. \d+\]", txts[-1].read_text(encoding="utf-8"))[1:]
+        else:
+            alt = RAIZ / "data" / "relatorios" / "_txt" / f"{r['ticker']}.txt"
+            if not alt.exists():
+                continue
+            pags = L.paginas_txt(alt)
+            mm = re.search(r"(?i)(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*[/\-]?\s*(\d{4}|\d{2})", r.get("relatorio") or "")
+            mes = L._mes_ref(r.get("relatorio"), None) if mm else None
         ativos = A._ativos(pags, r["modelo"])
         pl = _pl(cnpj)
         dist = {}
         for a in ativos:
             a["rating"] = rating(a.get("rating"))
             dist[a["rating"]] = dist.get(a["rating"], 0) + (a.get("peso") or 0)
-        fundos[cnpj] = {"ticker": r["ticker"], "mes": mes, "pl": pl, "ativos": len(ativos), "lido": round(sum(dist.values()), 1),
+        fundos[cnpj] = {"ticker": r["ticker"], "mes": mes, "pl": pl, "monitorado": cnpj in monit, "ativos": len(ativos), "lido": round(sum(dist.values()), 1),
                         "dist": [[k, round(dist[k], 2)] for k in ORDEM if dist.get(k)],
                         "abaixo_de_a": round(sum(v for k, v in dist.items() if k in ABAIXO and k != "S/R"), 2), "sem_rating": round(dist.get("S/R", 0), 2)}
         for a in ativos:
@@ -145,7 +154,7 @@ def gerar():
     lista = sorted(grupos.values(), key=lambda g: (ORDEM.index(g["pior"]) if g["pior"] in ORDEM else 99, -(g["valor"] or 0)))
     SAIDA.write_text(json.dumps({"gerado_em": date.today().isoformat(), "ordem_ratings": ORDEM, "fundos": fundos, "grupos": lista},
                                 ensure_ascii=False, indent=1), encoding="utf-8")
-    for f in fundos.values():
+    for f in [f for f in fundos.values() if f["monitorado"]]:
         print(f"{f['ticker']} ({f['mes']}): {f['ativos']} ativos, {f['lido']}% do PL; abaixo de A {f['abaixo_de_a']}%, sem rating {f['sem_rating']}%")
     for g in lista:
         print(f"  [{g['situacao']}] {g['grupo']} | pior {g['pior']} | {g['exposicao']} | {', '.join(g['sinais'])}")

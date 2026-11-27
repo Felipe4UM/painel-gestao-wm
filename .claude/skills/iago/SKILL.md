@@ -189,8 +189,9 @@ Quando sair relatório novo de um FI-Infra:
 1. `py -m pipeline.fiinfra` (lista de documentos da B3, inclusive todos desde o início em `fiinfra_docs`).
 2. `py -m pipeline.fiinfra_leitor --gravar` e `--historico` (tabela de carteira de cada gestora → `site/config/fiinfra_carteira_auto.json` e `fiinfra_carteira_hist.json`).
 3. `py -m pipeline.fiinfra_carrego` (→ `site/dados/estruturados/fiinfra_carrego.json`).
-4. `py -m pipeline.fiinfra_alertas` (ativos com sinal de dificuldade → aba Carteira › Alertas) e
-   `py -m pipeline.monitor_credito` (rating e grupo controlador → seção "Posições" e Monitor de crédito). Depende
+4. `py -m pipeline.monitor_credito` (rating e grupo controlador de todos os FI-Infra com tabela lida → seção
+   "Posições", aba FI-Infra › Monitor de crédito, só com os do Monitoramento, e aba Carteira › Alertas de cada fundo,
+   com o mesmo critério). `pipeline.fiinfra_alertas` fica só como leitor das linhas de cada gestora (`PADROES`). Depende
    de `site/dados/empresas.json` e `site/dados/eventos/` atualizados (seção Empresas).
 
 Regras do carrego (decididas com o usuário em 26–27/11/2026):

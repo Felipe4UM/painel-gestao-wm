@@ -1783,14 +1783,33 @@ async function paginaAcompanhamentoClasse(classe) {
 // ---------- FI-Infra › Monitor de crédito (pipeline/monitor_credito.py, skill IAgo) ----------
 // Fundos do Monitoramento por rating (S/R primeiro, do pior ao melhor) e os ativos abaixo de A / sem rating por grupo controlador.
 let FILTRO_CRED = "";
+function situacaoCredito(g, series, ORD) {
+  const sin = (g.sinais || []).filter((x) => !/^(rating|spread|taxa)/.test(x));
+  let n = sin.length ? "alerta" : "normal";
+  const pos = series.map((x) => ORD.indexOf(x.rating)).filter((i) => i > 0);
+  const pior = pos.length ? Math.min(...pos) : null;
+  if (pior != null && pior <= ORD.indexOf("CCC+")) { n = "alerta"; sin.unshift(`rating ${ORD[pior]}`); }
+  else if (pior != null && pior <= ORD.indexOf("BB+")) { if (n !== "alerta") n = "atenção"; sin.unshift(`rating ${ORD[pior]}`); }
+  const sp = series.map((x) => x.spread).filter((v) => v != null);
+  if (sp.length && Math.max(...sp) >= 3) { if (n !== "alerta") n = "atenção"; sin.push(`spread de até ${num(Math.max(...sp), 1)}%`); }
+  const tx = series.filter((x) => x.idx !== "CDI").map((x) => x.taxa).filter((v) => v != null);
+  if (!sp.length && tx.length && Math.max(...tx) >= 11) { if (n !== "alerta") n = "atenção"; sin.push(`taxa de até IPCA + ${num(Math.max(...tx), 1)}%`); }
+  if (g.ligacao === "a confirmar" && n === "normal") n = "atenção";
+  return [n, sin];
+}
 async function paginaMonitorCredito() {
   const d = await dados("config/monitor_credito.json").catch(() => null);
   const head = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/todos">Fundos</a> › <a href="#/produtos/estruturados">Fundos estruturados</a> › FI-Infra</div>
       <h1>FI-Infra · Monitor de crédito</h1><div class="sub">Carteira dos fundos do Monitoramento por rating e, abaixo de A e sem rating, por grupo controlador.</div></div></div>
     ${abasClasse("fiinfra", "credito")}`;
   if (!d) { app.innerHTML = head + '<div class="painel"><p class="sub">Monitor ainda não gerado (py -m pipeline.monitor_credito).</p></div>'; return; }
-  const F = Object.values(d.fundos), ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
+  const F = Object.values(d.fundos).filter((f) => f.monitorado !== false), ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
   const tk = F.map((f) => f.ticker).sort();
+  // grupos com exposição em algum fundo do Monitoramento; séries, valor e situação só desses fundos
+  d.grupos = d.grupos.filter((g) => tk.some((t) => g.exposicao[t] != null)).map((g) => {
+    const series = g.series.filter((x) => tk.includes(x.fundo)), sit = situacaoCredito(g, series, d.ordem_ratings);
+    return { ...g, series, valor: series.reduce((a, x) => a + (x.valor || 0), 0) || null, situacao: sit[0], sinais: sit[1] };
+  });
   const cls = { alerta: "neg", "atenção": "", normal: "pos" };
   const bola = { alerta: "🔴", "atenção": "🟡", normal: "🟢" };
   const n = { alerta: 0, "atenção": 0, normal: 0 }; d.grupos.forEach((g) => { n[g.situacao] = (n[g.situacao] || 0) + 1; });
@@ -1931,24 +1950,34 @@ function desenharDocumentosInfra(el, docsCvm, INF, ent) {
 
 // ---------- página do FI-Infra › Carteira › Alertas: ativos com sinal de dificuldade (pipeline/fiinfra_alertas.py, skill IAgo) ----------
 async function desenharAlertasFundo(el, cnpj) {
-  const d = await dados("config/fiinfra_alertas.json").catch(() => null);
+  const d = await dados("config/monitor_credito.json").catch(() => null);
   const f = d && d.fundos[cnpj];
-  if (!f) { el.innerHTML = '<div class="painel"><p class="sub">Sem tabela de carteira legível no relatório deste fundo; não há como cruzar os ativos.</p></div>'; return; }
-  const cor = { rating: "neg", taxa: "", balanco: "neg", evento: "neg" };
-  const nome = { rating: "Rating", taxa: "Taxa de mercado", balanco: "Balanço", evento: "Fato relevante" };
-  el.innerHTML = `<div class="painel"><h2>Ativos com sinal de alerta (${f.alertas.length})</h2>
-    <div class="sub">${esc(f.relatorio || "Último relatório")} · ${num(f.ativos_lidos, 0)} ativos lidos (${num(f.peso_lido, 1)}% do PL) ·
-      com alerta: <b>${num(f.peso_alerta, 1)}% do PL</b>${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener">abrir o relatório</a>` : ""}</div>
-    ${f.alertas.length ? `<div class="rolagem" style="margin-top:8px"><table class="tabela tabela-compacta"><tr><th>Código</th><th style="text-align:left">Ativo</th><th>% do PL</th><th>Rating</th>
-      <th style="text-align:left">Sinais</th></tr>
-      ${f.alertas.map((a) => `<tr><td><b>${esc(a.codigo || "—")}</b></td><td style="text-align:left;white-space:normal">${esc(a.descricao || "")}</td>
-        <td>${a.peso != null ? num(a.peso, 2) + "%" : "—"}</td><td>${esc(a.rating || "—")}</td>
-        <td style="text-align:left;white-space:normal">${a.sinais.map((x) => `<div><span class="etiqueta">${nome[x.tipo] || x.tipo}</span> <span class="${cor[x.tipo] || ""}">${esc(x.t)}</span>${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td></tr>`).join("")}</table></div>`
-      : '<p class="sub">Nenhum ativo com sinal de alerta.</p>'}
-    <div class="nota">Sinais: rating B- ou pior na tabela do gestor; spread de mercado de 5% ou mais (ou taxa de IPCA + 15% / CDI + 5%);
-      balanço fraco do emissor ou do grupo quando é empresa aberta da seção Empresas (patrimônio líquido negativo, EBITDA negativo, prejuízo em 12 meses,
-      dívida líquida/EBITDA acima de 5x fora energia e saneamento); fato relevante ou comunicado dos últimos 180 dias com recuperação judicial ou extrajudicial,
-      vencimento antecipado, waiver, reestruturação de dívida ou rebaixamento. O casamento com a empresa é pelo código da debênture. Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
+  if (!f) { el.innerHTML = '<div class="painel"><p class="sub">Sem tabela de carteira legível no relatório deste fundo; não há como medir rating e grupos.</p></div>'; return; }
+  const ORD = d.ordem_ratings, tk = f.ticker, m = Object.fromEntries(f.dist), R = ORD.filter((k) => m[k]);
+  const bola = { alerta: "🔴", "atenção": "🟡", normal: "🟢" }, cls = { alerta: "neg", "atenção": "", normal: "pos" };
+  const G = d.grupos.filter((g) => g.exposicao[tk] != null).map((g) => {
+    const series = g.series.filter((x) => x.fundo === tk), sit = situacaoCredito(g, series, ORD);
+    const piorF = series.map((x) => x.rating).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b))[0];
+    return { ...g, series, piorF, situacao: sit[0], sinais: sit[1], outros: Object.entries(g.exposicao).filter(([t]) => t !== tk) };
+  }).sort((a, b) => ORD.indexOf(a.piorF) - ORD.indexOf(b.piorF) || b.exposicao[tk] - a.exposicao[tk]);
+  el.innerHTML = `<div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr>${R.map((k) =>
+      `<th class="${ORD.indexOf(k) > 0 && ORD.indexOf(k) <= ORD.indexOf("BBB+") ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
+      <tr>${R.map((k) => `<td>${num(m[k], 1)}%</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td><td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr></table></div>
+    <div class="nota">Relatório de ${f.mes ? mesAno(f.mes + "-01") : "—"} · ${num(f.ativos, 0)} ativos lidos. S/R = sem rating; "Lido" = soma do % do PL dos ativos lidos (o resto é caixa e outros itens).</div></div>
+    <div class="painel" style="margin-top:14px"><h2>Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
+      ${G.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th></th><th style="text-align:left">Grupo</th><th>Pior rating</th><th>% do PL</th><th>Valor</th>
+        <th style="text-align:left">Séries (rating · spread ou taxa)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Também em</th><th style="text-align:left">Ligação</th></tr>
+        ${G.map((g) => { const piorF = g.series.map((x) => x.rating).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b))[0];
+          return `<tr><td>${bola[g.situacao]}</td><td style="text-align:left;white-space:normal;min-width:160px"><b>${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
+          <td class="${cls[g.situacao]}"><b>${esc(piorF)}</b></td><td>${num(g.exposicao[tk], 2)}%</td><td>${g.series.reduce((a, x) => a + (x.valor || 0), 0) ? reais(g.series.reduce((a, x) => a + (x.valor || 0), 0)) : "—"}</td>
+          <td style="text-align:left;white-space:nowrap">${g.series.map((x) => `<div><b>${esc(x.codigo)}</b> ${esc(x.rating)} · ${num(x.peso, 2)}%${x.spread != null ? ` · spread ${num(x.spread, 2)}%` : x.taxa != null ? ` · ${x.idx === "CDI" ? "CDI" : "IPCA"} + ${num(x.taxa, 2)}%` : ""}</div>`).join("")}</td>
+          <td style="text-align:left;white-space:normal;min-width:200px" class="${cls[g.situacao]}">${esc(g.sinais.join("; ") || "—")}${(g.eventos || []).map((e) => `<div class="sub" title="${esc(e.t)}">${dataBR(e.data)}: ${esc(e.t.length > 55 ? e.t.slice(0, 52) + "…" : e.t)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td>
+          <td style="text-align:left;white-space:nowrap">${g.outros.map(([t, v]) => `<div>${esc(t)} ${num(v, 2)}%</div>`).join("") || "—"}</td>
+          <td style="text-align:left;white-space:nowrap" title="${esc([g.detalhe, g.fonte].filter(Boolean).join(" · "))}"><span class="etiqueta">${esc(g.ligacao)}</span>${g.fonte && /^https?:/.test(g.fonte) ? ` <a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte</a>` : ""}</td></tr>`; }).join("")}</table></div>`
+        : '<p class="sub">Nenhum ativo abaixo de A nem sem rating.</p>'}
+      <div class="nota">Mesmo critério do FI-Infra › Monitor de crédito: ativos com rating BBB+ ou pior e sem rating, ligados ao grupo controlador; sem rating primeiro, depois do pior ao melhor.
+        🔴 alerta: rating CCC+ ou pior, recuperação judicial ou extrajudicial, balanço com patrimônio negativo ou prejuízo com alavancagem alta, ou fato relevante de dificuldade.
+        🟡 atenção: rating B ou BB, spread de 3% ou mais, taxa de IPCA + 11% ou mais, ou grupo controlador a confirmar. "Também em": outros FI-Infra lidos que têm o mesmo grupo. Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
 }
 
 // ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
