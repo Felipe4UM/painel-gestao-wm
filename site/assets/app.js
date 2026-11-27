@@ -2410,7 +2410,9 @@ function desenharAcompanhamento(el, R) {
   const cita = (m, p) => { const r = porMes[m]; const t = `${mesAno(m + "-01")}${pags(p).length ? `, p. ${pags(p).join(", ")}` : ""}`;
     return `<span class="sub" style="white-space:nowrap">(${r && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${t}</a>` : t})</span>`; };
   // p: página do relatório do mês; {m, p}: outro mês; null: o próprio texto já diz a fonte (assembleia, fato relevante, CVM)
-  const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null
+  const itens = (l, mesPadrao) => `<ul style="margin:4px 0 0 18px;padding:0">${l.map((x) => x.filhos
+    ? `<li style="margin-bottom:4px">${esc(x.t)}${itens(x.filhos, mesPadrao).replace("<ul style=\"", "<ul style=\"list-style:circle;")}</li>`
+    : `<li style="margin-bottom:4px">${esc(x.t)} ${x.p === null
     ? (x.url ? `<span class="sub">(<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>)</span>` : "")
     : cita((x.p && x.p.m) || mesPadrao, x.p && x.p.m ? x.p.p : x.p)}${x.sub && x.sub.length
     ? `<ul style="margin:2px 0 0 18px;padding:0;list-style:circle">${x.sub.map((y) => `<li style="margin-bottom:2px">${esc(y)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>`;
@@ -2466,8 +2468,17 @@ function desenharAcompanhamento(el, R) {
         if (!ms.length) return secoes(T.secoes || [], T.meses[T.meses.length - 1]);
         const ordem = [], por = {};
         ms.forEach((m) => porMes[m].secoes.forEach((sc) => { if (!por[sc.nome]) { por[sc.nome] = []; ordem.push(sc.nome); }
-          sc.itens.forEach((x) => por[sc.nome].push({ ...x, p: x.p === null ? null : x.p && x.p.m ? x.p : { m, p: x.p } })); }));
-        return secoes(ordem.map((nome) => ({ nome, itens: por[nome] })), ms[ms.length - 1]);
+          sc.itens.forEach((x) => por[sc.nome].push({ ...x, _m: m, p: x.p === null ? null : x.p && x.p.m ? x.p : { m, p: x.p } })); }));
+        // itens com rótulo ("Vendeu: …", "Comprou: …") dos vários meses ficam sob um só título, cada operação como subitem
+        const agrupar = (l) => { const out = [], tit = {};
+          l.forEach((x) => { const m = /^([A-Za-zÀ-ú]+): (.+)$/s.exec(x.t || "");
+            if (!m) { out.push(x); return; }
+            if (!tit[m[1]]) { tit[m[1]] = { t: m[1], p: null, filhos: [] }; out.push(tit[m[1]]); }
+            // sem página: mostra ao menos o mês, para saber de qual carta veio a operação
+            tit[m[1]].filhos.push({ ...x, t: m[2][0].toUpperCase() + m[2].slice(1), p: x.p === null && !x.url ? { m: x._m, p: null } : x.p }); });
+          return out; };
+        const meta = {}; ms.forEach((m) => porMes[m].secoes.forEach((sc) => { if (sc.nota && !meta[sc.nome]) meta[sc.nome] = { nota: sc.nota, url: sc.url }; }));
+        return secoes(ordem.map((nome) => ({ nome, ...(meta[nome] || {}), itens: agrupar(por[nome]) })), ms[ms.length - 1]);
       })()}
       ${T.meses.length ? `<div class="nota">Relatórios lidos: ${T.meses.map((m) => mesAno(m + "-01")).join(", ")}${T.parcial ? " (período parcial)" : ""}.</div>` : ""}`
     : M ? `<div style="font-weight:800;margin-top:4px">Comentário do mês · ${mesAno(M.mes + "-01")}</div>${secoes(M.secoes || [], M.mes)}
