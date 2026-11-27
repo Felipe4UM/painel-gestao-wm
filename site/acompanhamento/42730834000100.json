@@ -245,40 +245,47 @@
      "nome": "Posições",
      "itens": [
       {
-       "t": "CEEE Geração (CGEE23, 1,7% do PL): rating CCC+ e spread de mercado de 7,90%.",
+       "t": "Por rating (% do PL): S/R 7,3% · C 0,6% · CCC+ 1,7% · BBB 0,3% · A 1,9% · A+ 9,2% · AA- 7,7% · AA 8,5% · AA+ 13,0% · AAA 47,0%. Abaixo de A: 2,6%; sem rating: 7,3%.",
        "p": null
       },
       {
-       "t": "Braskem (BRKMA6, BRKMA8 e BRKMB6, 0,6% do PL): rating C e spread de 34% a 51%; patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x e prejuízo em 12 meses (balanço de 30/09/2026); recuperação extrajudicial em andamento (comunicados da Braskem de 25/09, 24/11 e 25/11/2026).",
+       "t": "🔴 Braskem (Novonor e Petrobras) (BRKMA6, BRKMA8, BRKMB6; 0,60% do PL; C; spread de 34,0% a 50,7%): rating C, balanço fraco, fato relevante de dificuldade, recuperação judicial/extrajudicial, spread de até 50,7%; BRKM3, balanço de 2026-09-30: patrimônio líquido negativo, prejuízo de R$ 7,7 bi em 12 meses, dívida líquida/EBITDA de 6,3x.",
        "p": null
       },
       {
-       "t": "Telecom com spread alto: Brasil TecPar (TEPA13 e TEPA23, 0,7% do PL, spread de 10,7% a 14,9%) e Vero (ANET12, 0,6%, spread de 12,2%).",
+       "t": "🔴 CSN (CGEE23, CMIN11, CMIN21, CMIN12, CMIN22, CSNAA4; 2,00% do PL; CCC+/BBB; spread de 6,6% a 26,7%): rating CCC+, balanço fraco, spread de até 26,7%; CSNA3, balanço de 2026-09-30: prejuízo de R$ 3,3 bi em 12 meses, dívida líquida/EBITDA de 7,6x; também em IFRA11 (0,90%).",
        "p": null
       },
       {
-       "t": "UTE Bromélia (UBRO11 e UBRO21, 0,7% do PL, sem rating): spread de 5,2% a 7,7%.",
+       "t": "🟡 a confirmar (UTE Bromélia Geração de Energia) (UBRO21, UBRO11; 0,70% do PL; S/R; spread de 5,2% a 7,7%): spread de até 7,7%; grupo controlador a confirmar.",
        "p": null
       },
       {
-       "t": "Aegea/Águas do Rio (RIS414, RISP22, RIS422, RISP14 e RIS412, 1,5% do PL, rating AA-): spread de 5,3% a 6,1%.",
+       "t": "🟡 Coruripe (SAUC16; 0,50% do PL; S/R; spread de 4,0%): spread de até 4,0%.",
        "p": null
       },
       {
-       "t": "CEEE-D/Equatorial (CEED12, CEED13 e CEED15, 0,5% do PL, rating AA+): a distribuidora tem patrimônio líquido negativo e prejuízo em 12 meses (balanço de 30/09/2026).",
+       "t": "🟢 Pedra Agroindustrial (família Biagi) (PEAG13; 1,70% do PL; S/R; spread de 0,6%): também em IFRA11 (0,81%).",
        "p": null
       },
       {
-       "t": "CSN Mineração (CMIN11, 0,3% do PL, rating BBB): spread de 6,7%.",
+       "t": "🟢 Orizon (ECOA11; 1,80% do PL; S/R; spread de 0,8%): ORVR3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,5x.",
        "p": null
       },
       {
-       "t": "Fonte: tabela de carteira do relatório de out/26 (% do PL, rating e spread de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "t": "🟢 Eneva (CESE11; 1,10% do PL; S/R; spread de -1,1%): ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x.",
+       "p": null
+      },
+      {
+       "t": "Sem rating, sem outro sinal e com grupo controlador ainda a confirmar: Helexia (Voltalia) (1,10%), Aegea (exposição indireta, via Águas Guariroba) (0,40%).",
+       "p": null
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório de out/26 (rating e % do PL de cada ativo); grupo controlador pelo cadastro do monitor de crédito; balanços e comunicados da CVM na seção Empresas. Detalhe em FI-Infra › Monitor de crédito.",
        "p": null,
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf"
       }
-     ],
-     "nota": "Ativos com rating B- ou pior, spread de 5% ou mais, balanço fraco do emissor (seção Empresas) ou fato relevante de dificuldade; % do PL da tabela do relatório."
+     ]
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"

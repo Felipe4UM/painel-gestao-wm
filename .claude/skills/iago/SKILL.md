@@ -94,13 +94,16 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
   - **Desempenho do mês:** rendimento do fundo no mês, o que mais pesou (marcação de crédito, marcação do índice,
     carrego) e o rendimento do índice de referência (IMA-B 5) com o seu motor;
   - **Fatos relevantes, comunicados e assembleias** (regra acima);
-  - **Posições** (logo depois dos fatos relevantes): os ativos da carteira com sinal de dificuldade, vindos de
-    `py -m pipeline.fiinfra_alertas` (→ `site/config/fiinfra_alertas.json`, aba Carteira › Alertas). Um item por emissor
-    ou grupo, do maior % do PL para o menor: código, % do PL, rating, spread e o sinal (rating B- ou pior, spread de 5% ou
-    mais, balanço fraco na seção Empresas, fato relevante de recuperação judicial/extrajudicial, vencimento antecipado,
-    waiver, reestruturação de dívida, rebaixamento). Junte séries do mesmo emissor; posições abaixo de 0,1% do PL só se o
-    sinal for grave (rating C/D ou recuperação). Sem página inventada: `"p": null` e um item final com a fonte e o link do
-    relatório. Modelo: JURO11, out/26.
+  - **Posições** (logo depois dos fatos relevantes), por **grupo controlador**, a partir do monitor de crédito
+    (`py -m pipeline.monitor_credito` → `site/config/monitor_credito.json`, aba FI-Infra › Monitor de crédito):
+    1. primeira linha: % do PL em cada rating (S/R primeiro, do pior ao melhor), % abaixo de A e % sem rating;
+    2. um item por grupo com ativo abaixo de A (BBB+ ou pior) ou sem rating: 🔴 alerta, 🟡 atenção, 🟢 normal — séries,
+       % do PL, rating, spread ou taxa, sinais (só das séries deste fundo; balanço, fatos relevantes e recuperação valem
+       para o grupo) e "também em" outros fundos do Monitoramento;
+    3. grupos sem rating, sem outro sinal e com controlador a confirmar: numa linha só;
+    4. último item: a fonte e o link do relatório. Sem página inventada (`"p": null`).
+    O grupo vem do cadastro `site/config/grupos_credito.json` (emissor → grupo, com fonte e "confirmado"/"a confirmar").
+    Emissor novo sem grupo: pesquisar o controlador (tabela da Kinea, Formulário de Referência, RI, notícias) e cadastrar.
 
   Eventos de crédito (rating baixo, inadimplência) e o deságio da cota vão nos **pontos de atenção do trimestre**, não no
   comentário do mês, salvo quando o gestor tratar deles no texto do mês.
@@ -186,7 +189,8 @@ Quando sair relatório novo de um FI-Infra:
 1. `py -m pipeline.fiinfra` (lista de documentos da B3, inclusive todos desde o início em `fiinfra_docs`).
 2. `py -m pipeline.fiinfra_leitor --gravar` e `--historico` (tabela de carteira de cada gestora → `site/config/fiinfra_carteira_auto.json` e `fiinfra_carteira_hist.json`).
 3. `py -m pipeline.fiinfra_carrego` (→ `site/dados/estruturados/fiinfra_carrego.json`).
-4. `py -m pipeline.fiinfra_alertas` (ativos com sinal de dificuldade → seção "Posições" do comentário do mês). Depende
+4. `py -m pipeline.fiinfra_alertas` (ativos com sinal de dificuldade → aba Carteira › Alertas) e
+   `py -m pipeline.monitor_credito` (rating e grupo controlador → seção "Posições" e Monitor de crédito). Depende
    de `site/dados/empresas.json` e `site/dados/eventos/` atualizados (seção Empresas).
 
 Regras do carrego (decididas com o usuário em 26–27/11/2026):

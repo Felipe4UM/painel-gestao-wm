@@ -610,7 +610,8 @@ const SECOES_PRODUTOS = [["", "Todos"], ...CLASSES_PRODUTOS, ["etf", "ETFs"], ["
 const abasProdutos = () => "";
 const rotaClasse = (k) => (TIPOS_ESTRUTURADOS.some(([t]) => t === k) ? `#/produtos/estruturados/${k}` : `#/produtos/${k}`);
 const abasClasse = (k, aba) => (k ? `<div class="abas"><a href="${rotaClasse(k)}" class="${aba === "fundos" ? "ativo" : ""}">Fundos</a>
-  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Monitoramento</a></div>` : "");
+  <a href="${rotaClasse(k)}/acompanhamento" class="${aba === "acompanhamento" ? "ativo" : ""}">Monitoramento</a>
+  ${k === "fiinfra" ? `<a href="${rotaClasse(k)}/credito" class="${aba === "credito" ? "ativo" : ""}">Monitor de crédito</a>` : ""}</div>` : "");
 const cnpjBR = (c) => (c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "—");
 const SITUACAO_FUNDO = { N: "Em funcionamento", P: "Pré-operacional", L: "Em liquidação" };
 const FILTRO_FUNDOS = { q: "", anbima: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
@@ -1777,6 +1778,47 @@ async function paginaAcompanhamentoClasse(classe) {
       : '<p class="sub">Nenhum fundo desta classe no Monitoramento.</p>'}
       <div class="nota">A lista vem do cadastro do Monitoramento; para incluir ou retirar um fundo, use o Monitoramento.</div></div>
 `;
+}
+
+// ---------- FI-Infra › Monitor de crédito (pipeline/monitor_credito.py, skill IAgo) ----------
+// Fundos do Monitoramento por rating (S/R primeiro, do pior ao melhor) e os ativos abaixo de A / sem rating por grupo controlador.
+let FILTRO_CRED = "";
+async function paginaMonitorCredito() {
+  const d = await dados("config/monitor_credito.json").catch(() => null);
+  const head = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/todos">Fundos</a> › <a href="#/produtos/estruturados">Fundos estruturados</a> › FI-Infra</div>
+      <h1>FI-Infra · Monitor de crédito</h1><div class="sub">Carteira dos fundos do Monitoramento por rating e, abaixo de A e sem rating, por grupo controlador.</div></div></div>
+    ${abasClasse("fiinfra", "credito")}`;
+  if (!d) { app.innerHTML = head + '<div class="painel"><p class="sub">Monitor ainda não gerado (py -m pipeline.monitor_credito).</p></div>'; return; }
+  const F = Object.values(d.fundos), ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
+  const tk = F.map((f) => f.ticker).sort();
+  const cls = { alerta: "neg", "atenção": "", normal: "pos" };
+  const bola = { alerta: "🔴", "atenção": "🟡", normal: "🟢" };
+  const n = { alerta: 0, "atenção": 0, normal: 0 }; d.grupos.forEach((g) => { n[g.situacao] = (n[g.situacao] || 0) + 1; });
+  const G = d.grupos.filter((g) => !FILTRO_CRED || g.situacao === FILTRO_CRED);
+  app.innerHTML = `${head}
+    <div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Relatório</th>
+      ${ORD.map((k) => `<th class="${["S/R"].includes(k) ? "" : d.ordem_ratings.indexOf(k) <= d.ordem_ratings.indexOf("BBB+") ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
+      ${F.map((f) => { const m = Object.fromEntries(f.dist); return `<tr><td style="text-align:left"><b>${esc(f.ticker)}</b></td><td>${mesAno(f.mes + "-01")}</td>
+        ${ORD.map((k) => `<td>${m[k] ? num(m[k], 1) + "%" : "—"}</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td>
+        <td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr>`; }).join("")}</table></div>
+      <div class="nota">Rating de cada ativo pela tabela de carteira do último relatório do gestor (escala nacional; S/R = sem rating). "Lido" = soma do % do PL dos ativos lidos; o resto é caixa e outros itens.</div></div>
+    <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
+      <div class="seletor" id="filtro-cred"><button data-k="" class="${!FILTRO_CRED ? "ativo" : ""}">Todos (${d.grupos.length})</button>
+        ${["alerta", "atenção", "normal"].map((k) => `<button data-k="${k}" class="${FILTRO_CRED === k ? "ativo" : ""}">${bola[k]} ${k[0].toUpperCase() + k.slice(1)} (${n[k] || 0})</button>`).join("")}</div></div>
+      <div class="rolagem"><table class="tabela tabela-compacta"><tr><th></th><th style="text-align:left">Grupo</th><th>Pior rating</th>${tk.map((t) => `<th>${t}</th>`).join("")}<th>Valor exposto</th>
+        <th style="text-align:left">Séries (rating · spread ou taxa)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Ligação</th></tr>
+      ${G.map((g) => `<tr><td title="${esc(g.situacao)}">${bola[g.situacao]}</td><td style="text-align:left;white-space:normal;min-width:170px"><b>${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
+        <td class="${cls[g.situacao]}"><b>${esc(g.pior)}</b></td>${tk.map((t) => `<td>${g.exposicao[t] != null ? num(g.exposicao[t], 2) + "%" : "—"}</td>`).join("")}
+        <td>${g.valor ? reais(g.valor) : "—"}</td>
+        <td style="text-align:left;white-space:nowrap">${g.series.map((x) => `<div>${esc(x.fundo)} · <b>${esc(x.codigo)}</b> ${esc(x.rating)} · ${num(x.peso, 2)}%${x.spread != null ? ` · spread ${num(x.spread, 2)}%` : x.taxa != null ? ` · ${x.idx === "CDI" ? "CDI" : "IPCA"} + ${num(x.taxa, 2)}%` : ""}</div>`).join("")}</td>
+        <td style="text-align:left;white-space:normal;min-width:220px" class="${cls[g.situacao]}">${esc(g.sinais.join("; ") || "—")}${(g.eventos || []).map((e) => `<div class="sub" title="${esc(e.t)}">${dataBR(e.data)}: ${esc(e.t.length > 55 ? e.t.slice(0, 52) + "…" : e.t)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td>
+        <td style="text-align:left;white-space:nowrap" title="${esc([g.detalhe, g.fonte].filter(Boolean).join(" · "))}"><span class="etiqueta">${esc(g.ligacao)}</span>
+          ${g.fonte && /^https?:/.test(g.fonte) ? ` <a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte</a>` : g.fonte ? ' <span class="sub">gestor</span>' : ""}</td></tr>`).join("")}</table></div>
+      <div class="nota">Ordem: sem rating primeiro, depois do pior rating ao melhor; dentro de cada um, o maior valor exposto. Grupo controlador pelo cadastro site/config/grupos_credito.json
+        (fonte de cada ligação na última coluna; "a confirmar" = ainda sem fonte do controlador).
+        🔴 alerta: rating CCC+ ou pior, recuperação judicial ou extrajudicial, balanço com patrimônio negativo ou prejuízo com alavancagem alta, ou fato relevante de dificuldade.
+        🟡 atenção: rating B ou BB, spread de 3% ou mais, taxa de IPCA + 11% ou mais, ou grupo a confirmar. Valor exposto = % do PL × patrimônio de cada fundo (CVM). Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
+  document.getElementById("filtro-cred").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; FILTRO_CRED = b.dataset.k; paginaMonitorCredito(); });
 }
 
 // ---------- FI-Infra: carrego com o P/VP do dia ----------
@@ -4429,6 +4471,7 @@ async function rotear() {
     if (secao === "contatos") return executar(paginaContatos);
     if (secao === "off") return parametro === "indices" ? executar(paginaOffshorePendente, "indices") : executar(paginaMonitoramentoOffshore);
     if (secao === "estruturados" && NOME_TIPO_EST[parametro] && partes[3] === "acompanhamento") return executar(paginaAcompanhamentoClasse, parametro);
+    if (secao === "estruturados" && parametro === "fiinfra" && partes[3] === "credito") return executar(paginaMonitorCredito);
     if (secao === "estruturados") return executar(paginaEstruturados, NOME_TIPO_EST[parametro] ? parametro : "");
     if (secao === "estruturado") return executar(paginaEstruturado, parametro);
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA

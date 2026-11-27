@@ -237,18 +237,39 @@
      "nome": "Posições",
      "itens": [
       {
-       "t": "Águas do Sertão (ASER12, 3,8% do PL): rating B- (Moody's).",
-       "p": 6
+       "t": "Por rating (% do PL): S/R 5,4% · CC 2,8% · B- 3,8% · BBB- 4,1% · A- 1,7% · A 8,8% · A+ 11,8% · AA- 11,6% · AA 13,1% · AA+ 4,8% · AAA 24,5%. Abaixo de A: 10,7%; sem rating: 5,4%.",
+       "p": null
       },
       {
-       "t": "Thopen Solar 55, 12 e 07 SPE (TSOL11, TPSO11 e RZKS11, 2,8% do PL): rating CC (era CCC- em agosto); o grupo Thopen Energia está em recuperação judicial desde agosto/2026.",
-       "p": [
-        6,
-        7
-       ]
+       "t": "🔴 Thopen Energia (Pontal Energy/Denham Capital) (TSOL11, TPSO11, RZKS11; 2,80% do PL; CC; taxa de IPCA + 10,78%): rating CC, recuperação judicial/extrajudicial.",
+       "p": null
       },
       {
-       "t": "Fonte: tabela de carteira do relatório (% do PL e rating de cada ativo), balanços e comunicados da CVM na seção Empresas; detalhe na aba Carteira › Alertas.",
+       "t": "🟡 Conasa (ASER12; 3,80% do PL; B-; taxa de IPCA + 8,41%): rating B-; também em IFRA11 (2,01%).",
+       "p": null
+      },
+      {
+       "t": "🟢 Perfin (CRMD11; 2,10% do PL; S/R; taxa de IPCA + 8,82%).",
+       "p": null
+      },
+      {
+       "t": "🟢 Ecorodovias (Motiva/ASTM) (CECO12; 1,90% do PL; S/R; taxa de IPCA + 7,10%): ECOR3, balanço de 2026-09-30: dívida líquida/EBITDA de 4,5x.",
+       "p": null
+      },
+      {
+       "t": "🟢 GVS Holding (GVSP11; 1,00% do PL; S/R; taxa de IPCA + 10,40%).",
+       "p": null
+      },
+      {
+       "t": "🟢 Motiva (CTOL28; 0,40% do PL; S/R; taxa de IPCA + 3,75%): MOTV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,2x.",
+       "p": null
+      },
+      {
+       "t": "🟢 Rota do Pará (RPAS11; 4,10% do PL; BBB-; taxa de IPCA + 8,72%).",
+       "p": null
+      },
+      {
+       "t": "Fonte: tabela de carteira do relatório de out/26 (rating e % do PL de cada ativo); grupo controlador pelo cadastro do monitor de crédito; balanços e comunicados da CVM na seção Empresas. Detalhe em FI-Infra › Monitor de crédito.",
        "p": null,
        "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf"
       }
