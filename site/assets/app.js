@@ -1783,6 +1783,15 @@ async function paginaAcompanhamentoClasse(classe) {
 // ---------- FI-Infra › Monitor de crédito (pipeline/monitor_credito.py, skill IAgo) ----------
 // Fundos do Monitoramento por rating (S/R primeiro, do pior ao melhor) e os ativos abaixo de A / sem rating por grupo controlador.
 let FILTRO_CRED = "";
+// colunas da tabela "% do PL em cada rating": do melhor ao pior, A-/A/A+ somados numa só coluna "A" e S/R por último
+function colunasRating(ordem, fundos) {
+  const grupo = (k) => (["A-", "A", "A+"].includes(k) ? "A" : k);
+  const nomes = [...new Set([...ordem].reverse().filter((k) => k !== "S/R").map(grupo)), "S/R"];
+  const val = (f, nome) => { const v = f.dist.filter(([k]) => grupo(k) === nome).reduce((a, [, x]) => a + x, 0); return v || null; };
+  const cols = nomes.filter((n) => fundos.some((f) => val(f, n) != null));
+  const neg = (n) => n !== "S/R" && n !== "A" && ordem.indexOf(n) <= ordem.indexOf("BBB+");   // abaixo de A: em vermelho
+  return { cols, val, neg };
+}
 function situacaoCredito(g, series, ORD) {
   const sin = (g.sinais || []).filter((x) => !/^(rating|spread|taxa)/.test(x));
   let n = sin.length ? "alerta" : "normal";
@@ -1811,7 +1820,7 @@ async function paginaMonitorCredito() {
   const padrao = new Set([...Object.keys(d.fundos).filter((c) => d.fundos[c].monitorado), ...((cfg && cfg.incluidos) || [])]);
   const sel = new Set(Array.isArray(escolha) ? escolha : [...padrao]);
   const F = Object.entries(d.fundos).filter(([c]) => sel.has(c)).map(([, f]) => f).sort((a, b) => a.ticker.localeCompare(b.ticker)),
-    ORD = d.ordem_ratings.filter((k) => F.some((f) => f.dist.some(([r]) => r === k)));
+    CR = colunasRating(d.ordem_ratings, F);
   const tk = F.map((f) => f.ticker).sort();
   const todos = Object.entries(d.fundos).sort((a, b) => a[1].ticker.localeCompare(b[1].ticker));
   const secFundos = `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px;align-items:flex-start"><div><h2 style="margin:0">Fundos no monitor (${F.length})</h2>
@@ -1832,9 +1841,9 @@ async function paginaMonitorCredito() {
   app.innerHTML = `${head}
     ${secFundos}
     <div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Fundo</th><th>Relatório</th>
-      ${ORD.map((k) => `<th class="${["S/R"].includes(k) ? "" : d.ordem_ratings.indexOf(k) <= d.ordem_ratings.indexOf("BBB+") ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
+      ${CR.cols.map((k) => `<th class="${CR.neg(k) ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
       ${F.map((f) => { const m = Object.fromEntries(f.dist); return `<tr><td style="text-align:left"><b>${esc(f.ticker)}</b></td><td>${mesAno(f.mes + "-01")}</td>
-        ${ORD.map((k) => `<td>${m[k] ? num(m[k], 1) + "%" : "—"}</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td>
+        ${CR.cols.map((k) => { const v = CR.val(f, k); return `<td>${v ? num(v, 1) + "%" : "—"}</td>`; }).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td>
         <td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr>`; }).join("")}</table></div>
       <div class="nota">Rating de cada ativo pela tabela de carteira do último relatório do gestor (escala nacional; S/R = sem rating). "Lido" = soma do % do PL dos ativos lidos; o resto é caixa e outros itens.</div></div>
     <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
@@ -1973,16 +1982,16 @@ async function desenharAlertasFundo(el, cnpj) {
   const d = await dados("config/monitor_credito.json").catch(() => null);
   const f = d && d.fundos[cnpj];
   if (!f) { el.innerHTML = '<div class="painel"><p class="sub">Sem tabela de carteira legível no relatório deste fundo; não há como medir rating e grupos.</p></div>'; return; }
-  const ORD = d.ordem_ratings, tk = f.ticker, m = Object.fromEntries(f.dist), R = ORD.filter((k) => m[k]);
+  const ORD = d.ordem_ratings, tk = f.ticker, CR = colunasRating(ORD, [f]);
   const bola = { alerta: "🔴", "atenção": "🟡", normal: "🟢" }, cls = { alerta: "neg", "atenção": "", normal: "pos" };
   const G = d.grupos.filter((g) => g.exposicao[tk] != null).map((g) => {
     const series = g.series.filter((x) => x.fundo === tk), sit = situacaoCredito(g, series, ORD);
     const piorF = series.map((x) => x.rating).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b))[0];
     return { ...g, series, piorF, situacao: sit[0], sinais: sit[1], outros: Object.entries(g.exposicao).filter(([t]) => t !== tk) };
   }).sort((a, b) => ORD.indexOf(a.piorF) - ORD.indexOf(b.piorF) || b.exposicao[tk] - a.exposicao[tk]);
-  el.innerHTML = `<div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr>${R.map((k) =>
-      `<th class="${ORD.indexOf(k) > 0 && ORD.indexOf(k) <= ORD.indexOf("BBB+") ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
-      <tr>${R.map((k) => `<td>${num(m[k], 1)}%</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td><td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr></table></div>
+  el.innerHTML = `<div class="painel"><h2>% do PL em cada rating</h2><div class="rolagem"><table class="tabela tabela-compacta"><tr>${CR.cols.map((k) =>
+      `<th class="${CR.neg(k) ? "neg" : ""}">${k}</th>`).join("")}<th>Abaixo de A</th><th>Sem rating</th><th>Lido</th></tr>
+      <tr>${CR.cols.map((k) => `<td>${num(CR.val(f, k), 1)}%</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td><td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr></table></div>
     <div class="nota">Relatório de ${f.mes ? mesAno(f.mes + "-01") : "—"} · ${num(f.ativos, 0)} ativos lidos. S/R = sem rating; "Lido" = soma do % do PL dos ativos lidos (o resto é caixa e outros itens).</div></div>
     <div class="painel" style="margin-top:14px"><h2>Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
       ${G.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th></th><th style="text-align:left">Grupo</th><th>Pior rating</th><th>% do PL</th><th>Valor</th>
