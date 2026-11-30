@@ -1873,7 +1873,7 @@ async function paginaMonitorCredito() {
         ${["alerta", "atenção", "normal"].map((k) => `<button data-k="${k}" class="${FILTRO_CRED === k ? "ativo" : ""}">${bola[k]} ${k[0].toUpperCase() + k.slice(1)} (${n[k] || 0})</button>`).join("")}</div></div>
       <div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Grupo</th><th>Pior rating</th>${tk.map((t) => `<th>${t}</th>`).join("")}<th>Valor exposto</th>
         <th style="text-align:left">Séries (spread)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Ligação</th></tr>
-      ${G.map((g) => `<tr><td style="text-align:left;white-space:normal;min-width:170px" title="${esc(g.situacao)}">${celulaGrupo(g)}</td>
+      ${G.map((g) => `<tr><td style="text-align:left;white-space:normal;min-width:170px">${celulaGrupo(g)}</td>
         <td class="${cls[g.situacao]}"><b>${esc(g.pior)}</b></td>${tk.map((t) => `<td>${g.exposicao[t] != null ? num(g.exposicao[t], 2) + "%" : "—"}</td>`).join("")}
         <td>${g.valor ? reais(g.valor) : "—"}</td>
         <td style="text-align:left;white-space:nowrap">${seriesSpread(g.series)}</td>
@@ -2019,7 +2019,7 @@ async function desenharAlertasFundo(el, cnpj) {
       ${G.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Grupo</th><th>Pior rating</th><th>% do PL</th><th>Valor</th>
         <th style="text-align:left">Séries (spread)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Também em</th><th style="text-align:left">Ligação</th></tr>
         ${G.map((g) => { const piorF = g.series.map((x) => x.rating).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b))[0];
-          return `<tr><td style="text-align:left;white-space:normal;min-width:160px" title="${esc(g.situacao)}">${celulaGrupo(g)}</td>
+          return `<tr><td style="text-align:left;white-space:normal;min-width:160px">${celulaGrupo(g)}</td>
           <td class="${cls[g.situacao]}"><b>${esc(piorF)}</b></td><td>${num(g.exposicao[tk], 2)}%</td><td>${g.series.reduce((a, x) => a + (x.valor || 0), 0) ? reais(g.series.reduce((a, x) => a + (x.valor || 0), 0)) : "—"}</td>
           <td style="text-align:left;white-space:nowrap">${seriesSpread(g.series)}</td>
           <td style="text-align:left;white-space:normal;min-width:200px" class="${cls[g.situacao]}">${esc(g.sinais.join("; ") || "—")}${(g.eventos || []).map((e) => `<div class="sub" title="${esc(e.t)}">${dataBR(e.data)}: ${esc(e.t.length > 55 ? e.t.slice(0, 52) + "…" : e.t)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td>
