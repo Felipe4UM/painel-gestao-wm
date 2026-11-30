@@ -1792,6 +1792,10 @@ function colunasRating(ordem, fundos) {
   const neg = (n) => n !== "S/R" && n !== "A" && ordem.indexOf(n) <= ordem.indexOf("BBB+");   // abaixo de A: em vermelho
   return { cols, val, neg };
 }
+// nome do grupo na cor da situação (vermelho = alerta, âmbar = atenção, verde = normal) e séries só com ticker e spread
+const corSit = (sit) => (sit === "alerta" ? "var(--vermelho)" : sit === "atenção" ? "#D99A00" : "var(--verde)");
+const seriesSpread = (series) => [...new Set(series.map((x) => `<b>${esc(x.codigo)}</b>${x.spread != null ? ` · spread ${num(x.spread, 2)}%` : x.taxa != null ? ` · ${x.idx === "CDI" ? "CDI" : "IPCA"} + ${num(x.taxa, 2)}%` : ""}`))]
+  .map((h) => `<div>${h}</div>`).join("");
 function situacaoCredito(g, series, ORD) {
   const sin = (g.sinais || []).filter((x) => !/^(rating|spread|taxa)/.test(x));
   let n = sin.length ? "alerta" : "normal";
@@ -1849,12 +1853,12 @@ async function paginaMonitorCredito() {
     <div class="painel" style="margin-top:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
       <div class="seletor" id="filtro-cred"><button data-k="" class="${!FILTRO_CRED ? "ativo" : ""}">Todos (${d.grupos.length})</button>
         ${["alerta", "atenção", "normal"].map((k) => `<button data-k="${k}" class="${FILTRO_CRED === k ? "ativo" : ""}">${bola[k]} ${k[0].toUpperCase() + k.slice(1)} (${n[k] || 0})</button>`).join("")}</div></div>
-      <div class="rolagem"><table class="tabela tabela-compacta"><tr><th></th><th style="text-align:left">Grupo</th><th>Pior rating</th>${tk.map((t) => `<th>${t}</th>`).join("")}<th>Valor exposto</th>
-        <th style="text-align:left">Séries (rating · spread ou taxa)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Ligação</th></tr>
-      ${G.map((g) => `<tr><td title="${esc(g.situacao)}">${bola[g.situacao]}</td><td style="text-align:left;white-space:normal;min-width:170px"><b>${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
+      <div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Grupo</th><th>Pior rating</th>${tk.map((t) => `<th>${t}</th>`).join("")}<th>Valor exposto</th>
+        <th style="text-align:left">Séries (spread)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Ligação</th></tr>
+      ${G.map((g) => `<tr><td style="text-align:left;white-space:normal;min-width:170px" title="${esc(g.situacao)}"><b style="color:${corSit(g.situacao)}">${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
         <td class="${cls[g.situacao]}"><b>${esc(g.pior)}</b></td>${tk.map((t) => `<td>${g.exposicao[t] != null ? num(g.exposicao[t], 2) + "%" : "—"}</td>`).join("")}
         <td>${g.valor ? reais(g.valor) : "—"}</td>
-        <td style="text-align:left;white-space:nowrap">${g.series.map((x) => `<div>${esc(x.fundo)} · <b>${esc(x.codigo)}</b> ${esc(x.rating)} · ${num(x.peso, 2)}%${x.spread != null ? ` · spread ${num(x.spread, 2)}%` : x.taxa != null ? ` · ${x.idx === "CDI" ? "CDI" : "IPCA"} + ${num(x.taxa, 2)}%` : ""}</div>`).join("")}</td>
+        <td style="text-align:left;white-space:nowrap">${seriesSpread(g.series)}</td>
         <td style="text-align:left;white-space:normal;min-width:220px" class="${cls[g.situacao]}">${esc(g.sinais.join("; ") || "—")}${(g.eventos || []).map((e) => `<div class="sub" title="${esc(e.t)}">${dataBR(e.data)}: ${esc(e.t.length > 55 ? e.t.slice(0, 52) + "…" : e.t)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td>
         <td style="text-align:left;white-space:nowrap" title="${esc([g.detalhe, g.fonte].filter(Boolean).join(" · "))}"><span class="etiqueta">${esc(g.ligacao)}</span>
           ${g.fonte && /^https?:/.test(g.fonte) ? ` <a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte</a>` : g.fonte ? ' <span class="sub">gestor</span>' : ""}</td></tr>`).join("")}</table></div>
@@ -1994,12 +1998,12 @@ async function desenharAlertasFundo(el, cnpj) {
       <tr>${CR.cols.map((k) => `<td>${num(CR.val(f, k), 1)}%</td>`).join("")}<td class="${f.abaixo_de_a ? "neg" : ""}"><b>${num(f.abaixo_de_a, 1)}%</b></td><td><b>${num(f.sem_rating, 1)}%</b></td><td class="sub">${num(f.lido, 1)}%</td></tr></table></div>
     <div class="nota">Relatório de ${f.mes ? mesAno(f.mes + "-01") : "—"} · ${num(f.ativos, 0)} ativos lidos. S/R = sem rating; "Lido" = soma do % do PL dos ativos lidos (o resto é caixa e outros itens).</div></div>
     <div class="painel" style="margin-top:14px"><h2>Abaixo de A e sem rating, por grupo controlador (${G.length})</h2>
-      ${G.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th></th><th style="text-align:left">Grupo</th><th>Pior rating</th><th>% do PL</th><th>Valor</th>
-        <th style="text-align:left">Séries (rating · spread ou taxa)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Também em</th><th style="text-align:left">Ligação</th></tr>
+      ${G.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Grupo</th><th>Pior rating</th><th>% do PL</th><th>Valor</th>
+        <th style="text-align:left">Séries (spread)</th><th style="text-align:left">Sinais</th><th style="text-align:left">Também em</th><th style="text-align:left">Ligação</th></tr>
         ${G.map((g) => { const piorF = g.series.map((x) => x.rating).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b))[0];
-          return `<tr><td>${bola[g.situacao]}</td><td style="text-align:left;white-space:normal;min-width:160px"><b>${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
+          return `<tr><td style="text-align:left;white-space:normal;min-width:160px" title="${esc(g.situacao)}"><b style="color:${corSit(g.situacao)}">${esc(g.grupo)}</b>${g.balanco ? `<div class="sub">${esc(g.balanco)}</div>` : ""}</td>
           <td class="${cls[g.situacao]}"><b>${esc(piorF)}</b></td><td>${num(g.exposicao[tk], 2)}%</td><td>${g.series.reduce((a, x) => a + (x.valor || 0), 0) ? reais(g.series.reduce((a, x) => a + (x.valor || 0), 0)) : "—"}</td>
-          <td style="text-align:left;white-space:nowrap">${g.series.map((x) => `<div><b>${esc(x.codigo)}</b> ${esc(x.rating)} · ${num(x.peso, 2)}%${x.spread != null ? ` · spread ${num(x.spread, 2)}%` : x.taxa != null ? ` · ${x.idx === "CDI" ? "CDI" : "IPCA"} + ${num(x.taxa, 2)}%` : ""}</div>`).join("")}</td>
+          <td style="text-align:left;white-space:nowrap">${seriesSpread(g.series)}</td>
           <td style="text-align:left;white-space:normal;min-width:200px" class="${cls[g.situacao]}">${esc(g.sinais.join("; ") || "—")}${(g.eventos || []).map((e) => `<div class="sub" title="${esc(e.t)}">${dataBR(e.data)}: ${esc(e.t.length > 55 ? e.t.slice(0, 52) + "…" : e.t)}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</td>
           <td style="text-align:left;white-space:nowrap">${g.outros.map(([t, v]) => `<div>${esc(t)} ${num(v, 2)}%</div>`).join("") || "—"}</td>
           <td style="text-align:left;white-space:nowrap" title="${esc([g.detalhe, g.fonte].filter(Boolean).join(" · "))}"><span class="etiqueta">${esc(g.ligacao)}</span>${g.fonte && /^https?:/.test(g.fonte) ? ` <a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte</a>` : ""}</td></tr>`; }).join("")}</table></div>`
