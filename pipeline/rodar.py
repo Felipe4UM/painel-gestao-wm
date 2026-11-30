@@ -118,9 +118,9 @@ def main(tudo=False):
     _etapa("offshore", offshore.gerar, status)
     _etapa("cpi_itens", cpi_itens.gerar, status)  # Mundo › EUA › Inflação: mapa do CPI (banco 4UM + pesos do BLS)
     _etapa("mundo", mundo.gerar, status)
-    _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê)
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
+    _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê); usa o sp500.json
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)
     _etapa("fundos", fundos.gerar, status)  # Produtos: pesquisa de fundos da CVM

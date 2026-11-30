@@ -1266,7 +1266,7 @@ window.EXPLICATIVOS = {
           o CPI do BLS), Banco Central (SGS e Focus), IBGE (SIDRA) e Ipeadata. O código de cada série aparece embaixo do gráfico.</li>
         <li><b>O que no Power BI vem da planilha da Bloomberg</b> entra por fontes abertas equivalentes (indicadas em cada gráfico): spreads e
           yields ICE BofA, curva do Tesouro americano, inflação esperada do Fed de Cleveland, Univ. de Michigan, Focus para PIB e Selic por reunião,
-          curva DI da B3, Fed de Atlanta (Fed Funds esperado pelo mercado), Shiller (lucro e P/L do S&P 500), Damodaran (prêmio de risco),
+          curva DI da B3, Fed de Atlanta (Fed Funds esperado pelo mercado), soma das empresas do S&P 500 (lucro e P/L, com balanços da SEC), Damodaran (prêmio de risco),
           OCDE (confiança, no lugar da FGV e dos PMIs), Tesouro Direto (estrutura a termo, no lugar da ETTJ da ANBIMA) e Yahoo Finance,
           não oficial (retornos do Ibovespa, Euro Stoxx 50 e dos índices MSCI, estes pelos ETFs da iShares).
           O que não tem fonte aberta (PMI de serviços, VIX Brasil, P/L de índices fora o S&P 500, Pré-Copom, seguro-desemprego) fica marcado.</li>

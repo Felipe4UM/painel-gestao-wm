@@ -10,6 +10,9 @@ Ao abrir, atualiza todos os dados em segundo plano (py -m pipeline.rodar, o mesm
 refaz as notícias a cada INTERVALO_NOTICIAS. O andamento fica em /atualizacao.json: a página mostra o aviso
 "Atualizando dados…" e recarrega as telas quando cada etapa termina. --sem-atualizar só abre o site.
 
+Modelos WM: a cada INTERVALO_MODELOS confere se as tabelas dos perfis no DB_Wealth mudaram (consulta leve) e, se sim,
+refaz site/dados/modelos.json; o contador "modelos" de /atualizacao.json sobe e a aba aberta é redesenhada sozinha.
+
 Uso: py servidor_local.py [porta] [--sem-atualizar]
 """
 
@@ -27,11 +30,13 @@ RAIZ = Path(__file__).resolve().parent
 SITE = RAIZ / "site"
 PORTA = 8765
 INTERVALO_NOTICIAS = 10 * 60  # segundos
+INTERVALO_MODELOS = 60  # segundos
 LOG = RAIZ / "data" / "atualizacao_local.log"
 ETAPAS_NOTICIAS = "from pipeline import noticias, offshore; noticias.gerar(); offshore.gerar_noticias_agenda()"
 
 # andamento lido pela página; "versao" sobe a cada etapa concluída (a página relê os dados) e "noticias" a cada vez que elas são refeitas
-ESTADO = {"rodando": False, "etapa": "", "concluidas": [], "versao": 0, "noticias": 0, "inicio": None, "fim": None}
+ESTADO = {"rodando": False, "etapa": "", "concluidas": [], "versao": 0, "noticias": 0, "inicio": None, "fim": None,
+          "modelos": 0}
 
 
 def _rodar(args, titulo):
@@ -69,6 +74,23 @@ def atualizar():
         _rodar(["-c", ETAPAS_NOTICIAS], "noticias")
 
 
+def vigiar_modelos():
+    """Refaz a aba Modelos WM sempre que o modelo for alterado no banco (sem VPN, só tenta de novo mais tarde)."""
+    while True:
+        try:
+            r = subprocess.run([sys.executable, "-u", "-m", "pipeline.modelos_4um", "--se-mudou"], cwd=RAIZ, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=600,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            if r.returncode == 0 and "✅" in r.stdout:
+                ESTADO["modelos"] += 1
+                with open(LOG, "a", encoding="utf-8") as log:
+                    log.write(f"\n##### {datetime.now().isoformat(timespec='seconds')} modelos (mudança no banco)\n{r.stdout}")
+                print(f"Modelos WM atualizados ({datetime.now():%H:%M}).", flush=True)
+        except Exception:
+            pass
+        time.sleep(INTERVALO_MODELOS)
+
+
 class Pagina(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SITE), **kwargs)
@@ -103,4 +125,5 @@ if __name__ == "__main__":
     servidor = http.server.ThreadingHTTPServer(("", porta), Pagina)  # abre a porta antes de atualizar (porta ocupada -> erro já)
     if "--sem-atualizar" not in sys.argv:
         threading.Thread(target=atualizar, daemon=True).start()
+    threading.Thread(target=vigiar_modelos, daemon=True).start()
     servidor.serve_forever()

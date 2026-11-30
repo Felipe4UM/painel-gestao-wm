@@ -170,6 +170,28 @@ def _soma_e_crescimento(tabela, defasagem):
     return soma, pd.Series(cresc, dtype=float), tabela.notna().sum(axis=1)
 
 
+def _encadeado_12m(tabela):
+    """Lucro de 12 meses do índice (US$ milhões) encadeado: a variação de um trimestre para o seguinte é sempre sobre as
+    mesmas empresas (as que têm os 4 trimestres nos dois), e o nível final é a soma atual. Sem isso, as empresas que
+    entram na base ao longo do tempo (397 em 2010, ~497 hoje) inflariam o crescimento."""
+    ltm = tabela.rolling(4, min_periods=4).sum()
+    nivel, vals = None, {}
+    for i in range(1, len(ltm)):
+        a, b = ltm.iloc[i], ltm.iloc[i - 1]
+        comuns = a.notna() & b.notna()
+        if comuns.sum() < 300 or b[comuns].sum() <= 0:
+            continue
+        if nivel is None:
+            nivel = 1.0
+            vals[ltm.index[i - 1]] = nivel
+        nivel *= a[comuns].sum() / b[comuns].sum()
+        vals[ltm.index[i]] = nivel
+    s = pd.Series(vals, dtype=float)
+    if s.empty:
+        return s
+    return s / s.iloc[-1] * ltm.iloc[-1].sum()
+
+
 def _pacote(s, casas=1):
     s = s.dropna()
     return {"datas": [d.strftime("%Y-%m-%d") for d in s.index], "valores": [round(float(v), casas) for v in s.values]}
@@ -202,6 +224,8 @@ def gerar():
             anos = anos.loc[[a for a in anos.index if (tab.index.year == a).sum() == 4]]  # só anos completos
             anos.index = pd.to_datetime([f"{a}-12-31" for a in anos.index])
             soma_a, cresc_a, _ = _soma_e_crescimento(anos, 1)
+        if chave == "lucro":
+            lucro_12m = _encadeado_12m(tab)
         tri[chave], tri[f"{chave}_cresc"] = _pacote(soma / 1e6, 1), _pacote(cresc, 2)  # US$ milhões
         anual[chave], anual[f"{chave}_cresc"] = _pacote(soma_a / 1e6, 1), _pacote(cresc_a, 2)
         cobertura[chave] = _pacote(n, 0)
@@ -265,6 +289,7 @@ def gerar():
         "gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"),
         "fonte": "Soma das empresas do índice — SEC EDGAR (balanços XBRL e ações), Yahoo Finance (cotações) e FRED (índice)",
         "trimestral": tri, "anual": anual, "indicadores": indicadores, "cobertura": cobertura,
+        "lucro_12m": _pacote(lucro_12m / 1e6, 1),  # US$ milhões, encadeado sobre as mesmas empresas (Comitê de Alocação)
         "pl_historico": _pacote(pe, 2), "fcf_yield": _pacote(fy, 2), "cotacao": mercado, "cartoes": cartoes,
         "descartados": descartados,
         "setores": {e["id"]: e["setor"] for e in empresas},
