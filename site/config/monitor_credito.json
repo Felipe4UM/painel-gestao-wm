@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-27",
+ "gerado_em": "2026-11-30",
  "ordem_ratings": [
   "S/R",
   "D",
@@ -607,7 +607,7 @@
    "mes": "2026-10",
    "pl": 2677259520.0,
    "monitorado": true,
-   "ativos": 80,
+   "ativos": 81,
    "lido": 92.4,
    "dist": [
     [
@@ -719,6 +719,7 @@
   {
    "grupo": "Brazil Tower Company",
    "empresa": null,
+   "emissor": "Brazil Tower Cessão de Infra-Estruturas S.A. (BTC)",
    "ligacao": "a confirmar",
    "fonte": "https://maisretorno.com/debentures/btcl12",
    "detalhe": "Torres de telecomunicações; controlador não encontrado nas fontes públicas.",
@@ -784,6 +785,7 @@
   {
    "grupo": "FIDC Itaú Pirineus (Itaú Asset)",
    "empresa": null,
+   "emissor": "FIDC Itaú Pirineus I e II (cotas subordinadas)",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Cotas subordinadas de FIDC de infraestrutura geridos pela própria Itaú.",
@@ -856,6 +858,7 @@
   {
    "grupo": "Orizon",
    "empresa": "ORVR3",
+   "emissor": "Ecourbis Ambiental S.A.",
    "ligacao": "confirmado",
    "fonte": "https://investidor10.com.br/noticias/orizon-orvr3-compra-mais-5-85-da-ecourbis-por-r-69-2-milhoes-122126/",
    "detalhe": "Vital Engenharia Ambiental (controlada da Orizon) tem cerca de 69,1% após comprar mais 5,85% em ago/2026; demais acionistas: Marquise Ambiental e S/A Paulista.",
@@ -920,6 +923,7 @@
   {
    "grupo": "Pedra Agroindustrial (família Biagi)",
    "empresa": null,
+   "emissor": "Pedra Agroindustrial S.A. (Usina da Pedra)",
    "ligacao": "confirmado",
    "fonte": "https://www.novacana.com/noticias/emissao-debentures-incentivadas-pedra-agroindustrial-soma-r-590-milhoes-190124",
    "detalhe": "Sucroalcooleira de Serrana (SP), fundada pela família Biagi; PEAG13 é a 2ª emissão incentivada (R$ 590 milhões).",
@@ -995,6 +999,7 @@
   {
    "grupo": "Ineer Energia",
    "empresa": null,
+   "emissor": "Ineer (geração solar)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -1046,6 +1051,7 @@
   {
    "grupo": "Urbia",
    "empresa": null,
+   "emissor": "Urbia Cataratas (parques)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -1121,6 +1127,7 @@
   {
    "grupo": "Helexia (Voltalia)",
    "empresa": null,
+   "emissor": "Helexia SBH4 S.A.",
    "ligacao": "a confirmar",
    "fonte": "https://voltalia.gcs-web.com/pt-pt/node/16816",
    "detalhe": "A Voltalia descreve a Helexia como subsidiária; falta a escritura para confirmar a cadeia até a SBH4.",
@@ -1218,6 +1225,7 @@
   {
    "grupo": "Agrovale",
    "empresa": null,
+   "emissor": "Agrovale",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -1302,6 +1310,7 @@
   {
    "grupo": "Aegea (exposição indireta, via Águas Guariroba)",
    "empresa": null,
+   "emissor": "IFIN Participações S.A.",
    "ligacao": "a confirmar",
    "fonte": "https://lexlatin.com/noticias/ifin-participacoes--accionista-minoritario-subsidiaria-aegea",
    "detalhe": "Veículo criado para emitir debêntures; comprou 32,08% da Águas Guariroba (controlada da Aegea) por cerca de R$ 550 milhões. O controlador da IFIN não aparece nas fontes públicas encontradas.",
@@ -1377,6 +1386,7 @@
   {
    "grupo": "Eneva",
    "empresa": "ENEV3",
+   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do JURO11",
    "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
@@ -1429,6 +1439,7 @@
   {
    "grupo": "Perfin",
    "empresa": null,
+   "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "",
@@ -1456,6 +1467,7 @@
   {
    "grupo": "a confirmar (Hidro Forte)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1495,6 +1507,7 @@
   {
    "grupo": "Ecorodovias (Motiva/ASTM)",
    "empresa": "ECOR3",
+   "emissor": "Eco135 Concessionária de Rodovias S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "",
@@ -1523,6 +1536,7 @@
   {
    "grupo": "Mez Energia",
    "empresa": null,
+   "emissor": "Mez 1 Energia (transmissão)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -1562,6 +1576,7 @@
   {
    "grupo": "Coruripe",
    "empresa": null,
+   "emissor": "S.A. Usina Coruripe Açúcar e Álcool",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do JURO11",
    "detalhe": "A Sparta identifica o emissor como Coruripe | ACR Energia.",
@@ -1639,6 +1654,7 @@
   {
    "grupo": "a confirmar (Highline)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1691,6 +1707,7 @@
   {
    "grupo": "a confirmar (Facta (Estruturados))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1718,6 +1735,7 @@
   {
    "grupo": "Usina São Domingos",
    "empresa": null,
+   "emissor": "Usina São Domingos",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -1769,6 +1787,7 @@
   {
    "grupo": "a confirmar (Saneamento Resíduos Sólidos Orizon Ecopa)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1796,6 +1815,7 @@
   {
    "grupo": "a confirmar (Iluminação Iluminação Conecta)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1836,6 +1856,7 @@
   {
    "grupo": "a confirmar (Saneamento Água e Esgoto Verde Ambiental)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1863,6 +1884,7 @@
   {
    "grupo": "a confirmar (Energia Geração GVS Cluster XI)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1890,6 +1912,7 @@
   {
    "grupo": "a confirmar (Localiza Locação)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1917,6 +1940,7 @@
   {
    "grupo": "a confirmar (Debênture UTE William Arjona 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1944,6 +1968,7 @@
   {
    "grupo": "a confirmar (CRI Axis Solar X 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -1973,6 +1998,7 @@
   {
    "grupo": "GVS Holding",
    "empresa": null,
+   "emissor": "GVS Portfolio 3 SPE S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "Fiança corporativa da GVS Holding e dos sócios controladores (carta da Kinea, set/26).",
@@ -2000,6 +2026,7 @@
   {
    "grupo": "a confirmar (Alares)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2041,6 +2068,7 @@
   {
    "grupo": "a confirmar (Saneamento Água e Esgoto DAC)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2068,6 +2096,7 @@
   {
    "grupo": "a confirmar (UTE Bromélia Geração de Energia)",
    "empresa": null,
+   "emissor": "Usina Bromélia SPE",
    "ligacao": "a confirmar",
    "fonte": "https://maisretorno.com/debentures/ubro11",
    "detalhe": "SPE de geração; o controlador não aparece nas fontes públicas encontradas (precisa da escritura ou do formulário da CVM).",
@@ -2143,6 +2172,7 @@
   {
    "grupo": "a confirmar (J&F (Papel e Celulose))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2170,6 +2200,7 @@
   {
    "grupo": "a confirmar (Ageo Ebt (Portos))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2197,6 +2228,7 @@
   {
    "grupo": "a confirmar (Saneamento Água e Esgoto Projeto Lake)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2224,6 +2256,7 @@
   {
    "grupo": "Bevap",
    "empresa": null,
+   "emissor": "Bevap",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2287,6 +2320,7 @@
   {
    "grupo": "AXS Energia",
    "empresa": null,
+   "emissor": "AXS 9 (geração solar)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2316,6 +2350,7 @@
   {
    "grupo": "a confirmar (Debênture Casan 2S 3E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2343,6 +2378,7 @@
   {
    "grupo": "Via Campo",
    "empresa": null,
+   "emissor": "Via Campo Rodovias",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2382,6 +2418,7 @@
   {
    "grupo": "a confirmar (INFRA CDI FIC FIRF-IE INFRA CDI FIC)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2409,6 +2446,7 @@
   {
    "grupo": "a confirmar (QMC)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2448,6 +2486,7 @@
   {
    "grupo": "a confirmar (Horizon ES Transmissão de Energia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2475,6 +2514,7 @@
   {
    "grupo": "a confirmar (Infra Adv Geral I Infra Adv Geral)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2502,6 +2542,7 @@
   {
    "grupo": "Usina Pitangueiras",
    "empresa": null,
+   "emissor": "Usina Pitangueiras",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2541,6 +2582,7 @@
   {
    "grupo": "a confirmar (Tupi Energia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2570,6 +2612,7 @@
   {
    "grupo": "Órigo Energia",
    "empresa": null,
+   "emissor": "Órigo Villas Boas (geração solar)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2611,6 +2654,7 @@
   {
    "grupo": "a confirmar (Debênture New Sun 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2640,6 +2684,7 @@
   {
    "grupo": "a confirmar (FIDC Crédito Energia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2667,6 +2712,7 @@
   {
    "grupo": "a confirmar (PetroReconcavo Óleo e Gás)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2705,6 +2751,7 @@
   {
    "grupo": "a confirmar (Infra Adv I Infra Adv)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2732,6 +2779,7 @@
   {
    "grupo": "a confirmar (CRI Norsk Solar Brasil 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2761,6 +2809,7 @@
   {
    "grupo": "a confirmar (CRI DELTA ENERGIA 2S 1 E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2788,6 +2837,7 @@
   {
    "grupo": "Motiva",
    "empresa": "MOTV3",
+   "emissor": "Concessionária Via Rio S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "",
@@ -2805,6 +2855,17 @@
      "spread": null,
      "idx": "CDI",
      "valor": 10709038
+    },
+    {
+     "fundo": "KDIF11",
+     "codigo": "CTOL18",
+     "emissor": "Concessionária Via Rio S.A. Motiva",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": 1.9,
+     "spread": null,
+     "idx": "CDI",
+     "valor": 0
     }
    ],
    "valor": 10709038,
@@ -2816,6 +2877,7 @@
   {
    "grupo": "Usina Ferrari",
    "empresa": null,
+   "emissor": "Usina Ferrari",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -2855,6 +2917,7 @@
   {
    "grupo": "a confirmar (Trademaster (Estruturados))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2884,6 +2947,7 @@
   {
    "grupo": "a confirmar (Via Araucária Rodovias)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2911,6 +2975,7 @@
   {
    "grupo": "a confirmar (Trivia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2952,6 +3017,7 @@
   {
    "grupo": "a confirmar (Energia Geração AXS Energia SPE 01)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -2990,6 +3056,7 @@
   {
    "grupo": "a confirmar (Zilor (Agronegócio))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3017,6 +3084,7 @@
   {
    "grupo": "a confirmar (Infra Adv II Infra Adv)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3044,6 +3112,7 @@
   {
    "grupo": "a confirmar (Proton Energy Geração de Energia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3083,6 +3152,7 @@
   {
    "grupo": "a confirmar (Energia Geração AXS Energia SPE 05)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3121,6 +3191,7 @@
   {
    "grupo": "a confirmar (BRK Ambiental)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3160,6 +3231,7 @@
   {
    "grupo": "a confirmar (Nicnet Telecomunicações)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3187,6 +3259,7 @@
   {
    "grupo": "a confirmar (Ligga Telecom)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3216,6 +3289,7 @@
   {
    "grupo": "Usina São José",
    "empresa": null,
+   "emissor": "Usina São José",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -3255,6 +3329,7 @@
   {
    "grupo": "a confirmar (Águas de Teresina)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3294,6 +3369,7 @@
   {
    "grupo": "a confirmar (Equatorial CEEE-D Distribuição de Energi)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3321,6 +3397,7 @@
   {
    "grupo": "a confirmar (Equatorial Goiás Distribuição de Energia)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3348,6 +3425,7 @@
   {
    "grupo": "a confirmar (J&F (Varejo))",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3375,6 +3453,7 @@
   {
    "grupo": "a confirmar (FIDC Athon Energia 1S)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3404,6 +3483,7 @@
   {
    "grupo": "a confirmar (Debênture Ibipar Nicnet 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3433,6 +3513,7 @@
   {
    "grupo": "a confirmar (Debênture Alcoeste 1S 2E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3460,6 +3541,7 @@
   {
    "grupo": "a confirmar (Órigo Geração Solar)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3487,6 +3569,7 @@
   {
    "grupo": "Evoltz",
    "empresa": null,
+   "emissor": "Evoltz (transmissão)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
@@ -3514,6 +3597,7 @@
   {
    "grupo": "a confirmar (Rumo Malha Paulista)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3541,6 +3625,7 @@
   {
    "grupo": "a confirmar (TESC)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3568,6 +3653,7 @@
   {
    "grupo": "a confirmar (AGE Telecom Telecom)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3597,6 +3683,7 @@
   {
    "grupo": "a confirmar (Debênture Casan 1S 3E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3624,6 +3711,7 @@
   {
    "grupo": "a confirmar (EPR Rodovias)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3663,6 +3751,7 @@
   {
    "grupo": "a confirmar (FIDC Centro Sul)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3692,6 +3781,7 @@
   {
    "grupo": "Braskem (Novonor e Petrobras)",
    "empresa": "BRKM5",
+   "emissor": "Braskem S.A.",
    "ligacao": "confirmado",
    "fonte": "seção Empresas (CVM)",
    "detalhe": "Companhia aberta; recuperação extrajudicial em andamento.",
@@ -3834,6 +3924,7 @@
   {
    "grupo": "Thopen Energia (Pontal Energy/Denham Capital)",
    "empresa": null,
+   "emissor": "Thopen Solar 55 SPE S.A.",
    "ligacao": "confirmado",
    "fonte": "carta do gestor do KDIF11 (ago e set/26)",
    "detalhe": "Grupo em recuperação judicial desde 07/08/2026 (deferida em 19/08); debêntures sênior com garantia real.",
@@ -3886,6 +3977,7 @@
   {
    "grupo": "a confirmar (Telecomunicações Telecomunicações Ligga)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3915,6 +4007,7 @@
   {
    "grupo": "a confirmar (Pão de Açúcar Varejo)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -3945,6 +4038,7 @@
   {
    "grupo": "CSN",
    "empresa": "CSNA3",
+   "emissor": "CEEE Geração e Transmissão (CEEE-G)",
    "ligacao": "confirmado",
    "fonte": "https://acionista.com.br/sid-nacional-csna3-concluida-a-aquisicao-da-ceee-g-por-r-928-milhoes/",
    "detalhe": "Comprada em leilão em jul/2022 pela Companhia Florestal do Brasil, controlada da CSN (66,23% por R$ 928 milhões; depois cerca de 99%).",
@@ -4213,6 +4307,7 @@
   {
    "grupo": "a confirmar (Debênture Bonfim 2E 1S)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4242,6 +4337,7 @@
   {
    "grupo": "a confirmar (Debênture Santa Luz 2E 1S)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4271,6 +4367,7 @@
   {
    "grupo": "a confirmar (Debênture Pau Rainha 2E 1S)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4300,6 +4397,7 @@
   {
    "grupo": "a confirmar (Debênture Canta 2E 1S)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4329,6 +4427,7 @@
   {
    "grupo": "Conasa",
    "empresa": null,
+   "emissor": "Águas do Sertão S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "",
@@ -4418,6 +4517,7 @@
   {
    "grupo": "a confirmar (Chapada do Piauí 1 Utilities Geração Eól)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4448,6 +4548,7 @@
   {
    "grupo": "Rota do Pará",
    "empresa": null,
+   "emissor": "Rota do Pará S.A.",
    "ligacao": "confirmado",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "A Kinea informa o próprio emissor como grupo controlador.",
@@ -4475,6 +4576,7 @@
   {
    "grupo": "GDSun",
    "empresa": null,
+   "emissor": "GD Sun (projetos solares)",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "A Kinea indica GDSun como grupo das GDPAR SN/SR.",
@@ -4502,6 +4604,7 @@
   {
    "grupo": "a confirmar (Equipav)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4531,6 +4634,7 @@
   {
    "grupo": "a confirmar (FIDC EXT Turbi I - SENIOR 1S 5E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4560,6 +4664,7 @@
   {
    "grupo": "a confirmar (Debênture PCH Buriti SPE 1S 1E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4587,6 +4692,7 @@
   {
    "grupo": "a confirmar (Debênture Giga Mais Telecom 1S 9E)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
@@ -4616,6 +4722,7 @@
   {
    "grupo": "a confirmar (Casan Utilities Saneamento)",
    "empresa": null,
+   "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,

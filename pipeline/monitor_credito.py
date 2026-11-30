@@ -140,7 +140,7 @@ def gerar():
             nome = c.get("grupo") or (r["modelo"] == "Kinea" and _grupo_kinea(a.get("descricao"))) or "a confirmar"
             if nome == "a confirmar":
                 nome = f"a confirmar ({(a.get('descricao') or a['codigo'])[:40]})"
-            g = grupos.setdefault(nome, {"grupo": nome, "empresa": c.get("empresa"), "ligacao": c.get("status", "a confirmar"), "fonte": c.get("fonte"),
+            g = grupos.setdefault(nome, {"grupo": nome, "empresa": c.get("empresa"), "emissor": c.get("emissor"), "ligacao": c.get("status", "a confirmar"), "fonte": c.get("fonte"),
                                          "detalhe": c.get("detalhe"), "exposicao": {}, "series": []})
             g["exposicao"][r["ticker"]] = round(g["exposicao"].get(r["ticker"], 0) + (a.get("peso") or 0), 2)
             g["series"].append({"fundo": r["ticker"], "codigo": a["codigo"], "emissor": a.get("descricao"), "rating": a["rating"],

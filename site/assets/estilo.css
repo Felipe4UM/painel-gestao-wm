@@ -378,3 +378,8 @@ body[data-produtos="sim"] table.tabela th, body[data-produtos="sim"] table.tabel
 .tabela.tabela-info td { white-space: normal; overflow-wrap: anywhere; }
 .tabela.tabela-info tr td:first-child { width: 28%; }
 .lateral-subitem.lateral-neto { padding-left: 82px; font-size: 12.5px; }
+
+/* Monitor de crédito: nome do controlador com caixa de balanço ao passar o mouse */
+.dica { cursor: help; border-bottom: 1px dotted var(--cinza, #888); }
+#caixa-dica { display: none; position: fixed; z-index: 50; max-width: 280px; padding: 8px 10px; background: var(--preto, #111); color: #fff;
+  border-radius: 6px; font-size: 12px; line-height: 1.35; box-shadow: var(--sombra); pointer-events: none; }
