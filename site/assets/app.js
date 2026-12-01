@@ -3338,6 +3338,8 @@ function desenharDocumentosHist(el, H) {
 const ABAS_FUNDO = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]];
 let JANELA_FIP = "tudo", MODO_PAT = "pl";
 let SUB_CART_INF = "carrego";   // página do FI-Infra: subseção da aba Carteira
+let SUB_RET_INF = "rentabilidade";   // página do FI-Infra: subseção da aba Retornos (rentabilidade, rendimentos, retorno efetivo)
+let RET_EFETIVO = null;   // última simulação do retorno efetivo (datas, preços e quantidade), mantida ao trocar de aba
 let ABA_FUNDO = "informacoes", JANELA_FUNDO = "36", MODO_RENT_FUNDO = "mensal", MODO_FLUXO = "liquida";
 const ROTULOS_FUNDO = {
   Codigo_CVM: "Código CVM", Data_Registro: "Registro", Data_Constituicao: "Constituição", Data_Inicio: "Início", Tipo_Classe: "Tipo",
@@ -3390,6 +3392,83 @@ const tabelaCampos = (obj, fora = []) => {
 };
 const URL_CVMWEB = "https://cvmweb.cvm.gov.br/swb/default.asp?sg_sistema=fundosreg";
 const URL_SGF = "https://web.cvm.gov.br/app/fundosweb/#/consultaPublica";
+
+// Retorno efetivo do FI-Infra: gráfico em cascata — preço pago (preto), rendimentos recebidos (verde), variação do preço
+// (cinza se positiva, vermelha se negativa) e o valor total hoje (verde-escuro); em R$ do investimento quando há quantidade, senão por cota.
+let G_CASCATA = null;
+function cascataEfetivo(el, { pc, soma, delta, q }) {
+  if (G_CASCATA) { const i = graficos.indexOf(G_CASCATA); if (i >= 0) graficos.splice(i, 1); G_CASCATA.dispose(); }
+  const k = q || 1, PC = pc * k, SO = soma * k, DE = delta * k, TOT = PC + SO + DE;
+  const nomes = ["Preço pago", "Rendimentos recebidos", "Variação do preço", "Valor total hoje"];
+  const base = [0, PC, DE >= 0 ? PC + SO : PC + SO + DE, 0];
+  const alt = [PC, SO, Math.abs(DE), TOT];
+  const cores = ["#1A1A1A", "#8CC63F", DE >= 0 ? "#9E9E9E" : "#C0392B", "#2E5A0E"];
+  const sinal = [PC, SO, DE, TOT];
+  // % sobre o preço pago; na última barra, o retorno efetivo do período
+  const pr = (i) => (i === 3 ? `retorno de ${pct(TOT / PC - 1, 2)}` : `${pct(sinal[i] / PC, 2)} do preço pago`);
+  const fmt = (v, s) => `${s && v > 0 ? "+" : ""}${q ? reais(v) : "R$ " + num(v, 2)}`;
+  const g = echarts.init(el, null, { renderer: "canvas" });
+  graficos.push(g); G_CASCATA = g;
+  g.setOption({
+    animation: false,   // redesenha a cada número digitado: sem animação, não pisca
+    textStyle: { fontFamily: "Montserrat" }, grid: { left: 70, right: 20, top: 80, bottom: 40 },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => { const i = ps[0].dataIndex;
+      return `${nomes[i]}<br><b>${fmt(sinal[i], i === 1 || i === 2)}</b>${i ? ` · ${pr(i)}` : ""}`; } },
+    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 12 } },
+    yAxis: { type: "value", axisLabel: { formatter: (v) => (q ? reais(v) : "R$ " + num(v, 0)) }, splitLine: { lineStyle: { type: "dotted" } } },
+    series: [
+      { type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: base },
+      { type: "bar", stack: "c", barWidth: "55%",
+        // rótulo: o % num círculo (verde se positivo, vermelho se negativo) e, embaixo dele, o valor financeiro, logo acima da barra
+        data: alt.map((v, i) => {
+          const r = i === 3 ? TOT / PC - 1 : i ? sinal[i] / PC : null;
+          const bolha = r == null ? "" : `{b|${r > 0 ? "+" : ""}${pct(r, 2)}}
+`;
+          return { value: v, itemStyle: { color: cores[i] },
+            label: { show: true, position: "top", align: "center", verticalAlign: "bottom", formatter: `${bolha}{v|${fmt(sinal[i], i === 1 || i === 2)}}`,
+              rich: { v: { fontSize: 13, fontWeight: 700, color: "#1A1A1A", lineHeight: 18, align: "center" },
+                b: { fontSize: 11, fontWeight: 700, color: "#FFFFFF", backgroundColor: r != null && r < 0 ? "#C0392B" : "#4E8A1A",
+                  borderRadius: 12, padding: [5, 9], lineHeight: 30, align: "center", verticalAlign: "middle" } } } };
+        }),
+        // linhas tracejadas ligando o topo de cada barra à seguinte, como numa cascata
+        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { type: "dashed", color: "#888", width: 1 },
+          data: [[PC, 0], [PC + SO, 1], [TOT, 2]].map(([y, i]) => [{ coord: [nomes[i], y] }, { coord: [nomes[i + 1], y] }]) } },
+    ],
+  });
+}
+
+// Baixa o gráfico em cascata e a tabela do retorno efetivo numa só imagem PNG (desenhada no canvas, sem biblioteca externa)
+let EF_IMG = null;
+function baixarImagemEfetivo() {
+  if (!G_CASCATA || !EF_IMG) return;
+  const img = new Image();
+  img.onload = () => {
+    const esc2 = 2, W = img.width / esc2, topo = 58, alt = img.height / esc2, lh = 30, tabH = lh * (EF_IMG.linhas.length + 1), H = topo + alt + 16 + tabH + 40;
+    const cv = document.createElement("canvas"); cv.width = W * esc2; cv.height = H * esc2;
+    const c = cv.getContext("2d"); c.scale(esc2, esc2);
+    c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#1A1A1A"; c.font = "700 16px Montserrat, Arial"; c.fillText(EF_IMG.titulo, 16, 26);
+    c.fillStyle = "#666"; c.font = "12px Montserrat, Arial"; c.fillText(EF_IMG.sub, 16, 46);
+    c.drawImage(img, 0, topo, W, alt);
+    const y0 = topo + alt + 16, x0 = 16, larg = W - 32, cols = [0.55, 0.27, 0.18];
+    const xs = [x0, x0 + larg * cols[0], x0 + larg * (cols[0] + cols[1]), x0 + larg];
+    c.fillStyle = "#1A1A1A"; c.fillRect(x0, y0, larg, lh);
+    c.fillStyle = "#FFFFFF"; c.font = "700 12px Montserrat, Arial";
+    ["Componente", "Por cota", "Retorno"].forEach((t, i) => { c.textAlign = i ? "center" : "left"; c.fillText(t, i ? (xs[i] + xs[i + 1]) / 2 : xs[0] + 10, y0 + 19); });
+    EF_IMG.linhas.forEach(([t, v, r, sg, neg], k) => {
+      const y = y0 + lh * (k + 1);
+      c.strokeStyle = "#E3E3E3"; c.beginPath(); c.moveTo(x0, y + lh); c.lineTo(x0 + larg, y + lh); c.stroke();
+      c.font = `${neg ? 700 : 400} 12px Montserrat, Arial`; c.fillStyle = "#1A1A1A";
+      c.textAlign = "left"; c.fillText(t, xs[0] + 10, y + 19);
+      c.textAlign = "center"; c.fillText(v, (xs[1] + xs[2]) / 2, y + 19);
+      c.fillStyle = sg < 0 ? "#C0392B" : sg > 0 ? "#4E8A1A" : "#1A1A1A"; c.font = "700 12px Montserrat, Arial"; c.fillText(r, (xs[2] + xs[3]) / 2, y + 19);
+    });
+    c.textAlign = "left"; c.fillStyle = "#888"; c.font = "11px Montserrat, Arial"; c.fillText(EF_IMG.rodape, 16, H - 14);
+    const a = document.createElement("a");
+    a.download = `${EF_IMG.titulo.replace(/\W+/g, "_")}.png`; a.href = cv.toDataURL("image/png"); a.click();
+  };
+  img.src = G_CASCATA.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#FFFFFF" });
+}
 
 // FI-Infra listado na B3 (pipeline/fiinfra.py): página do fundo líquido + rendimentos e documentos da B3 no fim
 async function paginaFundo(cnpj) {
@@ -3448,7 +3527,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
     return { f: f0, b: rb.some((v) => v == null) ? null : rb.reduce((a, v) => a * (1 + v), 1) - 1 };
   };
   const CTI = INF ? (await cotacoesFundos()).fundos[cnpj] || null : null;
-  let abasF = INF ? [...ABAS_FUNDO.slice(0, 4), ["rendimentos", "Rendimentos"], ["documentos", "Documentos"]] : ABAS_FUNDO;
+  let abasF = INF ? [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["retornos", "Retornos"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]] : ABAS_FUNDO;
   // fundo já analisado pela skill IAgo (.claude/skills/iago): aba Acompanhamento logo depois de Informações
   const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
   if (ACP) abasF = [abasF[0], ["acompanhamento", "Acompanhamento"], ...abasF.slice(1)];
@@ -3461,7 +3540,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
     <div class="abas" id="abas-fundo">${abasF.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_FUNDO ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-fundo"></div>`;
-  const area = () => document.getElementById("aba-fundo");
+  const area = () => (INF && ABA_FUNDO === "retornos" && document.getElementById("ret-inf")) || document.getElementById("aba-fundo");
   const desenhar = {
     // ---------- novo padrão (Informações, Rentabilidade, Carteira, Documentos), sem cartões ----------
     informacoes: () => {
@@ -3776,6 +3855,74 @@ async function paginaFundoCvm(cnpj, INF = null) {
           ["Data-com", "Valor por cota", "Pagamento"])}</div><div class="nota">B3, fundos listados (últimos 12 meses).</div></div>`;
       const mx = Math.ceil(Math.max(...pv.map((p) => +p[2] || 0)) * 2) / 2 || 1;   // eixo a partir de zero: barras de R$ 1,00 não somem
       grafico(document.getElementById("g-inf-rend"), { rotulos: pv.map((p) => dataBR(p[0])), eixoEsq: "preco", limitesEsq: [0, mx, mx / 4], series: [{ nome: "Rendimento por cota", tipo: "bar", cor: COR.ambar, valores: pv.map((p) => p[2]) }] });
+    },
+    // ---------- FI-Infra › Retornos: rentabilidade, rendimentos e retorno efetivo ----------
+    retornos: () => {
+      const SUBS = [["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"], ["efetivo", "Retorno efetivo"]];
+      document.getElementById("aba-fundo").innerHTML = `<div class="seletor" id="sub-ret-inf" style="margin-bottom:12px">${SUBS.map(([k, t]) =>
+        `<button data-k="${k}" class="${k === SUB_RET_INF ? "ativo" : ""}">${t}</button>`).join("")}</div><div id="ret-inf"></div>`;
+      document.getElementById("sub-ret-inf").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return;
+        SUB_RET_INF = b.dataset.k; limparGraficos(); desenhar.retornos(); });
+      desenhar[SUB_RET_INF]();
+    },
+    efetivo: async () => {
+      const CT = await cotacoesFundos(), c = CT.fundos[cnpj];
+      const pv = ((INF && INF.proventos) || []).slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+      if (!c || !c.ult) { area().innerHTML = '<div class="painel"><p class="sub">Sem cotação na B3 para este fundo.</p></div>'; return; }
+      const hoje = c.ult.data, pvIni = pv.length ? String(pv[0][0]) : null;
+      // preço de fechamento do mês (COTAHIST, último pregão do mês): sugestão para o preço de compra
+      const fechMes = (d) => { const i = (CT.meses || []).indexOf(String(d).slice(0, 7)); return i >= 0 ? c.fech[i] : null; };
+      const E = RET_EFETIVO && RET_EFETIVO.cnpj === cnpj ? RET_EFETIVO
+        : { cnpj, compra: pvIni || hoje, pc: null, venda: hoje, pvd: c.ult.preco, qt: "" };
+      if (E.pc == null) E.pc = fechMes(E.compra) ?? c.ult.preco;
+      area().innerHTML = `<div class="painel"><h2>Retorno efetivo (${esc(INF.ticker)})</h2>
+        <div class="sub" style="margin-bottom:10px">Informe a data e o preço de compra; o retorno soma a variação do preço e os rendimentos com data-com no período.</div>
+        <div id="ef-form" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end">
+          <label>Data de compra<br><input type="date" class="filtro" id="ef-compra" value="${E.compra}" max="${hoje}" style="width:auto"></label>
+          <label>Preço de compra (R$/cota)<br><input type="number" step="0.01" min="0" class="filtro" id="ef-pc" value="${E.pc}" style="width:130px"></label>
+          <label>Data final<br><input type="date" class="filtro" id="ef-venda" value="${E.venda}" max="${hoje}" style="width:auto"></label>
+          <label>Preço final (R$/cota)<br><input type="number" step="0.01" min="0" class="filtro" id="ef-pv" value="${E.pvd}" style="width:130px"></label>
+          <label>Quantidade de cotas (opcional)<br><input type="number" step="1" min="0" class="filtro" id="ef-qt" value="${E.qt}" style="width:130px"></label>
+          <div class="seletor"><button id="ef-usar-fech">Usar fechamento do mês da compra</button><button id="ef-usar-ult">Preço final = última cotação</button><button id="ef-baixar" title="Gráfico e tabela numa imagem PNG">⤓ Baixar imagem</button></div>
+        </div><div id="ef-res" style="margin-top:14px"></div></div>`;
+      const calc = () => {
+        const g = (id) => document.getElementById(id).value;
+        Object.assign(E, { compra: g("ef-compra"), pc: +g("ef-pc"), venda: g("ef-venda"), pvd: +g("ef-pv"), qt: g("ef-qt") });
+        RET_EFETIVO = E;
+        const res = document.getElementById("ef-res");
+        if (!E.compra || !E.venda || !(E.pc > 0) || !(E.pvd > 0) || E.venda < E.compra) { res.innerHTML = '<p class="sub">Preencha datas (final depois da compra) e preços maiores que zero.</p>'; return; }
+        // quem compra até a data-com recebe; quem vende na data-com não recebe (a posição precisa estar na carteira no fim do dia)
+        const rec = pv.filter((p) => String(p[0]) >= E.compra && String(p[0]) < E.venda);
+        const soma = rec.reduce((a, p) => a + (+p[2] || 0), 0);
+        const rPreco = E.pvd / E.pc - 1, rRend = soma / E.pc, rTot = (E.pvd + soma) / E.pc - 1;
+        const dias = Math.round((new Date(E.venda) - new Date(E.compra)) / 864e5);
+        const anual = dias >= 30 ? Math.pow(1 + rTot, 365 / dias) - 1 : null;
+        const q = +E.qt || 0, R = (v) => (q ? ` <span class="sub">(${reais(v * q)})</span>` : "");
+        const falta = pvIni && E.compra < pvIni;
+        res.innerHTML = `<div id="g-ef-cascata" class="grafico" style="height:360px;margin-bottom:12px"></div>
+          <div class="rolagem"><table class="tabela tabela-compacta" style="width:100%"><tr><th style="text-align:left">Componente</th><th>Por cota</th><th>Retorno</th></tr>
+          <tr><td style="text-align:left">Variação do preço (R$ ${num(E.pc, 2)} → R$ ${num(E.pvd, 2)})</td><td>R$ ${num(E.pvd - E.pc, 2)}${R(E.pvd - E.pc)}</td><td class="${rPreco < 0 ? "neg" : "pos"}">${pct(rPreco, 2)}</td></tr>
+          <tr><td style="text-align:left">Rendimentos recebidos (${rec.length})</td><td>R$ ${num(soma, 2)}${R(soma)}</td><td class="pos">${pct(rRend, 2)}</td></tr>
+          <tr><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
+          <tr><td style="text-align:left">Prazo · equivalente ao ano</td><td>${num(dias, 0)} dias</td><td>${anual != null ? pct(anual, 2) + " a.a." : "—"}</td></tr></table></div>
+          ${rec.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Rendimentos considerados</summary>${tabelaPares(rec.map((p) => [dataBR(p[0]), `R$ ${num(p[2], 4)}`, p[3] ? dataBR(p[3]) : "—"]), ["Data-com", "Valor por cota", "Pagamento"])}</details>` : ""}
+          <div class="nota">Retorno efetivo = (preço final + rendimentos com data-com entre a compra e a data final) ÷ preço de compra − 1; rendimento isento de IR para pessoa física, sem custos de corretagem.
+            ${falta ? `<b class="neg">Atenção:</b> a lista de rendimentos da B3 começa em ${dataBR(pvIni)}; os rendimentos antes dessa data não entram na conta, e o retorno fica subestimado. ` : ""}
+            Sugestão de preço de compra = fechamento do mês (B3, COTAHIST); use o preço que você pagou. Última cotação: R$ ${num(c.ult.preco, 2)} em ${dataBR(hoje)}.</div>`;
+        cascataEfetivo(document.getElementById("g-ef-cascata"), { pc: E.pc, soma, delta: E.pvd - E.pc, q });
+        const tq = (v) => `R$ ${num(v, 2)}${q ? ` (${reais(v * q)})` : ""}`;
+        EF_IMG = { titulo: `Retorno efetivo · ${INF.ticker}`, sub: `Compra em ${dataBR(E.compra)} a R$ ${num(E.pc, 2)} · até ${dataBR(E.venda)} a R$ ${num(E.pvd, 2)}${q ? ` · ${num(q, 0)} cotas` : ""}`,
+          linhas: [[`Variação do preço (R$ ${num(E.pc, 2)} → R$ ${num(E.pvd, 2)})`, tq(E.pvd - E.pc), pct(rPreco, 2), rPreco < 0 ? -1 : 1, false],
+            [`Rendimentos recebidos (${rec.length})`, tq(soma), pct(rRend, 2), 1, false],
+            ["Retorno efetivo", tq(E.pvd + soma - E.pc), pct(rTot, 2), rTot < 0 ? -1 : 1, true],
+            ["Prazo · equivalente ao ano", `${num(dias, 0)} dias`, anual != null ? pct(anual, 2) + " a.a." : "—", 0, false]],
+          rodape: `Fonte: B3 (cotação e rendimentos com data-com no período). Gerado em ${dataBR(new Date().toISOString().slice(0, 10))}.` };
+      };
+      document.getElementById("ef-form").addEventListener("input", calc);
+      document.getElementById("ef-usar-fech").addEventListener("click", () => { const v = fechMes(document.getElementById("ef-compra").value); if (v != null) document.getElementById("ef-pc").value = v; calc(); });
+      document.getElementById("ef-baixar").addEventListener("click", () => baixarImagemEfetivo());
+      document.getElementById("ef-usar-ult").addEventListener("click", () => { document.getElementById("ef-venda").value = hoje; document.getElementById("ef-pv").value = c.ult.preco; calc(); });
+      calc();
     },
     documentos: () => {
       const docs = (hist && hist.documentos) || f.documentos || [], ent = f.entregas || { docs: [], reap_diario: 0 };
