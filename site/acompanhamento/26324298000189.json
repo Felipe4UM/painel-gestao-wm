@@ -602,6 +602,20 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "GVS Portfolio 3 SPE (geração distribuída)",
+       "p": 5,
+       "sub": [
+        "Portfólio de 8 usinas solares de geração distribuída em 6 áreas de concessão, com cerca de 29 MWac, dos quais 25,9% já em operação na emissão; grupo GVS verticalizado, com 109,7 MWac instalados e mais de 80% dos projetos operacionais comercializados.",
+        "R$ 127,7 milhões (fundos da Kinea), vencimento em dez/2041: R$ 112,7 milhões incentivadas a NTN-B 2035 + 2,60% (IPCA + 10,42%) e R$ 15 milhões não incentivadas a NTN-B 2029 + 3,15%.",
+        "Fiança da GVS Holding, das SPEs e dos sócios controladores até o vencimento, fiança das construtoras até o completion e garantias reais (ações, recebíveis, contas vinculadas e equipamentos)."
+       ]
+      }
+     ]
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
@@ -1269,6 +1283,20 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vita Sertão (saneamento)",
+       "p": 5,
+       "sub": [
+        "Concessão de 35 anos de água e esgoto no sertão de Pernambuco (24 municípios; Petrolina ≈ 47% da população atendida), arrematada pelo Pátria em dez/25 com outorga de R$ 720 milhões, em três parcelas.",
+        "Empréstimo-ponte de R$ 1,08 bilhão para o investimento inicial e a outorga, desembolsado em parcelas, a CDI + 2,43% e prazo de 36 meses; fundos da Kinea subscreveram R$ 500 milhões.",
+        "Garantias usuais de project finance (ações, recebíveis, direitos da concessão e contas vinculadas) e compromisso de aporte do Pátria na proporção 80% dívida / 20% capital."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1388,6 +1416,20 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Reuso Itaboraí (saneamento; Aegea)",
+       "p": 4,
+       "sub": [
+        "Contrato até 2057 para fornecer água de reúso industrial à Gaslub (Petrobras), em Itaboraí (RJ): construção e operação de uma estação de água industrial e da adutora; água comprada das estações da Águas do Rio I a preço e quantidade fixos.",
+        "Subsidiária integral da Aegea (Equipav, GIC e Itaúsa); recursos para as obras, concentradas em 2026 e 2027.",
+        "Fundos da Kinea compraram 25% da emissão de R$ 400 milhões, a CDI + 2,30%, vencimento em jan/2046, com fiança da Aegea até o completion e garantias reais de projeto até o vencimento."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1494,6 +1536,36 @@
       {
        "t": "Rota do Pará - BBB+ / 4,30% do PL.",
        "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "UTE GNA II (geração termelétrica)",
+       "p": 4,
+       "sub": [
+        "Térmica a gás de 1,7 GW no Porto do Açu (RJ), controlada por Siemens, BP e SPIC; em operação desde mai/25, com gás da BP e operação e manutenção da Siemens.",
+        "Receita fixa anual de leilão regulado pela disponibilidade, mais receita variável quando despachada e de julho a novembro (período de inflexibilidade).",
+        "R$ 375 milhões a IPCA + 9,58%, vencimento em 2042, para refinanciar empréstimo-ponte e reforçar o capital de giro; garantias compartilhadas com o BNDES e apoio dos acionistas até o completion financeiro; rating AA- (Fitch)."
+       ]
+      },
+      {
+       "t": "Thopen Solar 55 (geração distribuída)",
+       "p": 5,
+       "sub": [
+        "Emissora da Thopen Energia, com 26 usinas solares de geração distribuída já em operação, em 8 áreas de concessão; a Thopen pertence à Pontal Energy (Denham Capital), a um FIP da Nova Milano e aos sócios do grupo RZK.",
+        "R$ 217 milhões (fundos da Kinea), vencimento em 2041, a IPCA + 9,68%, com fiança da Thopen Energia até o completion financeiro e garantias reais de projeto."
+       ]
+      },
+      {
+       "t": "Éden / EDP Transmissão Litoral Sul (transmissão)",
+       "p": 5,
+       "sub": [
+        "Subholding da concessionária, comprada pelo grupo HRZ Transmissoras (fundo britânico Actis); transmissora 100% operacional desde jul/22, na divisa de SC e RS, concessão até 2046.",
+        "Fundos da Kinea compraram 100% da emissão, a CDI + 1,00%, vencimento em jan/2029, com garantias reais de projeto."
+       ]
       }
      ]
     }

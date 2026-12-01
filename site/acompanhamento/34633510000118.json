@@ -822,6 +822,19 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Via Araucária (rodovias)",
+       "p": 4,
+       "sub": [
+        "Rodovia no interior do Paraná controlada pelo Pátria.",
+        "R$ 10 milhões, 2 anos de prazo, a CDI + 2,0%; maior alocação do mês."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1000,6 +1013,19 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vibra (distribuição de combustíveis)",
+       "p": 4,
+       "sub": [
+        "Antiga BR Distribuidora, maior distribuidora de combustíveis do Brasil.",
+        "R$ 10,7 milhões da 10ª emissão, a IPCA + 8,32%, rating AAA (Moody's)."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1157,6 +1183,26 @@
       {
        "t": "CSN - BBB- / 0,90% do PL.",
        "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Energisa (distribuição de energia)",
+       "p": 4,
+       "sub": [
+        "R$ 16 milhões em vários papéis do grupo, a IPCA + 7,87% em média, rating AA+ (Fitch)."
+       ]
+      },
+      {
+       "t": "Rumo (logística)",
+       "p": 4,
+       "sub": [
+        "Emissor que o fundo já tinha no IFRI11 e passou a ter também no IFRA11.",
+        "R$ 10,8 milhões a IPCA + 8,35%, rating AAA (Fitch)."
+       ]
       }
      ]
     }
@@ -1485,6 +1531,19 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "VLI (logística)",
+       "p": 5,
+       "sub": [
+        "Uma das líderes em logística integrada no país, com ferrovias, portos e terminais.",
+        "R$ 7,4 milhões em VLIM28, no secundário, 11 anos de prazo remanescente, a IPCA + 7,42%, rating AAA (Fitch)."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1662,6 +1721,27 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Urbia Cataratas (parques)",
+       "p": 4,
+       "sub": [
+        "Responsável pela gestão do Parque Nacional do Iguaçu (PR); os recursos vão para melhorias e ampliações na estrutura de visitação.",
+        "R$ 19,5 milhões, 15 anos de prazo, a IPCA + 8,12%."
+       ]
+      },
+      {
+       "t": "Águas de Teresina (saneamento; Aegea)",
+       "p": 4,
+       "sub": [
+        "Água e esgoto da capital do Piauí.",
+        "R$ 4,3 milhões no secundário, cerca de 6 anos de prazo remanescente, a IPCA + 7,98%, rating AA (Fitch)."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1824,6 +1904,19 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Via Campo (rodovias)",
+       "p": 4,
+       "sub": [
+        "Concessionária de rodovias no oeste do Paraná (Maringá, Campo Mourão e Cascavel).",
+        "R$ 11 milhões, 3 anos de prazo, a CDI + 2,24%."
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1975,6 +2068,19 @@
       {
        "t": "Conasa - BB- / 1,87% do PL.",
        "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Pedra Agroindustrial (sucroalcooleiro)",
+       "p": 4,
+       "sub": [
+        "Grupo com 4 unidades em SP e MS e capacidade de 14 milhões de toneladas de cana.",
+        "R$ 10,9 milhões no secundário, 5 anos de prazo remanescente, a IPCA + 8,14%."
+       ]
       }
      ]
     }
