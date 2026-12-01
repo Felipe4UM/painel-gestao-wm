@@ -3443,7 +3443,7 @@ function baixarImagemEfetivo() {
   if (!G_CASCATA || !EF_IMG) return;
   const img = new Image();
   img.onload = () => {
-    const esc2 = 2, W = img.width / esc2, topo = 58, alt = img.height / esc2, lh = 30, tabH = lh * (EF_IMG.linhas.length + 1), H = topo + alt + 16 + tabH + 40;
+    const esc2 = 3, W = img.width / esc2, topo = 58, alt = img.height / esc2, lh = 30, tabH = lh * (EF_IMG.linhas.length + 1), H = topo + alt + 16 + tabH + 40;
     const cv = document.createElement("canvas"); cv.width = W * esc2; cv.height = H * esc2;
     const c = cv.getContext("2d"); c.scale(esc2, esc2);
     c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, W, H);
@@ -3467,7 +3467,7 @@ function baixarImagemEfetivo() {
     const a = document.createElement("a");
     a.download = `${EF_IMG.titulo.replace(/\W+/g, "_")}.png`; a.href = cv.toDataURL("image/png"); a.click();
   };
-  img.src = G_CASCATA.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#FFFFFF" });
+  img.src = G_CASCATA.getDataURL({ type: "png", pixelRatio: 3, backgroundColor: "#FFFFFF" });
 }
 
 // FI-Infra listado na B3 (pipeline/fiinfra.py): página do fundo líquido + rendimentos e documentos da B3 no fim
@@ -3877,13 +3877,14 @@ async function paginaFundoCvm(cnpj, INF = null) {
       if (E.pc == null) E.pc = fechMes(E.compra) ?? c.ult.preco;
       area().innerHTML = `<div class="painel"><h2>Retorno efetivo (${esc(INF.ticker)})</h2>
         <div class="sub" style="margin-bottom:10px">Informe a data e o preço de compra; o retorno soma a variação do preço e os rendimentos com data-com no período.</div>
-        <div id="ef-form" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end">
-          <label>Data de compra<br><input type="date" class="filtro" id="ef-compra" value="${E.compra}" max="${hoje}" style="width:auto"></label>
-          <label>Preço de compra (R$/cota)<br><input type="number" step="0.01" min="0" class="filtro" id="ef-pc" value="${E.pc}" style="width:130px"></label>
-          <label>Data final<br><input type="date" class="filtro" id="ef-venda" value="${E.venda}" max="${hoje}" style="width:auto"></label>
-          <label>Preço final (R$/cota)<br><input type="number" step="0.01" min="0" class="filtro" id="ef-pv" value="${E.pvd}" style="width:130px"></label>
-          <label>Quantidade de cotas (opcional)<br><input type="number" step="1" min="0" class="filtro" id="ef-qt" value="${E.qt}" style="width:130px"></label>
-          <div class="seletor"><button id="ef-usar-fech">Usar fechamento do mês da compra</button><button id="ef-usar-ult">Preço final = última cotação</button><button id="ef-baixar" title="Gráfico e tabela numa imagem PNG">⤓ Baixar imagem</button></div>
+        <div id="ef-form">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px">
+            ${[["ef-compra", "Data de compra", `type="date" value="${E.compra}" max="${hoje}"`], ["ef-pc", "Preço de compra (R$/cota)", `type="number" step="0.01" min="0" value="${E.pc}"`],
+              ["ef-venda", "Data final", `type="date" value="${E.venda}" max="${hoje}"`], ["ef-pv", "Preço final (R$/cota)", `type="number" step="0.01" min="0" value="${E.pvd}"`],
+              ["ef-qt", "Quantidade de cotas (opcional)", `type="number" step="1" min="0" value="${E.qt}"`]].map(([id, t, at]) =>
+              `<label for="${id}" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600"><span>${t}</span><input id="${id}" class="filtro" ${at} style="width:100%;box-sizing:border-box"></label>`).join("")}
+          </div>
+          <div style="margin-top:12px"><div class="seletor" style="justify-content:flex-start"><button id="ef-usar-fech">Usar fechamento do mês da compra</button><button id="ef-usar-ult">Preço final = última cotação</button><button id="ef-baixar" title="Gráfico e tabela numa imagem PNG">⤓ Baixar imagem</button></div></div>
         </div><div id="ef-res" style="margin-top:14px"></div></div>`;
       const calc = () => {
         const g = (id) => document.getElementById(id).value;
