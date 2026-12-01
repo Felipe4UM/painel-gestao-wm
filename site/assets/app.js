@@ -3414,7 +3414,7 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
     textStyle: { fontFamily: "Montserrat" }, grid: { left: 70, right: 20, top: 80, bottom: 40 },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => { const i = ps[0].dataIndex;
       return `${nomes[i]}<br><b>${fmt(sinal[i], i === 1 || i === 2)}</b>${i ? ` · ${pr(i)}` : ""}`; } },
-    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 12 } },
+    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 12, color: "#1A1A1A", fontWeight: 600, interval: 0, width: 130, overflow: "break" } },
     yAxis: { type: "value", axisLabel: { formatter: (v) => (q ? reais(v) : "R$ " + num(v, 0)) }, splitLine: { lineStyle: { type: "dotted" } } },
     series: [
       { type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: base },
