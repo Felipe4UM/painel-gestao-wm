@@ -461,6 +461,24 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vita Sertão (saneamento)",
+       "p": 4,
+       "sub": [
+        "Concessão de 35 anos de água e esgoto no sertão de Pernambuco (24 municípios; Petrolina ≈ 47% da população atendida), controlada pelos fundos de infraestrutura do Pátria.",
+        "Arrematada em dez/25 com outorga de R$ 720 milhões, em três parcelas. Com a segunda parcela, sai da operação assistida e entra em operação plena: até então não era a concessionária nem gerava receita; agora começa a cobrar tarifa dos usuários.",
+        "Os R$ 121 milhões de outubro pagam a segunda parcela da outorga e os primeiros investimentos da concessão."
+       ]
+      },
+      {
+       "t": "O gestor diz estar bastante evoluído para um novo desembolso, ainda que pequeno, de uma nova operação em novembro.",
+       "p": 4
+      }
+     ]
     }
    ],
    "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"

@@ -114,6 +114,15 @@ Seções fixas, sempre na mesma ordem, para comparar mês a mês:
        na ordem SR primeiro e depois do pior rating ao melhor
        (dentro de cada um, o maior % primeiro). Sem página inventada (`"p": null`).
     Novos dados entram só quando o usuário pedir.
+  - **Comentários** (depois de Posições; pedido do usuário, 01/12/2026, modelo: KDIF11 out/26, Vita Sertão): quando a
+    carta traz mais detalhe sobre uma operação ou ponto específico da carteira (ativo de infraestrutura comprado, vendido
+    ou atualização sobre ele), um item por ativo com o nome e o setor (`"t": "Vita Sertão (saneamento)"`, com a página)
+    e os detalhes em subitens (`"sub"`): o que é o projeto e quem controla, prazo/tamanho/localização, fase (construção,
+    operação assistida, operação plena, início de receita), uso dos recursos, taxa e rating. Comentário do gestor sobre
+    o assunto e sobre o fundo (próximas operações, operação cancelada) fica na mesma seção, no fim: **primeiro os ativos,
+    depois os comentários do gestor**. O texto pode ser resumido, sem perder informação relevante (números, fase, controlador,
+    prazo, taxa, rating). Sem detalhe na carta, sem a seção.
+    Vale para todos os FI-Infra do Monitoramento.
     O grupo vem do cadastro `site/config/grupos_credito.json` (emissor → grupo, com fonte e "confirmado"/"a confirmar").
     Emissor novo sem grupo: pesquisar o controlador (tabela da Kinea, Formulário de Referência, RI, notícias) e cadastrar.
 

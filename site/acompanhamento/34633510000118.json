@@ -468,6 +468,19 @@
        "p": null
       }
      ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "360 Energy (geração solar)",
+       "p": 4,
+       "sub": [
+        "Projeto de quatro usinas solares construídas junto a fábricas da montadora Stellantis, que será a consumidora da energia gerada.",
+        "Nova emissão com 15 anos de prazo, a IPCA + 9,5%, e rating preliminar AAA pela S&P; o IFRA11 comprou R$ 13,5 milhões no fim de outubro."
+       ]
+      }
+     ]
     }
    ]
   },
