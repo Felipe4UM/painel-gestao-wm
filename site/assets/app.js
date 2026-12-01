@@ -3457,6 +3457,7 @@ function baixarImagemEfetivo() {
     ["Componente", "Por cota", "Retorno"].forEach((t, i) => { c.textAlign = i ? "center" : "left"; c.fillText(t, i ? (xs[i] + xs[i + 1]) / 2 : xs[0] + 10, y0 + 19); });
     EF_IMG.linhas.forEach(([t, v, r, sg, neg], k) => {
       const y = y0 + lh * (k + 1);
+      if (neg) { c.fillStyle = "#EFEFEF"; c.fillRect(x0, y, larg, lh); }   // linha do retorno efetivo em cinza claro
       c.strokeStyle = "#E3E3E3"; c.beginPath(); c.moveTo(x0, y + lh); c.lineTo(x0 + larg, y + lh); c.stroke();
       c.font = `${neg ? 700 : 400} 12px Montserrat, Arial`; c.fillStyle = "#1A1A1A";
       c.textAlign = "left"; c.fillText(t, xs[0] + 10, y + 19);
@@ -3904,7 +3905,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
           <div class="rolagem"><table class="tabela tabela-compacta" style="width:100%"><tr><th style="text-align:left">Componente</th><th>Por cota</th><th>Retorno</th></tr>
           <tr><td style="text-align:left">Variação do preço (R$ ${num(E.pc, 2)} → R$ ${num(E.pvd, 2)})</td><td>R$ ${num(E.pvd - E.pc, 2)}${R(E.pvd - E.pc)}</td><td class="${rPreco < 0 ? "neg" : "pos"}">${pct(rPreco, 2)}</td></tr>
           <tr><td style="text-align:left">Rendimentos recebidos (${rec.length})</td><td>R$ ${num(soma, 2)}${R(soma)}</td><td class="pos">${pct(rRend, 2)}</td></tr>
-          <tr><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
+          <tr style="background:#EFEFEF"><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
           <tr><td style="text-align:left">Prazo · equivalente ao ano</td><td>${num(dias, 0)} dias</td><td>${anual != null ? pct(anual, 2) + " a.a." : "—"}</td></tr></table></div>
           ${rec.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Rendimentos considerados</summary>${tabelaPares(rec.map((p) => [dataBR(p[0]), `R$ ${num(p[2], 4)}`, p[3] ? dataBR(p[3]) : "—"]), ["Data-com", "Valor por cota", "Pagamento"])}</details>` : ""}
           <div class="nota">Retorno efetivo = (preço final + rendimentos com data-com entre a compra e a data final) ÷ preço de compra − 1; rendimento isento de IR para pessoa física, sem custos de corretagem.
