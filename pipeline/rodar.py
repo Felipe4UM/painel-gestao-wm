@@ -128,6 +128,11 @@ def main(tudo=False):
     _etapa("cotacoes_fundos", cotacoes_fundos.gerar, status)  # Produtos: cotação na B3 dos fundos listados (banco da 4UM) para o P/VP
     _etapa("indices_rf", indices_rf.gerar, status)  # Produtos › Índices: IDA, IMA e IDkA (ANBIMA) vs CDI e IPCA
     _etapa("fundo_historico", fundo_historico.gerar, status)  # fundos estruturados escolhidos: informes e documentos desde o início
+    # FI-Infra: lê a tabela de carteira de cada relatório mensal novo (só os que ainda não foram lidos) e recalcula o carrego,
+    # para o carrego refletir sempre o último relatório disponível e a última cotação
+    from pipeline import fiinfra_carrego, fiinfra_leitor
+    _etapa("fiinfra_leitor", fiinfra_leitor.historico, status)
+    _etapa("fiinfra_carrego", fiinfra_carrego.gerar, status)
     _etapa("etfs", etfs.gerar, status)  # Produtos › Monitoramento: ETFs listados na B3 (base para a lista de monitoramento)
     from pipeline import benchmarks, etf_fichas
     _etapa("benchmarks", benchmarks.gerar, status)  # Produtos › Fundos: Ibovespa e Small Cap mensais (B3)

@@ -1585,6 +1585,13 @@ async function paginaEstruturados(tipo = "") {
   const carTxt = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}, b = carTipo(c);
     if (b === "CDI") { const v = bruto ? h.premio_bruto : h.premio; return v == null ? "—" : `CDI ${v >= 0 ? "+" : "−"} ${num(Math.abs(v), 2)}%`; }
     const v = bruto ? h.taxa_bruta : h.taxa_preco; return v == null ? "—" : b === "PRE" ? `${num(v, 2)}%` : `IPCA + ${num(v, 2)}%`; };
+  // mês do relatório de onde vem a taxa da carteira (o preço é o da última cotação na B3)
+  const MESN = { jan: "01", fev: "02", mar: "03", abr: "04", mai: "05", jun: "06", jul: "07", ago: "08", set: "09", out: "10", nov: "11", dez: "12" };
+  const carMes = (c) => { const x = CAR[c] || {}, h = x.hoje || {}, f = x.fonte_carteira || {};
+    let m = (/^\d{4}-\d{2}$/.test(h.relatorio || "") && h.relatorio) || (/^\d{4}-\d{2}$/.test(f.mes || "") && f.mes);
+    if (!m) { const k = /\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*[/\-]?\s*(\d{4}|\d{2})\b/i.exec(f.relatorio || "");
+      if (k) m = `${k[2].length === 2 ? "20" + k[2] : k[2]}-${MESN[k[1].toLowerCase()]}`; }
+    return m ? mesAno(m + "-01") : null; };
   const carNum = (c, bruto) => { const h = (CAR[c] || {}).hoje || {}; return carTipo(c) === "CDI" ? (bruto ? h.premio_bruto : h.premio) ?? null : (bruto ? h.taxa_bruta : h.taxa_preco) ?? null; };
   const gestInfra = (g) => { const x = gestorCurto(g || "—"); return /^VINLAND/.test(x) ? "VINLAND" : /^CAPIT[AÂ]NIA/.test(x) ? "CAPITÂNIA" : x; };
   // memória de cálculo do carrego (bolinha "i" no cabeçalho), com um exemplo no CDI de hoje
@@ -1671,7 +1678,7 @@ async function paginaEstruturados(tipo = "") {
       <td>${PVP[f[C.cnpj]] != null ? num(PVP[f[C.cnpj]], 2) : "—"}</td>
       <td>${DY[f[C.cnpj]] != null ? pct(DY[f[C.cnpj]], 1) : "—"}</td>
       <td>${((CAR[f[C.cnpj]] || {}).hoje || {}).duration != null ? num(CAR[f[C.cnpj]].hoje.duration, 1) : "—"}</td>
-      <td title="${esc(carTit(f[C.cnpj]))}"><b>${carTxt(f[C.cnpj], false)}</b></td><td title="${esc(carTit(f[C.cnpj]))}">${carTxt(f[C.cnpj], true)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`
+      <td title="${esc(carTit(f[C.cnpj]))}"><b>${carTxt(f[C.cnpj], false)}</b>${carMes(f[C.cnpj]) && carTxt(f[C.cnpj], false) !== "—" ? `<div class="sub" style="font-size:10.5px">carteira de ${carMes(f[C.cnpj])}</div>` : ""}</td><td title="${esc(carTit(f[C.cnpj]))}">${carTxt(f[C.cnpj], true)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="sub">Nenhum fundo com esses filtros.</td></tr>`
       : lista.slice(0, F.limite).map((f) => `<tr>
       <td style="text-align:left"><a href="#/produtos/${f[C.tipo] === "fiinfra" ? "fundo" : "estruturado"}/${f[C.cnpj]}">${esc(f[C.nome])}</a>${f[C.exclusivo] === "S" ? '<span class="etiqueta">exclusivo</span>' : ""}
         ${f[C.situacao] !== "N" ? `<span class="etiqueta">${SITUACAO_FUNDO[f[C.situacao]] || ""}</span>` : ""}</td>

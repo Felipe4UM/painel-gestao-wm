@@ -397,6 +397,20 @@ def historico(meses=24):
         print(a["ticker"], len(por_mes), "relatórios,", len(lidos), "lidos:", ", ".join(f"{m}:{(v.get('taxa') if v.get('taxa') is not None else v.get('spread'))}" for m, v in lidos.items()))
     HIST.write_text(json.dumps({"lido_em": date.today().isoformat(), "fonte": "tabela de carteira dos relatórios mensais (B3), pipeline/fiinfra_leitor.py",
                                 "fundos": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    # o "último relatório" de cada fundo (fiinfra_carteira_auto.json, usado no carrego) passa a ser o mês mais recente lido
+    # no histórico: assim o carrego acompanha sozinho cada carta nova, sem depender da lista fixa fiinfra_ultimos.json
+    novos = 0
+    for cnpj, h in out.items():
+        if not h["meses"] or cnpj not in auto:
+            continue
+        m = max(h["meses"])
+        if (auto[cnpj].get("mes") or "") < m:
+            auto[cnpj] = {"ticker": h["ticker"], "modelo": auto[cnpj].get("modelo"), "mes": m, **h["meses"][m]}
+            novos += 1
+    d = json.loads(SAIDA.read_text(encoding="utf-8"))
+    d.update(fundos=auto, lido_em=date.today().isoformat())
+    SAIDA.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"carteira mais recente atualizada em {novos} fundo(s)")
     return out
 
 
