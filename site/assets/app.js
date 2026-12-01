@@ -3411,10 +3411,10 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
   graficos.push(g); G_CASCATA = g;
   g.setOption({
     animation: false,   // redesenha a cada número digitado: sem animação, não pisca
-    textStyle: { fontFamily: "Montserrat" }, grid: { left: 70, right: 20, top: 80, bottom: 40 },
+    textStyle: { fontFamily: "Montserrat" }, grid: { left: 70, right: 20, top: 90, bottom: 50 },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => { const i = ps[0].dataIndex;
       return `${nomes[i]}<br><b>${fmt(sinal[i], i === 1 || i === 2)}</b>${i ? ` · ${pr(i)}` : ""}`; } },
-    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 12, color: "#1A1A1A", fontWeight: 600, interval: 0, width: 130, overflow: "break" } },
+    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 14, color: "#1A1A1A", fontWeight: 600, interval: 0, width: 150, overflow: "break" } },
     yAxis: { type: "value", axisLabel: { formatter: (v) => (q ? reais(v) : "R$ " + num(v, 0)) }, splitLine: { lineStyle: { type: "dotted" } } },
     series: [
       { type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: base },
@@ -3426,9 +3426,9 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
 `;
           return { value: v, itemStyle: { color: cores[i] },
             label: { show: true, position: "top", align: "center", verticalAlign: "bottom", formatter: `${bolha}{v|${fmt(sinal[i], i === 1 || i === 2)}}`,
-              rich: { v: { fontSize: 13, fontWeight: 700, color: "#1A1A1A", lineHeight: 18, align: "center" },
-                b: { fontSize: 11, fontWeight: 700, color: "#FFFFFF", backgroundColor: r != null && r < 0 ? "#C0392B" : "#4E8A1A",
-                  borderRadius: 12, padding: [5, 9], lineHeight: 30, align: "center", verticalAlign: "middle" } } } };
+              rich: { v: { fontSize: 16, fontWeight: 700, color: "#1A1A1A", lineHeight: 22, align: "center" },
+                b: { fontSize: 13, fontWeight: 700, color: "#FFFFFF", backgroundColor: r != null && r < 0 ? "#C0392B" : "#4E8A1A",
+                  borderRadius: 14, padding: [6, 11], lineHeight: 34, align: "center", verticalAlign: "middle" } } } };
         }),
         // linhas tracejadas ligando o topo de cada barra à seguinte, como numa cascata
         markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { type: "dashed", color: "#888", width: 1 },
@@ -3443,28 +3443,27 @@ function baixarImagemEfetivo() {
   if (!G_CASCATA || !EF_IMG) return;
   const img = new Image();
   img.onload = () => {
-    const esc2 = 3, W = img.width / esc2, topo = 58, alt = img.height / esc2, lh = 30, tabH = lh * (EF_IMG.linhas.length + 1), H = topo + alt + 16 + tabH + 40;
+    const esc2 = 3, W = img.width / esc2, topo = 52, alt = img.height / esc2, lh = 40, tabH = lh * (EF_IMG.linhas.length + 1), H = topo + alt + 16 + tabH + 40;
     const cv = document.createElement("canvas"); cv.width = W * esc2; cv.height = H * esc2;
     const c = cv.getContext("2d"); c.scale(esc2, esc2);
     c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, W, H);
-    c.fillStyle = "#1A1A1A"; c.font = "700 16px Montserrat, Arial"; c.fillText(EF_IMG.titulo, 16, 26);
-    c.fillStyle = "#666"; c.font = "12px Montserrat, Arial"; c.fillText(EF_IMG.sub, 16, 46);
+    c.fillStyle = "#1A1A1A"; c.font = "700 24px Montserrat, Arial"; c.fillText(EF_IMG.titulo, 16, 34);
     c.drawImage(img, 0, topo, W, alt);
-    const y0 = topo + alt + 16, x0 = 16, larg = W - 32, cols = [0.55, 0.27, 0.18];
+    const y0 = topo + alt + 12, x0 = 16, larg = W - 32, cols = [0.5, 0.25, 0.25];
     const xs = [x0, x0 + larg * cols[0], x0 + larg * (cols[0] + cols[1]), x0 + larg];
     c.fillStyle = "#1A1A1A"; c.fillRect(x0, y0, larg, lh);
-    c.fillStyle = "#FFFFFF"; c.font = "700 12px Montserrat, Arial";
-    ["Componente", "Por cota", "Retorno"].forEach((t, i) => { c.textAlign = i ? "center" : "left"; c.fillText(t, i ? (xs[i] + xs[i + 1]) / 2 : xs[0] + 10, y0 + 19); });
+    c.fillStyle = "#FFFFFF"; c.font = "700 16px Montserrat, Arial";
+    ["Componente", "Por cota", "Retorno"].forEach((t, i) => { c.textAlign = i ? "center" : "left"; c.fillText(t, i ? (xs[i] + xs[i + 1]) / 2 : xs[0] + 14, y0 + 26); });
     EF_IMG.linhas.forEach(([t, v, r, sg, neg], k) => {
       const y = y0 + lh * (k + 1);
       if (neg) { c.fillStyle = "#EFEFEF"; c.fillRect(x0, y, larg, lh); }   // linha do retorno efetivo em cinza claro
       c.strokeStyle = "#E3E3E3"; c.beginPath(); c.moveTo(x0, y + lh); c.lineTo(x0 + larg, y + lh); c.stroke();
-      c.font = `${neg ? 700 : 400} 12px Montserrat, Arial`; c.fillStyle = "#1A1A1A";
-      c.textAlign = "left"; c.fillText(t, xs[0] + 10, y + 19);
-      c.textAlign = "center"; c.fillText(v, (xs[1] + xs[2]) / 2, y + 19);
-      c.fillStyle = sg < 0 ? "#C0392B" : sg > 0 ? "#4E8A1A" : "#1A1A1A"; c.font = "700 12px Montserrat, Arial"; c.fillText(r, (xs[2] + xs[3]) / 2, y + 19);
+      c.font = `${neg ? 700 : 400} 16px Montserrat, Arial`; c.fillStyle = "#1A1A1A";
+      c.textAlign = "left"; c.fillText(t, xs[0] + 14, y + 26);
+      c.textAlign = "center"; c.fillText(v, (xs[1] + xs[2]) / 2, y + 26);
+      c.fillStyle = sg < 0 ? "#C0392B" : sg > 0 ? "#4E8A1A" : "#1A1A1A"; c.font = "700 16px Montserrat, Arial"; c.fillText(r, (xs[2] + xs[3]) / 2, y + 26);
     });
-    c.textAlign = "left"; c.fillStyle = "#888"; c.font = "11px Montserrat, Arial"; c.fillText(EF_IMG.rodape, 16, H - 14);
+    c.textAlign = "left"; c.fillStyle = "#888"; c.font = "13px Montserrat, Arial"; c.fillText(EF_IMG.rodape, 16, H - 14);
     const a = document.createElement("a");
     a.download = `${EF_IMG.titulo.replace(/\W+/g, "_")}.png`; a.href = cv.toDataURL("image/png"); a.click();
   };
@@ -3902,7 +3901,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
         const q = +E.qt || 0, R = (v) => (q ? ` <span class="sub">(${reais(v * q)})</span>` : "");
         const falta = pvIni && E.compra < pvIni;
         res.innerHTML = `<div id="g-ef-cascata" class="grafico" style="height:360px;margin-bottom:12px"></div>
-          <div class="rolagem"><table class="tabela tabela-compacta" style="width:100%"><tr><th style="text-align:left">Componente</th><th>Por cota</th><th>Retorno</th></tr>
+          <div class="rolagem"><table class="tabela" style="width:100%;font-size:14px"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup><tr><th style="text-align:left">Componente</th><th>Por cota</th><th>Retorno</th></tr>
           <tr><td style="text-align:left">Variação do preço (R$ ${num(E.pc, 2)} → R$ ${num(E.pvd, 2)})</td><td>R$ ${num(E.pvd - E.pc, 2)}${R(E.pvd - E.pc)}</td><td class="${rPreco < 0 ? "neg" : "pos"}">${pct(rPreco, 2)}</td></tr>
           <tr><td style="text-align:left">Rendimentos recebidos (${rec.length})</td><td>R$ ${num(soma, 2)}${R(soma)}</td><td class="pos">${pct(rRend, 2)}</td></tr>
           <tr style="background:#EFEFEF"><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
