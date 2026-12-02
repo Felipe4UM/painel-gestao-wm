@@ -22,9 +22,9 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
   — composto, indústria e serviços (etl.pmi_br e etl.pmi_us), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
   de risco das ações (etl.erp). O login do key.env não lê esse banco: a conexão usa o login do Windows de quem roda.
 
-A conexão usa o plugin 4um-wealth (credenciais e driver já configurados por /4um-wealth:configurar).
+A conexão é a do próprio painel (src/db.py, credenciais do key.env); não precisa do plugin 4um-wealth.
 Uso (na raiz do repositório, com a VPN ligada):
-    "%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.comite_4um
+    py -m pipeline.comite_4um
 """
 
 import json

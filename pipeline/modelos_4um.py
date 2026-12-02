@@ -10,7 +10,7 @@ O arquivo vai só para site/dados/modelos.json, que não é versionado: a aba Mo
 (servidor_local.py) e não no site publicado, porque a carteira-modelo é informação interna da 4UM.
 
 Uso (na raiz do repositório, com a VPN ligada):
-    "%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.modelos_4um
+    py -m pipeline.modelos_4um
 """
 
 import json
