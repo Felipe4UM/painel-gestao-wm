@@ -130,6 +130,48 @@ def ipea(db):
             for k, g in df.groupby("indice")}
 
 
+# PIB do IBGE guardado no banco (schema sidra): valores encadeados sem ajuste (tabela 6612) e taxa contra o trimestre
+# anterior com ajuste sazonal (tabela 5932, variável 6564). O IBGE não publica os componentes dessazonalizados em reais:
+# o nível dessazonalizado (chave *_SA) é a taxa encadeada trimestre a trimestre, posta na escala dos valores encadeados
+# (a soma do nível ajustado em todo o período bate com a soma dos valores sem ajuste). O PIB usa o índice de volume
+# dessazonalizado (tabela 1621), com duas casas; as taxas dos componentes vêm com uma casa. Impostos não têm série
+# dessazonalizada no IBGE: no painel entram como a diferença entre o PIB e os setores.
+PIB_BANCO = {  # chave no painel: (valores encadeados no banco, taxa ou índice dessazonalizado no banco, nome)
+    "PIB": ("PIB_VE", "PIB_VOLUME_SA", "PIB"),
+    "PIB_AGRO": ("PIB_AGRO_VE", "TX_TRIM_AGROPECUARIA", "Agropecuária"),
+    "PIB_INDUSTRIA": ("PIB_INDUSTRIA_VE", "TX_TRIM_INDUSTRIA", "Indústria"),
+    "PIB_SERVICOS": ("PIB_SERVICOS_VE", "TX_TRIM_SERVICOS", "Serviços"),
+    "PIB_IMPOSTOS": ("PIB_IMPOSTOS_VE", None, "Impostos"),
+    "PIB_CONSUMO_FAMILIAS": ("PIB_CONSUMO_FAMILIAS_VE", "TX_TRIM_CONSUMO_PRIVADO", "Consumo das famílias"),
+    "PIB_CONSUMO_GOVERNO": ("PIB_CONSUMO_GOVERNO_VE", "TX_TRIM_CONSUMO_PUBLICO", "Consumo do governo"),
+    "PIB_FBCF": ("PIB_FBCF_VE", "TX_TRIM_FBCF", "Investimento — FBCF"),
+    "PIB_EXPORTACOES": ("PIB_EXPORTACOES_VE", "TX_TRIM_EXPORTACOES", "Exportações"),
+    "PIB_IMPORTACOES": ("PIB_IMPORTACOES_VE", "TX_TRIM_IMPORTACOES", "Importações"),
+}
+
+
+def pib(db):
+    nomes = sorted({n for ve, tx, _ in PIB_BANCO.values() for n in (ve, tx) if n})
+    df = db.executar_query("SELECT indice, data, valor_indice AS valor FROM sidra.raw_indices_sidra WHERE valor_indice IS NOT NULL AND indice IN ("
+                           + ",".join(f"'{n}'" for n in nomes) + ")", database="4UM_MERCADO")
+    df["data"] = pd.to_datetime(df["data"])
+    s = {k: g.drop_duplicates("data", keep="last").set_index("data")["valor"].astype(float).sort_index() for k, g in df.groupby("indice")}
+    saida = {}
+    for chave, (ve, tx, nome) in PIB_BANCO.items():
+        if ve not in s:
+            continue
+        saida[f"{chave}_VE"] = _serie(s[ve], f"{nome} (valores encadeados)", "IBGE, tabela 6612 (banco 4UM)", ve, 2)
+        if tx not in s:
+            continue
+        # taxa contra o trimestre anterior vira índice (o 1º trimestre do banco não tem taxa: o índice começa no seguinte)
+        indice = (1 + s[tx] / 100).cumprod() if tx.startswith("TX_") else s[tx]
+        comum = indice.index.intersection(s[ve].index)
+        nivel = indice * (s[ve][comum].sum() / indice[comum].sum())
+        saida[f"{chave}_SA"] = _serie(nivel, f"{nome} (valores encadeados, com ajuste sazonal)",
+                                      f"IBGE, tabelas {5932 if tx.startswith('TX_') else 1621} e 6612 (banco 4UM)", tx, 2)
+    return saida
+
+
 def ibovespa(db):
     df = db.executar_query("SELECT data, cota FROM dbo.vw_indices_diarios_all WHERE indice = 'IBOVESPA' AND origem = 'B3' "
                            "AND data >= DATEADD(year, -6, GETDATE())", database="4UM_MERCADO")
@@ -242,7 +284,8 @@ def do_comite(publicas):
 def gerar():
     db = _banco()
     series, falhas = {}, []
-    for nome, func in (("ETTJ", ettj), ("Debêntures", debentures), ("Ipeadata", ipea), ("Ibovespa", ibovespa), ("DB_Wealth", db_wealth)):
+    for nome, func in (("ETTJ", ettj), ("Debêntures", debentures), ("Ipeadata", ipea), ("Ibovespa", ibovespa), ("DB_Wealth", db_wealth),
+                       ("PIB", pib)):
         try:
             series.update(func(db))
         except Exception as e:  # uma parte fora não derruba as outras

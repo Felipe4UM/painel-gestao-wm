@@ -25,6 +25,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 
 RAIZ = Path(__file__).resolve().parent
 SITE = RAIZ / "site"
@@ -91,6 +92,11 @@ def vigiar_modelos():
         time.sleep(INTERVALO_MODELOS)
 
 
+# Carteiras (Addepar) — só no app local, com as credenciais do key.env. Guarda a
+# resposta por (cliente, data) para não repetir consulta a cada clique na tela.
+_CACHE_CARTEIRAS = {}
+
+
 class Pagina(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SITE), **kwargs)
@@ -99,7 +105,41 @@ class Pagina(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def _responder_json(self, obj, status=200):
+        corpo = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def _api_carteiras(self, rota, query):
+        """Endpoints locais da aba Carteiras. Importa o pipeline só quando chamado."""
+        try:
+            from pipeline import carteiras
+        except Exception as e:
+            return self._responder_json({"erro": f"módulo de carteiras indisponível: {e}"}, 500)
+        try:
+            if rota == "/api/carteiras/clientes":
+                return self._responder_json({"clientes": carteiras.listar_clientes()})
+            if rota in ("/api/carteiras/carteira", "/api/carteiras/detalhe"):
+                codigo = (query.get("codigo") or [""])[0].strip()
+                data = (query.get("data") or [""])[0].strip() or None
+                if not codigo:
+                    return self._responder_json({"erro": "informe o código do cliente"}, 400)
+                detalhe = rota.endswith("/detalhe")
+                chave = ("det" if detalhe else "res", codigo.upper(), data or "ultimo")
+                if chave not in _CACHE_CARTEIRAS:
+                    _CACHE_CARTEIRAS[chave] = carteiras.detalhe(codigo, data) if detalhe else carteiras.montar(codigo, data)
+                return self._responder_json(_CACHE_CARTEIRAS[chave])
+        except Exception as e:
+            return self._responder_json({"erro": str(e)}, 500)
+        return self._responder_json({"erro": "rota desconhecida"}, 404)
+
     def do_GET(self):
+        rota = urlparse(self.path).path
+        if rota.startswith("/api/carteiras/"):
+            return self._api_carteiras(rota, parse_qs(urlparse(self.path).query))
         if self.path.split("?")[0] == "/atualizacao.json":
             corpo = json.dumps(ESTADO).encode("utf-8")
             self.send_response(200)

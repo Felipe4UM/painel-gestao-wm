@@ -456,16 +456,6 @@ window.EXPLICATIVOS = {
       A visão <b>Por grupo</b> usa os grandes grupos do BLS.</p>
       <p class="sub">Fonte: BLS — CPI-U, banco de dados da 4UM; pesos: BLS, relative importance de dezembro de 2025.</p>`,
   },
-  pib_contribuicao: {
-    titulo: "Contribuição de cada componente para o crescimento do PIB",
-    html: `<p>Quantos pontos percentuais do crescimento do PIB vieram do <b>consumo das famílias</b>, do <b>governo</b>, do
-      <b>investimento</b> e das <b>exportações</b>, e quanto as <b>importações</b> tiraram (o que é importado não é produzido aqui).
-      Barras verdes somam, vermelhas subtraem; a barra preta é o crescimento do PIB no período.</p>
-      <p>Os botões escolhem o período: os últimos quatro trimestres contra os quatro anteriores, ou anos fechados.
-      O IBGE não divulga à parte a variação de estoques, e os valores encadeados não somam exatamente: essa diferença aparece
-      em <b>Estoques e ajustes</b>.</p>
-      <p class="sub">Fonte: IBGE — Contas Nacionais Trimestrais, SIDRA tabela 6612 (valores encadeados).</p>`,
-  },
   credito_fluxo: {
     titulo: "Para onde vai o crédito",
     html: `<p>O saldo de crédito do sistema financeiro aberto em <b>pessoa física</b> e <b>jurídica</b>, depois em <b>recursos livres</b>

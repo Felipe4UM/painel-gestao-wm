@@ -294,6 +294,24 @@ def baixar_desemprego():
         return baixar_sgs(SGS_DESEMPREGO), "Banco Central (SGS 24369)"
 
 
+# PIB trimestral direto do IBGE (Contas Nacionais Trimestrais): sai às 9h do dia da divulgação, enquanto o Banco Central
+# só republica no SGS dias depois. Mesma base dos códigos SGS 22109/22099 (média de 1995 = 100). O índice dessazonalizado
+# é revisto inteiro a cada divulgação, por isso a série vem toda do IBGE e o SGS fica só de reserva.
+PIB_IBGE = {"pib_indice": 1621, "pib_indice_obs": 1620}  # tabelas SIDRA: com ajuste sazonal / sem ajuste
+URL_SIDRA_PIB = "https://apisidra.ibge.gov.br/values/t/{tabela}/n1/all/v/all/p/all/c11255/90707"  # 90707 = PIB a preços de mercado
+
+
+def baixar_pib_ibge(tabela):
+    """Índice de volume trimestral do PIB (SIDRA); cada trimestre datado pelo 1º mês (3º tri/2026 -> 2026-07-01), como no SGS."""
+    linhas = requests.get(URL_SIDRA_PIB.format(tabela=tabela), timeout=90).json()[1:]
+    serie = pd.Series({pd.Timestamp(int(l["D3C"][:4]), (int(l["D3C"][4:]) - 1) * 3 + 1, 1): float(l["V"])
+                       for l in linhas if l.get("V") not in (None, "", "...", "-")}).sort_index()
+    serie = serie[serie.index >= pd.Timestamp(INICIO, 1, 1)]
+    if len(serie) < 80:
+        raise ValueError(f"IBGE devolveu só {len(serie)} trimestres")
+    return serie
+
+
 def _regrediu(nova, antiga, compactada=False):
     """Série baixada menor que a publicada antes (começo, fim ou pontos a menos) indica resposta incompleta da API."""
     if not antiga or not antiga["datas"]:
@@ -315,7 +333,14 @@ def gerar():
     brutas, falhas = {}, []
     for chave, (codigo, _, _) in SERIES.items():
         try:
-            nova = baixar_sgs(codigo)
+            nova = None
+            if chave in PIB_IBGE:
+                try:
+                    nova = baixar_pib_ibge(PIB_IBGE[chave])
+                except Exception as e:
+                    print(f"   ⚠️ {chave} pelo IBGE falhou, usando o Banco Central:", repr(e)[:120])
+            if nova is None:
+                nova = baixar_sgs(codigo)
             problema = _regrediu(nova, anteriores.get(chave), compactada=(chave == "selic_meta"))
             if problema:
                 raise RuntimeError(problema)
