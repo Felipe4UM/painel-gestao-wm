@@ -20,19 +20,16 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
 - DB_Wealth (processos internos do Power BI do comitê): medianas mensais do IDEX-CDI e do IDEX-Infra (etl.fato_idex),
   Questionário Pré-Copom (etl.QPC), ISM Services New Orders (etl.us_ism), PMIs da S&P Global do Brasil e dos EUA
   — composto, indústria e serviços (etl.pmi_br e etl.pmi_us), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
-  de risco das ações (etl.erp). O login do plugin não lê esse banco: a conexão usa o login do Windows de quem roda.
+  de risco das ações (etl.erp). O login do key.env não lê esse banco: a conexão usa o login do Windows de quem roda.
 
 A conexão usa o plugin 4um-wealth (credenciais e driver já configurados por /4um-wealth:configurar).
 Uso (na raiz do repositório, com a VPN ligada):
     "%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.comite_4um
 """
 
-import importlib.util
 import json
-import os
 import sys
 from datetime import datetime
-from pathlib import Path
 
 import pandas as pd
 
@@ -40,21 +37,13 @@ from pipeline import DIR_DADOS_SITE, RAIZ
 
 ARQ = RAIZ / "data" / "banco_4um" / "comite.json"
 ARQ_SERIES = RAIZ / "data" / "banco_4um" / "series.json"
-PLUGIN = Path(os.environ.get("LOCALAPPDATA", "")) / "4um-wealth" / "plugin-src"
 VERTICES = (252, 504, 1260, 2268, 2520)
 FORA_IDEX = r"RAIZEN|RAÍZEN|LIGHT"  # o Power BI mostra a mediana com e sem esses emissores
 
 
 def _banco():
-    """DB do plugin 4um-wealth, carregado com outro nome (o repositório também tem um pacote 'src')."""
-    pacote = PLUGIN / "src"
-    if not (pacote / "db.py").exists():
-        raise RuntimeError(f"plugin 4um-wealth não encontrado em {PLUGIN}: rode /4um-wealth:configurar")
-    spec = importlib.util.spec_from_file_location("src_4um", pacote / "__init__.py", submodule_search_locations=[str(pacote)])
-    modulo = importlib.util.module_from_spec(spec)
-    sys.modules["src_4um"] = modulo
-    spec.loader.exec_module(modulo)  # carrega o .env do plugin
-    from src_4um.db import DB  # noqa: E402
+    """Conexão do painel com os bancos 4UM_* (src/db.py, login do key.env)."""
+    from src.db import DB
     return DB("4UM_ANBIMA")
 
 
@@ -180,14 +169,9 @@ def ibovespa(db):
 
 
 def _wealth(sql):
-    """DB_Wealth com o login do Windows de quem roda (o usuário do plugin não tem acesso a esse banco)."""
-    import warnings
-    import pyodbc
-    servidor = os.environ.get("DB_SERVER", "tprb22018")
-    with pyodbc.connect(f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={servidor};DATABASE=DB_Wealth;"
-                        "Trusted_Connection=yes;", timeout=30) as cn, warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # pandas avisa que prefere SQLAlchemy
-        df = pd.read_sql(sql, cn)
+    """DB_Wealth com o login do Windows de quem roda (o usuário do key.env não tem acesso a esse banco)."""
+    from src.db import consultar
+    df = consultar(sql, "DB_Wealth")
     df["data"] = pd.to_datetime(df["data"])
     return df
 

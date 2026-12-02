@@ -16,24 +16,16 @@ if not defined PY (
 rem Bibliotecas da atualizacao dos dados (so instala o que faltar)
 echo Conferindo as bibliotecas...
 %PY% -m pip install -q --disable-pip-version-check -r pipeline\requirements.txt
-rem So abre o painel com tudo conectado (internet, plugin 4um-wealth, banco da 4UM e DB_Wealth pela VPN)
-:verificar
+rem Confere as conexoes so para informar (nao trava a abertura do painel)
 echo.
 echo Conferindo as conexoes...
 %PY% verificar_conexao.py
 if errorlevel 1 (
   echo.
-  echo ==================================================================
-  echo  AVISO: o painel so abre com tudo conectado.
-  echo  Corrija o que aparece como FALHOU acima ^(em geral, ligar a VPN^).
-  echo  Testando de novo em 20 segundos - ou aperte uma tecla para ja.
-  echo  Para desistir, feche esta janela.
-  echo ==================================================================
-  "%SystemRoot%\System32\timeout.exe" /t 20 >nul
-  goto verificar
+  echo  Aviso: alguma conexao aparece como FALHOU acima. O painel abre mesmo assim;
+  echo  o que depender dessa conexao pode ficar sem atualizar.
 )
 echo.
-echo Tudo conectado.
 echo Abrindo o Painel de Gestao WM em http://localhost:8765/
 echo Os dados sao atualizados em segundo plano (aviso no canto da tela); as noticias, a cada 10 minutos.
 echo Para fechar o painel, feche esta janela.

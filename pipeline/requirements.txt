@@ -6,4 +6,5 @@ yfinance>=0.2.40
 pypdf>=4.0.0
 playwright>=1.49
 truststore>=0.9   # HTTPS do Fundos.NET em rede com inspeção de certificados
-pymssql>=2.3,<3  # banco de dados da 4UM (pipeline.comite_4um, só no computador com a VPN)
+pymssql>=2.3,<3  # banco de dados da 4UM e DB_Wealth (src/db.py, só no computador com a VPN)
+pyodbc>=5.0      # reserva do src/db.py se o pymssql não conectar (usa o driver "SQL Server" que já vem no Windows)
