@@ -12,7 +12,9 @@ Mundo — Mercados, commodities, China e Global (passos 3 a 6), só de fontes of
   contínuas. Produção industrial, varejo e desemprego vêm do espelho do NBS no DBnomics, que guarda só
   13 meses e parou de atualizar em fev/2026: entram marcados como "descontinuados" (o site mostra o aviso).
 - Global (FMI, World Economic Outlook, DataMapper API): PIB, inflação, desemprego, dívida, resultado
-  fiscal e conta corrente por país, com projeções (revistas em abril e outubro).
+  fiscal e conta corrente por país, com projeções (revistas em abril e outubro); "mapa" traz todos os países.
+- Países (BIS): crédito ao setor privado, às famílias e às empresas (% do PIB), hiato do crédito, inflação em
+  12 meses e juro básico de todos os países que o BIS cobre — mapas e bolhas da página Gráficos.
 
 Cada parte que falhar fica com a versão anterior. Saída: site/dados/mundo.json. Uso: py -m pipeline.mundo
 """
@@ -28,7 +30,7 @@ import pandas as pd
 import requests
 
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO, sem_segredos
-from pipeline.offshore import FUSO_BR, NAVEGADOR, _fred, _get, _serie
+from pipeline.offshore import FUSO_BR, NAVEGADOR, _fred, _get, _serie, com_historico
 
 ARQ = DIR_DADOS_SITE / "mundo.json"
 
@@ -42,14 +44,16 @@ SERIES_MERCADO = {
 
 
 def mercados():
-    chave = os.environ.get("FRED_API_KEY")
-    if not chave:
-        raise RuntimeError("FRED_API_KEY não configurada")
+    chave = os.environ.get("FRED_API_KEY")  # sem chave, só as séries que o banco da 4UM tem
     ini = f"{date.today().year - 10}-01-01"
+    anteriores = (json.loads(ARQ.read_text(encoding="utf-8")).get("mercados") or {}) if ARQ.exists() else {}
     saida, falhas = {}, []
     for k, (cod, nome) in SERIES_MERCADO.items():
         try:
-            saida[k] = {"nome": nome, **_serie(_fred(cod, chave, ini=ini), 2)}
+            nova = _serie(_fred(cod, chave, ini=ini), 2)
+            if cod.startswith("BAML"):  # ICE BofA: o FRED só mostra 3 anos; o histórico já guardado fica
+                nova = com_historico(nova, anteriores.get(k))
+            saida[k] = {"nome": nome, **nova}
         except Exception as e:  # uma série fora não derruba as outras
             falhas.append(sem_segredos(str(e))[:150])
     if not saida:
@@ -207,6 +211,10 @@ def global_fmi():
                     for c in PAISES_FMI if c in valores}
         if por_pais:
             saida["indicadores"][ind] = {"nome": nome, "valores": por_pais}
+        # mapa dos Gráficos: todos os países (código ISO3), de 2015 até 2 anos de projeção; valores alinhados aos anos
+        anos = [str(a) for a in range(2015, date.today().year + 3)]
+        saida.setdefault("mapa", {})[ind] = {"anos": anos, "paises": {
+            c: [None if x.get(a) is None else round(float(x[a]), 2) for a in anos] for c, x in valores.items() if re.fullmatch(r"[A-Z]{3}", c)}}
     if "NGDP_RPCH" not in saida["indicadores"]:
         raise RuntimeError("FMI: crescimento do PIB ausente")
     # último ano com dado efetivo (não projeção): o WEO de abril projeta o ano corrente
@@ -214,8 +222,44 @@ def global_fmi():
     return saida
 
 
+# ---------------- Países (BIS): crédito, inflação e juro básico de todos os países que o BIS cobre ----------------
+# Mapas e bolhas dos Gráficos. Países pelo código ISO2 (XM = Zona do Euro); agregados (códigos com número) ficam de fora.
+URL_BIS = "https://stats.bis.org/api/v1/data/{fluxo}/{chave}/all?startPeriod={ini}&format=csv"
+SERIES_BIS = {  # chave no JSON: (fluxo, chave SDMX, início, nome)
+    "credito": ("WS_TC", "Q..P.A.M.770.A", "2000-Q1", "Crédito ao setor privado não financeiro (% do PIB)"),
+    "familias": ("WS_TC", "Q..H.A.M.770.A", "2000-Q1", "Crédito às famílias (% do PIB)"),
+    "empresas": ("WS_TC", "Q..N.A.M.770.A", "2000-Q1", "Crédito às empresas não financeiras (% do PIB)"),
+    "hiato": ("WS_CREDIT_GAP", "Q..P.A.C", "2000-Q1", "Hiato do crédito em relação ao PIB (p.p.)"),
+    "inflacao": ("WS_LONG_CPI", "M..771", "2010-01", "Inflação ao consumidor em 12 meses (%)"),
+    "juro": ("WS_CBPOL", "M.", "2010-01", "Juro básico do banco central (% a.a., fim do mês)"),
+}
+
+
+def paises_bis():
+    saida, falhas = {}, []
+    for k, (fluxo, chave, ini, nome) in SERIES_BIS.items():
+        try:
+            t = pd.read_csv(io.StringIO(_get(URL_BIS.format(fluxo=fluxo, chave=chave, ini=ini)).text), dtype={"TIME_PERIOD": str})
+            col = "REF_AREA" if "REF_AREA" in t.columns else "BORROWERS_CTY"
+            t = t[t[col].astype(str).str.fullmatch(r"[A-Z]{2}") & t["OBS_VALUE"].notna()]
+            # trimestre ("2025-Q1") datado no 1º mês dele
+            t["data"] = pd.to_datetime(t["TIME_PERIOD"].str.replace(r"-Q(\d)", lambda m: f"-{3 * int(m.group(1)) - 2:02d}", regex=True) + "-01")
+            # datas uma vez por série e os valores de cada país alinhados a elas (null onde o país não tem dado)
+            tab = t.pivot_table(index="data", columns=col, values="OBS_VALUE", aggfunc="last").sort_index().round(2)
+            if not tab.empty:
+                saida[k] = {"nome": nome, "datas": [d.strftime("%Y-%m-%d") for d in tab.index],
+                            "paises": {c: [None if pd.isna(v) else float(v) for v in tab[c]] for c in tab.columns}}
+        except Exception as e:  # noqa: BLE001 — cada série é opcional
+            falhas.append(f"BIS ({nome}): {e!r}"[:200])
+    if not saida:
+        raise RuntimeError("; ".join(falhas) or "BIS: nenhuma série")
+    saida["falhas"] = falhas
+    return saida
+
+
 FONTES = {"mercados": ("FRED — mercados", mercados), "commodities": ("Banco Mundial — commodities", commodities),
-          "china": ("OCDE — China", china), "global": ("FMI — World Economic Outlook", global_fmi)}
+          "china": ("OCDE — China", china), "global": ("FMI — World Economic Outlook", global_fmi),
+          "paises_bis": ("BIS — crédito, inflação e juros por país", paises_bis)}
 
 
 def gerar():

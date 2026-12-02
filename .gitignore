@@ -38,3 +38,6 @@ config/contatos.local.json
 
 # textos limpos dos relatórios dos gestores (refeitos por pipeline.relatorios_gerenciais)
 data/relatorios/
+
+data/atualizacao_local.log
+data/atualizacao_local*.log

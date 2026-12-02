@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Painel de Gestão · 4UM</title>
+  <title>Wealth Management · 4UM Intelligence</title>
+  <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" href="assets/simbolo-4um.png">
   <meta name="description" content="Painel de Gestão 4UM — resultados das empresas da B3, macroeconomia e juros.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +14,14 @@
 </head>
 <body>
   <header class="topo">
-    <button class="marca" id="abrir-menu" type="button" aria-label="Abrir o menu do Painel de Gestão" aria-controls="menu-lateral" aria-expanded="false"><img src="assets/logo-4um-branco.png" alt="4UM Investimentos" height="36"><span class="marca-divisor" aria-hidden="true"></span><span class="marca-nome">Painel de <b>Gestão</b></span></button>
+    <button class="marca" id="abrir-menu" type="button" aria-label="Mostrar ou recolher o menu" aria-controls="menu-lateral" aria-expanded="false"><span class="marca-texto"><b>4UM</b> INTELLIGENCE</span><span class="marca-seta" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+    <span class="marca-modulo">Wealth Management</span>
+    <nav class="abas-topo" id="abas-topo" aria-label="Seções do Wealth Management"></nav>
+    <div class="comando">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="comando" type="search" placeholder="Buscar" aria-label="Buscar empresa por nome ou ticker" autocomplete="off"><kbd>Ctrl K</kbd>
+      <div id="sugestoes" class="sugestoes" role="listbox"></div>
+    </div>
   </header>
   <div id="menu-fundo" class="menu-fundo" hidden></div>
   <aside id="menu-lateral" class="lateral" aria-label="Menu do Painel de Gestão" hidden></aside>
