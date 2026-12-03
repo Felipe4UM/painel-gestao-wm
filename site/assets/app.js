@@ -750,7 +750,7 @@ function mudancasCarteiraEtf(CT, meses, mes, seletor = "") {
 }
 
 /* ---------- Página de um ETF: cadastro (B3) e, se monitorado, rentabilidade × índice, tracking error e documentos (Fundos.NET) ---------- */
-const ABAS_ETF = [["resumo", "Informações"], ["rentabilidade", "Rentabilidade"], ["carteira", "Carteira"], ["documentos", "Documentos"]];
+const ABAS_ETF = [["resumo", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteira", "Carteira"], ["documentos", "Documentos"]];
 let MODO_RENT_ETF = "mensal", JANELA_ETF = "36";
 let ABA_ETF = "resumo";
 let MES_ETF = null;
@@ -832,10 +832,22 @@ async function paginaEtf(cnpj) {
     const el = document.getElementById("corpo-etf"), aba = ABA_ETF;
     if (!X && aba !== "documentos") el.innerHTML = (aviso || semDados) + (aba === "resumo" ? cadastro() : "");
     else if (aba === "resumo") {
-      el.innerHTML = `${notaTE}${cadastro()}
-        ${X.serie ? '<div class="painel"><h2>Patrimônio e cotistas</h2><div id="g-etf-pl" class="grafico"></div></div>' : ""}`;
-      if (X.serie) grafico(document.getElementById("g-etf-pl"), { rotulos: X.serie.datas.map((d) => mesAno(d)), eixoEsq: "reais", eixoDir: "qtd", janela: 1000,
-        series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.ambar, valores: X.serie.pl }, { nome: "Cotistas", tipo: "line", cor: COR.azul, valores: X.serie.cotistas, eixo: "dir" }] });
+      el.innerHTML = `${notaTE}${cadastro()}`;
+    } else if (aba === "patrimonio") {
+      // Patrimônio no fim de cada mês, em barras, com o seletor de período
+      const S = (FI && FI.serie) || X.serie;
+      if (!S || !S.datas.length) el.innerHTML = '<div class="painel"><p class="sub">Sem série de patrimônio para este ETF.</p></div>';
+      else {
+        const mesesS = S.datas.map((d) => d.slice(0, 7));
+        const nTot = mesesS.length, ano = mesesS[nTot - 1].slice(0, 4);
+        const ini = JANELA_ETF === "ytd" ? Math.max(0, mesesS.findIndex((m) => m.startsWith(ano))) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
+        const rot = S.datas.slice(ini).map((d) => mesAno(d)), sel = `<select class="filtro" id="etf-janela-pl" style="width:auto;min-width:0">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(S.datas[0])})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+        el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">Patrimônio líquido</h2>${sel}</div>
+            <div id="g-etf-pl" class="grafico" style="height:380px"></div>
+            <div class="nota">Patrimônio no último dia útil de cada mês (último ponto: ${dataBR(S.datas[nTot - 1])}); fonte: informes diários no Fundos.NET.</div></div>`;
+        document.getElementById("etf-janela-pl").addEventListener("change", (ev) => { JANELA_ETF = ev.target.value; desenhar(); });
+        grafico(document.getElementById("g-etf-pl"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.ambar, valores: S.pl.slice(ini) }] });
+      }
     } else if (aba === "rentabilidade") {
       const nTot = X.meses.length, ano = X.meses[nTot - 1].slice(0, 4);
       const ini = JANELA_ETF === "ytd" ? X.meses.findIndex((m) => m.startsWith(ano)) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
