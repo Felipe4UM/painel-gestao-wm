@@ -726,7 +726,7 @@ async function paginaEtfs() {
 // ETF › Carteira: o que mudou em relação à carteira do mês anterior (CDA), só o relevante:
 // entradas e saídas com peso de 0,5% do PL ou mais e variações de peso de 0,5 ponto ou mais (até 8 de cada)
 const LIM_MUD_ETF = 0.005;
-function mudancasCarteiraEtf(CT, meses, mes) {
+function mudancasCarteiraEtf(CT, meses, mes, seletor = "") {
   const i = meses.indexOf(mes), ant = meses[i + 1];
   if (!ant) return "";
   const pesos = (c) => { const tot = c.pl || c.ativos.reduce((a, x) => a + x[2], 0), m = {};
@@ -744,7 +744,7 @@ function mudancasCarteiraEtf(CT, meses, mes) {
   const corpo = lista("Entrou", ent.map((n) => li(n, `${pct(A[n], 2)} do PL`))) + lista("Saiu", sai.map((n) => li(n, `tinha ${pct(B[n], 2)} do PL`)))
     + lista("Aumentou", sobe.map(([n, d]) => li(n, `${pct(B[n], 2)} → ${pct(A[n], 2)} do PL (+${num(d * 100, 2)} p.p.)`)))
     + lista("Diminuiu", desce.map(([n, d]) => li(n, `${pct(B[n], 2)} → ${pct(A[n], 2)} do PL (${num(d * 100, 2)} p.p.)`)));
-  return `<div class="painel"><h2>O que mudou de ${mesAno(ant + "-01")} para ${mesAno(mes + "-01")}</h2>
+  return `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">O que mudou de ${mesAno(ant + "-01")} para ${mesAno(mes + "-01")}</h2>${seletor}</div>
     ${corpo || '<p class="sub">Sem mudança relevante na carteira.</p>'}
     <div class="nota">Só o relevante: ativos que entraram ou saíram com 0,5% do PL ou mais e mudanças de peso de 0,5 ponto percentual ou mais (até 8 de cada). Comparação das carteiras (CDA) dos dois meses, pelo % do patrimônio; a mudança de peso inclui o efeito da variação de preço, não só compras e vendas. Contas a receber, a pagar e caixa ficam de fora.</div></div>`;
 }
@@ -910,8 +910,9 @@ async function paginaEtf(cnpj) {
       if (meses.length < 2) el.innerHTML = subCartEtf() + '<div class="painel"><p class="sub">É preciso ter ao menos duas carteiras lidas para comparar.</p></div>';
       else {
         if (!CT[MES_ETF] || meses.indexOf(MES_ETF) === meses.length - 1) MES_ETF = meses[0];
-        el.innerHTML = `${subCartEtf()}<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><select class="filtro" id="etf-mes-at" style="width:auto">${meses.slice(0, -1).map((m) =>
-          `<option value="${m}" ${m === MES_ETF ? "selected" : ""}>${mesAno(m + "-01")}</option>`).join("")}</select></div>${mudancasCarteiraEtf(CT, meses, MES_ETF)}`;
+        const selM = `<select class="filtro" id="etf-mes-at" style="width:auto">${meses.slice(0, -1).map((m) =>
+          `<option value="${m}" ${m === MES_ETF ? "selected" : ""}>${mesAno(m + "-01")}</option>`).join("")}</select>`;
+        el.innerHTML = `${subCartEtf()}${mudancasCarteiraEtf(CT, meses, MES_ETF, selM)}`;
         document.getElementById("etf-mes-at").addEventListener("change", (ev) => { MES_ETF = ev.target.value; desenhar(); });
       }
       ligarSubCartEtf();
