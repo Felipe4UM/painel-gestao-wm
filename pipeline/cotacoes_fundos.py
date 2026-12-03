@@ -1,6 +1,6 @@
 """
 Produtos › Fundos listados: cotação na B3 dos fundos com ticker (FII, Fiagro, FI-Infra, FIDC e FIP listados), para comparar
-valor de mercado com valor patrimonial (P/VP).
+valor de mercado com valor patrimonial (P/VP), e liquidez (volume negociado) de todos os ETFs da B3.
 
 Fonte: banco da 4UM, 4UM_B3.dbo.cotacoes_vista (arquivo COTAHIST da B3, diário, desde 1986). Sem o banco (sem VPN),
 a etapa mantém o arquivo anterior.
@@ -45,6 +45,12 @@ def _tickers():
     fi = DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz"
     if fi.exists():
         out.update({x["cnpj"]: x["ticker"] for x in json.loads(gzip.open(fi).read()).get("fundos", []) if x.get("ticker")})
+    # ETFs (lista da B3): liquidez na página de cada ETF
+    et = DIR_DADOS_SITE / "etfs" / "indice.json.gz"
+    if et.exists():
+        e = json.loads(gzip.open(et).read())
+        i, j = e["meta"]["colunas"].index("cnpj"), e["meta"]["colunas"].index("codigo")
+        out.update({f[i]: f[j] for f in e["fundos"] if f[j]})
     return out
 
 
