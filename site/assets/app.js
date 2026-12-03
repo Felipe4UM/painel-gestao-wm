@@ -976,6 +976,7 @@ const COLUNAS_EST = {
 };
 const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
 const abasEstruturados = () => "";
+let SUB_RENT_FII = "rentabilidade";   // página do FII: subseção da aba Rentabilidade (rentabilidade ou rendimentos)
 
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
@@ -2688,7 +2689,7 @@ async function paginaEstruturado(cnpj) {
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
-  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"], ["carteiraFii", "Carteira"],
+  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
     ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (tipo === "fiagro") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraAgro", "Carteira"],
@@ -2713,7 +2714,8 @@ async function paginaEstruturado(cnpj) {
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
     <div class="abas" id="abas-est">${abasEst.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_EST ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-est"></div>`;
-  const area = () => document.getElementById("aba-est");
+  // FII: Rentabilidade e Rendimentos ficam como subseções da aba Rentabilidade (desenham no quadro da subseção)
+  const area = () => (tipo === "fii" && ABA_EST === "rentabilidade" && document.getElementById("rent-fii")) || document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
   // ---------- FII: padrão aprovado (Informações, Rentabilidade × IFIX, Carteira, Documentos), sem cartões ----------
   const CTF = (await cotacoesFundos()), CT = CTF.fundos[cnpj] || null;
@@ -3273,7 +3275,14 @@ async function paginaEstruturado(cnpj) {
     area().innerHTML = `<div class="grade">${blocos[tipo]}</div>`;
   };
   const desenhar = {
-    ...(tipo === "fii" ? fii : tipo === "fidc" ? fidc : tipo === "fip" ? fipPag : tipo === "fiagro" ? fiagroPag : {}),
+    ...(tipo === "fii" ? { ...fii, rentabilidade: () => {
+      const SUBS = [["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"]];
+      document.getElementById("aba-est").innerHTML = `<div class="seletor" id="sub-rent-fii" style="margin-bottom:12px">${SUBS.map(([k, t]) =>
+        `<button data-k="${k}" class="${k === SUB_RENT_FII ? "ativo" : ""}">${t}</button>`).join("")}</div><div id="rent-fii"></div>`;
+      document.getElementById("sub-rent-fii").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return;
+        SUB_RENT_FII = b.dataset.k; limparGraficos(); desenhar.rentabilidade(); decorarPaineis(); });
+      fii[SUB_RENT_FII]();
+    } } : tipo === "fidc" ? fidc : tipo === "fip" ? fipPag : tipo === "fiagro" ? fiagroPag : {}),
     resumo: () => resumo[tipo](),
     fnet: () => desenharFnet(area(), FN, tipo, f, { soDocs: ["fii", "fidc", "fip", "fiagro"].includes(tipo) }),
     carteira,
