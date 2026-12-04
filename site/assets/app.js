@@ -3934,7 +3934,7 @@ const tabelaCampos = (obj, fora = []) => {
 const URL_CVMWEB = "https://cvmweb.cvm.gov.br/swb/default.asp?sg_sistema=fundosreg";
 const URL_SGF = "https://web.cvm.gov.br/app/fundosweb/#/consultaPublica";
 
-// Retorno efetivo do FI-Infra: gráfico em cascata — preço pago (preto), rendimentos recebidos (verde), variação do preço
+// Retorno efetivo do FI-Infra: gráfico em cascata — preço pago (cinza #9D9D9D), rendimentos recebidos (verde), variação do preço
 // (cinza se positiva, vermelha se negativa) e o valor total hoje (verde-escuro); em R$ do investimento quando há quantidade, senão por cota.
 let G_CASCATA = null;
 function cascataEfetivo(el, { pc, soma, delta, q }) {
@@ -3943,7 +3943,7 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
   const nomes = ["Preço pago", "Rendimentos recebidos", "Variação do preço", "Valor total hoje"];
   const base = [0, PC, DE >= 0 ? PC + SO : PC + SO + DE, 0];
   const alt = [PC, SO, Math.abs(DE), TOT];
-  const cores = ["#1A1A1A", "#8CC63F", DE >= 0 ? "#9E9E9E" : "#C0392B", "#2E5A0E"];
+  const cores = ["#9D9D9D", "#8CC63F", DE >= 0 ? "#9E9E9E" : "#C0392B", "#2E5A0E"];
   const sinal = [PC, SO, DE, TOT];
   // % sobre o preço pago; na última barra, o retorno efetivo do período
   const pr = (i) => (i === 3 ? `retorno de ${pct(TOT / PC - 1, 2)}` : `${pct(sinal[i] / PC, 2)} do preço pago`);
@@ -3967,7 +3967,7 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
 `;
           return { value: v, itemStyle: { color: cores[i] },
             label: { show: true, position: "top", align: "center", verticalAlign: "bottom", formatter: `${bolha}{v|${fmt(sinal[i], i === 1 || i === 2)}}`,
-              rich: { v: { fontSize: 16, fontWeight: 700, color: "#1A1A1A", lineHeight: 22, align: "center" },
+              rich: { v: { fontSize: 16, fontWeight: 700, color: "#FFFFFF", lineHeight: 22, align: "center" },
                 b: { fontSize: 13, fontWeight: 700, color: "#FFFFFF", backgroundColor: r != null && r < 0 ? "#C0392B" : "#4E8A1A",
                   borderRadius: 14, padding: [6, 11], lineHeight: 34, align: "center", verticalAlign: "middle" } } } };
         }),
@@ -4008,7 +4008,12 @@ function baixarImagemEfetivo() {
     const a = document.createElement("a");
     a.download = `${EF_IMG.titulo.replace(/\W+/g, "_")}.png`; a.href = cv.toDataURL("image/png"); a.click();
   };
+  // na tela os valores ficam brancos (tema escuro); na imagem de fundo branco, pretos
+  const rot = (cor) => G_CASCATA.setOption({ series: G_CASCATA.getOption().series.map((x) => ({
+    data: (x.data || []).map((d) => (d && d.label && d.label.rich && d.label.rich.v ? { ...d, label: { ...d.label, rich: { ...d.label.rich, v: { ...d.label.rich.v, color: cor } } } } : d)) })) });
+  rot("#1A1A1A");
   img.src = G_CASCATA.getDataURL({ type: "png", pixelRatio: 3, backgroundColor: "#FFFFFF" });
+  rot("#FFFFFF");
 }
 
 // FI-Infra listado na B3 (pipeline/fiinfra.py): página do fundo líquido + rendimentos e documentos da B3 no fim
@@ -4451,7 +4456,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
           <div class="rolagem"><table class="tabela" style="width:100%;font-size:14px"><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup><tr><th style="text-align:left">Componente</th><th>Por cota</th><th>Retorno</th></tr>
           <tr><td style="text-align:left">Variação do preço (R$ ${num(E.pc, 2)} → R$ ${num(E.pvd, 2)})</td><td>R$ ${num(E.pvd - E.pc, 2)}${R(E.pvd - E.pc)}</td><td class="${rPreco < 0 ? "neg" : "pos"}">${pct(rPreco, 2)}</td></tr>
           <tr><td style="text-align:left">Rendimentos recebidos (${rec.length})</td><td>R$ ${num(soma, 2)}${R(soma)}</td><td class="pos">${pct(rRend, 2)}</td></tr>
-          <tr style="background:#EFEFEF"><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
+          <tr style="background:#9D9D9D;color:#fff"><td style="text-align:left"><b>Retorno efetivo</b></td><td><b>R$ ${num(E.pvd + soma - E.pc, 2)}</b>${R(E.pvd + soma - E.pc)}</td><td class="${rTot < 0 ? "neg" : "pos"}"><b>${pct(rTot, 2)}</b></td></tr>
           <tr><td style="text-align:left">Prazo · equivalente ao ano</td><td>${num(dias, 0)} dias</td><td>${anual != null ? pct(anual, 2) + " a.a." : "—"}</td></tr></table></div>
           ${rec.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Rendimentos considerados</summary>${tabelaPares(rec.map((p) => [dataBR(p[0]), `R$ ${num(p[2], 4)}`, p[3] ? dataBR(p[3]) : "—"]), ["Data-com", "Valor por cota", "Pagamento"])}</details>` : ""}
           <div class="nota">Retorno efetivo = (preço final + rendimentos com data-com entre a compra e a data final) ÷ preço de compra − 1; rendimento isento de IR para pessoa física, sem custos de corretagem.
