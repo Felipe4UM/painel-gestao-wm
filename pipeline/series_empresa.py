@@ -128,12 +128,12 @@ SERIES_ABERTAS = {
                   re.compile(r"imobilizado|intang[ií]vel|aplica|t[íi]tulos|financeir", I)),
     "inv_venda": ("6.02", re.compile(r"venda|aliena[çc]", I),
                   re.compile(r"aplica|t[íi]tulos|resgate|financeir", I)),
-    "fin_capt": ("6.03", re.compile(r"capta[çc]|ingresso|obten[çc]|emiss[ãa]o de (?:deb[êe]nt|notas|t[íi]tulos|bonds|cr[ée]dito|cpr|cra|cri)|empr[ée]stimos(?: e financiamentos)? (?:obtidos|tomados|contra[íi]dos|captados|recebidos)|novos empr|recebimento de empr|^(?:empr[ée]stimos|financiamentos|deb[êe]ntures)(?: e financiamentos)?$", I),
+    "fin_capt": ("6.03", re.compile(r"capta[çc]|ingresso|obten[çc]|emiss[ãa]o de (?:deb[êe]nt|notas|t[íi]tulos|bonds|cr[ée]dito|cpr|cra|cri)|empr[ée]stimos(?: e financiamentos)? (?:obtidos|tomados|contra[íi]dos|captados|recebidos)|novos empr|recebimento de empr|^(?:empr[ée]stimos|financiamentos|deb[êe]ntures)(?: e financiamentos)?(?: de terceiros| banc[áa]rios| obtidos)?$", I),
                  re.compile(r"amortiza|pagamento|pago|liquida|quita|juros|a[çc][õo]es|capital|arrendament|leasing", I)),
     "fin_amort": ("6.03", re.compile(r"(?:amortiza|pagamento|pagos?|liquida|quita|resgate)[^;]*(?:empr|financ|deb[êe]nt|juros|d[íi]vida|notas|bonds|principal|t[íi]tulos)|juros pagos|^amortiza|^pagamento de (?:principal|juros)", I),
                   re.compile(r"arrendament|leasing|direito de uso|loca[çc]|dividend|juros sobre (?:o )?capital|jcp|a[çc][õo]es|capta", I)),
     "fin_arrend": ("6.03", re.compile(r"arrendament|leasing|direito de uso|passivo de loca", I), re.compile(r"capta[çc]", I)),
-    "fin_acoes": ("6.03", re.compile(r"aumento de capital|emiss[ãa]o de a[çc][õo]es|recompra|a[çc][õo]es em tesouraria|integraliza[çc][ãa]o de capital|aporte de capital|subscri", I),
+    "fin_acoes": ("6.03", re.compile(r"aumento (?:l[íi]quido )?(?:de |do )?capital|emiss[ãa]o de a[çc][õo]es|recompra|a[çc][õo]es em tesouraria|integraliza[çc][ãa]o de capital|aporte de capital|subscri", I),
                   re.compile(r"deb[êe]nt|dividend", I)),
 }
 
