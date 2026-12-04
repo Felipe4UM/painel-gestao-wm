@@ -142,7 +142,7 @@ def listar(cnpj, meses=12, tipos=TIPOS_RELATORIO):
 def _paginas(arq):
     try:
         import pypdf
-        return [_remontar(p.extract_text() or "") for p in pypdf.PdfReader(str(arq)).pages]
+        return [_remontar(t) for t in fn.paginas(arq)]
     except Exception:
         return []
 
@@ -192,7 +192,7 @@ def preparar(cnpj, meses=12, tipos=TIPOS_RELATORIO):
     brutos = {}
     for m, d in escolhidos:
         arq = fn._baixar(s, cnpj, d)
-        if arq.suffix == ".pdf":
+        if fn.eh_pdf(arq):
             brutos[m] = (d, _paginas(arq))
     # linhas que se repetem em pelo menos metade dos relatórios (com os números trocados por 0) = moldura do documento
     cont = Counter()
@@ -258,7 +258,7 @@ def eventuais(cnpj, meses=12):
     lista, brutos = [], []
     for d in sorted((d for d in docs if fn._data(d) >= corte), key=fn._data):
         arq = fn._baixar(s, cnpj, d)
-        if arq.suffix == ".pdf":
+        if fn.eh_pdf(arq):
             pags = _paginas(arq)
             if len(pags) > 25:   # prospecto, laudo, regulamento inteiro: só o começo (o que é e o que muda)
                 pags = pags[:3] + [f"[documento de {len(pags)} páginas: só as 3 primeiras foram extraídas]"]

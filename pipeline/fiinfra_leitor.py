@@ -303,7 +303,7 @@ def gravar():
         m = re.search(r"id=(\d+)", u["url"])
         did = m.group(1) if m else re.sub(r"\W", "", u["url"].rsplit("/", 1)[-1])[:60]
         try:
-            pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, u["cnpj"], {"id": did, "url": None if m else u["url"]}))).pages]
+            pags = fn.paginas(fn._baixar(s, u["cnpj"], {"id": did, "url": None if m else u["url"]}))
         except Exception as e:   # noqa: BLE001 - PDF que não abre fica sem leitura
             print(tk, "não abriu:", e.__class__.__name__)
             continue
@@ -377,7 +377,7 @@ def historico(meses=24):
                 continue
             did = re.sub(r"\W", "", x.get("id") or x["link"].rsplit("/", 1)[-1])[:60]
             try:
-                pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, cnpj, {"id": did, "url": x["link"]}))).pages]
+                pags = fn.paginas(fn._baixar(s, cnpj, {"id": did, "url": x["link"]}))
             except Exception as e:  # noqa: BLE001
                 print(a["ticker"], m, "não abriu:", e.__class__.__name__)
                 continue

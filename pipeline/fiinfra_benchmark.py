@@ -95,7 +95,7 @@ def gerar():
             try:
                 arq = fn._baixar(s, cnpj, doc)
                 import pypdf
-                pags = [(p.extract_text() or "") for p in pypdf.PdfReader(str(arq)).pages]
+                pags = fn.paginas(arq)
             except Exception as e:
                 achados.append({"p": 0, "t": f"[{doc['tipo']}: falha ao ler, {e.__class__.__name__}]", "doc": doc["tipo"]})
                 continue
