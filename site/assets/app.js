@@ -4159,11 +4159,11 @@ async function paginaFundoCvm(cnpj, INF = null) {
         grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }] });
         const vv = cotas.filter((v) => v != null), lim = [Math.min(90, Math.floor(Math.min(...vv, 100))), Math.max(110, Math.ceil(Math.max(...vv, 100)))];
         grafico(document.getElementById("g-vp"), { rotulos: rot, eixoEsq: "reais", janela: 1000, limitesEsq: lim, series: [{ nome: "Cota patrimonial", tipo: "line", cor: COR.ambar, valores: cotas },
-          { nome: "100", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 100) }] });
+          { nome: "100", tipo: "line", cor: "#9D9D9D", tracejado: true, valores: rot.map(() => 100) }] });
         grafico(document.getElementById("g-pvp"), { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.azul, valores: pvpL },
-          { nome: "1,00", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 1) }] });
+          { nome: "1,00", tipo: "line", cor: "#9D9D9D", tracejado: true, valores: rot.map(() => 1) }] });
         grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "bar", cor: COR.ambar, valores: volL },
-          ...(() => { const v = volL.filter((x) => x != null); return v.length ? [{ nome: "Média do período", tipo: "line", cor: COR.cinza, tracejado: true, valores: volL.map(() => Math.round(v.reduce((a, b) => a + b, 0) / v.length)) }] : []; })()] });
+          ...(() => { const v = volL.filter((x) => x != null); return v.length ? [{ nome: "Média do período", tipo: "line", cor: "#9D9D9D", tracejado: true, valores: volL.map(() => Math.round(v.reduce((a, b) => a + b, 0) / v.length)) }] : []; })()] });
         return;
       }
       const temAR = s.a && s.r;
