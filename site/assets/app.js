@@ -4124,11 +4124,13 @@ async function paginaFundoCvm(cnpj, INF = null) {
             <div class="nota">Volume financeiro negociado na B3 (mercado à vista) no mês ÷ pregões do mês; fonte: COTAHIST da B3. O mês corrente aparece quando a B3 publica o arquivo do mês.</div></div>`;
         document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
         grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }] });
-        const vv = cotas.filter((v) => v != null), lim = vv.length ? [Math.floor(Math.min(...vv) * 0.98), Math.ceil(Math.max(...vv) * 1.02)] : null;
-        grafico(document.getElementById("g-vp"), { rotulos: rot, eixoEsq: "reais", janela: 1000, limitesEsq: lim, series: [{ nome: "Cota patrimonial", tipo: "line", cor: COR.roxo, valores: cotas }] });
+        const vv = cotas.filter((v) => v != null), lim = [Math.min(90, Math.floor(Math.min(...vv, 100))), Math.max(110, Math.ceil(Math.max(...vv, 100)))];
+        grafico(document.getElementById("g-vp"), { rotulos: rot, eixoEsq: "reais", janela: 1000, limitesEsq: lim, series: [{ nome: "Cota patrimonial", tipo: "line", cor: COR.ambar, valores: cotas },
+          { nome: "100", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 100) }] });
         grafico(document.getElementById("g-pvp"), { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.azul, valores: pvpL },
           { nome: "1,00", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 1) }] });
-        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "bar", cor: COR.ambar, valores: volL }] });
+        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "bar", cor: COR.ambar, valores: volL },
+          ...(() => { const v = volL.filter((x) => x != null); return v.length ? [{ nome: "Média do período", tipo: "line", cor: COR.cinza, tracejado: true, valores: volL.map(() => Math.round(v.reduce((a, b) => a + b, 0) / v.length)) }] : []; })()] });
         return;
       }
       const temAR = s.a && s.r;
