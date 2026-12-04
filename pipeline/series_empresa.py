@@ -20,12 +20,15 @@ PADRAO_DIV = re.compile(r"dividend|juros sobre (?:o )?capital|\bjcp\b", re.I)
 EXCLUI_DIV = re.compile(r"receb", re.I)
 
 FLUXOS = {
-    "receita": "3.01", "lucro_bruto": "3.03", "ebit": "3.05", "res_fin": "3.06",
+    "receita": "3.01", "cpv": "3.02", "lucro_bruto": "3.03", "ebit": "3.05", "res_fin": "3.06",
     "rec_fin": "3.06.01", "desp_fin": "3.06.02", "lair": "3.07", "ir": "3.08",
-    "lucro_liquido": "3.11", "fco": "6.01", "fci": "6.02", "fcfin": "6.03", "var_caixa": "6.05",
+    "lucro_liquido": "3.11", "fco": "6.01",
+    # FCO aberto (DFC indireta, códigos fixos da CVM): caixa gerado nas operações, variações de ativos e passivos e outros
+    "fco_oper": "6.01.01", "fco_var": "6.01.02", "fco_outros": "6.01.03", "fci": "6.02", "fcfin": "6.03", "var_caixa": "6.05",
 }
 SALDOS = {
     "ativo_total": "1", "ativo_circ": "1.01", "caixa": "1.01.01", "aplicacoes": "1.01.02",
+    "clientes": "1.01.03", "estoques": "1.01.04", "fornecedores": "2.01.02",
     "passivo_total": "2", "passivo_circ": "2.01", "emprest_cp": "2.01.04", "emprest_lp": "2.02.01", "pl": "2.03",
 }
 
@@ -137,6 +140,12 @@ def montar_trimestral(blocos, fator, base):
         q[nome] = linha(dfc if cd.startswith("6") else dre, cd)
     for nome, cd in SALDOS.items():
         q[nome] = linha(bp, cd)
+    # Empréstimos, financiamentos e debêntures lançados fora das contas padrão (ex.: em "Outras obrigações"): somados à dívida
+    fora_conta = {datetime.strptime(r, "%d/%m/%y").date(): v
+                  for r, v in por_titulo["Balanço Patrimonial"].attrs.get("emprestimos_fora", {}).items()}
+    for nome, k in (("emprest_cp", "cp"), ("emprest_lp", "lp")):
+        extra = pd.Series({d: fora_conta.get(d, {}).get(k, 0.0) * fator for d in q.index})
+        q[nome] = q[nome].fillna(0) + extra if extra.any() else q[nome]
 
     linhas = linhas_dfc(base)
     notas = {}
@@ -283,6 +292,12 @@ def _um_ano_antes(serie):
 
 def adicionar_indicadores(visoes, aliquota=0.34):
     ltm = visoes["ltm"]
+    # Alíquota efetiva de 3 anos em cada data: soma do IR e do LAIR dos 3 LTM (a data, um e dois anos antes) = 12 trimestres
+    if ltm.empty:
+        efetiva_3anos = pd.Series(dtype=float)
+    else:
+        soma3 = lambda s: s + _um_ano_antes(s) + _um_ano_antes(_um_ano_antes(s))
+        efetiva_3anos = _div_pos(-soma3(ltm["ir"]), soma3(ltm["lair"]))
     for nome, v in visoes.items():
         if v.empty:
             continue
@@ -300,6 +315,25 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["liquidez_corrente"] = _div(v["ativo_circ"], v["passivo_circ"])
         v["dl_pl"] = _div_pos(v["divida_liquida"], v["pl"])
         v["dl_pl_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], v["pl"])
+        # Liquidez imediata e seca; dívida líquida / capital total (dívida líquida + PL)
+        caixa_total = v["caixa"].fillna(0) + v["aplicacoes"].fillna(0)
+        v["liquidez_imediata"] = _div(caixa_total, v["passivo_circ"])
+        v["liquidez_seca"] = _div(v["ativo_circ"] - v["estoques"].fillna(0), v["passivo_circ"])
+        v["dl_capital"] = _div_pos(v["divida_liquida"], v["divida_liquida"] + v["pl"])
+        v["dl_capital_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], v["divida_liquida_ifrs16"] + v["pl"])
+        # Prazos médios em dias do próprio período (trimestre 91, semestre 182, ano e LTM 365): estoques e fornecedores sobre o
+        # custo dos produtos vendidos, clientes sobre a receita; ciclo financeiro = PME + PMR - PMP
+        dias = {"trimestral": 91.25, "semestral": 182.5}.get(nome, 365.0)
+        custo = -v["cpv"]
+        v["pme"] = _div_pos(v["estoques"], custo) * dias
+        v["pmr"] = _div_pos(v["clientes"], v["receita"]) * dias
+        v["pmp"] = _div_pos(v["fornecedores"], custo) * dias
+        v["ciclo_fin"] = v["pme"].fillna(0) + v["pmr"] - v["pmp"].fillna(0)
+        # Modelo Fleuriet: CG = AC - PC (= passivo e PL permanentes - ativo não circulante); NCG = ativo circulante operacional
+        # (AC sem caixa e aplicações) - passivo circulante operacional (PC sem empréstimos); saldo de tesouraria ST = CG - NCG
+        v["cg"] = v["ativo_circ"] - v["passivo_circ"]
+        v["ncg"] = (v["ativo_circ"] - caixa_total) - (v["passivo_circ"] - v["emprest_cp"].fillna(0))
+        v["st"] = v["cg"] - v["ncg"]
 
         # Múltiplos e retornos sempre sobre o LTM da mesma data, em qualquer visão
         base = ltm.reindex(v.index)
@@ -307,8 +341,24 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["dl_ebitda_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebitda"])
         v["roe"] = _div_pos(base["lucro_liquido"], v["pl"])
         v["roa"] = _div_pos(base["lucro_liquido"], v["ativo_total"])
-        v["roic"] = _div_pos(base["ebit"] * (1 - aliquota), v["divida_liquida"] + v["pl"])
+        # Alíquota do ROIC (aliquota_regra diz qual foi usada):
+        # 1 = efetiva dos últimos 12 meses (IR ÷ LAIR), se entre 0% e 60%;
+        # 2 = senão, efetiva dos últimos 3 anos (soma do IR ÷ soma do LAIR de 12 trimestres), se entre 0% e 60%;
+        # 3 = senão, a nominal (34% no Brasil); 0 = EBIT negativo: alíquota 0% (sem benefício fiscal sobre o prejuízo operacional)
+        ok = lambda s: (s >= 0) & (s <= 0.6)
+        ef12 = _div_pos(-base["ir"], base["lair"])
+        ef36 = efetiva_3anos.reindex(v.index)
+        efetiva = ef12.where(ok(ef12), ef36.where(ok(ef36), aliquota))
+        regra = pd.Series(3.0, index=v.index).where(~ok(ef36), 2.0).where(~ok(ef12), 1.0)
+        negativo = base["ebit"] < 0
+        efetiva, regra = efetiva.where(~negativo, 0.0), regra.where(~negativo, 0.0)
+        v["aliquota_roic"] = efetiva
+        v["aliquota_regra"] = regra
+        v["roic"] = _div_pos(base["ebit"] * (1 - efetiva), v["divida_liquida"] + v["pl"])
         v["cobertura_juros"] = _div_pos(base["ebit"], -base["desp_fin"])
+        v["cobertura_juros_ebitda"] = _div_pos(base["ebitda"], -base["desp_fin"])
+        v["dl_ebit"] = _div_pos(v["divida_liquida"], base["ebit"])
+        v["dl_ebit_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebit"])
         v["conv_caixa"] = _div_pos(base["fco"], base["ebitda"])
         v["conv_lucro"] = _div_pos(base["fcf"], base["lucro_liquido"])
     return visoes

@@ -1,0 +1,2406 @@
+{
+ "gerado_em": "2026-11-26",
+ "criterios": "FI-Infra: ativos da carteira com sinal de dificuldade (skill IAgo, monitoramento mensal).\n\nPara cada FI-Infra com tabela de carteira legível (pipeline/fiinfra_leitor.py), lê cada ativo do último relatório\n(código, descrição, % do PL, rating, taxa ou spread) e marca os que têm:\n  1. rating baixo na tabela do gestor: B- ou pior (CCC, CC, C, D);\n  2. taxa ou spread de mercado muito alto: spread de 5 p.p. ou mais, ou taxa de IPCA + 15% / CDI + 5% ou mais;\n  3. balanço fraco do emissor ou do grupo, quando é empresa aberta com dados no painel (seção Empresas): patrimônio\n     líquido negativo, EBITDA negativo, dívida líquida/EBITDA acima de 5x (fora energia e saneamento, regulados) ou prejuízo nos últimos 12 meses;\n     o casamento é pelo radical do código da debênture (ex.: BRKM → BRKM5);\n  4. fato relevante ou comunicado do emissor nos últimos 180 dias com recuperação judicial, vencimento antecipado,\n     waiver, reestruturação, inadimplência ou rebaixamento de rating.",
+ "fundos": {
+  "40502607000194": {
+   "ticker": "BDIF11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BDIF-2026-10-14T15-44-33-pdf",
+   "modelo": "BTG (taxa a mercado)",
+   "ativos_lidos": 68,
+   "peso_lido": 92.8,
+   "peso_alerta": 11.2,
+   "alertas": [
+    {
+     "descricao": "Saneamento Água e Esgoto Águas do Sertão",
+     "codigo": "ASER12",
+     "peso": 2.52,
+     "taxa": 12.29,
+     "rating": "B-",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating B- na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Telecomunicações Telecomunicações Tecpar",
+     "codigo": "TEPA12",
+     "peso": 2.15,
+     "taxa": 24.61,
+     "rating": "A+",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 24,61%"
+      }
+     ]
+    },
+    {
+     "descricao": "Telecomunicações Telecomunicações Ligga",
+     "codigo": "CPTM15",
+     "peso": 2.0,
+     "taxa": 8.6,
+     "rating": "CCC-",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC- na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Telecomunicações Telecomunicações Vero",
+     "codigo": "VERO13",
+     "peso": 1.41,
+     "taxa": 16.09,
+     "rating": "A+",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 16,09%"
+      }
+     ]
+    },
+    {
+     "descricao": "Iluminação Iluminação Conecta",
+     "codigo": "ARAJ11",
+     "peso": 1.4,
+     "taxa": 35.54,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 35,54%"
+      }
+     ]
+    },
+    {
+     "descricao": "Iluminação Iluminação Conecta",
+     "codigo": "TANA11",
+     "peso": 1.4,
+     "taxa": 35.54,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 35,54%"
+      }
+     ]
+    },
+    {
+     "descricao": "Mineração Mineração CSN Mineração",
+     "codigo": "CMIN12",
+     "peso": 0.2,
+     "taxa": 15.28,
+     "rating": "A-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 15,28%"
+      }
+     ]
+    },
+    {
+     "descricao": "Mineração Mineração CSN Mineração",
+     "codigo": "CMIN11",
+     "peso": 0.1,
+     "taxa": 15.19,
+     "rating": "A-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 15,19%"
+      }
+     ]
+    }
+   ]
+  },
+  "42294971000131": {
+   "ticker": "BIDB11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/bidb-2026-10-15T16-50-05-pdf",
+   "modelo": "BTG (spread sobre NTN-B)",
+   "ativos_lidos": 62,
+   "peso_lido": 93.5,
+   "peso_alerta": 5.0,
+   "alertas": [
+    {
+     "codigo": "ANET12",
+     "descricao": "AMERICANET Telecom",
+     "rating": "A+",
+     "peso": 1.67,
+     "idx": "IPCA",
+     "spread": 11.65,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 11,65%"
+      }
+     ]
+    },
+    {
+     "codigo": "VERTL6",
+     "descricao": "ÂMBAR ENERGIA Ger. Energia",
+     "rating": "AAA",
+     "peso": 1.04,
+     "idx": "CDI",
+     "spread": 7.38,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,38%"
+      }
+     ]
+    },
+    {
+     "codigo": "VERO12",
+     "descricao": "VERO Telecom",
+     "rating": "A+",
+     "peso": 0.91,
+     "idx": "IPCA",
+     "spread": 15.53,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 15,53%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA12",
+     "descricao": "BRASIL TECPAR Telecom",
+     "rating": "A+",
+     "peso": 0.9,
+     "idx": "IPCA",
+     "spread": 16.03,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 16,03%"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET11",
+     "descricao": "AMERICANET Telecom",
+     "rating": "A+",
+     "peso": 0.5,
+     "idx": "IPCA",
+     "spread": 13.95,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 13,95%"
+      }
+     ]
+    }
+   ]
+  },
+  "55239865000105": {
+   "ticker": "BINC11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BINC-2026-10-06T13-59-16-pdf",
+   "modelo": "BTG (spread em bps sobre CDI)",
+   "ativos_lidos": 67,
+   "peso_lido": 80.3,
+   "peso_alerta": 3.7,
+   "alertas": [
+    {
+     "descricao": "Copasa (Saneamento)",
+     "codigo": "CSMGD2",
+     "rating": "AAA",
+     "spread": 0.66,
+     "peso": 2.1,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee  21ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538152",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 21ª - 1ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538151",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 20ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538150",
+       "empresa": "CSMG3"
+      }
+     ]
+    },
+    {
+     "descricao": "Jalles Machado (Agronegócio)",
+     "codigo": "JALL13",
+     "rating": "AAA",
+     "spread": 1.19,
+     "peso": 0.8,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Jalles Machado S.A. (JALL3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "JALL3"
+      }
+     ]
+    },
+    {
+     "descricao": "Copasa (Saneamento)",
+     "codigo": "CSMGB9",
+     "rating": "AAA",
+     "spread": 1.0,
+     "peso": 0.6,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee  21ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538152",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 21ª - 1ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538151",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 20ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538150",
+       "empresa": "CSMG3"
+      }
+     ]
+    },
+    {
+     "descricao": "Jalles Machado (Agronegócio)",
+     "codigo": "JALL24",
+     "rating": "AAA",
+     "spread": 1.28,
+     "peso": 0.1,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Jalles Machado S.A. (JALL3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "JALL3"
+      }
+     ]
+    },
+    {
+     "descricao": "Jalles Machado (Agronegócio)",
+     "codigo": "JALL15",
+     "rating": "AAA",
+     "spread": 1.39,
+     "peso": 0.1,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Jalles Machado S.A. (JALL3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "JALL3"
+      }
+     ]
+    }
+   ]
+  },
+  "41771670000199": {
+   "ticker": "BODB11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODB-2026-10-15T12-06-50-pdf",
+   "modelo": "Bocaina",
+   "ativos_lidos": 41,
+   "peso_lido": 91.4,
+   "peso_alerta": 14.4,
+   "alertas": [
+    {
+     "codigo": "CONX12",
+     "descricao": "Alares",
+     "peso": 4.4,
+     "idx": "IPCA",
+     "taxa": 14.15,
+     "spread": 6.32,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,32%"
+      }
+     ]
+    },
+    {
+     "codigo": "ORIG21",
+     "descricao": "Origem",
+     "peso": 3.2,
+     "idx": "-",
+     "taxa": 17.24,
+     "spread": 2.88,
+     "rating": "A",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 17,24%"
+      }
+     ]
+    },
+    {
+     "codigo": "TUPW11",
+     "descricao": "Tupi Energia",
+     "peso": 3.1,
+     "idx": "CDI",
+     "taxa": 6.86,
+     "spread": 6.86,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,86%"
+      }
+     ]
+    },
+    {
+     "codigo": "CCIA23",
+     "descricao": "Cocal",
+     "peso": 2.3,
+     "idx": "-",
+     "taxa": 15.04,
+     "spread": 0.95,
+     "rating": "AA+",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 15,04%"
+      }
+     ]
+    },
+    {
+     "codigo": "CPTM15",
+     "descricao": "Ligga Telecom",
+     "peso": 1.4,
+     "idx": "IPCA",
+     "taxa": 28.4,
+     "spread": 19.6,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 19,60%"
+      }
+     ]
+    }
+   ]
+  },
+  "64026723000142": {
+   "ticker": "BODI11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODI-2026-10-15T12-10-50-pdf",
+   "modelo": "Bocaina",
+   "ativos_lidos": 42,
+   "peso_lido": 92.2,
+   "peso_alerta": 9.1,
+   "alertas": [
+    {
+     "codigo": "AEGE17",
+     "descricao": "Equipav",
+     "peso": 4.6,
+     "idx": "CDI",
+     "taxa": 5.92,
+     "spread": 5.92,
+     "rating": "BBB",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,92%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS412",
+     "descricao": "Águas do Rio SPE 4",
+     "peso": 3.1,
+     "idx": "IPCA",
+     "taxa": 13.81,
+     "spread": 5.78,
+     "rating": "A",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,78%"
+      }
+     ]
+    },
+    {
+     "codigo": "CONX12",
+     "descricao": "Alares",
+     "peso": 1.4,
+     "idx": "IPCA",
+     "taxa": 14.15,
+     "spread": 6.32,
+     "rating": "-",
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,32%"
+      }
+     ]
+    }
+   ]
+  },
+  "48973783000116": {
+   "ticker": "CDII11",
+   "relatorio": "Relatório Gerencial - Outubro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-11-05T15-44-16-pdf",
+   "modelo": "Sparta",
+   "ativos_lidos": 387,
+   "peso_lido": 92.4,
+   "peso_alerta": 4.2,
+   "alertas": [
+    {
+     "codigo": "CGEE23",
+     "descricao": "CEEE Geração de Energia",
+     "rating": "CCC+",
+     "spread": 7.9,
+     "peso": 0.9,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS414",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.8,
+     "peso": 0.4,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN11",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.7,
+     "peso": 0.4,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET12",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 12.2,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 12,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA13",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 14.9,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 14,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "UBRO21",
+     "descricao": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "spread": 5.2,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED12",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.0,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN12",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.6,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "UBRO11",
+     "descricao": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "spread": 7.7,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS412",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.8,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMA6",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 50.7,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 50,70%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMA8",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 45.5,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 45,50%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED13",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.4,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP12",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.7,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA23",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 10.7,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 10,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP22",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.3,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,30%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP14",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 6.1,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,10%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED15",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.6,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMB8",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 32.4,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 32,40%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "HBSA11",
+     "descricao": "Hidrovias doBrasil Portos",
+     "rating": "AAA",
+     "spread": 0.4,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Hidrovias Do Brasil S.A. (HBSA3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "HBSA3"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS422",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.4,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,40%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED17",
+     "descricao": "Equatorial Distribuição de Energia",
+     "rating": "AAA",
+     "spread": 0.3,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "HBSA21",
+     "descricao": "Hidrovias doBrasil Portos",
+     "rating": "AAA",
+     "spread": 0.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Hidrovias Do Brasil S.A. (HBSA3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "HBSA3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN21",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN22",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS424",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.2,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED19",
+     "descricao": "Equatorial Distribuição de Energia",
+     "rating": "AAA",
+     "spread": 0.4,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "SAPRA2",
+     "descricao": "Sanepar Saneamento",
+     "rating": "AAA",
+     "spread": -0.1,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "evento",
+       "t": "2026-10-26: Fato Relevante - Homologação do Acordo do 1º TA ao Termo de Compromisso Ambiental relativo à repactuação de Termos de Acordos Judiciais (TAJ)",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1580311",
+       "empresa": "SAPR3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-02: Aprovação, pelo CA, da assinatura do 1º TA ao Termo de Compromisso Ambiental relativo à repactuação de Termos de Acordos Judiciais (TAJ)",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1564182",
+       "empresa": "SAPR3"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMB6",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 34.0,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 34,00%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET11",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 16.6,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 16,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "CSNAA4",
+     "descricao": "CSN Holdings",
+     "rating": "BBB",
+     "spread": 26.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 26,70%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Companhia Siderurgica Nacional (CSNA3, balanço de 2026-09-30): dívida líquida/EBITDA de 7,6x, prejuízo em 12 meses",
+       "empresa": "CSNA3"
+      }
+     ]
+    }
+   ]
+  },
+  "38065012000177": {
+   "ticker": "CPTI11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CPTI-2026-10-16T14-28-52-pdf",
+   "modelo": "Capitânia",
+   "ativos_lidos": 104,
+   "peso_lido": 100.1,
+   "peso_alerta": 14.3,
+   "alertas": [
+    {
+     "descricao": "Debênture Águas do Sertão 1S 2E",
+     "codigo": "ASER12",
+     "peso": 2.3,
+     "rating": "B-",
+     "idx": "IPCA",
+     "taxa": 12.28,
+     "spread": 4.68,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating B- na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Americanet 1S 2E",
+     "codigo": "ANET12",
+     "peso": 1.8,
+     "rating": "A+",
+     "idx": "IPCA",
+     "taxa": 19.86,
+     "spread": 12.47,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 12,47%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture New Sun 1S 1E",
+     "codigo": "SOLY11",
+     "peso": 1.3,
+     "rating": "Sem rating",
+     "idx": "IPCA",
+     "taxa": 13.44,
+     "spread": 5.76,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,76%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Vero 1S 2E",
+     "codigo": "VERO12",
+     "peso": 1.1,
+     "rating": "A+",
+     "idx": "IPCA",
+     "taxa": 23.24,
+     "spread": 15.71,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 15,71%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Brasil Tecpar 1S 1E",
+     "codigo": "TEPA11",
+     "peso": 1.1,
+     "rating": "AA-",
+     "idx": "IPCA",
+     "taxa": 24.79,
+     "spread": 17.25,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 17,25%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Triple Play 1S 2E",
+     "codigo": "CONX12",
+     "peso": 1.0,
+     "rating": "A-",
+     "idx": "IPCA",
+     "taxa": 13.99,
+     "spread": 6.45,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,45%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Bonfim 2E 1S",
+     "codigo": "BGCE12",
+     "peso": 0.8,
+     "rating": "CCC+",
+     "idx": "IPCA",
+     "taxa": 8.08,
+     "spread": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Santa Luz 2E 1S",
+     "codigo": "SLZG12",
+     "peso": 0.8,
+     "rating": "CCC+",
+     "idx": "IPCA",
+     "taxa": 8.08,
+     "spread": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Pau Rainha 2E 1S",
+     "codigo": "RAIN12",
+     "peso": 0.8,
+     "rating": "CCC+",
+     "idx": "IPCA",
+     "taxa": 8.08,
+     "spread": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Canta 2E 1S",
+     "codigo": "CGCE12",
+     "peso": 0.8,
+     "rating": "CCC+",
+     "idx": "IPCA",
+     "taxa": 8.08,
+     "spread": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Brasil Tecpar 1S 2E",
+     "codigo": "TEPA12",
+     "peso": 0.8,
+     "rating": "AA-",
+     "idx": "IPCA",
+     "taxa": 24.5,
+     "spread": 17.11,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 17,11%"
+      }
+     ]
+    },
+    {
+     "descricao": "FIDC Athon Energia 1S",
+     "codigo": "5239423UN1",
+     "peso": 0.4,
+     "rating": "Sem rating",
+     "idx": "CDI",
+     "taxa": null,
+     "spread": 5.25,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,25%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Ibipar Nicnet 1S 1E",
+     "codigo": "IBIP11",
+     "peso": 0.4,
+     "rating": "Sem rating",
+     "idx": "IPCA",
+     "taxa": 12.76,
+     "spread": 5.13,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,13%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Giga Mais Telecom 1S 9E",
+     "codigo": "SUMI19",
+     "peso": 0.4,
+     "rating": "BBB+",
+     "idx": "IPCA",
+     "taxa": 14.38,
+     "spread": 6.74,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,74%"
+      }
+     ]
+    },
+    {
+     "descricao": "FIDC EXT Turbi I - SENIOR 1S 5E",
+     "codigo": "4975124SN5",
+     "peso": 0.3,
+     "rating": "BBB",
+     "idx": "CDI",
+     "taxa": null,
+     "spread": 5.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,00%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Brasil Tecpar 1S 3E",
+     "codigo": "TEPA13",
+     "peso": 0.1,
+     "rating": "AA-",
+     "idx": "IPCA",
+     "taxa": 22.3,
+     "spread": 14.65,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 14,65%"
+      }
+     ]
+    },
+    {
+     "descricao": "Debênture Livetech da Bahia 2S 2E",
+     "codigo": "LVTC22",
+     "peso": 0.1,
+     "rating": "A",
+     "idx": "CDI",
+     "taxa": null,
+     "spread": 5.63,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,63%"
+      }
+     ]
+    }
+   ]
+  },
+  "58390457000130": {
+   "ticker": "DIVS11",
+   "relatorio": "Relatório Gerencial - Outubro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/DIVS-2026-11-04T19-12-05-pdf",
+   "modelo": "Sparta",
+   "ativos_lidos": 353,
+   "peso_lido": 86.8,
+   "peso_alerta": 1.6,
+   "alertas": [
+    {
+     "codigo": "CGEE23",
+     "descricao": "CEEE Geração de Energia",
+     "rating": "CCC+",
+     "spread": 7.9,
+     "peso": 0.4,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "CGEE13",
+     "descricao": "CEEE Geração de Energia",
+     "rating": "CCC+",
+     "spread": 5.2,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP14",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 6.1,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,10%"
+      }
+     ]
+    },
+    {
+     "codigo": "CCLS21",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 6.3,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,30%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN11",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.7,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS414",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.8,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED15",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.6,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "HBSA11",
+     "descricao": "Hidrovias doBrasil Portos",
+     "rating": "AAA",
+     "spread": 0.4,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Hidrovias Do Brasil S.A. (HBSA3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "HBSA3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN21",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "SAPRA2",
+     "descricao": "Sanepar Saneamento",
+     "rating": "AAA",
+     "spread": -0.1,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "evento",
+       "t": "2026-10-26: Fato Relevante - Homologação do Acordo do 1º TA ao Termo de Compromisso Ambiental relativo à repactuação de Termos de Acordos Judiciais (TAJ)",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1580311",
+       "empresa": "SAPR3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-02: Aprovação, pelo CA, da assinatura do 1º TA ao Termo de Compromisso Ambiental relativo à repactuação de Termos de Acordos Judiciais (TAJ)",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1564182",
+       "empresa": "SAPR3"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED19",
+     "descricao": "Equatorial Distribuição de Energia",
+     "rating": "AAA",
+     "spread": 0.4,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "UBRO21",
+     "descricao": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "spread": 5.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMB8",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 32.4,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 32,40%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA13",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 14.9,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 14,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN12",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.6,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN22",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET11",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 16.6,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 16,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA23",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 10.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 10,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "HBSA21",
+     "descricao": "Hidrovias doBrasil Portos",
+     "rating": "AAA",
+     "spread": 0.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Hidrovias Do Brasil S.A. (HBSA3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "HBSA3"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET12",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 12.2,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 12,20%"
+      }
+     ]
+    }
+   ]
+  },
+  "34633510000118": {
+   "ticker": "IFRA11",
+   "relatorio": "[RE] Carta do Gestor - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf",
+   "modelo": "Itaú",
+   "ativos_lidos": 91,
+   "peso_lido": 99.9,
+   "peso_alerta": 2.4,
+   "alertas": [
+    {
+     "codigo": "CGEE23",
+     "descricao": "CEEE G Geração hidrelétrica",
+     "taxa": 14.51,
+     "spread": 6.41,
+     "rating": "CCC+",
+     "peso": 0.93,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,41%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED19",
+     "descricao": "Equatorial CEEE-D Distribuição de Energia",
+     "taxa": 8.25,
+     "spread": 0.63,
+     "rating": "AA+",
+     "peso": 0.87,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP22",
+     "descricao": "Águas do Rio Saneamento",
+     "taxa": 13.04,
+     "spread": 5.11,
+     "rating": "A",
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,11%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS424",
+     "descricao": "Águas do Rio Saneamento",
+     "taxa": 13.11,
+     "spread": 5.18,
+     "rating": "A",
+     "peso": 0.18,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,18%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP24",
+     "descricao": "Águas do Rio Saneamento",
+     "taxa": 13.14,
+     "spread": 5.21,
+     "rating": "A",
+     "peso": 0.12,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,21%"
+      }
+     ]
+    }
+   ]
+  },
+  "53556099000179": {
+   "ticker": "IFRI11",
+   "relatorio": "[RE] Carta do Gestor - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRI-2026-10-16T14-37-36-pdf",
+   "modelo": "Itaú",
+   "ativos_lidos": 122,
+   "peso_lido": 93.8,
+   "peso_alerta": 2.5,
+   "alertas": [
+    {
+     "codigo": "CEED19",
+     "descricao": "Equatorial CEEE-D Distribuição de Energia",
+     "taxa": 0.63,
+     "spread": null,
+     "rating": "AA+",
+     "peso": 0.7,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "CSMGD2",
+     "descricao": "Copasa Saneamento",
+     "taxa": 0.58,
+     "spread": null,
+     "rating": "AAA",
+     "peso": 0.65,
+     "sinais": [
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee  21ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538152",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 21ª - 1ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538151",
+       "empresa": "CSMG3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-06-24: Comunicação Pagamento de Waiver Fee 20ª - 2ª Série",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1538150",
+       "empresa": "CSMG3"
+      }
+     ]
+    },
+    {
+     "codigo": "CGEE23",
+     "descricao": "CEEE G Geração hidrelétrica",
+     "taxa": 6.41,
+     "spread": null,
+     "rating": "CCC+",
+     "peso": 0.61,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "codigo": "CEEDA1",
+     "descricao": "Equatorial CEEE-D Distribuição de Energia",
+     "taxa": 0.81,
+     "spread": null,
+     "rating": "-",
+     "peso": 0.35,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "CGEE13",
+     "descricao": "CEEE G Geração hidrelétrica",
+     "taxa": 6.23,
+     "spread": null,
+     "rating": "CCC+",
+     "peso": 0.21,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      }
+     ]
+    }
+   ]
+  },
+  "55940336000126": {
+   "ticker": "IRIF11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IRIF-2026-10-14T15-18-24-pdf",
+   "modelo": "Iridium",
+   "ativos_lidos": 33,
+   "peso_lido": 76.7,
+   "peso_alerta": 5.1,
+   "alertas": [
+    {
+     "codigo": "CHPA11",
+     "descricao": "Chapada do Piauí 1 Utilities Geração Eólica",
+     "rating": "B-",
+     "idx": "IPCA",
+     "taxa": 15.63,
+     "peso": 3.36,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating B- na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 15,63%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA12",
+     "descricao": "Tecpar Telecomunicações Fibra",
+     "rating": "A+",
+     "idx": "IPCA",
+     "taxa": 24.61,
+     "peso": 1.72,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "taxa de mercado de IPCA + 24,61%"
+      }
+     ]
+    }
+   ]
+  },
+  "42730834000100": {
+   "ticker": "JURO11",
+   "relatorio": "Relatório Gerencial - Outubro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf",
+   "modelo": "Sparta",
+   "ativos_lidos": 329,
+   "peso_lido": 97.2,
+   "peso_alerta": 6.6,
+   "alertas": [
+    {
+     "codigo": "CGEE23",
+     "descricao": "CEEE Geração de Energia",
+     "rating": "CCC+",
+     "spread": 7.9,
+     "peso": 1.7,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC+ na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS414",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.8,
+     "peso": 0.7,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET12",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 12.2,
+     "peso": 0.6,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 12,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA13",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 14.9,
+     "peso": 0.5,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 14,90%"
+      }
+     ]
+    },
+    {
+     "codigo": "UBRO21",
+     "descricao": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "spread": 5.2,
+     "peso": 0.4,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,20%"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMA6",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 50.7,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 50,70%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "UBRO11",
+     "descricao": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "spread": 7.7,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 7,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP22",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.3,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,30%"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMA8",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 45.5,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 45,50%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN11",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.7,
+     "peso": 0.3,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "TEPA23",
+     "descricao": "Brasil TecPar Telecomunicações",
+     "rating": "A+",
+     "spread": 10.7,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 10,70%"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS422",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.4,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,40%"
+      }
+     ]
+    },
+    {
+     "codigo": "RISP14",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 6.1,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,10%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED13",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.4,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED12",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.0,
+     "peso": 0.2,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "RIS412",
+     "descricao": "Aegea Saneamento",
+     "rating": "AA-",
+     "spread": 5.8,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 5,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED15",
+     "descricao": "EquatorialEnergia Holdings",
+     "rating": "AA+",
+     "spread": 0.6,
+     "peso": 0.1,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "ANET11",
+     "descricao": "Vero Telecomunicações",
+     "rating": "A+",
+     "spread": 16.6,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 16,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "HBSA21",
+     "descricao": "Hidrovias doBrasil Portos",
+     "rating": "AAA",
+     "spread": 0.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Hidrovias Do Brasil S.A. (HBSA3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "HBSA3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN21",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "CEED19",
+     "descricao": "Equatorial Distribuição de Energia",
+     "rating": "AAA",
+     "spread": 0.4,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Cia Estadual De Distribuição De Energia Eletrica (CEED3, balanço de 2026-09-30): patrimônio líquido negativo, prejuízo em 12 meses",
+       "empresa": "CEED3"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN12",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.6,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,60%"
+      }
+     ]
+    },
+    {
+     "codigo": "CMIN22",
+     "descricao": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "spread": 6.8,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,80%"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMB6",
+     "descricao": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "spread": 34.0,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 34,00%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "CSNAA4",
+     "descricao": "CSN Holdings",
+     "rating": "BBB",
+     "spread": 26.7,
+     "peso": 0.0,
+     "sinais": [
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 26,70%"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Companhia Siderurgica Nacional (CSNA3, balanço de 2026-09-30): dívida líquida/EBITDA de 7,6x, prejuízo em 12 meses",
+       "empresa": "CSNA3"
+      }
+     ]
+    }
+   ]
+  },
+  "26324298000189": {
+   "ticker": "KDIF11",
+   "relatorio": "Carta do Gestor KDIF11 Set/26",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-06T18-49-31-pdf",
+   "modelo": "Kinea",
+   "ativos_lidos": 80,
+   "peso_lido": 92.3,
+   "peso_alerta": 6.6,
+   "alertas": [
+    {
+     "peso": 3.9,
+     "codigo": "ASER12",
+     "descricao": "Águas do Sertão S.A. Conasa",
+     "idx": "IPCA",
+     "taxa": 8.41,
+     "rating": "B-",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating B- na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "peso": 1.6,
+     "codigo": "TSOL11",
+     "descricao": "Thopen Solar 55 SPE S.A. Pontal Energy",
+     "idx": "IPCA",
+     "taxa": 9.68,
+     "rating": "CC",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CC na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "peso": 0.7,
+     "codigo": "TPSO11",
+     "descricao": "Thopen Solar 12 SPE S.A. Pontal Energy",
+     "idx": "IPCA",
+     "taxa": 10.69,
+     "rating": "CC",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CC na tabela do gestor"
+      }
+     ]
+    },
+    {
+     "peso": 0.4,
+     "codigo": "RZKS11",
+     "descricao": "Thopen Solar 07 SPE S.A. Pontal Energy",
+     "idx": "IPCA",
+     "taxa": 10.78,
+     "rating": "CC",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CC na tabela do gestor"
+      }
+     ]
+    }
+   ]
+  },
+  "48969881000180": {
+   "ticker": "SNID11",
+   "relatorio": "Relatório Gerencial - Setembro/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/SNID-2026-10-28T17-33-23-pdf",
+   "modelo": "Suno",
+   "ativos_lidos": 49,
+   "peso_lido": 96.8,
+   "peso_alerta": 3.0,
+   "alertas": [
+    {
+     "codigo": "CSNAA2",
+     "descricao": "CSN Mat. Básicos",
+     "rating": "BBB",
+     "spread": 3.5,
+     "peso": 1.4,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Companhia Siderurgica Nacional (CSNA3, balanço de 2026-09-30): dívida líquida/EBITDA de 7,6x, prejuízo em 12 meses",
+       "empresa": "CSNA3"
+      }
+     ]
+    },
+    {
+     "codigo": "BRKMA8",
+     "descricao": "Braskem Petroquímico",
+     "rating": "C",
+     "spread": 3.8,
+     "peso": 0.7,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating C na tabela do gestor"
+      },
+      {
+       "tipo": "balanco",
+       "t": "Braskem S.A. (BRKM3, balanço de 2026-09-30): patrimônio líquido negativo, dívida líquida/EBITDA de 6,3x, prejuízo em 12 meses",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-25: Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-11-24: Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839",
+       "empresa": "BRKM3"
+      },
+      {
+       "tipo": "evento",
+       "t": "2026-09-25: Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
+       "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421",
+       "empresa": "BRKM3"
+      }
+     ]
+    },
+    {
+     "codigo": "JSLGA5",
+     "descricao": "JSL Logístico",
+     "rating": "AA",
+     "spread": 2.3,
+     "peso": 0.5,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "balanco",
+       "t": "Jsl S.A. (JSLG3, balanço de 2026-09-30): prejuízo em 12 meses",
+       "empresa": "JSLG3"
+      }
+     ]
+    },
+    {
+     "codigo": "CBRDA8",
+     "descricao": "Pão de Açúcar Varejo",
+     "rating": "CCC",
+     "spread": 6.0,
+     "peso": 0.4,
+     "idx": "CDI",
+     "sinais": [
+      {
+       "tipo": "rating",
+       "t": "rating CCC na tabela do gestor"
+      },
+      {
+       "tipo": "taxa",
+       "t": "spread de mercado de 6,00%"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

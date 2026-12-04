@@ -52,6 +52,23 @@ def _caminho_parquet(ano, fonte):
 def baixar_se_mudou(ano: int, fonte: str, meta: dict) -> tuple:
     """Retorna (caminho_zip | None, mudou). None = a CVM ainda não publicou esse ano."""
     chave = f"{fonte}_{ano}"
+    caminho = _caminho_zip(ano, fonte)
+    # banco da 4UM primeiro: assinatura = entregas do ano no 4UM_CVM; muda -> remonta o ZIP a partir do banco
+    from pipeline import banco
+    r = banco.consulta(f"SELECT COUNT(*), MAX(dt_receb) FROM [4UM_CVM].cia_aberta.{fonte.lower()} WHERE dt_refer >= ? AND dt_refer < ?",
+                       f"{ano}-01-01", f"{ano + 1}-01-01") if banco.conexao() else None
+    if r and r[1][0][0]:
+        assinatura = f"banco|{r[1][0][0]}|{r[1][0][1]}"
+        if caminho.exists() and (meta.get(chave) == assinatura or not meta.get(chave, "").startswith("banco|") and meta.get(f"{chave}_adotado")):
+            meta[chave] = assinatura
+            return caminho, False
+        if caminho.exists() and not meta.get(chave, "").startswith("banco|") and not meta.get(f"{chave}_adotado"):
+            # primeira vez com o banco: o ZIP da CVM já guardado é igual ao do banco (conferido em 18/11/2026); só adota a assinatura
+            meta[chave], meta[f"{chave}_adotado"] = assinatura, True
+            return caminho, False
+        if banco.arquivo_cvm(caminho):
+            meta[chave] = assinatura
+            return caminho, True
     url = _url_zip(ano, fonte)
     cab = requests.head(url, timeout=60)
     if cab.status_code == 404:

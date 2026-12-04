@@ -1,0 +1,413 @@
+{
+ "lido_em": "2026-12-04",
+ "fonte": "tabela de carteira do último relatório de cada gestor (pipeline/fiinfra_leitor.py)",
+ "fundos": {
+  "40502607000194": {
+   "ticker": "BDIF11",
+   "modelo": "BTG (taxa a mercado)",
+   "mes": "2026-09",
+   "origem": "total do gestor",
+   "indexador": "IPCA",
+   "taxa": 10.45,
+   "duration": 4.7,
+   "cobertura": 100.0,
+   "pagina": 8,
+   "obs": "taxa a mercado IPCA+ e duration do total de ativos",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.45,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BDIF-2026-10-14T15-44-33-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "42294971000131": {
+   "ticker": "BIDB11",
+   "modelo": "BTG (spread sobre NTN-B)",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 5,
+   "ativos": 63,
+   "cobertura": 92.5,
+   "duration": 4.93,
+   "referencia": "NTN-B",
+   "spread": 1.71,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.8,
+    "base": "carteira",
+    "trecho": "stribuição Yield mês5 Cota Patrimonial4 R$75,61IPCA+9,80% 59 Emissores4,8 Anos 11.629R$189MM Objetiv"
+   },
+   "divulgado_spread": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BIDB-2026-11-13T18-44-27-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "55239865000105": {
+   "ticker": "BINC11",
+   "modelo": "BTG (spread em bps sobre CDI)",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 7,
+   "ativos": 81,
+   "cobertura": 188.3,
+   "duration": 3.62,
+   "referencia": "CDI",
+   "spread": 1.13,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.06,
+    "base": "carteira",
+    "trecho": "Nº de Cotistas R$ 91,30 Cota de Mercado CDI+ 1,06% a.a. Carrego da Carteira R$ 1,00 Última Distribuição 1"
+   },
+   "divulgado_spread": {
+    "spread": 1.06,
+    "trecho": "Nº de Cotistas R$ 91,30 Cota de Mercado CDI+ 1,06% a.a. Carrego da Carteira R$ 1,00 Última Distribuição 1"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BINC-2026-11-09T13-54-47-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "41771670000199": {
+   "ticker": "BODB11",
+   "modelo": "Bocaina",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 15,
+   "ativos": 43,
+   "cobertura": 79.1,
+   "duration": 5.22,
+   "obs": "spread atual de cada ativo sobre a NTN-B (IPCA) ou o CDI, ponderado pelo % da carteira",
+   "spread": 2.56,
+   "partes": {
+    "IPCA": {
+     "peso": 67.4,
+     "spread": 2.41,
+     "duration": 5.49
+    },
+    "CDI": {
+     "peso": 7.4,
+     "spread": 4.09,
+     "duration": 3.11
+    },
+    "null": {
+     "peso": 4.3,
+     "spread": 2.29,
+     "duration": 4.48
+    }
+   },
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.93,
+    "base": "carteira",
+    "trecho": "teira de crédito privado apresentou uma taxa de carrego de IPCA+ 10,93 % . Desde o início, o fundo apr"
+   },
+   "divulgado_spread": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODB-2026-11-19T14-56-44-pdf",
+   "relatorio": "[RE] Relatório Gerencial - Outubro/2026"
+  },
+  "64026723000142": {
+   "ticker": "BODI11",
+   "modelo": "Bocaina",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 13,
+   "ativos": 45,
+   "cobertura": 79.9,
+   "duration": 5.11,
+   "obs": "spread atual de cada ativo sobre a NTN-B (IPCA) ou o CDI, ponderado pelo % da carteira",
+   "spread": 2.39,
+   "partes": {
+    "IPCA": {
+     "peso": 60.7,
+     "spread": 2.12,
+     "duration": 5.81
+    },
+    "CDI": {
+     "peso": 19.2,
+     "spread": 3.25,
+     "duration": 2.89
+    }
+   },
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 2.19,
+    "base": "carteira",
+    "trecho": "setores distintos, com carrego bruto da carteira de crédito de CDI + 2,19 % a . a . Com o fim do primeiro"
+   },
+   "divulgado_spread": {
+    "spread": 2.19,
+    "trecho": "setores distintos, com carrego bruto da carteira de crédito de CDI + 2,19 % a . a . Com o fim do primeiro"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODI-2026-11-19T15-00-06-pdf",
+   "relatorio": "[RE] Relatório Gerencial - Outubro/2026"
+  },
+  "48973783000116": {
+   "ticker": "CDII11",
+   "modelo": "Sparta",
+   "mes": "2026-11",
+   "origem": "média ponderada",
+   "pagina": 7,
+   "ativos": 403,
+   "cobertura": 89.9,
+   "duration": 5.34,
+   "spread": 1.52,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.5,
+    "base": "carteira",
+    "trecho": "a.a.) R$ 2,7 bilhões Patrimônio Líquido CDI + 1,5% Carrego da Carteira (a.a.) R$ 90,60 Cota de Merca"
+   },
+   "divulgado_spread": {
+    "spread": 1.5,
+    "trecho": "em 12m (a.a.) R$ 97,42 Cota Patrimonial 1,5% Spread de Crédito (a.a.) R$ 2,7 bilhões Patrimô"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-12-03T19-20-10-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
+  },
+  "38065012000177": {
+   "ticker": "CPTI11",
+   "modelo": "Capitânia",
+   "mes": "2026-09",
+   "origem": "média ponderada",
+   "pagina": 17,
+   "ativos": 104,
+   "cobertura": 100.1,
+   "duration": 4.55,
+   "obs": "taxa MTM em IPCA+ (ativos CDI+ já convertidos pelo gestor), ponderada pelo % do PL",
+   "indexador": "IPCA",
+   "taxa": 9.81,
+   "spread": 2.31,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.8,
+    "base": "carteira",
+    "trecho": "tion de 4,54 anos e rating médio AA-. O carrego bruto encerrou o período em IPCA + 9,80% a.a., equivalente a aproximad"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CPTI-2026-10-16T14-28-52-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "58390457000130": {
+   "ticker": "DIVS11",
+   "modelo": "Sparta",
+   "mes": "2026-11",
+   "origem": "média ponderada",
+   "pagina": 7,
+   "ativos": 441,
+   "cobertura": 92.9,
+   "duration": 5.22,
+   "spread": 1.14,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 8.7,
+    "base": "carteira",
+    "trecho": "em 12m (a.a.) R$ 94,29 Cota Patrimonial IPCA + 8,7% Carrego da Carteira (a.a.) 5,0 anos Duration do R"
+   },
+   "divulgado_spread": {
+    "spread": 1.1,
+    "trecho": "o Líquido R$ 86,91 Cota de Mercado (B3) 1,1% Spread de Crédito (a.a.) 5,1 anos Duration do S"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/DIVS-2026-12-03T15-26-23-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
+  },
+  "54803944000126": {
+   "ticker": "EXIF11",
+   "modelo": "Exes",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 2,
+   "ativos": 4,
+   "cobertura": 99.7,
+   "duration": 4.28,
+   "indexador": "IPCA",
+   "taxa": 10.67,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.7,
+    "base": "carteira",
+    "trecho": "1 R$ 44,0 Milhões em Patrimônio Líquido IPCA + 10,7% Retorno médio dos Ativos Alvo investidos 99% Investido"
+   },
+   "divulgado_spread": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/EXIF-2026-11-26T18-06-59-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "34633510000118": {
+   "ticker": "IFRA11",
+   "modelo": "Itaú",
+   "mes": "2026-10",
+   "origem": "total do gestor",
+   "indexador": "IPCA",
+   "taxa": 9.3,
+   "duration": 5.34,
+   "spread": 1.71,
+   "cobertura": 99.53,
+   "pagina": 7,
+   "obs": "taxa MtM, spread MtM e duration do total em crédito",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.3,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 1.71,
+    "trecho": "total da tabela de carteira"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf",
+   "relatorio": "Carta do Gestor – Outubro/2026"
+  },
+  "53556099000179": {
+   "ticker": "IFRI11",
+   "modelo": "Itaú",
+   "mes": "2026-10",
+   "origem": "total do gestor",
+   "indexador": "CDI",
+   "taxa": 1.6,
+   "duration": 5.36,
+   "spread": 1.6,
+   "cobertura": 91.63,
+   "pagina": 7,
+   "obs": "taxa MtM, spread MtM e duration do total em crédito",
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 1.6,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 1.6,
+    "trecho": "total da tabela de carteira"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRI-2026-11-12T14-07-32-pdf",
+   "relatorio": "Carta do Gestor – Outubro/2026"
+  },
+  "55940336000126": {
+   "ticker": "IRIF11",
+   "modelo": "Iridium",
+   "mes": "2026-10",
+   "origem": "média ponderada",
+   "pagina": 7,
+   "ativos": 39,
+   "cobertura": 90.4,
+   "duration": 5.19,
+   "indexador": "misto",
+   "partes": {
+    "CDI": {
+     "peso": 4.0,
+     "taxa": 3.88,
+     "duration": 3.02
+    },
+    "IPCA": {
+     "peso": 86.4,
+     "taxa": 10.46,
+     "duration": 5.29
+    }
+   },
+   "divulgado": null,
+   "divulgado_spread": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IRIF-2026-11-16T15-05-41-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "42730834000100": {
+   "ticker": "JURO11",
+   "modelo": "Sparta",
+   "mes": "2026-11",
+   "origem": "média ponderada",
+   "pagina": 7,
+   "ativos": 426,
+   "cobertura": 90.5,
+   "duration": 5.33,
+   "spread": 1.96,
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 9.3,
+    "base": "carteira",
+    "trecho": "m 12m (a.a.) R$ 100,10 Cota Patrimonial IPCA + 9,3% Carrego da Carteira (a.a.) 3,0 anos Duration R$ 2"
+   },
+   "divulgado_spread": {
+    "spread": 2.0,
+    "trecho": "o Líquido R$ 93,05 Cota de Mercado (B3) 2,0% Spread de Crédito (a.a.) 5,7 anos Duration do S"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-12-03T19-24-57-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
+  },
+  "26324298000189": {
+   "ticker": "KDIF11",
+   "modelo": "Kinea",
+   "mes": "2026-10",
+   "origem": "total do gestor",
+   "indexador": "IPCA",
+   "taxa": 10.66,
+   "duration": 6.1,
+   "spread": 2.12,
+   "cobertura": 100.0,
+   "pagina": 6,
+   "obs": "taxa MTM e duration do total da carteira",
+   "divulgado": {
+    "indexador": "IPCA",
+    "taxa": 10.66,
+    "base": "carteira",
+    "trecho": "total da tabela de carteira"
+   },
+   "divulgado_spread": {
+    "spread": 2.12,
+    "trecho": "total da tabela de carteira"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
+   "relatorio": "Carta do Gestor KDIF11 Out/26"
+  },
+  "46420627000100": {
+   "ticker": "OGIN11",
+   "modelo": "texto do relatório",
+   "mes": "2026-10",
+   "origem": "divulgado pelo gestor",
+   "spread": 0.5,
+   "duration": null,
+   "cobertura": 100.0,
+   "divulgado_spread": {
+    "spread": 0.5,
+    "trecho": "idendo Mensal R$ 0,05 Reserva de Lucro¹ 0,50% Spread de Crédito² a.a. sobre o CDI 4,44 Durati"
+   },
+   "obs": "sem tabela de ativos legível; spread escrito pelo gestor",
+   "divulgado": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN-2026-11-10T14-34-24-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "65654838000144": {
+   "ticker": "PREE11",
+   "modelo": "texto do relatório",
+   "mes": "2026-09",
+   "origem": "divulgado pelo gestor",
+   "spread": 0.1,
+   "duration": null,
+   "cobertura": 100.0,
+   "divulgado_spread": {
+    "spread": 0.1,
+    "trecho": "monial 13,8% Carrego da carteira (a.a.) 0,1% Spread de Crédito (a.a.) 0,5 ano Duration do Sp"
+   },
+   "obs": "sem tabela de ativos legível; spread escrito pelo gestor",
+   "divulgado": null,
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/PREE-2026-10-05T19-10-42-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "48969881000180": {
+   "ticker": "SNID11",
+   "modelo": "Suno",
+   "mes": "2026-09",
+   "origem": "média ponderada",
+   "pagina": 8,
+   "ativos": 49,
+   "cobertura": 96.8,
+   "duration": 4.55,
+   "referencia": "CDI",
+   "spread": 2.2,
+   "divulgado": {
+    "indexador": "CDI",
+    "taxa": 2.14,
+    "base": "carteira",
+    "trecho": "de Mercado/Patrimonial R$ 10,12/R$ 9,67 Carrego da carteira CDI + 2,14% Rating ponderado AA- 9.841 Nú"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/SNID-2026-10-28T17-33-23-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  }
+ }
+}

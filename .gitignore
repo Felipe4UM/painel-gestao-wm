@@ -30,8 +30,14 @@ site/downloads/
 downloads/
 exportacoes/
 
+# credenciais do banco da 4UM (nunca versionar)
+key.env
+
+# contatos das gestoras (dado pessoal): só neste computador
+config/contatos.local.json
+
+# textos limpos dos relatórios dos gestores (refeitos por pipeline.relatorios_gerenciais)
+data/relatorios/
+
 data/atualizacao_local.log
 data/atualizacao_local*.log
-
-# Chaves do app local (FRED, BLS etc.): nunca versionar
-key.env

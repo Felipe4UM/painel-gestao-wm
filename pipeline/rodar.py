@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, comite, cpi_itens, credito, curva_di, eleicoes, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fiscal_eua, fre_textos, ipca_itens, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, comite, cpi_itens, credito, curva_di, eleicoes, etfs, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fiscal_eua, fre_textos, ipca_itens, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500, valuation_eua,
                           offshore, planilhas, real_estate, real_estate_br, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -120,6 +120,7 @@ def main(tudo=False):
     _etapa("mundo", mundo.gerar, status)
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
+    _etapa("valuation_eua", valuation_eua.gerar, status)  # Mundo › Empresas: P/E do S&P 500 (Shiller, FactSet) e small caps (iShares)
     _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê); usa o sp500.json
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)
@@ -127,12 +128,25 @@ def main(tudo=False):
     _etapa("estruturados", estruturados.gerar, status)  # Produtos: FII, FIDC, FIP e Fiagro (CVM)
     _etapa("fiinfra", fiinfra.gerar, status)  # Produtos: FI-Infras listados (B3)
     _etapa("tickers_fundos", tickers_fundos.gerar, status)  # Produtos: ticker B3 dos estruturados listados (semanal)
+    from pipeline import cotacoes_fundos
+    _etapa("cotacoes_fundos", cotacoes_fundos.gerar, status)  # Produtos: cotação na B3 dos fundos listados (banco da 4UM) para o P/VP
     _etapa("indices_rf", indices_rf.gerar, status)  # Produtos › Índices: IDA, IMA e IDkA (ANBIMA) vs CDI e IPCA
     _etapa("fundo_historico", fundo_historico.gerar, status)  # fundos estruturados escolhidos: informes e documentos desde o início
+    # FI-Infra: lê a tabela de carteira de cada relatório mensal novo (só os que ainda não foram lidos) e recalcula o carrego,
+    # para o carrego refletir sempre o último relatório disponível e a última cotação
+    from pipeline import fiinfra_carrego, fiinfra_leitor
+    _etapa("fiinfra_leitor", fiinfra_leitor.historico, status)
+    _etapa("fiinfra_carrego", fiinfra_carrego.gerar, status)
+    _etapa("etfs", etfs.gerar, status)  # Produtos › Monitoramento: ETFs listados na B3 (base para a lista de monitoramento)
+    from pipeline import benchmarks, etf_fichas
+    _etapa("benchmarks", benchmarks.gerar, status)  # Produtos › Fundos: Ibovespa e Small Cap mensais (B3)
+    _etapa("etf_fichas", etf_fichas.gerar, status)  # Produtos › ETFs: ficha de cada ETF (todos; mensal no 12º dia útil, regulamento trimestral)
     _etapa("monitoramento", monitoramento.gerar, status)  # histórico completo dos fundos de config/monitoramento.csv
     _etapa("real_estate", real_estate.gerar, status)  # Produtos: Real Estate EUA (FHFA, Redfin, Realtor, Census, CFPB, Zillow)
     _etapa("real_estate_br", real_estate_br.gerar, status)  # Produtos: Real Estate Brasil (FipeZAP, ABRAINC/FIPE, IBGE, ITBI SP)
     _etapa("planilhas", planilhas.gerar, status)
+    from pipeline import banco
+    banco.salvar_registro(DIR_INTERMEDIARIO / "fontes_banco.json")  # o que veio do banco da 4UM nesta execução
     _etapa("eventos", eventos.gerar, status)
     _etapa("ficha", ficha.gerar, status)
     _etapa("fre_textos", fre_textos.gerar, status)

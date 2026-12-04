@@ -1,0 +1,1693 @@
+{
+ "cnpj": "26324298000189",
+ "atualizado_em": "2026-11-27",
+ "nome": "KINEA INFRA FIF CIC INCENTIVADOS EM INFRAESTRUTURA RF CP",
+ "ticker": "KDIF11",
+ "tipo": "fiinfra",
+ "gestor": "Kinea Investimentos",
+ "foco": null,
+ "fonte": "Cartas do gestor publicadas na B3, de mai/26 a out/26 (6 cartas), e comunicados do período",
+ "nota_fonte": "O KDIF11 deixou de entregar no Fundos.NET em 2021; as cartas mensais estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
+ "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
+ "leitura": {
+  "relatorios": 17,
+  "paginas": 95,
+  "tokens_brutos": 47236,
+  "tokens_lidos": 50861
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Thopen Energia em recuperação judicial: R$ 93,7 mi em três debêntures, com PDD de 10% e garantias ainda sem poder ser executadas.",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "Cota abaixo do IMA-B: +3,1% em 12 meses contra +11,5%.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    },
+    {
+     "t": "Deságio na B3 saltou para 8,35% em outubro.",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Carteira",
+     "itens": [
+      {
+       "t": "Vita Sertão (+R$ 121 mi) e multa recebida por operação cancelada.",
+       "p": {
+        "m": "2026-10",
+        "p": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Thopen: tutela cautelar (jul), recuperação judicial (ago) e aumento da PDD (set).",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "A cota ficou abaixo do IMA-B nos três meses.",
+     "p": {
+      "m": "2026-09",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Eventos de crédito",
+     "itens": [
+      {
+       "t": "Portocem passou para a Arxen após a reestruturação da New Fortress.",
+       "p": {
+        "m": "2026-09",
+        "p": 3
+       }
+      }
+     ]
+    }
+   ],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor diz que a nova operação exclusiva para os fundos de infra da Kinea, em negociação desde julho, tinha liquidação prevista para setembro.",
+     "refs": [
+      [
+       "2026-07",
+       4
+      ],
+      [
+       "2026-08",
+       4
+      ]
+     ]
+    },
+    "Carteira de crédito": {
+     "t": "O gestor diz que as debêntures da Thopen têm garantias de projeto, ficam fora do perímetro da dívida da holding e que acompanha o processo com assessoria jurídica.",
+     "refs": [
+      [
+       "2026-07",
+       3
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor atribui os rendimentos menores do trimestre ao IPCA baixo (e negativo em agosto) e a menos dias úteis, com complemento de lucros acumulados, mantendo a normalização sazonal no meio do ano.",
+     "refs": [
+      [
+       "2026-07",
+       2
+      ],
+      [
+       "2026-08",
+       2
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui a diferença para o IMA-B à alta dos prêmios de crédito na marcação a mercado, mais intensa em setembro.",
+     "refs": [
+      [
+       "2026-09",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Águas do Rio (Aegea) reprecificada em abril: prêmio das debêntures de NTN-B + 0,5% para NTN-B + 4,0%.",
+     "p": null
+    },
+    {
+     "t": "Fim do programa de R$ 1,45/cota em junho; a partir de julho os rendimentos voltam ao padrão histórico.",
+     "p": null
+    },
+    {
+     "t": "Cota abaixo do IMA-B em abril e maio; ágio na B3 caiu de 5,61% (abr) para 3,20% (jun).",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor diz que uma nova operação exclusiva para os fundos de infra da Kinea está em negociação final.",
+     "refs": [
+      [
+       "2026-06",
+       4
+      ]
+     ]
+    },
+    "Carteira de crédito": {
+     "t": "O gestor diz que a Águas do Rio segue de baixo risco de crédito na visão dele, apesar da reapresentação dos balanços da Aegea, e que a alta de prêmios de fevereiro a abril foi a terceira maior em 7 anos, com cerca de 30% revertidos em junho.",
+     "refs": [
+      [
+       "2026-04",
+       5
+      ],
+      [
+       "2026-06",
+       4
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor estendeu o programa de R$ 1,45/cota até junho e diz que, a partir de julho, os rendimentos voltam ao padrão histórico, ligados aos ativos e ao IPCA.",
+     "refs": [
+      [
+       "2026-04",
+       2
+      ],
+      [
+       "2026-05",
+       2
+      ],
+      [
+       "2026-06",
+       2
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui o resultado abaixo do IMA-B à alta dos prêmios de crédito (menor no portfólio que no mercado) e não espera impacto na capacidade de pagar rendimentos.",
+     "refs": [
+      [
+       "2026-04",
+       2
+      ],
+      [
+       "2026-05",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "atencao": [
+    {
+     "t": "7ª emissão de cotas captou cerca de R$ 399 milhões, a R$ 125,82/cota.",
+     "p": null
+    },
+    {
+     "t": "Novos investimentos em GNA II, Thopen Solar 55, Éden (EDP Transmissão Litoral Sul), Reuso Itaboraí (Aegea) e Vita Sertão (Pátria).",
+     "p": null
+    },
+    {
+     "t": "Portocem, maior posição do fundo: a New Fortress anunciou a separação das operações no Brasil.",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor diz que segue vendendo ativos que se valorizaram para realizar ganhos, enquanto investe em novas emissões.",
+     "refs": [
+      [
+       "2026-01",
+       [
+        2,
+        4,
+        5
+       ]
+      ]
+     ]
+    },
+    "Carteira de crédito": {
+     "t": "O gestor vê a troca de acionistas de Portocem como positiva para concluir a termelétrica.",
+     "refs": [
+      [
+       "2026-03",
+       4
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor manteve no trimestre o programa de cerca de R$ 1,45/cota por mês até maio/26, para compartilhar ganhos realizados com vendas de emissões que o fundo carregou por anos.",
+     "refs": [
+      [
+       "2026-01",
+       2
+      ],
+      [
+       "2026-02",
+       2
+      ],
+      [
+       "2026-03",
+       2
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui o resultado acima do IMA-B em janeiro à queda dos prêmios, o de fevereiro à queda dos juros com prêmios estáveis, e o de março, abaixo do IMA-B, à alta dos prêmios de crédito, menor na carteira que no mercado.",
+     "refs": [
+      [
+       "2026-01",
+       2
+      ],
+      [
+       "2026-02",
+       2
+      ],
+      [
+       "2026-03",
+       2
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-07",
+   "o_que": "Informar todo mês a evolução do caso Thopen",
+   "status": "cumprido",
+   "detalhe": "Atualizações em ago, set e out.",
+   "ref": {
+    "m": "2026-10",
+    "p": 1
+   }
+  },
+  {
+   "quando": "2026-10",
+   "o_que": "Novo desembolso pequeno em novembro",
+   "status": "em andamento",
+   "detalhe": "A conferir na carta de nov/26.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  }
+ ],
+ "eventos": [
+  {
+   "data": "2026-03-25",
+   "tipo": "Comunicado",
+   "t": "Resultado da alocação da 1ª série da 7ª emissão.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-27T10-02-29-677-pdf",
+   "paginas": 2
+  },
+  {
+   "data": "2026-02-10",
+   "tipo": "AGO",
+   "t": "Demonstrações do exercício encerrado em 30/06/25 aprovadas.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-25T14-44-14-247-pdf",
+   "paginas": 1
+  },
+  {
+   "data": "2026-02-02",
+   "tipo": "Fato relevante",
+   "t": "7ª emissão de cotas (ato do administrador de 02/02/26).",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-03T18-56-02-877-pdf",
+   "paginas": 4
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "05/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
+   "paginas": 12,
+   "tokens_lidos": 4281,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: R$ 121 milhões nas debêntures convencionais da Vita Sertão (saneamento), a CDI + 2,4%, parte dos R$ 500 milhões subscritos em mar/26.",
+       "p": 4
+      },
+      {
+       "t": "Cancelou: uma operação já comprometida foi cancelada pela empresa, com multa de rescisão paga aos fundos.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 93% do PL em debêntures, a IPCA + 10,38% (prêmio médio de 2,3 p.p. sobre a NTN-B de referência), e 7% em títulos públicos.",
+       "p": [
+        2,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 10,66% (MTM), duration de 6,1 anos e spread de crédito de 2,12% (1,95% em setembro).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,15/cota referente a outubro, pagos em 09/11/2026, R$ 0,15 a mais que em setembro.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −2,21% no mês; IMA-B −1,03%. Em 12 meses, +3,1% e +11,5%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com deságio de 8,35% na B3 no fim do mês (R$ 103,55 contra R$ 114,24 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a diferença para o IMA-B à alta dos prêmios de crédito na marcação a mercado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: comunicado de pagamento de rendimentos de R$ 1,15/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-30T18-02-37-pdf"
+      },
+      {
+       "t": "06/11: demonstrações financeiras de 30/06/2026 publicadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-06T19-07-28-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "GVS Holding - SR / 1,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - CC / 2,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - B- / 3,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vita Sertão (saneamento)",
+       "p": 4,
+       "sub": [
+        "Concessão de 35 anos de água e esgoto no sertão de Pernambuco (24 municípios; Petrolina ≈ 47% da população atendida), controlada pelos fundos de infraestrutura do Pátria.",
+        "Arrematada em dez/25 com outorga de R$ 720 milhões, em três parcelas. Com a segunda parcela, sai da operação assistida e entra em operação plena: até então não era a concessionária nem gerava receita; agora começa a cobrar tarifa dos usuários.",
+        "Os R$ 121 milhões de outubro pagam a segunda parcela da outorga e os primeiros investimentos da concessão."
+       ]
+      },
+      {
+       "t": "O gestor diz estar bastante evoluído para um novo desembolso, ainda que pequeno, de uma nova operação em novembro.",
+       "p": 4
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "06/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-06T18-49-31-pdf",
+   "paginas": 12,
+   "tokens_lidos": 4619,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: R$ 127,7 milhões em debêntures da GVS Portfolio 3 SPE (geração solar distribuída, vencimento em dez/2041).",
+       "p": 5,
+       "sub": [
+        "R$ 112,7 milhões incentivadas, a NTN-B 2035 + 2,60% (IPCA + 10,42%)",
+        "R$ 15 milhões não incentivadas, a NTN-B 2029 + 3,15%"
+       ]
+      },
+      {
+       "t": "Alocação de 93% do PL em debêntures, a IPCA + 9,85% (prêmio médio de 2,1 p.p. sobre a NTN-B).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,98% (MTM), duration de 6,3 anos e spread de crédito de 1,95% (1,62% em agosto).",
+       "p": 7
+      },
+      {
+       "t": "Thopen Energia: processo de recuperação judicial segue no Rio de Janeiro; ainda falta autorização para os credores com garantia real (caso da Kinea) executarem as garantias. A Intrag (administradora) elevou a PDD em 10% da parcela investida no grupo.",
+       "p": 3
+      },
+      {
+       "t": "Portocem (PTCE11, 6,3% do PL, maior posição): a New Fortress concluiu a reestruturação em 11/09; os ativos no Brasil passaram à Arxen, com novos controladores que aportaram mais de R$ 350 milhões no projeto; obras com 99% de avanço.",
+       "p": [
+        3,
+        7
+       ]
+      },
+      {
+       "t": "Águas do Sertão (ASER12): rating B- (Moody's).",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a setembro, pagos em 07/10/2026, mesmo valor desde julho, com complemento da reserva de lucros acumulados; dividend yield de 13,2% em 12 meses.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,08% no mês; IMA-B +3,15%. Em 12 meses, +6,2% e +13,9%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com deságio de 2,2% na B3 (R$ 114,33 contra R$ 118,00 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a diferença para o IMA-B à alta dos prêmios de crédito na marcação a mercado, mais intensa neste mês.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: comunicado de pagamento de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-30T18-44-01-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-10-06T18-49-31-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "GVS Holding - SR / 1,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - CC / 2,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - B- / 3,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "GVS Portfolio 3 SPE (geração distribuída)",
+       "p": 5,
+       "sub": [
+        "Portfólio de 8 usinas solares de geração distribuída em 6 áreas de concessão, com cerca de 29 MWac, dos quais 25,9% já em operação na emissão; grupo GVS verticalizado, com 109,7 MWac instalados e mais de 80% dos projetos operacionais comercializados.",
+        "R$ 127,7 milhões (fundos da Kinea), vencimento em dez/2041: R$ 112,7 milhões incentivadas a NTN-B 2035 + 2,60% (IPCA + 10,42%) e R$ 15 milhões não incentivadas a NTN-B 2029 + 3,15%.",
+        "Fiança da GVS Holding, das SPEs e dos sócios controladores até o vencimento, fiança das construtoras até o completion e garantias reais (ações, recebíveis, contas vinculadas e equipamentos)."
+       ]
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "04/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-04T18-14-03-pdf",
+   "paginas": 11,
+   "tokens_lidos": 4095,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem investimentos em novos emissores no mês.",
+       "p": null
+      },
+      {
+       "t": "Alocação de 92% do PL em debêntures, a IPCA + 9,94% (prêmio médio de 1,7 p.p. sobre a NTN-B).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que uma nova operação exclusiva para os fundos de infra da Kinea está em negociação final, com liquidação prevista para setembro.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,87% (MTM), duration de 6,3 anos e spread de crédito de 1,62% (1,53% em julho).",
+       "p": 6
+      },
+      {
+       "t": "Thopen Energia: pediu recuperação judicial em 07/08/2026, deferida em 19/08. O KDIF11 tem debêntures incentivadas sênior com garantia real (Thopen Solar 55, 12 e 07 SPE, rating CCC-); os ativos foram reprecificados pelo administrador.",
+       "p": [
+        3,
+        6
+       ]
+      },
+      {
+       "t": "Águas do Sertão (ASER12): rating B- (Moody's).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a agosto, pagos em 08/09/2026, igual a julho, com complemento da reserva de lucros.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o complemento ao IPCA de agosto (−0,10%) e ao número menor de dias úteis, e mantém a normalização sazonal dos rendimentos no meio do ano.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,66% no mês; IMA-B +1,58%. Em 12 meses, +6,8% e +11,0%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com deságio de 2,57% na B3.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso aos cotistas de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-08-31T18-20-53-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-09-04T18-14-03-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - D / 3,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - B- / 3,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,20% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "05/08/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/Carta do Gestor KDIF11 Jul-26-pdf",
+   "paginas": 11,
+   "tokens_lidos": 4058,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem investimentos em novos emissores no mês.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 89% do PL em debêntures, a IPCA + 10,1% (prêmio médio de 1,7 p.p. sobre a NTN-B).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que uma nova operação exclusiva para os fundos de infra da Kinea está em negociação final, com liquidação estimada para setembro.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,93% (MTM), duration de 5,5 anos.",
+       "p": 6
+      },
+      {
+       "t": "Thopen Energia (geração solar distribuída; Pontal Energy/Denham Capital) pediu tutela cautelar em jul/26, preparando recuperação judicial. O fundo tem R$ 93,7 milhões em três debêntures sênior com garantia real: RZKS11 (R$ 13,7 milhões), TPSO11 (R$ 24,6 milhões) e TSOL11 (R$ 55,4 milhões), sem inadimplência em curso.",
+       "p": 3
+      },
+      {
+       "t": "O gestor diz que as garantias de projeto deixam as emissões sênior e fora do perímetro da dívida da holding, e que acompanha o processo com assessoria jurídica.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente ao mês, pagos em 07/08/2026; dividend yield de 13,5% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a redução sobretudo ao IPCA usado no cálculo, 77% menor que o de junho; parte do valor veio de lucros acumulados.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,60% no mês; IMA-B +0,97%. Em 12 meses, +8,0% e +10,2%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com deságio de 0,03% na B3 (R$ 116,90 contra R$ 117,94 da cota patrimonial); retorno esperado de IPCA + 8,83% sobre a cota patrimonial.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/07: aviso aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-07-31T18-14-00-413-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/Carta do Gestor KDIF11 Jul-26-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - CCC- / 3,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - B- / 3,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,20% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "10/07/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-07-10T15-21-01-540-pdf",
+   "paginas": 10,
+   "tokens_lidos": 6003,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem novos investimentos no mês.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 87% do PL em debêntures, a IPCA + 10,22% (prêmio médio de 1,8 p.p. sobre a NTN-B).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que uma nova operação exclusiva para os fundos de infra da Kinea está em negociação final, com liquidação estimada para julho.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 10,03% (MTM), duration de 5,6 anos; prêmios das debêntures da carteira praticamente estáveis.",
+       "p": [
+        2,
+        6
+       ]
+      },
+      {
+       "t": "O gestor diz que de fevereiro a abril houve a terceira maior alta de prêmios dos últimos 7 anos e que a queda de junho (0,25 p.p.) reverteu cerca de 30% dela.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 07/07/2026; dividend yield de 13,6% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que o programa de R$ 1,45/cota acaba em junho e que, a partir de julho, os rendimentos voltam ao padrão histórico, ligados aos ativos e ao IPCA.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −0,79% no mês; IMA-B −1,04%. Em 12 meses, +6,1% e +8,26%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 3,20% na B3 (R$ 120,55 contra R$ 118,23 da cota patrimonial).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/06: aviso aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-06-30T19-20-55-683-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-07-10T15-21-01-540-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - BBB / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "05/06/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-06-05T17-53-52-683-pdf",
+   "paginas": 10,
+   "tokens_lidos": 5778,
+   "titulo": "Carta do gestor",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem novos investimentos no mês; desde o início do ano, a estratégia de infra da Kinea investiu R$ 1,1 bilhão em 5 debêntures incentivadas, com prêmio médio de NTN-B + 2,1%.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 87% do PL em debêntures, a IPCA + 9,84% (prêmio médio de 1,8 p.p. sobre a NTN-B).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,62% (MTM), duration de 5,8 anos.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 08/06/2026; dividend yield de 13% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que cumpriu a intenção de distribuir cerca de R$ 1,45/cota por mês até maio.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −0,06% no mês; IMA-B +0,31%. Em 12 meses, +8,6% e +10,8%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 3,62% na B3 (R$ 125,00 contra R$ 120,63 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado abaixo do IMA-B à alta dos prêmios de crédito das debêntures do fundo; no mercado, o IDA Infraestrutura subiu só 2 pontos-base.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: comunicado de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-05-29T19-07-37-277-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-06-05T17-53-52-683-pdf",
+     "itens": [
+      {
+       "t": "Pátria - SR / 2,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Perfin - SR / 2,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
+  {
+   "mes": "2026-04",
+   "entrega": "06/05/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-05-06T17-51-27-523-pdf",
+   "paginas": 11,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem novos investimentos no mês.",
+       "p": 5
+      },
+      {
+       "t": "Alocação de 88% do PL em debêntures, a IPCA + 9,58% (prêmio médio de 1,7 p.p. sobre a NTN-B).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,40% (MTM), duration de 5,9 anos.",
+       "p": 7
+      },
+      {
+       "t": "Águas do Rio (Aegea): prêmio das debêntures subiu de NTN-B + 0,5% para NTN-B + 4,0% depois que a Aegea reapresentou as demonstrações financeiras (critérios contábeis revistos a pedido da KPMG), com alta da alavancagem reportada e sem quebra de covenants.",
+       "p": [
+        4,
+        5
+       ]
+      },
+      {
+       "t": "O gestor diz que a Águas do Rio segue de baixo risco de crédito (high grade) na visão dele, com garantias reais e vencimento 14 anos antes do fim da concessão; o fundo não investe na holding da Aegea.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 08/05/2026; dividend yield de 12,7% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica cerca de R$ 1,45/cota por mês até junho/26, para compartilhar ganhos realizados com vendas de emissões que o fundo carregou por anos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −0,81% no mês; IMA-B +1,81%. Em 12 meses, +10,3% e +12,3%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 5,61% na B3 (R$ 129,00 contra R$ 122,15 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à alta dos prêmios (portfólio +0,58 p.p. em 3 meses, contra +0,77 p.p. do mercado) e não espera impacto na capacidade de pagar rendimentos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/04: liberação para negociação das cotas da 7ª emissão.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-04-06T16-32-16-280-pdf"
+      },
+      {
+       "t": "30/04: aviso aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-04-30T17-57-38-677-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-05-06T17-51-27-523-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pátria - SR / 2,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,00% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-03",
+   "entrega": "07/04/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-04-07T17-44-32-237-pdf",
+   "paginas": 11,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: fundos da Kinea, R$ 500 milhões em debêntures convencionais da Vita Sertão (saneamento no sertão de Pernambuco; Pátria), a CDI + 2,43%, prazo de 36 meses, desembolso em parcelas.",
+       "p": 5
+      },
+      {
+       "t": "Alocação de 88% do PL em debêntures, a IPCA + 9,03% (prêmio médio de 1,3 p.p. sobre a NTN-B).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 9,03% (MTM), duration de 5,8 anos.",
+       "p": 7
+      },
+      {
+       "t": "Portocem (6,2% do PL em fevereiro): a New Fortress Energy vai separar as operações no Brasil numa plataforma controlada por um consórcio de investidores, dentro da reestruturação da NFE; obras com 93,6% de avanço físico.",
+       "p": 4
+      },
+      {
+       "t": "O gestor vê a troca de acionistas de Portocem como positiva para concluir a termelétrica.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 08/04/2026; dividend yield de 12,1% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica cerca de R$ 1,45/cota por mês até maio/26, para compartilhar ganhos realizados com vendas de emissões que o fundo carregou por anos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo −0,76% no mês; IMA-B +0,17%. Em 12 meses, +14,0% e +12,7%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 4,73% na B3 (R$ 130,50 contra R$ 124,61 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado abaixo do IMA-B à alta dos prêmios de crédito: +0,14 p.p. na carteira contra +0,28 p.p. no mercado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "25/03: resultado da 7ª emissão: cerca de R$ 399 milhões captados, a R$ 125,82/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-27T10-02-29-677-pdf"
+      },
+      {
+       "t": "26/03: comunicado de encerramento da 7ª emissão.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-26T18-31-31-167-pdf"
+      },
+      {
+       "t": "31/03: avisos aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-31T17-53-13-057-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-04-07T17-44-32-237-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pátria - SR / 2,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 3,90% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vita Sertão (saneamento)",
+       "p": 5,
+       "sub": [
+        "Concessão de 35 anos de água e esgoto no sertão de Pernambuco (24 municípios; Petrolina ≈ 47% da população atendida), arrematada pelo Pátria em dez/25 com outorga de R$ 720 milhões, em três parcelas.",
+        "Empréstimo-ponte de R$ 1,08 bilhão para o investimento inicial e a outorga, desembolsado em parcelas, a CDI + 2,43% e prazo de 36 meses; fundos da Kinea subscreveram R$ 500 milhões.",
+        "Garantias usuais de project finance (ações, recebíveis, direitos da concessão e contas vinculadas) e compromisso de aporte do Pátria na proporção 80% dívida / 20% capital."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-02",
+   "entrega": "05/03/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-06T09-08-53-323-pdf",
+   "paginas": 10,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: 25% da emissão de R$ 400 milhões da Reuso Itaboraí (água de reúso para a Gaslub/Petrobras; subsidiária da Aegea), a CDI + 2,30%, vencimento em jan/2046, com fiança da Aegea até a conclusão das obras.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 96% do PL em debêntures, a IPCA + 8,71% (prêmio médio de 1,24 p.p. sobre a NTN-B).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 8,58% (MTM), duration de 6,0 anos.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 06/03/2026; dividend yield de 12,1% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica cerca de R$ 1,45/cota por mês até maio/26, para compartilhar ganhos realizados com vendas de emissões que o fundo carregou por anos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,72% no mês; IMA-B +1,79%. Em 12 meses, +17,6% e +14,5%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 3,17% na B3 (R$ 131,05 contra R$ 127,02 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado à queda das taxas de juros e à estabilidade dos prêmios das debêntures da carteira.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "02/02: fato relevante, anúncio de início, prospecto e lâmina da 7ª emissão de cotas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-03T18-56-02-877-pdf"
+      },
+      {
+       "t": "05/02: formulário de subscrição da 7ª emissão.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-05T15-55-41-583-pdf"
+      },
+      {
+       "t": "10/02: edital e ata da AGO de 09/12/2025 publicados.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-25T14-44-14-247-pdf"
+      },
+      {
+       "t": "25/02: encerrado o direito de preferência da 7ª emissão, com cerca de R$ 13 milhões subscritos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-25T19-32-23-250-pdf"
+      },
+      {
+       "t": "27/02: avisos aos cotistas de distribuição de rendimentos (KDIF11 e KDIF13).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-27T18-43-09-940-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-03-06T09-08-53-323-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,20% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,40% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Reuso Itaboraí (saneamento; Aegea)",
+       "p": 4,
+       "sub": [
+        "Contrato até 2057 para fornecer água de reúso industrial à Gaslub (Petrobras), em Itaboraí (RJ): construção e operação de uma estação de água industrial e da adutora; água comprada das estações da Águas do Rio I a preço e quantidade fixos.",
+        "Subsidiária integral da Aegea (Equipav, GIC e Itaúsa); recursos para as obras, concentradas em 2026 e 2027.",
+        "Fundos da Kinea compraram 25% da emissão de R$ 400 milhões, a CDI + 2,30%, vencimento em jan/2046, com fiança da Aegea até o completion e garantias reais de projeto até o vencimento."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-01",
+   "entrega": "06/02/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-06T15-54-35-093-pdf",
+   "paginas": 11,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou:",
+       "p": null,
+       "sub": [
+        "R$ 375 milhões em debêntures da UTE GNA II (termelétrica a gás no Porto do Açu; Siemens, BP e SPIC), a IPCA + 9,58%, vencimento em 2042, rating AA- (Fitch)",
+        "R$ 217 milhões (fundos da Kinea) em debêntures da Thopen Solar 55 (geração distribuída; Thopen Energia), a IPCA + 9,68%, vencimento em 2041",
+        "100% da emissão da Éden (EDP Transmissão Litoral Sul; grupo HRZ/Actis), a CDI + 1,00%, vencimento em jan/2029"
+       ]
+      },
+      {
+       "t": "Alocação de 96% do PL em debêntures, a IPCA + 8,9% (prêmio médio de 1,16 p.p. sobre a NTN-B de referência).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que segue fazendo algumas vendas para realizar o ganho em ativos que se valorizaram nos últimos meses.",
+       "p": [
+        2,
+        4,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 8,74% (MTM), duration de 6,0 anos.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,45/cota referente ao mês, pagos em 06/02/2026; dividend yield de 12,3% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor indica cerca de R$ 1,45/cota por mês até maio/26, para compartilhar ganhos realizados com vendas de emissões que o fundo carregou por anos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,52% no mês; IMA-B +1,0%. Em 12 meses, +16,0% e +13,1%.",
+       "p": null
+      },
+      {
+       "t": "Cota de mercado com ágio de 3,17% na B3 (R$ 130,31 contra R$ 126,30 da cota patrimonial).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o resultado acima do IMA-B à queda dos prêmios das debêntures da carteira.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/01: aviso aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-01-30T18-46-20-550-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2026-02-06T15-54-35-093-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 2,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 2,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB+ / 4,30% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "UTE GNA II (geração termelétrica)",
+       "p": 4,
+       "sub": [
+        "Térmica a gás de 1,7 GW no Porto do Açu (RJ), controlada por Siemens, BP e SPIC; em operação desde mai/25, com gás da BP e operação e manutenção da Siemens.",
+        "Receita fixa anual de leilão regulado pela disponibilidade, mais receita variável quando despachada e de julho a novembro (período de inflexibilidade).",
+        "R$ 375 milhões a IPCA + 9,58%, vencimento em 2042, para refinanciar empréstimo-ponte e reforçar o capital de giro; garantias compartilhadas com o BNDES e apoio dos acionistas até o completion financeiro; rating AA- (Fitch)."
+       ]
+      },
+      {
+       "t": "Thopen Solar 55 (geração distribuída)",
+       "p": 5,
+       "sub": [
+        "Emissora da Thopen Energia, com 26 usinas solares de geração distribuída já em operação, em 8 áreas de concessão; a Thopen pertence à Pontal Energy (Denham Capital), a um FIP da Nova Milano e aos sócios do grupo RZK.",
+        "R$ 217 milhões (fundos da Kinea), vencimento em 2041, a IPCA + 9,68%, com fiança da Thopen Energia até o completion financeiro e garantias reais de projeto."
+       ]
+      },
+      {
+       "t": "Éden / EDP Transmissão Litoral Sul (transmissão)",
+       "p": 5,
+       "sub": [
+        "Subholding da concessionária, comprada pelo grupo HRZ Transmissoras (fundo britânico Actis); transmissora 100% operacional desde jul/22, na divisa de SC e RS, concessão até 2046.",
+        "Fundos da Kinea compraram 100% da emissão, a CDI + 1,00%, vencimento em jan/2029, com garantias reais de projeto."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 123.629926,
+    "pl": 2510431744,
+    "cotistas": 38133,
+    "rent_tri": -0.062355450644943744,
+    "capt_tri": 0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 125.95,
+    "pvp": 1.0187662815554868
+   },
+   {
+    "mes": "2025-03",
+    "vp": 123.4843616,
+    "pl": 2507475712,
+    "cotistas": 39933,
+    "rent_tri": -0.0011774204248896636,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 128.93,
+    "pvp": 1.0440998222725557
+   },
+   {
+    "mes": "2025-06",
+    "vp": 126.7999067,
+    "pl": 2574801408,
+    "cotistas": 41628,
+    "rent_tri": 0.026849918945525797,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 127.47,
+    "pvp": 1.0052846513648106
+   },
+   {
+    "mes": "2025-09",
+    "vp": 126.0840023,
+    "pl": 2560264192,
+    "cotistas": 43022,
+    "rent_tri": -0.005645937908249299,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 122.9,
+    "pvp": 0.9747469762863009
+   },
+   {
+    "mes": "2025-12",
+    "vp": 125.8290834,
+    "pl": 2555087872,
+    "cotistas": 43763,
+    "rent_tri": -0.0020218179574712503,
+    "capt_tri": 0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 132.0,
+    "pvp": 1.0490420531824363
+   },
+   {
+    "mes": "2026-03",
+    "vp": 124.6051701,
+    "pl": 2926323712,
+    "cotistas": 51420,
+    "rent_tri": -0.009726791826888626,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 130.5,
+    "pvp": 1.047308068319069
+   },
+   {
+    "mes": "2026-06",
+    "vp": 118.2261868,
+    "pl": 2776514816,
+    "cotistas": 57256,
+    "rent_tri": -0.05119356841197398,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 122.0,
+    "pvp": 1.0319202818101887
+   },
+   {
+    "mes": "2026-09",
+    "vp": 117.9981286,
+    "pl": 2771158784,
+    "cotistas": 55632,
+    "rent_tri": -0.0019289990328944517,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 115.33,
+    "pvp": 0.9773883820730357
+   }
+  ]
+ }
+}

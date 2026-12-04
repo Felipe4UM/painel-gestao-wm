@@ -1,13 +1,13 @@
 """
 Confere se o computador está pronto para abrir o Painel de Gestão (rodado pelo Iniciar_App.bat antes do painel).
 
-Itens: internet, plugin 4um-wealth, banco da 4UM (VPN) e DB_Wealth (Modelos WM). Mostra cada item com OK ou FALHOU
-e o que fazer. Sai com código 0 só se tudo estiver conectado; senão, 1 (o .bat não abre o painel e testa de novo).
+Itens: internet, banco da 4UM (VPN, login do key.env) e DB_Wealth (Modelos WM, login do Windows), pela conexão do
+próprio painel (src/db.py; não precisa do plugin 4um-wealth). Mostra cada item com OK ou FALHOU e o que fazer.
+Só informa: sai com 1 se algo falhou, mas o .bat abre o painel mesmo assim.
 
 Uso: py verificar_conexao.py
 """
 
-import os
 import sys
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -25,38 +25,19 @@ def internet():
     r.raise_for_status()
 
 
-def plugin():
-    from pipeline import comite_4um
-    if not (comite_4um.PLUGIN / "src" / "db.py").exists():
-        raise RuntimeError("plugin 4um-wealth não encontrado: no Claude, rode /4um-wealth:configurar")
-
-
 def banco_4um():
-    import contextlib
-    import io
-    from pipeline import comite_4um
-    db = comite_4um._banco()
-    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):  # o plugin imprime o erro
-        db.executar_query("SELECT 1 AS ok", database="4UM_ANBIMA")
+    from src.db import consultar
+    consultar("SELECT 1 AS ok", "4UM_ANBIMA")
 
 
 def db_wealth():
-    import socket
-    import pyodbc
-    servidor = os.environ.get("DB_SERVER", "tprb22018")
-    try:  # sem VPN o ODBC demora ~30 s para desistir; o socket falha em segundos
-        socket.create_connection((servidor, 1433), timeout=5).close()
-    except OSError:
-        raise ConnectionError(f"servidor {servidor} não responde na rede") from None
-    with pyodbc.connect(f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={servidor};DATABASE=DB_Wealth;"
-                        "Trusted_Connection=yes;", timeout=10) as cn:
-        cn.cursor().execute("SELECT 1").fetchone()
+    from src.db import consultar
+    consultar("SELECT 1 AS ok", "DB_Wealth")
 
 
 ITENS = [
     ("Internet (fontes públicas)", internet, "Confira a internet do computador."),
-    ("Plugin 4um-wealth", plugin, "No Claude, rode /4um-wealth:configurar."),
-    ("Banco da 4UM", banco_4um, "Conecte a VPN (GlobalProtect)."),
+    ("Banco da 4UM", banco_4um, "Conecte a VPN (GlobalProtect); se já estiver, confira DB_USER e DB_PASSWORD no key.env."),
     ("DB_Wealth (Modelos WM)", db_wealth, "Conecte a VPN (GlobalProtect); se já estiver, peça acesso ao DB_Wealth."),
 ]
 
@@ -75,4 +56,5 @@ def main():
 
 
 if __name__ == "__main__":
+    import pipeline  # noqa: F401 - carrega o key.env (DB_SERVER, DB_USER, DB_PASSWORD)
     sys.exit(main())

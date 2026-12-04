@@ -21,7 +21,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
-from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO
+from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO, banco
 
 INICIO = date(2019, 12, 1)   # o primeiro retorno mensal é jan/2020
 DIR_CACHE = DIR_INTERMEDIARIO / "anbima"
@@ -90,6 +90,16 @@ def _dia(s, d):
     """Números-índice (e taxas) de todos os índices numa data; None se a ANBIMA não tem a data (feriado/fim de semana)."""
     # IMA: histórico completo na ANBIMA. IDA e IDkA: o download aberto só tem alguns dias recentes (entram quando houver).
     # resumo: retornos no mês, no ano, em 12 e 24 meses que a própria ANBIMA publica no dia
+    db = banco.anbima_dia(d)   # banco da 4UM (4UM_ANBIMA) primeiro; sem a data, páginas da ANBIMA
+    if db and any(nm in db["indices"] for nm in IMA.values()):
+        for codigo, nome in (CARTEIRAS_IDA.items() if any(nm in db["indices"] for nm in IDA.values()) else []):
+            try:
+                tm = _taxa_media(s, codigo, d)   # taxa média das debêntures: não está no banco
+                if tm:
+                    db["taxas"][nome] = tm
+            except Exception as e:
+                print(f"  {nome} {d}: {e!r}"[:200], flush=True)
+        return db
     out = {"indices": {}, "taxas": {}, "resumo": {}}
     rs = lambda l, i: {"mes": _n(l[i]), "ano": _n(l[i + 1]), "m12": _n(l[i + 2]), "m24": _n(l[i + 3])}
     ida = _post(s, "ida/IDA_down.asp", {"tipo": "qr", "indice": "GERAL", "escolha": "2", "Idioma": "PT", "saida": "csv",
@@ -174,8 +184,10 @@ def gerar():
         raise RuntimeError("ANBIMA sem dados")
 
     from pipeline.macro import baixar_sgs
-    cdi = baixar_sgs(4391, inicio=INICIO.year)   # CDI acumulado no mês (%)
-    ipca = baixar_sgs(433, inicio=INICIO.year)   # IPCA no mês (%)
+    cdi = banco.sgs(4391, INICIO.year)   # CDI acumulado no mês (%) — banco da 4UM; sem ele, SGS
+    cdi = cdi if cdi is not None and len(cdi) else baixar_sgs(4391, inicio=INICIO.year)
+    ipca = banco.sgs(433, INICIO.year)   # IPCA no mês (%)
+    ipca = ipca if ipca is not None and len(ipca) else baixar_sgs(433, inicio=INICIO.year)
     mes = lambda serie: {i.strftime("%Y-%m"): float(v) / 100 for i, v in serie.items()}
     cdi, ipca = mes(cdi), mes(ipca)
 

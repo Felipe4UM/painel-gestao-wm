@@ -1,0 +1,2208 @@
+{
+ "cnpj": "34633510000118",
+ "atualizado_em": "2026-11-27",
+ "nome": "ITAÚ FIF - CIC FIF INCENTIVADOS EM INFRA RF CRED PRIV - RESP LIMITADA",
+ "ticker": "IFRA11",
+ "tipo": "fiinfra",
+ "gestor": "Itaú Asset Management",
+ "foco": null,
+ "fonte": "Cartas do gestor publicadas na B3, de ago/26 a out/26 (3 cartas), e comunicados do período",
+ "nota_fonte": "As cartas mensais do IFRA11 estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
+ "modelo": "FI-Infra (IAgo): posicionamento, carteira de crédito, rendimento e guidance, desempenho do mês, fatos relevantes e posições",
+ "leitura": {
+  "relatorios": 3,
+  "paginas": 63
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Rotação da carteira em outubro: venda de cerca de R$ 13,4 milhões e compra de R$ 13,5 milhões da nova emissão da 360 Energy.",
+     "p": null
+    },
+    {
+     "t": "Cota de mercado −7,3% em outubro, contra −2,4% da cota patrimonial.",
+     "p": null
+    }
+   ],
+   "secoes": []
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "AGE de 13/07 aprovou a exclusão do quórum qualificado do regulamento (item 6.5).",
+     "p": null
+    },
+    {
+     "t": "Rendimento caiu de R$ 0,95/cota (jun) para R$ 0,90 (jul) e R$ 0,85 (ago e set), com o IPCA baixo.",
+     "p": null
+    },
+    {
+     "t": "Spreads do IDA IPCA-Infra abriram 38 pontos-base em setembro.",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Carteira de crédito": {
+     "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+     "refs": [
+      [
+       "2026-07",
+       [
+        4,
+        7
+       ]
+      ],
+      [
+       "2026-08",
+       [
+        4,
+        7
+       ]
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor atribui os rendimentos menores do trimestre (R$ 0,90 em julho e R$ 0,85 em agosto e setembro) ao IPCA baixo e negativo em agosto e a menos dias úteis, já que mais de 90% da carteira é indexada ao IPCA, e espera alta quando o IPCA voltar a positivo.",
+     "refs": [
+      [
+       "2026-07",
+       4
+      ],
+      [
+       "2026-08",
+       4
+      ],
+      [
+       "2026-09",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor descreve spreads estáveis em julho e agosto (IDA IPCA-Infra +1 e +3 pontos-base) e abertura em setembro (+38 pontos-base), compensada em parte pelo fechamento da NTN-B 2037 (−44 pontos-base).",
+     "refs": [
+      [
+       "2026-07",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-08",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-09",
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "atencao": [
+    {
+     "t": "Vendas de R$ 43 milhões em abril, em papéis com ganho de marcação a mercado.",
+     "p": null
+    },
+    {
+     "t": "Cota patrimonial caiu nos três meses (−2,38%, −0,13% e −0,48%), com abertura de spreads e da curva real.",
+     "p": null
+    },
+    {
+     "t": "Compras de cerca de R$ 27 milhões em junho, em Energisa e Rumo.",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "comentarios": {
+    "Carteira de crédito": {
+     "t": "O gestor diz, nos três meses, que a carteira segue sólida e sem intercorrências de crédito.",
+     "refs": [
+      [
+       "2026-04",
+       [
+        5,
+        8
+       ]
+      ],
+      [
+       "2026-05",
+       [
+        4,
+        7
+       ]
+      ],
+      [
+       "2026-06",
+       4
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor atribui a alta de abril à inflação elevada de março e abril.",
+     "refs": [
+      [
+       "2026-04",
+       5
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui as quedas de maio e junho sobretudo à alta da curva real de juros, com spreads abrindo em maio e fechando em junho.",
+     "refs": [
+      [
+       "2026-05",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-06",
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "atencao": [
+    {
+     "t": "Novas alocações em Pedra Agroindustrial, Via Campo e Urbia Cataratas.",
+     "p": null
+    },
+    {
+     "t": "Spreads de crédito fecharam 45 pontos-base em janeiro e abriram 34 em março.",
+     "p": null
+    },
+    {
+     "t": "Rendimento entre R$ 0,84 e R$ 1,05/cota no trimestre.",
+     "p": null
+    }
+   ],
+   "secoes": [],
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "comentarios": {
+    "Carteira de crédito": {
+     "t": "O gestor diz, nos três meses, que a carteira segue sólida e sem intercorrências de crédito.",
+     "refs": [
+      [
+       "2026-01",
+       [
+        4,
+        7
+       ]
+      ],
+      [
+       "2026-02",
+       [
+        4,
+        7
+       ]
+      ],
+      [
+       "2026-03",
+       [
+        4,
+        7
+       ]
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor atribui a queda de fevereiro a menos dias úteis e a alta de março ao IPCA elevado de fevereiro e março.",
+     "refs": [
+      [
+       "2026-02",
+       4
+      ],
+      [
+       "2026-03",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui os resultados ao movimento dos spreads: fechamento forte em janeiro com a volta da captação, leve abertura em fevereiro e forte abertura em março, com resgates nos fundos abertos.",
+     "refs": [
+      [
+       "2026-01",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-02",
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       "2026-03",
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-09",
+   "o_que": "Rendimentos sobem quando o IPCA voltar a positivo",
+   "status": "cumprido",
+   "detalhe": "R$ 1,00/cota em outubro, contra R$ 0,85 em agosto e setembro.",
+   "ref": {
+    "m": "2026-10",
+    "p": 4
+   }
+  }
+ ],
+ "eventos": [],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "entrega": "12/11/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: cerca de R$ 13,4 milhões",
+       "p": null,
+       "sub": [
+        "Reduziu ITPE13, SDOM11, NNAE12 e QMCT14",
+        "Zerou VACR11"
+       ]
+      },
+      {
+       "t": "Comprou: R$ 13,5 milhões de nova emissão da 360 Energy (usinas solares para a Stellantis), 15 anos, a IPCA + 9,5%, com rating preliminar AAA (S&P).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (99,5% do PL) a IPCA + 9,30% (MtM), duration de 5,34 anos e spread de 1,71% (1,58% em setembro).",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a outubro, contra R$ 0,85 em setembro.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a alta à volta do IPCA ao terreno positivo.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −2,4% e cota de mercado −7,3% no mês; IMA-B −1,03%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à volatilidade dos spreads (IDA IPCA-Infra abriu 33 pontos-base e depois fechou 36) e à alta da curva real (vértice de 2033 +30 pontos-base).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: comunicado de pagamento de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-30T17-20-42-pdf"
+      },
+      {
+       "t": "09/11: demonstrações financeiras de 30/06/2026 publicadas.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-09T14-40-57-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-11-12T14-09-55-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 3,93% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,26% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,57% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,53% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,05% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,98% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,88% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,84% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,83% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,81% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,68% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,46% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,33% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - CCC+ / 0,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB / 2,01% do PL.",
+       "p": null
+      },
+      {
+       "t": "GDSun - BBB / 1,00% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "360 Energy (geração solar)",
+       "p": 4,
+       "sub": [
+        "Projeto de quatro usinas solares construídas junto a fábricas da montadora Stellantis, que será a consumidora da energia gerada.",
+        "Nova emissão com 15 anos de prazo, a IPCA + 9,5%, e rating preliminar AAA pela S&P; o IFRA11 comprou R$ 13,5 milhões no fim de outubro."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-09",
+   "entrega": "16/10/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: R$ 10 milhões, a IPCA + 9,72% em média.",
+       "p": 4,
+       "sub": [
+        "Aumentou CONF11, GSTS14 e GSTS24 (emissores já na carteira)"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito a IPCA + 9,03% (MtM), duration de 5,31 anos e spread de 1,58% acima do benchmark.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,85/cota, pagos em 07/10/2026 (0,90% no mês e 11,6% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o valor ao IPCA de agosto (−0,32%) e espera alta dos rendimentos quando o IPCA voltar a positivo.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −0,24% no mês; IMA-B +3,15%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à abertura dos spreads (IDA IPCA-Infra +38 pontos-base), compensada em parte pelo fechamento da NTN-B 2037 (−44 pontos-base).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: comunicado de pagamento de rendimentos de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-09-30T18-48-08-pdf"
+      },
+      {
+       "t": "16/10: carta de setembro reapresentada (a primeira versão saiu em 13/10).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 4,58% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,18% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,56% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,51% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,51% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,38% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,27% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,04% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,96% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo Rodovias - SR / 0,84% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,82% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,82% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Araucária Rodovias - SR / 0,71% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,65% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,45% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,33% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,29% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - CCC+ / 0,93% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 2,05% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-08",
+   "entrega": "11/09/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-09-11T19-44-20-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: cerca de R$ 33 milhões, a spread médio de 0,90%.",
+       "p": null
+      },
+      {
+       "t": "Comprou: R$ 19 milhões em seis emissores, a spread médio de 1,76%.",
+       "p": 4,
+       "sub": [
+        "Maior alocação: R$ 10 milhões na Via Araucária (rodovia do Pátria), 2 anos, a CDI + 2,0%"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito a IPCA + 8,81% (MtM), duration de 5,28 anos e spread de 1,29%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sem intercorrências.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,85/cota (R$ 0,90 em julho), 0,90% no mês e 11,6% em 12 meses.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a queda a menos dias úteis e ao IPCA de agosto esperado negativo (−0,28%), já que mais de 90% da carteira é indexada ao IPCA.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial +0,47% no mês; IMA-B +1,58%.",
+       "p": null
+      },
+      {
+       "t": "O gestor cita spreads praticamente estáveis no mês (IDA IPCA-Infra +3 pontos-base).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso aos cotistas de distribuição de rendimentos de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-08-31T18-29-19-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-09-11T19-44-20-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 5,95% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,08% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,58% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,51% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,45% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,21% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,91% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,82% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,82% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,79% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,77% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Araucária Rodovias - SR / 0,69% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,63% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,49% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,43% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,32% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,28% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB- / 0,92% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Via Araucária (rodovias)",
+       "p": 4,
+       "sub": [
+        "Rodovia no interior do Paraná controlada pelo Pátria.",
+        "R$ 10 milhões, 2 anos de prazo, a CDI + 2,0%; maior alocação do mês."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-07",
+   "entrega": "11/08/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-08-11T18-03-24-pdf",
+   "paginas": 21,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: R$ 25,3 milhões.",
+       "p": null,
+       "sub": [
+        "Reduziu QMCT14, RLMS13, MEZQ11, MEZT11 e SABP12"
+       ]
+      },
+      {
+       "t": "Comprou: R$ 28,5 milhões, no secundário.",
+       "p": 4,
+       "sub": [
+        "Aumentou RECV11 (PetroReconcavo) em R$ 5,4 milhões",
+        "R$ 10,7 milhões da 10ª emissão da Vibra, a IPCA + 8,32%, rating AAA (Moody's)"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (99,3% do PL) a IPCA + 8,85% (MtM), duration de 5,35 anos e spread de 1,19%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,90/cota referente a julho (0,95% no mês; 11,6% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a redução ao IPCA baixo (0,16% em junho e 0,05% esperado para julho, contra média de 0,63% ao mês até maio), já que o lucro distribuível é apurado por competência.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial +1,35% e cota de mercado +2,02% no mês; IMA-B +0,97%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à estabilidade dos spreads (IDA IPCA-Infra +1 ponto-base) e à alta do IMA-B.",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "03/07: edital da AGE de 13/07 para excluir do regulamento o quórum qualificado (item 6.5).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-07-06T09-36-10-097-pdf"
+      },
+      {
+       "t": "15/07: termo de apuração da AGE: exclusão do quórum qualificado aprovada (1,44% das cotas a favor, 0,59% contra, 0,31% abstenção); regulamento atualizado.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-07-15T14-58-19-257-pdf"
+      },
+      {
+       "t": "31/07: aviso aos cotistas de distribuição de rendimentos de R$ 0,90/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-07-31T18-10-50-480-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-08-11T18-03-24-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 6,36% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,15% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,55% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,49% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,43% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,35% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,19% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,01% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,87% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,81% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,78% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,76% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,62% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,48% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,31% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,28% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 1,99% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Vibra (distribuição de combustíveis)",
+       "p": 4,
+       "sub": [
+        "Antiga BR Distribuidora, maior distribuidora de combustíveis do Brasil.",
+        "R$ 10,7 milhões da 10ª emissão, a IPCA + 8,32%, rating AAA (Moody's)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "10/07/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-07-10T18-59-38-747-pdf",
+   "paginas": 20,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: cerca de R$ 27 milhões.",
+       "p": 4,
+       "sub": [
+        "R$ 16 milhões em papéis do grupo Energisa, a IPCA + 7,87% em média, rating AA+ (Fitch)",
+        "R$ 10,8 milhões na Rumo, a IPCA + 8,35%, rating AAA (Fitch)"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "O gestor diz que os ativos seguem saudáveis e sem intercorrências.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,95/cota referente a junho (1,0% no mês; 11,7% em 12 meses).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −0,48% e cota de mercado −4,89% no mês; IMA-B −1,04%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à forte alta da curva real (NTN-B 2033 +39 pontos-base), apesar do fechamento dos spreads (IDA IPCA-Infra −17 pontos-base).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "16/06: edital de consulta aos cotistas para excluir do regulamento o quórum qualificado (item 6.5, que inclui a mudança da política de investimento).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-06-16T19-54-21-410-pdf"
+      },
+      {
+       "t": "30/06: aviso aos cotistas de distribuição de rendimentos de R$ 0,95/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-06-30T18-03-46-647-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-07-10T18-59-38-747-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 3,88% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,14% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,53% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,34% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,24% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,11% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,97% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,86% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo Rodovias - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,77% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,77% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,61% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 0,49% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,48% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José Agronegócio - SR / 0,27% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB / 1,97% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB- / 0,90% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Energisa (distribuição de energia)",
+       "p": 4,
+       "sub": [
+        "R$ 16 milhões em vários papéis do grupo, a IPCA + 7,87% em média, rating AA+ (Fitch)."
+       ]
+      },
+      {
+       "t": "Rumo (logística)",
+       "p": 4,
+       "sub": [
+        "Emissor que o fundo já tinha no IFRI11 e passou a ter também no IFRA11.",
+        "R$ 10,8 milhões a IPCA + 8,35%, rating AAA (Fitch)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-05",
+   "entrega": "11/06/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-06-11T18-46-37-467-pdf",
+   "paginas": 19,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: R$ 1,3 milhão de IRJS15, papel já na carteira.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (98% do PL) a IPCA + 8,57% (MtM), duration de 5,28 anos e spread de 1,29%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,00/cota referente a maio (1,04% no mês; 12,5% em 12 meses).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −0,13% e cota de mercado −1,54% no mês; IMA-B +0,31%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à abertura dos spreads (8 pontos-base) e da curva real de juros (NTN-B 2032 +12 pontos-base).",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: aviso aos cotistas de distribuição de rendimentos de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-05-29T18-49-00-120-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-06-11T18-46-37-467-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 5,79% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,11% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,52% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,45% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,34% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,19% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,03% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,96% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,86% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,81% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,78% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,76% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,47% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,43% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,28% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 2,06% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB- / 0,98% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-04",
+   "entrega": "14/05/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-05-14T14-01-24-160-pdf",
+   "paginas": 23,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: R$ 43 milhões.",
+       "p": null,
+       "sub": [
+        "Reduziu CJEN13, DESK19, ENTV13, RECV11 e QUNT11, papéis com ganho de marcação a mercado"
+       ]
+      },
+      {
+       "t": "Comprou: cerca de R$ 20,9 milhões, no secundário.",
+       "p": 5,
+       "sub": [
+        "R$ 7,4 milhões em VLIM28 (VLI), 11 anos, a IPCA + 7,42%, rating AAA (Fitch)",
+        "Aumentou PLSB1A (R$ 4,4 milhões, IPCA + 8,94%), RMSA12 (R$ 5 milhões, IPCA + 8,73%) e SRQE11 (R$ 4,1 milhões, IPCA + 9,13%)"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (97,2% do PL) a IPCA + 8,42% (MtM), duration de 5,38 anos e spread de 1,23%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        5,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,10/cota referente a abril, contra R$ 1,05 em março (1,10% no mês; 12,41% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a alta à inflação elevada de março (0,88%) e abril (0,67%).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −2,38% e cota de mercado +1,54% no mês; IMA-B +1,81%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/04: aviso aos cotistas de distribuição de rendimentos.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-04-30T17-58-15-243-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-05-14T14-01-24-160-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 5,89% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 2,08% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez 3 Energia Transmissão de Energia - SR / 1,52% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,49% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,41% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,33% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,18% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,12% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 1,01% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,95% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,85% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,76% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,75% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,59% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,46% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,29% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,28% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 2,05% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB- / 0,97% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "VLI (logística)",
+       "p": 5,
+       "sub": [
+        "Uma das líderes em logística integrada no país, com ferrovias, portos e terminais.",
+        "R$ 7,4 milhões em VLIM28, no secundário, 11 anos de prazo remanescente, a IPCA + 7,42%, rating AAA (Fitch)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-03",
+   "entrega": "13/04/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-04-13T16-41-14-843-pdf",
+   "paginas": 22,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Vendeu: R$ 1,2 milhão.",
+       "p": null,
+       "sub": [
+        "Reduziu ENTV13, CJEN13, RECV11, RPTA14 e CEED19"
+       ]
+      },
+      {
+       "t": "Comprou: cerca de R$ 28,5 milhões.",
+       "p": 4,
+       "sub": [
+        "R$ 19,5 milhões na Urbia Cataratas (Parque Nacional do Iguaçu), 15 anos, a IPCA + 8,12%",
+        "R$ 4,3 milhões na Águas de Teresina (Aegea), no secundário, a IPCA + 7,98%, rating AA (Fitch)",
+        "Aumentou a rodovia Litoral Sul em R$ 4,7 milhões, a IPCA + 8,19% em média"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (99,7% do PL) a IPCA + 8,00% (MtM), duration de 5,39 anos e spread de 0,89%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,05/cota referente a março (1,02% no mês; 12,2% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui o valor maior ao IPCA alto de fevereiro (0,70%) e de março (0,88%).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial −1,32% e cota de mercado −0,93% no mês; IMA-B +0,17%.",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui à forte abertura dos spreads (34 pontos-base), com resgates nos fundos abertos e compradores mais seletivos.",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/03: aviso aos cotistas de distribuição de rendimentos de R$ 1,05/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-03-31T17-21-26-017-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-04-13T16-41-14-843-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 7,25% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 1,98% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo Óleo e Gás - SR / 1,64% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez 3 Energia Transmissão de Energia - SR / 1,52% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,42% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,35% do PL.",
+       "p": null
+      },
+      {
+       "t": "Urbia - SR / 1,26% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,11% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 0,96% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,76% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo Rodovias - SR / 0,73% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,72% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,68% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,56% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Ferrari - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,26% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 1,94% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - BBB- / 1,03% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Urbia Cataratas (parques)",
+       "p": 4,
+       "sub": [
+        "Responsável pela gestão do Parque Nacional do Iguaçu (PR); os recursos vão para melhorias e ampliações na estrutura de visitação.",
+        "R$ 19,5 milhões, 15 anos de prazo, a IPCA + 8,12%."
+       ]
+      },
+      {
+       "t": "Águas de Teresina (saneamento; Aegea)",
+       "p": 4,
+       "sub": [
+        "Água e esgoto da capital do Piauí.",
+        "R$ 4,3 milhões no secundário, cerca de 6 anos de prazo remanescente, a IPCA + 7,98%, rating AA (Fitch)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-02",
+   "entrega": "11/03/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-03-11T16-17-59-257-pdf",
+   "paginas": 22,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: R$ 11 milhões em debênture da Via Campo (rodovias no oeste do Paraná), 3 anos, a CDI + 2,24% (única nova alocação do mês).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (97,3% do PL) a IPCA + 7,60% (MtM), duration de 5,47 anos e spread de 0,78%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,84/cota referente a fevereiro (0,82% no mês; 12,2% em 12 meses).",
+       "p": null
+      },
+      {
+       "t": "O gestor atribui a redução principalmente ao menor número de dias úteis (18, contra 21 em janeiro).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial +0,76% e cota de mercado +1,41% no mês; IMA-B +1,79%.",
+       "p": null
+      },
+      {
+       "t": "O gestor cita leve abertura dos spreads (9 pontos-base) com a menor captação dos fundos abertos.",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "10/02: demonstrações financeiras de 30/06/2025, edital e ata da AGO de 31/10/2025 publicados (demonstrações aprovadas).",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-02-25T14-37-35-063-pdf"
+      },
+      {
+       "t": "27/02: aviso aos cotistas de distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-02-27T18-39-44-090-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-03-11T16-17-59-257-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 7,88% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 1,92% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo ÓleoeGás - SR / 1,61% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bon Nome Solar Particip. Geração Solar - SR / 1,52% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez 3 Energia Transmissão de Energia - SR / 1,49% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,45% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,30% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,09% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 0,94% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,88% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,79% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,74% do PL.",
+       "p": null
+      },
+      {
+       "t": "Via Campo - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,69% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,65% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,55% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,29% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,26% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 1,89% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Via Campo (rodovias)",
+       "p": 4,
+       "sub": [
+        "Concessionária de rodovias no oeste do Paraná (Maringá, Campo Mourão e Cascavel).",
+        "R$ 11 milhões, 3 anos de prazo, a CDI + 2,24%."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-01",
+   "entrega": "10/02/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-02-10T17-37-12-950-pdf",
+   "paginas": 22,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Comprou: cerca de R$ 15,8 milhões.",
+       "p": 4,
+       "sub": [
+        "R$ 10,9 milhões em debênture da Pedra Agroindustrial (grupo sucroalcooleiro), no secundário, 5 anos, a IPCA + 8,14%",
+        "Aumentou WNTY12 em R$ 4,9 milhões"
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Crédito (96% do PL) a IPCA + 7,69% (MtM), duration de 5,52 anos e spread de 0,69%.",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que a carteira segue sólida e sem intercorrências de crédito.",
+       "p": [
+        4,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 0,86/cota referente a janeiro (0,85% no mês; 12,5% em 12 meses).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Cota patrimonial +2,91% e cota de mercado +2,72% no mês; IMA-B +1,00%.",
+       "p": null
+      },
+      {
+       "t": "O gestor cita fechamento forte dos spreads (45 pontos-base em média) com a volta da captação dos fundos abertos de infraestrutura.",
+       "p": [
+        3,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/01: aviso aos cotistas de distribuição de rendimentos de R$ 0,86/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-01-30T18-45-51-030-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA_2026-02-10T17-37-12-950-pdf",
+     "itens": [
+      {
+       "t": "FIDC Itaú Pirineus - SR / 8,11% do PL.",
+       "p": null
+      },
+      {
+       "t": "Brazil Tower Company - SR / 1,99% do PL.",
+       "p": null
+      },
+      {
+       "t": "PetroReconcavo ÓleoeGás - SR / 1,59% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bon Nome Solar Particip. Geração Solar - SR / 1,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez 3 Energia Transmissão de Energia - SR / 1,46% do PL.",
+       "p": null
+      },
+      {
+       "t": "AXS Energia - SR / 1,43% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São Domingos - SR / 1,27% do PL.",
+       "p": null
+      },
+      {
+       "t": "Mez Energia - SR / 1,06% do PL.",
+       "p": null
+      },
+      {
+       "t": "Agrovale - SR / 0,92% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 0,87% do PL.",
+       "p": null
+      },
+      {
+       "t": "Órigo Energia - SR / 0,77% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ineer Energia - SR / 0,73% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 0,68% do PL.",
+       "p": null
+      },
+      {
+       "t": "Evoltz - SR / 0,64% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina Pitangueiras - SR / 0,54% do PL.",
+       "p": null
+      },
+      {
+       "t": "Bevap - SR / 0,28% do PL.",
+       "p": null
+      },
+      {
+       "t": "Usina São José - SR / 0,25% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - BB- / 1,87% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Pedra Agroindustrial (sucroalcooleiro)",
+       "p": 4,
+       "sub": [
+        "Grupo com 4 unidades em SP e MS e capacidade de 14 milhões de toneladas de cana.",
+        "R$ 10,9 milhões no secundário, 5 anos de prazo remanescente, a IPCA + 8,14%."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "liquido",
+  "fonte": "CVM (informe diário) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "vp": 96.7452772,
+    "pl": 1498782336,
+    "cotistas": 30411,
+    "rent_tri": -0.06114270502072583,
+    "capt_tri": 0,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 88.9,
+    "pvp": 0.9189079050982346
+   },
+   {
+    "mes": "2025-03",
+    "vp": 97.9759315,
+    "pl": 1517847680,
+    "cotistas": 31831,
+    "rent_tri": 0.012720562032768612,
+    "capt_tri": 0,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 98.96,
+    "pvp": 1.0100439820773737
+   },
+   {
+    "mes": "2025-06",
+    "vp": 100.6308971,
+    "pl": 1558978560,
+    "cotistas": 33682,
+    "rent_tri": 0.027098140934745718,
+    "capt_tri": 0,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 96.83,
+    "pvp": 0.9622293231051798
+   },
+   {
+    "mes": "2025-09",
+    "vp": 101.7423383,
+    "pl": 1576197120,
+    "cotistas": 34188,
+    "rent_tri": 0.011044731111713446,
+    "capt_tri": 0,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 97.95,
+    "pvp": 0.9627260552158944
+   },
+   {
+    "mes": "2025-12",
+    "vp": 100.8146882,
+    "pl": 1561825920,
+    "cotistas": 34504,
+    "rent_tri": -0.009117640851389774,
+    "capt_tri": 0,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 99.9,
+    "pvp": 0.9909270343802938
+   },
+   {
+    "mes": "2026-03",
+    "vp": 100.4225354,
+    "pl": 1555750656,
+    "cotistas": 35240,
+    "rent_tri": -0.0038898379492285917,
+    "capt_tri": 0,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 100.52,
+    "pvp": 1.0009705451033653
+   },
+   {
+    "mes": "2026-06",
+    "vp": 94.3936472,
+    "pl": 1462350848,
+    "cotistas": 36858,
+    "rent_tri": -0.0600352119769324,
+    "capt_tri": 0,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 92.6,
+    "pvp": 0.9809982212447025
+   },
+   {
+    "mes": "2026-09",
+    "vp": 93.2911335,
+    "pl": 1445270656,
+    "cotistas": 34221,
+    "rent_tri": -0.011679956572331784,
+    "capt_tri": 0,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": 90.99,
+    "pvp": 0.9753338456328221
+   }
+  ]
+ }
+}

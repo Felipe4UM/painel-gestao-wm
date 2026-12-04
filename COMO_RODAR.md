@@ -127,14 +127,15 @@ Ibovespa da B3) vem do banco de dados da 4UM, que só responde dentro da rede da
 do GitHub não alcança o banco: com a VPN ligada, rode na raiz do projeto
 
 ```bash
-"%LOCALAPPDATA%\4um-wealth\venv\Scripts\python.exe" -m pipeline.comite_4um
+py -m pipeline.comite_4um
 ```
 
-Ele usa o login do plugin 4um-wealth, grava `data/banco_4um/comite.json` e `data/banco_4um/series.json` (todas as
+Ele usa a conexão do próprio painel (`src/db.py`, com `DB_SERVER`, `DB_USER` e `DB_PASSWORD` do `key.env`; não precisa
+do plugin 4um-wealth), grava `data/banco_4um/comite.json` e `data/banco_4um/series.json` (todas as
 séries do Banco Central, FRED e BLS guardadas no banco, que o painel inteiro usa no lugar dos downloads públicos nas
 datas que o banco cobre) e já atualiza o painel local. O IDEX-CDI e o IDEX-Infra, o Questionário Pré-Copom, o ISM,
 o VIX Brasil e o prêmio de risco vêm do banco `DB_Wealth`, lido com o **login do Windows** de quem roda (o login do
-plugin não tem acesso a esse banco); sem esse acesso, essa parte falha e o resto segue. Para o
+`key.env` não tem acesso a esse banco); sem esse acesso, essa parte falha e o resto segue. Para o
 site publicado receber os dados, faça commit e push desse arquivo. Sem o arquivo, o painel volta para as fontes
 abertas (Tesouro Direto no lugar da ETTJ, Yahoo no lugar do Ibovespa da B3).
 

@@ -18,6 +18,7 @@ Uso: py -m pipeline.monitoramento
 
 import csv
 import io
+import gzip
 import json
 import re
 import zipfile
@@ -62,7 +63,7 @@ def _filtrar(abrir, cnpjs):
     enc, partes = _codificacao(abrir), []
     with abrir() as f:
         leitor = pd.read_csv(io.TextIOWrapper(f, encoding=enc, errors="replace"), sep=";", dtype=str, chunksize=300_000,
-                             on_bad_lines="skip", low_memory=False)
+                             on_bad_lines="skip", low_memory=False, quoting=3)  # sem aspas: texto com aspas abertas no CDA da CVM quebrava a leitura
         for bloco in leitor:
             cols = [c for c in bloco.columns if "CNPJ" in c.upper()]
             if not cols:
@@ -175,6 +176,7 @@ def _diario(cnpjs):
         ret = fim["cota"] / ini["cota"] - 1
         pico = g["cota"].cummax()
         out[c] = {"meses": list(m.index), "c": _lista(m["cota"]), "p": _lista(m["pl"]), "n": _lista(m["cotst"]), "l": _lista(m["capt"] - m["resg"].fillna(0)),
+                  "a": _lista(m["capt"]), "r": _lista(m["resg"]),
                   "inicio": str(ini["data"].date()), "fim": str(fim["data"].date()), "ret_total": _limpo(ret),
                   "ret_anual": _limpo((1 + ret) ** (1 / anos) - 1) if anos >= 1 else None, "queda": _limpo((g["cota"] / pico - 1).min())}
     return out
@@ -198,6 +200,20 @@ def _carteira_hist(cnpjs):
         if outros is not None:
             tipos["Outros"] = _lista(outros)
         out[c] = {"meses": list(p.index), "tipos": tipos}
+    # ativos de cada mês (últimos 36 meses), para o seletor de período da aba Carteira: os 40 maiores por valor
+    nomes = [c for c in ("DS_ATIVO", "CD_ATIVO", "NM_FUNDO_CLASSE_SUBCLASSE_COTA", "NM_FUNDO_COTA", "TP_TITPUB", "EMISSOR", "DS_SWAP") if c in df.columns]
+    nome = df[nomes].replace("", np.nan).bfill(axis=1).iloc[:, 0] if nomes else pd.Series(np.nan, index=df.index)
+    sigilo = df[_col(df, "DT_CONFID_APLIC")].notna() if _col(df, "DT_CONFID_APLIC") else pd.Series(False, index=df.index)
+    a = pd.DataFrame({"cnpj": df["cnpj"], "mes": t["mes"], "tipo": t["tipo"], "nome": nome.where(~sigilo, "🔒 ativo sob sigilo"),
+                      "venc": df["DT_VENC"] if "DT_VENC" in df.columns else None, "v": t["v"]})
+    a = a[a["mes"] >= sorted(a["mes"].dropna().unique())[-36:][0]] if len(a) else a
+    for (c, m), g in a.groupby(["cnpj", "mes"]):
+        g = g.groupby(["tipo", "nome", "venc"], dropna=False, as_index=False)["v"].sum().sort_values("v", ascending=False)
+        tot = float(g["v"].clip(lower=0).sum())
+        out.setdefault(c, {"meses": [], "tipos": {}}).setdefault("ativos_mes", {})[m] = {
+            "total": _limpo(tot), "n": int(len(g)),
+            "ativos": [[_limpo(r.tipo), _limpo(r.nome) if isinstance(r.nome, str) else None, r.venc if isinstance(r.venc, str) else None, _limpo(float(r.v))]
+                       for r in g.head(40).itertuples()]}
     return out
 
 
@@ -341,6 +357,11 @@ def gerar():
         fundosnet.gerar()
     except Exception as e:
         print(f"  Fundos.NET: {e!r}"[:400], flush=True)
+    from pipeline import etf_desempenho   # ETFs da lista: rentabilidade e tracking error contra o índice
+    try:
+        etf_desempenho.gerar()
+    except Exception as e:
+        print(f"  ETFs (desempenho): {e!r}"[:400], flush=True)
     lista = ler_lista()
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     (DIR_SAIDA / "lista.json").write_text(json.dumps({"lista": lista}, ensure_ascii=False), encoding="utf-8")
@@ -372,7 +393,17 @@ def gerar():
         avisos["documentos"] = repr(e)[:300]
     gerado = datetime.now(FUSO_BR).isoformat(timespec="minutes")
     for c in cnpjs:
-        _gravar_gz(DIR_SAIDA / "h" / f"{c}.json.gz", {"gerado_em": gerado, "tipo": tipos.get(c), **partes.get(c, {})})
+        # parte que falhou nesta rodada (ex.: CVM fora do ar) mantém o que já estava gravado, em vez de apagar o histórico
+        arq = DIR_SAIDA / "h" / f"{c}.json.gz"
+        antigo = {}
+        if arq.exists():
+            try:
+                antigo = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+            except Exception:
+                antigo = {}
+        novo = {k: v for k, v in antigo.items() if k not in ("gerado_em", "tipo")}
+        novo.update(partes.get(c, {}))
+        _gravar_gz(arq, {"gerado_em": gerado, "tipo": tipos.get(c), **novo})
     meta = {"gerado_em": gerado, "n": len(cnpjs), "avisos": avisos}
     (DIR_SAIDA / "status.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     if avisos:

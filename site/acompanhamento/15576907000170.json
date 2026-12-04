@@ -1,0 +1,897 @@
+{
+ "cnpj": "15576907000170",
+ "nome": "RIO BRAVO RENDA VAREJO FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "RBVA11",
+ "tipo": "fii",
+ "gestor": "Rio Bravo Investimentos",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "nota_fonte": "De abr/26 em diante o Fundos.NET lista como relatório gerencial a versão em inglês; números conferidos com ela.",
+ "modelo": "FII de varejo e agências: reciclagem (vendas de agências, compras de lojas e atípicos), locações, guidance semestral",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 243,
+  "tokens_brutos": 89907,
+  "tokens_lidos": 80395
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Distribuição mantida em R$ 0,09/cota.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Resultado abaixo da distribuição em julho e setembro (R$ 0,088 e R$ 0,084 contra R$ 0,09).",
+     "p": {
+      "m": "2026-09",
+      "p": 4
+     }
+    },
+    {
+     "t": "Formador de mercado contratado e avaliação REF-2.br da Moody's.",
+     "p": {
+      "m": "2026-09",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Compras de ~R$ 192,6 milhões com a 6ª emissão (Estácio, PBKids, Pátio Maria Antônia, Portobello).",
+     "p": {
+      "m": "2026-05",
+      "p": null
+     }
+    },
+    {
+     "t": "Vacância física de 6,9% em junho.",
+     "p": {
+      "m": "2026-06",
+      "p": 6
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "6ª emissão de cotas.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    },
+    {
+     "t": "Venda de agências (São Gonçalo e Via Anchieta), reduzindo exposição a bancos.",
+     "p": {
+      "m": "2026-03",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Lucro de R$ 17,7 milhões no distrato com a Caixa.",
+     "p": {
+      "m": "2025-12",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor lineariza a distribuição em R$ 0,09/cota no semestre.",
+     "refs": [
+      [
+       "2025-11",
+       6
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-11",
+   "o_que": "Distribuir R$ 0,09/cota por mês (guidance semestral)",
+   "status": "cumprido",
+   "detalhe": "R$ 0,09/cota de nov/25 a out/26.",
+   "ref": {
+    "m": "2026-09",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2026-01",
+   "o_que": "Comprar os imóveis da Estácio e da PBKids com a 6ª emissão",
+   "status": "cumprido",
+   "detalhe": "Escrituras em 04/05/2026.",
+   "ref": {
+    "m": "2026-05",
+    "p": null
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,09/cota (aviso de 30/10).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365490&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397446&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "27/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1394945&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 7300
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Moody's Local atribuiu avaliação REF-2.br ao fundo; contratada a Suno como formadora de mercado.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,084/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "14/09: comunicado — Moody's Local atribui REF-2.br.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1317277&cvm=true"
+      },
+      {
+       "t": "16/09: fato relevante — Suno contratada como formadora de mercado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1322342&cvm=true"
+      },
+      {
+       "t": "30/09: laudos de avaliação de imóveis.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335854&cvm=true"
+      },
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335692&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "29/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1362879&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 5672
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,10/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305495&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "30/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1333648&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 6159
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação de ~2.988 m² no Centro Jundiaí à Geo Cosméticos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,088/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "14/07: comunicado — locação no Centro Jundiaí à Geo Cosméticos.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1246524&cvm=true"
+      },
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1271934&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1313146&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 7062
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação de dois imóveis (Santos e Bom Retiro) à M3 Storage; vacância física de 6,9% no fim de junho.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,070/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "03/06: cotas da 6ª emissão liberadas para negociação.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1212159&cvm=true"
+      },
+      {
+       "t": "29/06: fato relevante — locação de Santos e Bom Retiro à M3 Storage.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1231782&cvm=true"
+      },
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235319&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "10/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1281872&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 6208
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locações com a academia Ultra nos imóveis da Av. Paulista e de Duque de Caxias.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou: Estácio (RJ) e PBKids (SP) por R$ 86,4 milhões e Pátio Maria Antônia (food hall em Higienópolis) por R$ 25,2 milhões (04/05).",
+       "p": null
+      },
+      {
+       "t": "Comprou: 100% do imóvel da Portobello na Gabriel Monteiro da Silva por R$ 81 milhões, à vista, cap rate de 8% (18/05).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,11/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/05: fato relevante — compra de Estácio, PBKids e Pátio Maria Antônia (R$ 111,6 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1178773&cvm=true"
+      },
+      {
+       "t": "12/05: AGO/E.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1186100&cvm=true"
+      },
+      {
+       "t": "18/05: fato relevante — compra de 100% do imóvel da Portobello por R$ 81 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1197976&cvm=true"
+      },
+      {
+       "t": "28/05: comunicado — locações à Ultra.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1205769&cvm=true"
+      },
+      {
+       "t": "29/05: anúncio de encerramento da 6ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1208477&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207765&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "25/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1228855&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 6693
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: Senador Queiroz (SP) por R$ 10,5 milhões, lucro de R$ 3,6 milhões (R$ 0,02/cota) e TIR de 15,4% a.a.; 32ª venda desde 2019 (R$ 309,6 milhões vendidos e R$ 104 milhões de lucro).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,084/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "13/04: fato relevante — venda do Senador Queiroz por R$ 10,5 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1159530&cvm=true"
+      },
+      {
+       "t": "29/04: instrumento de emissão de cotas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1172283&cvm=true"
+      },
+      {
+       "t": "30/04: resultado da consulta formal — demonstrações aprovadas (0,91% das cotas).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177448&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1176769&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1212469&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 5547
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação do imóvel de Curitiba ao Grupo Panvel (farmácias), novo segmento para o fundo.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: Via Anchieta (SP, Caixa) por R$ 7,3 milhões, lucro de R$ 3,86 milhões (R$ 0,025/cota).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,10/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "03/03: comunicado — locação ao Grupo Panvel em Curitiba.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1127007&cvm=true"
+      },
+      {
+       "t": "16/03: comunicado sobre o comitê consultivo.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1139032&cvm=true"
+      },
+      {
+       "t": "17/03: fato relevante — venda do Via Anchieta por R$ 7,3 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1139253&cvm=true"
+      },
+      {
+       "t": "20/03: fato relevante e aviso de modificação da oferta.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1141718&cvm=true"
+      },
+      {
+       "t": "31/03: consulta formal (AGO/E).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1152018&cvm=true"
+      },
+      {
+       "t": "31/03: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150890&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150444&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "14/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1162247&cvm=true",
+   "paginas": 30,
+   "tokens_lidos": 7106
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: imóvel de São Gonçalo/RJ (Santander) por R$ 7,0 milhões, TIR de 10,65% a.a. em 13 anos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,071/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "20/02: fato relevante — venda do imóvel de São Gonçalo por R$ 7,0 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1118359&cvm=true"
+      },
+      {
+       "t": "27/02: informe de rendimentos de 2025 disponível.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124944&cvm=true"
+      },
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124084&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "10/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1132674&cvm=true",
+   "paginas": 29,
+   "tokens_lidos": 7673
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "6ª emissão de cotas lançada em 06/01, para comprar imóveis (Estácio e PBKids, R$ 86,4 milhões, cap rate médio de 12,3%).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,135/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/01: fato relevante e anúncio de início da 6ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1076218&cvm=true"
+      },
+      {
+       "t": "14/01: aviso ao mercado da oferta.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1081537&cvm=true"
+      },
+      {
+       "t": "21/01: fato relevante — compromisso de compra dos imóveis da Estácio e da PBKids (R$ 86,4 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1089581&cvm=true"
+      },
+      {
+       "t": "30/01: instrumento de emissão de cotas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097838&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097746&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "19/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1118153&cvm=true",
+   "paginas": 28,
+   "tokens_lidos": 7890
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Distrato parcial com a Caixa em 3 imóveis (documentação não regularizada): devolução de R$ 31,7 milhões, lucro de R$ 17,7 milhões (R$ 0,113/cota) e TIR de 16,9% a.a. em 13 anos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,158/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/12: fato relevante — distrato parcial com a Caixa, devolução de R$ 31,7 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055835&cvm=true"
+      },
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073245&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "21/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1088895&cvm=true",
+   "paginas": 29,
+   "tokens_lidos": 7481
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,077/cota e distribuição de R$ 0,09/cota, dentro do guidance do semestre.",
+       "p": 6
+      },
+      {
+       "t": "O gestor diz que o patamar busca linearizar a distribuição do resultado no semestre.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1049919&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1076013&cvm=true",
+   "paginas": 28,
+   "tokens_lidos": 5604
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 1679957375.31,
+    "vp": 107.590916,
+    "cotistas": 63312.0,
+    "rent": 0.012627,
+    "rent_pat": 0.004227,
+    "dy": 0.0084,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.0084,
+    "rend_cota": 0.9037636944,
+    "rent_mes": 0.012627,
+    "cotacao": 89.0,
+    "pvp": 0.8272073824522509
+   },
+   {
+    "mes": "2025-03",
+    "pl": 1663562818.82,
+    "vp": 106.540946,
+    "cotistas": 69186.0,
+    "rent": 0.007416,
+    "rent_pat": -0.001023,
+    "dy": 0.008439,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.008439,
+    "rend_cota": 0.899099043294,
+    "rent_mes": 0.007416,
+    "cotacao": 83.06,
+    "pvp": 0.7796063684285288
+   },
+   {
+    "mes": "2025-06",
+    "pl": 1659679089.26,
+    "vp": 10.629222,
+    "cotistas": 74116.0,
+    "rent": 0.006022,
+    "rent_pat": -0.002425,
+    "dy": 0.008447,
+    "amort": null,
+    "tri": "2T25",
+    "dy_mes": 0.008447,
+    "rend_cota": 0.089785038234,
+    "rent_mes": 0.006022,
+    "cotacao": 8.52,
+    "pvp": 0.8015638397617435
+   },
+   {
+    "mes": "2025-09",
+    "pl": 1649651476.39,
+    "vp": 10.565001,
+    "cotistas": 85769.0,
+    "rent": 0.006677,
+    "rent_pat": -0.001808,
+    "dy": 0.008485,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.008485,
+    "rend_cota": 0.089644033485,
+    "rent_mes": 0.006677,
+    "cotacao": 9.27,
+    "pvp": 0.877425378379046
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1677157515.7,
+    "vp": 10.74116,
+    "cotistas": 89939.0,
+    "rent": 0.0273,
+    "rent_pat": 0.018763,
+    "dy": 0.008537,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.008537,
+    "rend_cota": 0.09169728292,
+    "rent_mes": 0.0273,
+    "cotacao": 10.37,
+    "pvp": 0.9654450729716342
+   },
+   {
+    "mes": "2026-03",
+    "pl": 1668456272.99,
+    "vp": 10.685434,
+    "cotistas": 92782.0,
+    "rent": 0.006026,
+    "rent_pat": -0.002378,
+    "dy": 0.008404,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.008404,
+    "rend_cota": 0.089800387336,
+    "rent_mes": 0.006026,
+    "cotacao": 9.9,
+    "pvp": 0.9264948901467175
+   },
+   {
+    "mes": "2026-06",
+    "pl": 1763626741.64,
+    "vp": 10.671305,
+    "cotistas": 92794.0,
+    "rent": 0.007588,
+    "rent_pat": -0.000932,
+    "dy": 0.00852,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.00852,
+    "rend_cota": 0.0909195186,
+    "rent_mes": 0.007588,
+    "cotacao": 9.11,
+    "pvp": 0.8536912776834698
+   },
+   {
+    "mes": "2026-09",
+    "pl": 1759215426.83,
+    "vp": 10.644613,
+    "cotistas": 96470.0,
+    "rent": 0.007126,
+    "rent_pat": -0.001318,
+    "dy": 0.008444,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.008444,
+    "rend_cota": 0.089883112172,
+    "rent_mes": 0.007126,
+    "cotacao": 8.96,
+    "pvp": 0.8417403244251342
+   }
+  ]
+ }
+}

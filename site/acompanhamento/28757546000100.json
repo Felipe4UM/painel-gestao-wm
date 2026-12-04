@@ -1,0 +1,931 @@
+{
+ "cnpj": "28757546000100",
+ "nome": "XP MALLS FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "XPML11",
+ "tipo": "fii",
+ "gestor": "XP Vista Asset Management",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "modelo": "FII de shopping centers: vendas e NOI por m², ocupação e inadimplência, reciclagem de participações, emissões",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 240,
+  "tokens_brutos": 118638,
+  "tokens_lidos": 68236
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Venda dos 16,99% do Cidade Jardim por R$ 454 milhões; compras do São Bernardo Plaza (R$ 331,1 milhões) e Tatuapé.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Vacância física de 5,3% e inadimplência de 2,7%.",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor vê risco de renegociações e fechamento de lojas com o varejo fraco.",
+     "refs": [
+      [
+       "2026-10",
+       3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "15ª emissão de cotas.",
+     "p": {
+      "m": "2026-09",
+      "p": null
+     }
+    },
+    {
+     "t": "Varejo: vendas sem crescimento real por 11 meses (ICVA).",
+     "p": {
+      "m": "2026-08",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Venda de 30% do Shops Jardins por R$ 20 milhões.",
+     "p": {
+      "m": "2026-05",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Compra de 5 shoppings Iguatemi do BB Premium por R$ 608,7 milhões.",
+     "p": {
+      "m": "2026-03",
+      "p": null
+     }
+    },
+    {
+     "t": "14ª emissão de até R$ 400 milhões.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    },
+    {
+     "t": "Incêndio no Shopping Tijuca.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Venda de 9 participações ao FII Atria por R$ 191,5 milhões.",
+     "p": {
+      "m": "2025-12",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Custo de ocupação de 12,5%, vacância física de 5,3% e inadimplência líquida de 2,7%.",
+       "p": 3
+      },
+      {
+       "t": "O gestor diz que a queda das vendas e o aumento de recuperações judiciais podem levar a renegociações e fechamento de lojas.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: 16,99% do Shopping Cidade Jardim por R$ 454 milhões (16/10).",
+       "p": null
+      },
+      {
+       "t": "Comprou: 15% do Metrô Boulevard Tatuapé e 5% de outro ativo do Metrus por R$ 70,9 milhões (16/10) e 60% do São Bernardo Plaza (26/10).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "01/10: modificação da oferta.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1336926&cvm=true"
+      },
+      {
+       "t": "06/10: aviso ao mercado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1341434&cvm=true"
+      },
+      {
+       "t": "15/10: demonstrações do exercício encerrado em 30/06/2026.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1352839&cvm=true"
+      },
+      {
+       "t": "15/10: consulta formal (AGO).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353037&cvm=true"
+      },
+      {
+       "t": "16/10: fato relevante — venda concluída do Cidade Jardim.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353649&cvm=true"
+      },
+      {
+       "t": "16/10: fato relevante — compra de fatias do Metrus (Tatuapé).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353654&cvm=true"
+      },
+      {
+       "t": "16/10: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353605&cvm=true"
+      },
+      {
+       "t": "26/10: fato relevante — compra de 60% do São Bernardo Plaza concluída.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1358969&cvm=true"
+      },
+      {
+       "t": "27/10: encerramento da 15ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1359127&cvm=true"
+      },
+      {
+       "t": "03/11: apresentação de resultados do 3T26.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1367708&cvm=true"
+      },
+      {
+       "t": "16/11: ata da AGO.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1387178&cvm=true"
+      },
+      {
+       "t": "17/11: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1387873&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373061&cvm=true",
+   "paginas": 24,
+   "tokens_lidos": 7307
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Compromisso de venda dos 16,99% do Shopping Cidade Jardim à JHSF Capital SCJ por R$ 454 milhões (18/09).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "15ª emissão de cotas aprovada em 14/09.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "14/09: fato relevante e anúncio de início da 15ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1319388&cvm=true"
+      },
+      {
+       "t": "18/09: fato relevante — compromisso de venda da fatia no Cidade Jardim.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324186&cvm=true"
+      },
+      {
+       "t": "18/09: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324029&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342555&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 4058
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "O gestor diz que o varejo segue fraco: 11º mês sem crescimento real nas vendas (ICVA −1,4% em julho).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "MOU para comprar 60% do São Bernardo Plaza Shopping da ALLOS por R$ 331,1 milhões (13/08).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "13/08: fato relevante — MOU para comprar 60% do São Bernardo Plaza.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1289959&cvm=true"
+      },
+      {
+       "t": "18/08: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1296177&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1312452&cvm=true",
+   "paginas": 21,
+   "tokens_lidos": 5773
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "17/07: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1252422&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280401&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 5437
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/06: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1224161&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241526&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 4543
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vendas/m² anual de R$ 1.625 (+7,44%) e NOI caixa/m² de R$ 134 (+6,05%).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: 30% do Shops Jardins à JHSF Capital Malls por R$ 20,0 milhões (04/05).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/05: fato relevante — venda de 30% do Shops Jardins.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1179371&cvm=true"
+      },
+      {
+       "t": "18/05: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1198571&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1214209&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 4448
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "16/04: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1165523&cvm=true"
+      },
+      {
+       "t": "27/04: apresentação de resultados do 1T26.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1170636&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1184168&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 4834
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vendas/m² de R$ 1.428 (+11,8%) e NOI caixa/m² de R$ 141 (+12,1%) em fevereiro.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou: participações em 5 shoppings da Iguatemi (do BB Premium Malls) por R$ 608,7 milhões, com R$ 437,9 milhões no fechamento (13/03).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "13/03: fato relevante — compra de 5 ativos do BB Premium Malls por R$ 608,7 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1137563&cvm=true"
+      },
+      {
+       "t": "16/03: encerramento da 14ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1139060&cvm=true"
+      },
+      {
+       "t": "18/03: regulamento atualizado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1140148&cvm=true"
+      },
+      {
+       "t": "18/03: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1140239&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157320&cvm=true",
+   "paginas": 21,
+   "tokens_lidos": 5645
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Direito de preferência da 14ª emissão: R$ 51,0 milhões subscritos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/02: fato relevante — rerratificação da 14ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117697&cvm=true"
+      },
+      {
+       "t": "18/02: resultado do direito de preferência.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117698&cvm=true"
+      },
+      {
+       "t": "18/02: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117544&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1131604&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 4848
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "14ª emissão de cotas, de até R$ 400 milhões, aprovada em 19/01.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Incêndio no subsolo do Shopping Tijuca (02/01), comunicado em 05/01.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vendas/m² de R$ 2.681 (+11,8%) em dezembro.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "05/01: comunicado — incêndio no Shopping Tijuca.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1074852&cvm=true"
+      },
+      {
+       "t": "16/01: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1086526&cvm=true"
+      },
+      {
+       "t": "19/01: fato relevante e anúncio de início da 14ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1087906&cvm=true"
+      },
+      {
+       "t": "29/01: apresentação de resultados do 4T25.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1096297&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "12/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1111679&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 5575
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu (com a Neomall): 9 participações em shoppings ao FII Atria por R$ 191,5 milhões (05/12).",
+       "p": null
+      },
+      {
+       "t": "MOUs para comprar participações em 5 shoppings administrados pela Iguatemi, do BB Premium Malls (10/12).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vendas/m² de R$ 1.849 (+5,9%) e NOI caixa/m² de R$ 134 (+7,2%) contra 2024; SSS +4,5% e SSR +2,2%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "05/12: fato relevante — venda de 9 participações ao FII Atria por R$ 191,5 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055557&cvm=true"
+      },
+      {
+       "t": "10/12: ata da AGO — demonstrações aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1057907&cvm=true"
+      },
+      {
+       "t": "10/12: fato relevante — MOUs para comprar ativos do BB Premium Malls.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1058264&cvm=true"
+      },
+      {
+       "t": "16/12: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1064343&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "15/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1083563&cvm=true",
+   "paginas": 23,
+   "tokens_lidos": 8038
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,92/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "17/11: aviso de rendimento de R$ 0,92/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1042737&cvm=true"
+      },
+      {
+       "t": "28/11: fato relevante.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050628&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055840&cvm=true",
+   "paginas": 21,
+   "tokens_lidos": 7730
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 6484132626.59,
+    "vp": 117.210959,
+    "cotistas": 567637.0,
+    "rent": 0.007713,
+    "rent_pat": -0.001822,
+    "dy": 0.009535,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.009535,
+    "rend_cota": 1.1176064940650001,
+    "rent_mes": 0.007713,
+    "cotacao": 97.67,
+    "pvp": 0.8332838570154519
+   },
+   {
+    "mes": "2025-03",
+    "pl": 6655274656.01,
+    "vp": 117.333962,
+    "cotistas": 588620.0,
+    "rent": 0.007562,
+    "rent_pat": 0.001094,
+    "dy": 0.006468,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.006468,
+    "rend_cota": 0.7589160662159999,
+    "rent_mes": 0.007562,
+    "cotacao": 102.35,
+    "pvp": 0.8722964626388393
+   },
+   {
+    "mes": "2025-06",
+    "pl": 6159347176.27,
+    "vp": 108.590651,
+    "cotistas": 604158.0,
+    "rent": -0.069678,
+    "rent_pat": -0.075032,
+    "dy": 0.005354,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.005354,
+    "rend_cota": 0.581394345454,
+    "rent_mes": -0.069678,
+    "cotacao": 104.15,
+    "pvp": 0.9591065072443484
+   },
+   {
+    "mes": "2025-09",
+    "pl": 6167114513.03,
+    "vp": 108.727591,
+    "cotistas": 621798.0,
+    "rent": 0.008058,
+    "rent_pat": -0.000103,
+    "dy": 0.008161,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.008161,
+    "rend_cota": 0.8873258701510001,
+    "rent_mes": 0.008058,
+    "cotacao": 105.3,
+    "pvp": 0.9684754258925868
+   },
+   {
+    "mes": "2025-12",
+    "pl": 6333860101.76,
+    "vp": 108.160447,
+    "cotistas": 633076.0,
+    "rent": 0.006678,
+    "rent_pat": -0.005282,
+    "dy": 0.01196,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.01196,
+    "rend_cota": 1.2935989461200001,
+    "rent_mes": 0.006678,
+    "cotacao": 108.06,
+    "pvp": 0.9990713148587487
+   },
+   {
+    "mes": "2026-03",
+    "pl": 7090332563.62,
+    "vp": 110.255746,
+    "cotistas": 722253.0,
+    "rent": 0.001449,
+    "rent_pat": -0.001845,
+    "dy": 0.003294,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.003294,
+    "rend_cota": 0.363182427324,
+    "rent_mes": 0.001449,
+    "cotacao": 108.09,
+    "pvp": 0.980357069100054
+   },
+   {
+    "mes": "2026-06",
+    "pl": 6902422825.57,
+    "vp": 107.333721,
+    "cotistas": 763193.0,
+    "rent": -0.012913,
+    "rent_pat": -0.018772,
+    "dy": 0.005859,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.005859,
+    "rend_cota": 0.6288682713389999,
+    "rent_mes": -0.012913,
+    "cotacao": 104.47,
+    "pvp": 0.9733194659300035
+   },
+   {
+    "mes": "2026-09",
+    "pl": 6904091273.75,
+    "vp": 107.359665,
+    "cotistas": 795394.0,
+    "rent": -0.000897,
+    "rent_pat": 0.000206,
+    "dy": -0.001103,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": -0.001103,
+    "rend_cota": -0.11841771049500001,
+    "rent_mes": -0.000897,
+    "cotacao": 99.64,
+    "pvp": 0.9280952953793214
+   }
+  ]
+ }
+}

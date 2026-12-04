@@ -1,0 +1,891 @@
+{
+ "cnpj": "26502794000185",
+ "nome": "XP LOG FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "XPLG11",
+ "tipo": "fii",
+ "gestor": "XP Vista Asset Management",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "modelo": "FII logístico: vacância, inadimplência, emissões e aquisições, reserva do NE Logistic e rendimento estável",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 138,
+  "tokens_brutos": 129442,
+  "tokens_lidos": 54786
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Renovação do Syslog SP com aumento de 36%.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    },
+    {
+     "t": "Reserva do NE Logistic cai para R$ 0,26/cota.",
+     "p": {
+      "m": "2026-10",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "CL Imigrantes V (62.457 m²) e Seropédica locados.",
+     "p": {
+      "m": "2026-08",
+      "p": 1
+     }
+    },
+    {
+     "t": "Inadimplência cai de 4,8% para 2,6%.",
+     "p": {
+      "m": "2026-09",
+      "p": 1
+     }
+    },
+    {
+     "t": "Reserva do NE Logistic consumida: de R$ 0,77 para R$ 0,43/cota.",
+     "p": {
+      "m": "2026-09",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "9ª emissão de R$ 1,2 bilhão e compra de 6 imóveis (~306 mil m²).",
+     "p": {
+      "m": "2026-04",
+      "p": 3
+     }
+    },
+    {
+     "t": "Inadimplência de 5,9% com a recuperação judicial da Mobly.",
+     "p": {
+      "m": "2026-05",
+      "p": 1
+     }
+    },
+    {
+     "t": "Cota de mercado cai de R$ 100,75 para R$ 93,79.",
+     "p": {
+      "m": "2026-06",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Troca de administrador para a XP Investimentos aprovada.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    },
+    {
+     "t": "Compra do CL Imigrantes V, entregue vago.",
+     "p": {
+      "m": "2026-02",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Compra dos imóveis do RBRL11 e do Bricklog Guarulhos; fim da 8ª emissão.",
+     "p": {
+      "m": "2025-12",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-05",
+   "o_que": "Guidance de distribuição para o restante de 2026",
+   "status": "em andamento",
+   "detalhe": "R$ 0,82/cota mantido até out/26, com uso da reserva do NE Logistic.",
+   "ref": {
+    "m": "2026-10",
+    "p": 1
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Syslog SP renovado por 5 anos (até 13/09/2031) com aumento de 36% no aluguel (~6% da receita); vacância física de 3,9%; inadimplência de 2,6%.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,79% a.a. sobre a cota de R$ 91,19); resultado acumulado não distribuído do NE Logistic de R$ 0,26/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 91,19 (R$ 104,46 em nov/25).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1364780&cvm=true"
+      },
+      {
+       "t": "03/11: apresentação de resultados do 3T26.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1367703&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397257&cvm=true"
+      },
+      {
+       "t": "01/12: demonstrações financeiras na troca de administrador.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1399074&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373062&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 3312
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Duas novas locatárias no HGLG WL (3.353 m²); vacância física de 3,8%; inadimplência de 2,6%.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,64% a.a. sobre a cota de R$ 92,51); resultado acumulado não distribuído do NE Logistic de R$ 0,43/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335665&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342563&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 3188
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locações: módulos B1 a B3 em Seropédica/RJ (13.118 m², 60 meses) e 100% do CL Imigrantes V (62.457 m², e-commerce); inadimplência de 4,9%.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,73% a.a. sobre a cota de R$ 91,74); resultado acumulado não distribuído do NE Logistic de R$ 0,65/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "17/08: fato relevante — locação dos módulos B1 a B3 em Seropédica.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1295414&cvm=true"
+      },
+      {
+       "t": "18/08: fato relevante — locação integral do CL Imigrantes V (62.457 m²).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1296275&cvm=true"
+      },
+      {
+       "t": "31/08: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305723&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1312254&cvm=true",
+   "paginas": 13,
+   "tokens_lidos": 4492
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Inadimplência de 4,8% da receita (6 locatários).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,59% a.a. sobre a cota de R$ 92,90); resultado acumulado não distribuído do NE Logistic de R$ 0,77/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/07: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1271909&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280289&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 3017
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Syslog Galeão: expansão de 1.894 m² e renovações da Premier Pet (6.087 m²) e da Tac Franquia (1.930 m²); saída da Memodoc (3.886 m²) do HGLG WL.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,49% a.a. sobre a cota de R$ 93,79); resultado acumulado não distribuído do NE Logistic de R$ 0,81/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/06: resposta à B3 sobre oscilação atípica da cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1226898&cvm=true"
+      },
+      {
+       "t": "30/06: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235208&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241569&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 3137
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Inadimplência de 5,9% da receita (6 locatários), 3,1 p.p. da Mobly (grupo Toky em recuperação judicial).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 10,14% a.a. sobre a cota de R$ 97,00); resultado acumulado não distribuído do NE Logistic de R$ 0,95/cota.",
+       "p": 1
+      },
+      {
+       "t": "A gestora passou a publicar guidance de distribuição para o restante de 2026.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/05: ata da AGO — demonstrações de 2025 aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1179464&cvm=true"
+      },
+      {
+       "t": "15/05: fato relevante — retificação do fato de 16/04 sobre a compra do portfólio.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1196011&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207861&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1214230&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 3020
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "9ª emissão encerrada com R$ 1,2 bilhão captados (17/04).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou: 6 imóveis (~306 mil m²) com a 9ª emissão (fato relevante de 16/04), entre eles os galpões do XPIN11; fundo passa de 1,7 milhão de m².",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,77% a.a. sobre a cota de R$ 100,75); resultado acumulado não distribuído do NE Logistic de R$ 1,12/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "02/04: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1153128&cvm=true"
+      },
+      {
+       "t": "06/04: consulta formal (AGO).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1154948&cvm=true"
+      },
+      {
+       "t": "17/04: encerramento da 9ª emissão (R$ 1,2 bilhão).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1165931&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1176741&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "15/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1196020&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 6780
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Devoluções de áreas no mês.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,78% a.a. sobre a cota de R$ 100,59); resultado acumulado não distribuído do NE Logistic de R$ 1,38/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "05/03: outros documentos da oferta.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1129702&cvm=true"
+      },
+      {
+       "t": "31/03: comunicado ao mercado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151236&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150150&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157218&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 4948
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "9ª emissão de cotas aprovada por ato do administrador (09/02).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou: CD CL Imigrantes V (São Bernardo do Campo/SP, 62,5 mil m², obra concluída, vago), última compra prevista (fato relevante de 10/02).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,54% a.a. sobre a cota de R$ 103,12); resultado acumulado não distribuído do NE Logistic de R$ 1,45/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/02: regulamento atualizado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1104469&cvm=true"
+      },
+      {
+       "t": "09/02: fato relevante e anúncio de início da 9ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1106312&cvm=true"
+      },
+      {
+       "t": "10/02: fato relevante — compra do CL Imigrantes V.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1107344&cvm=true"
+      },
+      {
+       "t": "27/02: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124314&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130601&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 5218
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,46% a.a. sobre a cota de R$ 103,99); resultado acumulado não distribuído do NE Logistic de R$ 1,45/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "14/01: consulta formal (AGE) — troca do administrador pela XP Investimentos e ajustes no regulamento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082566&cvm=true"
+      },
+      {
+       "t": "27/01: ata da AGE — aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1094106&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097999&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1104318&cvm=true",
+   "paginas": 10,
+   "tokens_lidos": 4697
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Concluída a compra dos imóveis do RBRL11 e do Bricklog Guarulhos; 8ª emissão encerrada (fato relevante de 22/12).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,30% a.a. sobre a cota de R$ 105,82); resultado acumulado não distribuído do NE Logistic de R$ 1,45/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "22/12: fato relevante — compra dos imóveis do RBRL11 e do Bricklog Guarulhos.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1067291&cvm=true"
+      },
+      {
+       "t": "22/12: fato relevante sobre o resultado do NE Logistic.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1068093&cvm=true"
+      },
+      {
+       "t": "29/12: anúncio de encerramento da 8ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1072235&cvm=true"
+      },
+      {
+       "t": "30/12: comunicado ao mercado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073694&cvm=true"
+      },
+      {
+       "t": "30/12: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073623&cvm=true"
+      },
+      {
+       "t": "07/01: fato relevante — reavaliação dos imóveis pela Colliers: +0,20% sobre o valor contábil.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1076954&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1081429&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 7733
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,82/cota (dividend yield de 9,42% a.a. sobre a cota de R$ 104,46); resultado acumulado não distribuído do NE Logistic de R$ 2,60/cota.",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento de R$ 0,82/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050111&cvm=true"
+      },
+      {
+       "t": "02/12: modificação da oferta da 8ª emissão (novos períodos de coleta).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1052564&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1056739&cvm=true",
+   "paginas": 9,
+   "tokens_lidos": 5244
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 3395976165.48,
+    "vp": 108.929423,
+    "cotistas": 342025.0,
+    "rent": -0.021527,
+    "rent_pat": -0.028484,
+    "dy": 0.006957,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.006957,
+    "rend_cota": 0.757821995811,
+    "rent_mes": -0.021527,
+    "cotacao": 94.1,
+    "pvp": 0.8638620990400362
+   },
+   {
+    "mes": "2025-03",
+    "pl": 3328715642.17,
+    "vp": 106.771972,
+    "cotistas": 341920.0,
+    "rent": 0.006287,
+    "rent_pat": -0.001382,
+    "dy": 0.007669,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.007669,
+    "rend_cota": 0.818834253268,
+    "rent_mes": 0.006287,
+    "cotacao": 97.8,
+    "pvp": 0.9159707193569487
+   },
+   {
+    "mes": "2025-06",
+    "pl": 3332662817.78,
+    "vp": 106.898582,
+    "cotistas": 338831.0,
+    "rent": 0.002152,
+    "rent_pat": -0.005477,
+    "dy": 0.007629,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.007629,
+    "rend_cota": 0.8155292820780001,
+    "rent_mes": 0.002152,
+    "cotacao": 99.49,
+    "pvp": 0.9306952266214344
+   },
+   {
+    "mes": "2025-09",
+    "pl": 3306774149.11,
+    "vp": 106.068176,
+    "cotistas": 336298.0,
+    "rent": 0.005861,
+    "rent_pat": -0.001856,
+    "dy": 0.007717,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.007717,
+    "rend_cota": 0.8185281141919999,
+    "rent_mes": 0.005861,
+    "cotacao": 101.06,
+    "pvp": 0.9527834248794851
+   },
+   {
+    "mes": "2025-12",
+    "pl": 4221707849.3,
+    "vp": 105.501313,
+    "cotistas": 334798.0,
+    "rent": 0.003866,
+    "rent_pat": -0.003876,
+    "dy": 0.007742,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.007742,
+    "rend_cota": 0.8167911652459999,
+    "rent_mes": 0.003866,
+    "cotacao": 105.82,
+    "pvp": 1.0030206922638014
+   },
+   {
+    "mes": "2026-03",
+    "pl": 4453904859.53,
+    "vp": 106.160366,
+    "cotistas": 340049.0,
+    "rent": 0.008776,
+    "rent_pat": 0.001258,
+    "dy": 0.007518,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.007518,
+    "rend_cota": 0.798113631588,
+    "rent_mes": 0.008776,
+    "cotacao": 100.59,
+    "pvp": 0.9475287604038592
+   },
+   {
+    "mes": "2026-06",
+    "pl": 5397457621.0,
+    "vp": 105.029137,
+    "cotistas": 347304.0,
+    "rent": 0.005708,
+    "rent_pat": -0.002083,
+    "dy": 0.007791,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.007791,
+    "rend_cota": 0.8182820063670001,
+    "rent_mes": 0.005708,
+    "cotacao": 93.79,
+    "pvp": 0.8929902946836553
+   },
+   {
+    "mes": "2026-09",
+    "pl": 5366764195.65,
+    "vp": 104.431873,
+    "cotistas": 364309.0,
+    "rent": 0.005788,
+    "rent_pat": -0.002048,
+    "dy": 0.007836,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.007836,
+    "rend_cota": 0.8183281568279999,
+    "rent_mes": 0.005788,
+    "cotacao": 92.51,
+    "pvp": 0.8858406666707971
+   }
+  ]
+ }
+}

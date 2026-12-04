@@ -1,0 +1,6 @@
+# Fundos de previdência incluídos na base do painel (a previdência fica fora da pesquisa; estes são acompanhados no Monitoramento)
+42357379000131 BTG Pactual NTN-B 2035 Yield Previdência
+27580556000150 Itaú Flexprev Juro Real Target 2035
+34568536000120 Itaú Private Prev NTN-B 2035
+61085696000190 Bradesco Private Juro Real NTN-B 2035 FIE I (PGBL Juro Real NTN-B 2035)
+27077318000127 XP 2035B Advisory Seguros Prev (Trend NTN-B 2035 XP Seg Prev)

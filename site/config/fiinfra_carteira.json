@@ -1,0 +1,258 @@
+{
+ "lido_em": "2026-11-26",
+ "fonte": "último relatório gerencial ou carta do gestor de cada fundo",
+ "fundos": {
+  "40502607000194": {
+   "ticker": "BDIF11",
+   "mes": "2026-09",
+   "indexador": "IPCA",
+   "taxa": 8.42,
+   "duration": null,
+   "base": "carteira",
+   "liquida": true,
+   "pagina": 2,
+   "texto": "IPCA + 8,42% taxa líquida (patrimonial)",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BDIF-2026-10-14T15-44-33-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "42294971000131": {
+   "ticker": "BIDB11",
+   "mes": "2026-09",
+   "indexador": "IPCA",
+   "taxa": 9.4,
+   "duration": 4.9,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 2,
+   "texto": "carteira de crédito IPCA + 9,40%, 58 emissores, 4,9 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/bidb-2026-10-15T16-50-05-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "55239865000105": {
+   "ticker": "BINC11",
+   "mes": "2026-09",
+   "indexador": "CDI",
+   "taxa": 1.24,
+   "duration": null,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 1,
+   "texto": "carrego da carteira CDI + 1,24% a.a.",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BINC-2026-10-06T13-59-16-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "41771670000199": {
+   "ticker": "BODB11",
+   "mes": "2026-09",
+   "indexador": "IPCA",
+   "taxa": 10.69,
+   "duration": 5.7,
+   "base": "mercado",
+   "liquida": true,
+   "pagina": 2,
+   "texto": "TIR líquida IPCA + 10,69% sobre a cota de mercado de fim de mês; duration 5,7 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODB-2026-10-15T12-06-50-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "64026723000142": {
+   "ticker": "BODI11",
+   "mes": "2026-09",
+   "indexador": "CDI",
+   "taxa": 2.57,
+   "duration": 5.7,
+   "base": "mercado",
+   "liquida": true,
+   "pagina": 2,
+   "texto": "TIR líquida CDI + 2,57% sobre a cota de mercado de 30/09; duration 5,7 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/BODI-2026-10-15T12-10-50-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "38065012000177": {
+   "ticker": "CPTI11",
+   "mes": "2026-09",
+   "indexador": "IPCA",
+   "taxa": 9.8,
+   "duration": 4.54,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 6,
+   "texto": "carrego bruto IPCA + 9,80%, spread sobre a NTN-B de 230 bps, duration 4,54 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CPTI-2026-10-16T14-28-52-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "58390457000130": {
+   "ticker": "DIVS11",
+   "mes": "2026-10",
+   "indexador": "IPCA",
+   "taxa": 8.6,
+   "duration": 5.0,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 2,
+   "texto": "carrego da carteira IPCA + 8,6%, duration 5,0 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/DIVS-2026-11-04T19-12-05-pdf",
+   "relatorio": "Relatório Gerencial - Outubro/2026"
+  },
+  "54803944000126": {
+   "ticker": "EXIF11",
+   "mes": "2026-09",
+   "indexador": "IPCA",
+   "taxa": 10.7,
+   "duration": null,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 2,
+   "texto": "retorno médio dos ativos-alvo IPCA + 10,7%",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/EXIF-2026-10-08T19-13-44-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "53556099000179": {
+   "ticker": "IFRI11",
+   "mes": "2026-09",
+   "indexador": "CDI",
+   "taxa": 1.39,
+   "duration": null,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 4,
+   "texto": "carrego da ordem de CDI + 1,39%",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRI-2026-10-16T14-37-36-pdf",
+   "relatorio": "[RE] Carta do Gestor - Setembro/2026"
+  },
+  "26324298000189": {
+   "ticker": "KDIF11",
+   "mes": "2026-10",
+   "indexador": "IPCA",
+   "taxa": 10.66,
+   "duration": 6.1,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": 6,
+   "texto": "carteira total IPCA + 10,66%, duration 6,1 anos (debêntures IPCA + 10,38%, 4,5 anos)",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
+   "relatorio": "Carta do Gestor KDIF11 Set/26"
+  },
+  "65654838000144": {
+   "ticker": "PREE11",
+   "mes": "2026-09",
+   "indexador": "PRE",
+   "taxa": 13.8,
+   "duration": 0.5,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": [
+    3,
+    6
+   ],
+   "texto": "~90% em caixa; IDkA Pré 2A a 13,7% + spread de crédito de 0,1%; duration de crédito 0,5 ano",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/PREE-2026-10-05T19-10-42-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "48969881000180": {
+   "ticker": "SNID11",
+   "mes": "2026-09",
+   "indexador": "CDI",
+   "taxa": 2.14,
+   "duration": 4.4,
+   "base": "carteira",
+   "liquida": false,
+   "pagina": [
+    3,
+    4
+   ],
+   "texto": "carrego da carteira CDI + 2,14%, duration média 4,4 anos",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/SNID-2026-10-28T17-33-23-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "34633510000118": {
+   "ticker": "IFRA11",
+   "sem_taxa": "a carta só traz a taxa das compras do mês (IPCA + 9,72%), não a da carteira",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IFRA-2026-10-16T14-47-13-pdf",
+   "relatorio": "[RE] Carta do Gestor - Setembro/2026"
+  },
+  "55940336000126": {
+   "ticker": "IRIF11",
+   "sem_taxa": "carteira mista: 26% CDI e 66% IPCA, sem taxa única",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/IRIF-2026-10-14T15-18-24-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "54895184000124": {
+   "ticker": "RIFF11",
+   "sem_taxa": "carteira mista: NTN-B + 0,88% na parte IPCA e CDI + 0,43% na parte CDI",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/RIFF-2026-11-04T19-25-27-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "46420627000100": {
+   "ticker": "OGIN11",
+   "sem_taxa": "o relatório informa o retorno só para um preço de entrada de R$ 7,39 (CDI + 4,8% ou IPCA + 12,8%)",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN-2026-10-08T18-22-28-pdf",
+   "relatorio": "Relatório Gerencial - Setembro/2026"
+  },
+  "38314962000198": {
+   "ticker": "RBIF11",
+   "sem_taxa": "o último relatório (jun/26) não abriu",
+   "url": null,
+   "relatorio": "Relatório Gerencial - Junho/2026"
+  },
+  "55432303000175": {
+   "ticker": "BCDI11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "55518017000127": {
+   "ticker": "BRZD11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "64071478000195": {
+   "ticker": "CPDI11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "55826668000184": {
+   "ticker": "DBIN11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "54810341000151": {
+   "ticker": "INFB11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "55276939000175": {
+   "ticker": "JMBI11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "40963403000150": {
+   "ticker": "NUIF11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "58005595000158": {
+   "ticker": "PRIF11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "68161247000123": {
+   "ticker": "ROOT11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "58288004000105": {
+   "ticker": "SUIN11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "58171813000124": {
+   "ticker": "VALO11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "53248945000193": {
+   "ticker": "VANG11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "62253563000149": {
+   "ticker": "VINF11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "37404867000112": {
+   "ticker": "XPID11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  },
+  "58038898000177": {
+   "ticker": "YVYC11",
+   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+  }
+ }
+}

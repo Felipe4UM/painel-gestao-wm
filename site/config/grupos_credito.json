@@ -1,0 +1,334 @@
+{
+ "atualizado_em": "2026-11-27",
+ "descricao": "Monitor de crédito (skill IAgo): emissor de debênture → grupo controlador. Chave = código completo (quando o radical colide) ou radical (4 primeiras letras). status: confirmado (fonte citada) | a confirmar.",
+ "radicais": {
+  "ECOA": {
+   "emissor": "Ecourbis Ambiental S.A.",
+   "grupo": "Orizon",
+   "empresa": "ORVR3",
+   "status": "confirmado",
+   "detalhe": "Vital Engenharia Ambiental (controlada da Orizon) tem cerca de 69,1% após comprar mais 5,85% em ago/2026; demais acionistas: Marquise Ambiental e S/A Paulista.",
+   "fonte": "https://investidor10.com.br/noticias/orizon-orvr3-compra-mais-5-85-da-ecourbis-por-r-69-2-milhoes-122126/"
+  },
+  "PEAG": {
+   "emissor": "Pedra Agroindustrial S.A. (Usina da Pedra)",
+   "grupo": "Pedra Agroindustrial (família Biagi)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Sucroalcooleira de Serrana (SP), fundada pela família Biagi; PEAG13 é a 2ª emissão incentivada (R$ 590 milhões).",
+   "fonte": "https://www.novacana.com/noticias/emissao-debentures-incentivadas-pedra-agroindustrial-soma-r-590-milhoes-190124"
+  },
+  "HSBH": {
+   "emissor": "Helexia SBH4 S.A.",
+   "grupo": "Helexia (Voltalia)",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "A Voltalia descreve a Helexia como subsidiária; falta a escritura para confirmar a cadeia até a SBH4.",
+   "fonte": "https://voltalia.gcs-web.com/pt-pt/node/16816"
+  },
+  "CESE": {
+   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
+   "grupo": "Eneva",
+   "empresa": "ENEV3",
+   "status": "confirmado",
+   "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
+   "fonte": "tabela de carteira do JURO11"
+  },
+  "ENEV": {
+   "emissor": "Eneva S.A.",
+   "grupo": "Eneva",
+   "empresa": "ENEV3",
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do JURO11"
+  },
+  "SAUC": {
+   "emissor": "S.A. Usina Coruripe Açúcar e Álcool",
+   "grupo": "Coruripe",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "A Sparta identifica o emissor como Coruripe | ACR Energia.",
+   "fonte": "tabela de carteira do JURO11"
+  },
+  "IFPT": {
+   "emissor": "IFIN Participações S.A.",
+   "grupo": "Aegea (exposição indireta, via Águas Guariroba)",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Veículo criado para emitir debêntures; comprou 32,08% da Águas Guariroba (controlada da Aegea) por cerca de R$ 550 milhões. O controlador da IFIN não aparece nas fontes públicas encontradas.",
+   "fonte": "https://lexlatin.com/noticias/ifin-participacoes--accionista-minoritario-subsidiaria-aegea"
+  },
+  "UBRO": {
+   "emissor": "Usina Bromélia SPE",
+   "grupo": "a confirmar",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "SPE de geração; o controlador não aparece nas fontes públicas encontradas (precisa da escritura ou do formulário da CVM).",
+   "fonte": "https://maisretorno.com/debentures/ubro11"
+  },
+  "CMIN": {
+   "emissor": "CSN Mineração S.A.",
+   "grupo": "CSN",
+   "empresa": "CSNA3",
+   "status": "confirmado",
+   "detalhe": "Controlada da CSN.",
+   "fonte": "tabela de carteira do JURO11"
+  },
+  "CSNA": {
+   "emissor": "CSN (holding)",
+   "grupo": "CSN",
+   "empresa": "CSNA3",
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do JURO11"
+  },
+  "CGEE": {
+   "emissor": "CEEE Geração e Transmissão (CEEE-G)",
+   "grupo": "CSN",
+   "empresa": "CSNA3",
+   "status": "confirmado",
+   "detalhe": "Comprada em leilão em jul/2022 pela Companhia Florestal do Brasil, controlada da CSN (66,23% por R$ 928 milhões; depois cerca de 99%).",
+   "fonte": "https://acionista.com.br/sid-nacional-csna3-concluida-a-aquisicao-da-ceee-g-por-r-928-milhoes/"
+  },
+  "BRKM": {
+   "emissor": "Braskem S.A.",
+   "grupo": "Braskem (Novonor e Petrobras)",
+   "empresa": "BRKM5",
+   "status": "confirmado",
+   "detalhe": "Companhia aberta; recuperação extrajudicial em andamento.",
+   "fonte": "seção Empresas (CVM)"
+  },
+  "CRMD": {
+   "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A.",
+   "grupo": "Perfin",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "CECO": {
+   "emissor": "Eco135 Concessionária de Rodovias S.A.",
+   "grupo": "Ecorodovias (Motiva/ASTM)",
+   "empresa": "ECOR3",
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "GVSP": {
+   "emissor": "GVS Portfolio 3 SPE S.A.",
+   "grupo": "GVS Holding",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Fiança corporativa da GVS Holding e dos sócios controladores (carta da Kinea, set/26).",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "CTOL": {
+   "emissor": "Concessionária Via Rio S.A.",
+   "grupo": "Motiva",
+   "empresa": "MOTV3",
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "TSOL": {
+   "emissor": "Thopen Solar 55 SPE S.A.",
+   "grupo": "Thopen Energia (Pontal Energy/Denham Capital)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Grupo em recuperação judicial desde 07/08/2026 (deferida em 19/08); debêntures sênior com garantia real.",
+   "fonte": "carta do gestor do KDIF11 (ago e set/26)"
+  },
+  "TPSO": {
+   "emissor": "Thopen Solar 12 SPE S.A.",
+   "grupo": "Thopen Energia (Pontal Energy/Denham Capital)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Grupo em recuperação judicial desde 07/08/2026 (deferida em 19/08); debêntures sênior com garantia real.",
+   "fonte": "carta do gestor do KDIF11 (ago e set/26)"
+  },
+  "RZKS": {
+   "emissor": "Thopen Solar 07 SPE S.A.",
+   "grupo": "Thopen Energia (Pontal Energy/Denham Capital)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Grupo em recuperação judicial desde 07/08/2026 (deferida em 19/08); debêntures sênior com garantia real.",
+   "fonte": "carta do gestor do KDIF11 (ago e set/26)"
+  },
+  "ASER": {
+   "emissor": "Águas do Sertão S.A.",
+   "grupo": "Conasa",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "RPAS": {
+   "emissor": "Rota do Pará S.A.",
+   "grupo": "Rota do Pará",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "A Kinea informa o próprio emissor como grupo controlador.",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "VIMT": {
+   "emissor": "Via Brasil MT-320 Concessionária de Rodovias S.A.",
+   "grupo": "Conasa",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "A Conasa tem 52% da concessionária.",
+   "fonte": "https://ri.conasa.com/en/via-brasil-mt-320/"
+  },
+  "BTCL": {
+   "emissor": "Brazil Tower Cessão de Infra-Estruturas S.A. (BTC)",
+   "grupo": "Brazil Tower Company",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Torres de telecomunicações; controlador não encontrado nas fontes públicas.",
+   "fonte": "https://maisretorno.com/debentures/btcl12"
+  },
+  "GDSS": {
+   "emissor": "GD Sun (projetos solares)",
+   "grupo": "GDSun",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "A Kinea indica GDSun como grupo das GDPAR SN/SR.",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)"
+  },
+  "HLXS": {
+   "emissor": "Helexia Geração Solar",
+   "grupo": "Helexia (Voltalia)",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "",
+   "fonte": "https://voltalia.gcs-web.com/pt-pt/node/16816"
+  },
+  "ITAÚ": {
+   "emissor": "FIDC Itaú Pirineus I e II (cotas subordinadas)",
+   "grupo": "FIDC Itaú Pirineus (Itaú Asset)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Cotas subordinadas de FIDC de infraestrutura geridos pela própria Itaú.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "AXS9": {
+   "emissor": "AXS 9 (geração solar)",
+   "grupo": "AXS Energia",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "SDOM": {
+   "emissor": "Usina São Domingos",
+   "grupo": "Usina São Domingos",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "URBI": {
+   "emissor": "Urbia Cataratas (parques)",
+   "grupo": "Urbia",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "MEZU": {
+   "emissor": "Mez 1 Energia (transmissão)",
+   "grupo": "Mez Energia",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "VILB": {
+   "emissor": "Órigo Villas Boas (geração solar)",
+   "grupo": "Órigo Energia",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "INEE": {
+   "emissor": "Ineer (geração solar)",
+   "grupo": "Ineer Energia",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "5EUG": {
+   "emissor": "Usina Pitangueiras",
+   "grupo": "Usina Pitangueiras",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "AGVL": {
+   "emissor": "Agrovale",
+   "grupo": "Agrovale",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "FRAG": {
+   "emissor": "Usina Ferrari",
+   "grupo": "Usina Ferrari",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "BION": {
+   "emissor": "Bevap",
+   "grupo": "Bevap",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "EVOT": {
+   "emissor": "Evoltz (transmissão)",
+   "grupo": "Evoltz",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "SAJO": {
+   "emissor": "Usina São José",
+   "grupo": "Usina São José",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "VERTC4": {
+   "emissor": "Via Campo Rodovias",
+   "grupo": "Via Campo",
+   "empresa": null,
+   "status": "a confirmar",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "fonte": "tabela de carteira do IFRA11"
+  },
+  "VERTC8": {
+   "emissor": "Vita Sertão Concessionária de Saneamento S.A.",
+   "grupo": "Pátria (Vita Sertão)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Controlada pelos fundos de infraestrutura do Pátria.",
+   "fonte": "carta do gestor do KDIF11 (out/26)"
+  },
+  "VITS": {
+   "emissor": "Vita Sertão Concessionária de Saneamento S.A.",
+   "grupo": "Pátria (Vita Sertão)",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "Controlada pelos fundos de infraestrutura do Pátria.",
+   "fonte": "carta do gestor do KDIF11 (out/26)"
+  }
+ }
+}

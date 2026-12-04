@@ -4,6 +4,7 @@ Produtos › Fundos estruturados › FI-Infra: todos os FI-Infras listados na B3
 
 - cadastro (código, nome, gestor/nome de pregão, administrador, cotas emitidas);
 - documentos dos últimos 12 meses (comunicados, relatórios gerenciais, assembleias...), com o link do PDF;
+- todos os documentos desde o início, em site/dados/estruturados/fiinfra_docs/{cnpj}.json.gz (aba Documentos da página do fundo);
 - rendimentos dos últimos 12 meses, lidos dos comunicados de distribuição;
 - resumo do último relatório gerencial (dividend yield, cota patrimonial e de mercado, carrego, duration, PL).
 
@@ -24,6 +25,15 @@ from pipeline.fundos import FUSO_BR, _gravar_gz
 from pipeline.fundosnet import _baixar, _data, _texto_pdf
 
 SAIDA = DIR_DADOS_SITE / "estruturados" / "fiinfra.json.gz"
+DIR_DOCS = DIR_DADOS_SITE / "estruturados" / "fiinfra_docs"
+
+
+def _gravar_docs(cnpj, sigla, docs):
+    """Todos os documentos ativos do fundo na B3, desde o início (só a lista com o link; os PDFs não são baixados)."""
+    DIR_DOCS.mkdir(parents=True, exist_ok=True)
+    _gravar_gz(DIR_DOCS / f"{cnpj}.json.gz", {"sigla": sigla, "documentos": [
+        {"data": x["dataEntrega"], "categoria": x["categoriaDocumento"], "tipo": x["tipoDocumento"], "especie": x.get("especieDocumento"),
+         "referencia": x.get("dataReferencia"), "link": x["url"]} for x in docs]})
 
 
 def _detalhe(s, sigla):
@@ -47,6 +57,7 @@ def _fundo(s, f):
     d = _detalhe(s, sigla)
     cnpj = re.sub(r"\D", "", d.get("cnpj") or "").zfill(14)
     docs = sorted([x for x in b3fundos.listar(s, sigla) if x["situacaoDocumento"] == "A"], key=_data, reverse=True)
+    _gravar_docs(cnpj, sigla, docs)
     corte = datetime.now() - timedelta(days=365)
     recentes = [x for x in docs if _data(x) >= corte]
     proventos, gerencial = [], None

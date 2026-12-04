@@ -1,0 +1,728 @@
+{
+ "cnpj": "13371132000171",
+ "nome": "JS REAL ESTATE MULTIGESTÃO FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "JSRE11",
+ "tipo": "fii",
+ "gestor": "Safra Asset Management",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (10 relatórios), e comunicados do período",
+ "modelo": "FII de lajes corporativas em São Paulo: vacância e locações por edifício, revisionais e diversificação via cotas subordinadas do JSRI",
+ "leitura": {
+  "relatorios": 10,
+  "paginas": 179,
+  "tokens_brutos": 56421,
+  "tokens_lidos": 30229
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "WT Morumbi com vacância de 14,5%; ~3.000 m² em negociação.",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor diz negociar ~40 mil m², com potencial de alta dos aluguéis.",
+     "refs": [
+      [
+       "2026-10",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Compra do WT Nações Unidas I e II via JSRI, com parte do preço a pagar em 6 meses.",
+     "p": {
+      "m": "2026-07",
+      "p": 2
+     }
+    },
+    {
+     "t": "Vacância física do portfólio cai para 2,9%; Tower Bridge e Paulista zerados.",
+     "p": {
+      "m": "2026-09",
+      "p": 2
+     }
+    },
+    {
+     "t": "Revisionais e renovações com ganhos reais de 35% a 63%.",
+     "p": {
+      "m": "2026-09",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Tower Bridge: vacância de 13,3% para 7,9% com StoneX, Voyix e B4A.",
+     "p": {
+      "m": "2026-06",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor espera ocupação acima de 95% no Tower Bridge com as locações em minuta.",
+     "refs": [
+      [
+       "2026-05",
+       2
+      ],
+      [
+       "2026-06",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Saídas de NCR, Medtronic (parcial) e EMAE no Tower Bridge.",
+     "p": {
+      "m": "2026-03",
+      "p": 2
+     }
+    },
+    {
+     "t": "Diversificação via cotas subordinadas do JSRI, com alavancagem.",
+     "p": {
+      "m": "2026-03",
+      "p": null
+     }
+    },
+    {
+     "t": "Sem relatórios de dez/25 e jan/26 no Fundos.NET.",
+     "p": {
+      "m": "2026-02",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11"
+   ],
+   "atencao": [
+    {
+     "t": "Vacância física do fundo de 1,8%.",
+     "p": {
+      "m": "2025-11",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-04",
+   "o_que": "Reduzir a vacância do Tower Bridge de 13,3% para 6,4% e depois ocupação total",
+   "status": "cumprido",
+   "detalhe": "Vacância zerada em set/26.",
+   "ref": {
+    "m": "2026-09",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-10",
+   "o_que": "Reduzir a vacância do WT Morumbi de 14,5% para ~8,1%",
+   "status": "em andamento",
+   "detalhe": "~3.000 m² em negociação avançada.",
+   "ref": {
+    "m": "2026-10",
+    "p": 2
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Rochaverá: LiuGong ocupou conjunto do 16º andar; vacância do edifício de 3,4% para 2,6%.",
+       "p": 2
+      },
+      {
+       "t": "WT Morumbi: ~3.000 m² em negociação avançada, que reduziriam a vacância do ativo de 14,5% para ~8,1%.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz negociar ~40 mil m² nos edifícios do fundo, com potencial de alta dos aluguéis.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365401&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397104&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "19/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1389277&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2879
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Nova locação de três andares com ganho de 63%; DocuSign expandiu para o 4º andar do Tower Bridge, zerando a vacância do edifício; Kroll renovou por 3 anos.",
+       "p": 2
+      },
+      {
+       "t": "Vacância física do portfólio cai de 3,9% em agosto para 2,9%, menor nível de 2026.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado de R$ 0,50/cota no mês.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335707&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "21/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1355753&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2969
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Paulista: Regus renovou o 14º andar com ganho real de ~60% e assumiu o 7º ao 9º (saída da P1), com ganho real de 35%; vacância do edifício zerada.",
+       "p": 2
+      },
+      {
+       "t": "Fleury renovou por 10 anos no Rochaverá e no Tower Bridge; Salesforce expandiu para o 16º andar do Tower Bridge.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305727&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "18/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324287&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3042
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Tower Bridge: Zurich Santander renovou o 20º andar e expandiu para parte do 19º (saída da Onfly), a R$ 160/m²; vacância de 7,9%.",
+       "p": 2
+      },
+      {
+       "t": "Início da renegociação dos contratos em período revisional.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou: Edifícios WT Nações Unidas I e II (Torres A e B, 966 vagas), via cotas subordinadas do JSRI; parte à vista e parte em 6 meses (fato relevante de 13/07).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "13/07: fato relevante — JSRI consolida a compra do WT Nações Unidas (Torres A e B), parte à vista e parte em 6 meses.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1245997&cvm=true"
+      },
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272028&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "24/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1299341&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3331
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Tower Bridge: StoneX alugou o 17º e o 18º andares (~4.468 m²); Bridgestone realocada (~1.086 m²), Voyix no 6º e B4A no 11º (~710 m²); vacância do ativo de 13,3% para 7,9%.",
+       "p": 2
+      },
+      {
+       "t": "WT Morumbi: 13º andar em minuta e 18º e 19º em negociação avançada.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235335&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "17/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1252674&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3207
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Tower Bridge: locações do 6º, 11º e 17º andares em estágio avançado; renovação com a ITA Airways no Work Bela Cintra.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que, concluídas as locações, o Tower Bridge passará de 95% de ocupação (vacância de 13,3% no início do ano).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: ata da AGO — demonstrações de 2025 aprovadas (votos de 4,19% das cotas).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1208209&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207836&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "29/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1231773&cvm=true",
+   "paginas": 22,
+   "tokens_lidos": 4850
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Tower Bridge: ~3.900 m² em troca de minutas; concluídas, a vacância do ativo cairia de 13,3% para 6,4%, com mais 2.900 m² em negociação.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/04: consulta formal (AGO) — demonstrações de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1170658&cvm=true"
+      },
+      {
+       "t": "27/04: cédula de voto da AGO.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1170661&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1176818&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "25/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1202466&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3012
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Devolução do espaço da EMAE no Tower Bridge; renovações em negociação no Rochaverá e no Tower Bridge, com prazos de 36 meses ou mais.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Nova subscrição de cotas subordinadas do JSRI, integralizada com 27,5% de unidades do Tower Bridge (fato relevante de 04/03).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/03: fato relevante — nova subscrição de cotas subordinadas do JSRI com 27,5% de unidades do Tower Bridge.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1128137&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150470&cvm=true"
+      },
+      {
+       "t": "31/03: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151990&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "25/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1202464&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 2432
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação de 6.660 m² no WT Morumbi (Ala B) para a Novartis.",
+       "p": 2
+      },
+      {
+       "t": "Tower Bridge: saída da NCR, com multa de ~1 ano de aluguel, e devolução de ~700 m² pela Medtronic.",
+       "p": 2
+      },
+      {
+       "t": "Paulista: nova locação com ganho real de 50% sobre o contrato anterior; saídas da Avaya e da Vifor para entrada do Banco BV.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124116&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130999&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 2476
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação de 418 m² na Torre Marble (Rochaverá) para a Care Plus; vacância física do ativo de 4,0% para 3,3% e do fundo de 1,9% para 1,8%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/11: fato relevante.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1044631&cvm=true"
+      },
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1049931&cvm=true"
+      },
+      {
+       "t": "18/12: fato relevante — subscrição de cotas subordinadas do JSRI com 46% de unidades do Tower Bridge (exposição a WT Morumbi e Work Bela Cintra).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1065604&cvm=true"
+      },
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073255&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097755&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1075360&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 2031
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 2112585261.69,
+    "vp": 101.726388,
+    "cotistas": 92920.0,
+    "rent": 0.001813,
+    "rent_pat": -0.002568,
+    "dy": 0.004381,
+    "amort": null,
+    "tri": "4T24",
+    "dy_mes": 0.004381,
+    "rend_cota": 0.445663305828,
+    "rent_mes": 0.001813,
+    "cotacao": 57.03,
+    "pvp": 0.5606214977376371
+   },
+   {
+    "mes": "2025-03",
+    "pl": 2116481937.97,
+    "vp": 101.914023,
+    "cotistas": 89294.0,
+    "rent": 0.005382,
+    "rent_pat": 0.000669,
+    "dy": 0.004713,
+    "amort": null,
+    "tri": "1T25",
+    "dy_mes": 0.004713,
+    "rend_cota": 0.480320790399,
+    "rent_mes": 0.005382,
+    "cotacao": 59.9,
+    "pvp": 0.5877503236232761
+   },
+   {
+    "mes": "2025-06",
+    "pl": 2117039977.37,
+    "vp": 101.940894,
+    "cotistas": 88749.0,
+    "rent": 0.003736,
+    "rent_pat": -0.000968,
+    "dy": 0.004704,
+    "amort": null,
+    "tri": "2T25",
+    "dy_mes": 0.004704,
+    "rend_cota": 0.479529965376,
+    "rent_mes": 0.003736,
+    "cotacao": 66.49,
+    "pvp": 0.6522406993997913
+   },
+   {
+    "mes": "2025-09",
+    "pl": 2119344809.75,
+    "vp": 102.051877,
+    "cotistas": 85833.0,
+    "rent": 0.005455,
+    "rent_pat": 0.000748,
+    "dy": 0.004707,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.004707,
+    "rend_cota": 0.4803581850390001,
+    "rent_mes": 0.005455,
+    "cotacao": 61.96,
+    "pvp": 0.6071421890652732
+   },
+   {
+    "mes": "2025-12",
+    "pl": 2198750330.6,
+    "vp": 105.875456,
+    "cotistas": 85016.0,
+    "rent": 0.041493,
+    "rent_pat": 0.036793,
+    "dy": 0.0047,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.0047,
+    "rend_cota": 0.49761464320000004,
+    "rent_mes": 0.041493,
+    "cotacao": 66.48,
+    "pvp": 0.627907567170242
+   },
+   {
+    "mes": "2026-03",
+    "pl": 2142068125.51,
+    "vp": 103.146063,
+    "cotistas": 91473.0,
+    "rent": -0.000735,
+    "rent_pat": -0.005364,
+    "dy": 0.004629,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.004629,
+    "rend_cota": 0.477463125627,
+    "rent_mes": -0.000735,
+    "cotacao": 67.12,
+    "pvp": 0.6507276967032664
+   },
+   {
+    "mes": "2026-06",
+    "pl": 2110838974.37,
+    "vp": 101.6423,
+    "cotistas": 87940.0,
+    "rent": -0.009507,
+    "rent_pat": -0.014162,
+    "dy": 0.004655,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.004655,
+    "rend_cota": 0.4731449065000001,
+    "rent_mes": -0.009507,
+    "cotacao": 60.53,
+    "pvp": 0.5955197786748233
+   },
+   {
+    "mes": "2026-09",
+    "pl": 2107968723.47,
+    "vp": 101.50409,
+    "cotistas": 81821.0,
+    "rent": 0.005099,
+    "rent_pat": 0.000171,
+    "dy": 0.004928,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.004928,
+    "rend_cota": 0.50021215552,
+    "rent_mes": 0.005099,
+    "cotacao": 61.55,
+    "pvp": 0.6063795064809703
+   }
+  ]
+ }
+}

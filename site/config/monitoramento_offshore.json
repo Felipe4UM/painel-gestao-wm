@@ -1,0 +1,214 @@
+{
+ "lista": [
+  {
+   "id": "ishares-20-year-treasury-bond-etf",
+   "nome": "iShares 20+ Year Treasury Bond ETF",
+   "tipo": "ETF",
+   "identificador": "TLT",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "ishares-core-s-p-500-etf",
+   "nome": "iShares Core S&P 500 ETF",
+   "tipo": "ETF",
+   "identificador": "IVV",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "ishares-esg-aware-msci-eafe-etf",
+   "nome": "iShares ESG Aware MSCI EAFE ETF",
+   "tipo": "ETF",
+   "identificador": "ESGD",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "ishares-esg-aware-msci-usa-etf",
+   "nome": "iShares ESG Aware MSCI USA ETF",
+   "tipo": "ETF",
+   "identificador": "ESGU",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "vanguard-ftse-all-world-ucits-etf-acc-usd",
+   "nome": "Vanguard FTSE All-World UCITS ETF (Acc) USD",
+   "tipo": "ETF",
+   "identificador": "VWRA",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "vanguard-short-term-corporate-bond-etf",
+   "nome": "Vanguard Short-Term Corporate Bond ETF",
+   "tipo": "ETF",
+   "identificador": "VCSH",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "vanguard-total-international-stock-etf",
+   "nome": "Vanguard Total International Stock ETF",
+   "tipo": "ETF",
+   "identificador": "VXUS",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "vanguard-total-world-stock-etf",
+   "nome": "Vanguard Total World Stock ETF",
+   "tipo": "ETF",
+   "identificador": "VT",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": "Check tracking error/AUM"
+  },
+  {
+   "id": "4um-zeno-global-equity-fund",
+   "nome": "4UM Zeno Global Equity Fund",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "brevan-howard-alpha-strategies-fund-ltd",
+   "nome": "Brevan Howard Alpha Strategies Fund Ltd",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "btg-pactual-rates-fund",
+   "nome": "BTG Pactual Rates Fund",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "icapital-millennium-fund-ii-ltd",
+   "nome": "iCapital Millennium Fund II Ltd",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "jpm-income-fund-class-a-usd-acc",
+   "nome": "JPM Income Fund Class A (USD) (Acc)",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "pimco-gis-income-fund-e-acc-usd",
+   "nome": "PIMCO GIS Income Fund E Acc USD",
+   "tipo": "Fundo",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "blackrock-ics-u-s-dollar-liquidity-fund-core-class-acc-usd",
+   "nome": "BlackRock ICS U.S. Dollar Liquidity Fund Core Class (Acc) (USD)",
+   "tipo": "Fundo de liquidez",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": ""
+  },
+  {
+   "id": "federated-hermes-short-term-usd-ret",
+   "nome": "Federated Hermes Short-Term USD Ret",
+   "tipo": "Fundo de liquidez",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": ""
+  },
+  {
+   "id": "jpm-liquidity-fund-usd-w-acc",
+   "nome": "JPM Liquidity Fund - USD - W - Acc",
+   "tipo": "Fundo de liquidez",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Anual",
+   "objetivo": ""
+  },
+  {
+   "id": "btg-pactual-par-spc-blackstone-private-credit-fund-class-a",
+   "nome": "BTG Pactual Par SPC Blackstone Private Credit Fund Class A",
+   "tipo": "Private credit",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "g-squared-vi-lp",
+   "nome": "G Squared VI LP",
+   "tipo": "Private equity / VC",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "g-squared-vii-lp",
+   "nome": "G-Squared VII LP",
+   "tipo": "Private equity / VC",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  },
+  {
+   "id": "lexington-lcp-lp",
+   "nome": "Lexington LCP LP",
+   "tipo": "Private equity / VC",
+   "identificador": "",
+   "desde": "2026-11-18",
+   "atualizacao": "",
+   "prazo": "Semestral",
+   "objetivo": "Aprofundamento"
+  }
+ ]
+}

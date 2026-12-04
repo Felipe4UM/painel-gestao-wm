@@ -26,11 +26,20 @@ DIR_FICHAS = DIR_DADOS_SITE / "fichas"
 
 
 def _zip(url):
+    """ZIP do FRE/FCA: banco da 4UM primeiro (mesmo arquivo remontado do 4UM_CVM); sem ele, CVM.
+    A primeira vez baixa o arquivo da CVM só para servir de modelo (nomes e cabeçalhos) e logo remonta pelo banco."""
+    from config.config import RAW_DIR
+    from pipeline import banco
+    arq = RAW_DIR / url.rsplit("/", 1)[1]
+    if arq.exists() and banco.arquivo_cvm(arq):
+        return zipfile.ZipFile(arq)
     r = requests.get(url, timeout=180)
     if r.status_code == 404:
         return None
     r.raise_for_status()
-    return zipfile.ZipFile(io.BytesIO(r.content))
+    arq.write_bytes(r.content)
+    banco.arquivo_cvm(arq)   # modelo guardado: remonta pelo banco quando ele tiver o ano
+    return zipfile.ZipFile(arq)
 
 
 def _ler(z, nome):

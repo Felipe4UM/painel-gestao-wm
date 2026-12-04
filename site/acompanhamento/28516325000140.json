@@ -1,0 +1,691 @@
+{
+ "cnpj": "28516325000140",
+ "nome": "INVISTA INDUSTRIAL FUNDO DE INVESTIMENTO IMOBILIÁRIO (ex-XP Industrial)",
+ "ticker": "XPIN11",
+ "tipo": "fii",
+ "gestor": "inVista (antes XP Vista Asset Management)",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (8 relatórios), e comunicados do período",
+ "modelo": "FII industrial/logístico em liquidação: venda do portfólio, amortizações em cotas de outros FIIs e encerramento",
+ "leitura": {
+  "relatorios": 8,
+  "paginas": 84,
+  "tokens_brutos": 36466,
+  "tokens_lidos": 30929
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Amortização final e encerramento a partir de 15/03/2027, com entrega de cotas do IVBP11.",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Amortização parcial em julho: cotas do XPLG11 e R$ 2,52/cota em caixa.",
+     "p": {
+      "m": "2026-09",
+      "p": null
+     }
+    },
+    {
+     "t": "Rendimento cai para R$ 0,33/cota após a venda dos imóveis.",
+     "p": {
+      "m": "2026-09",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-05"
+   ],
+   "atencao": [
+    {
+     "t": "Venda de imóveis ao XPLG11 concluída em 14/04 (R$ 287,6 milhões).",
+     "p": {
+      "m": "2026-05",
+      "p": null
+     }
+    },
+    {
+     "t": "Fundo sem imóveis desde maio; só cotas de IBBP11 e XPLG11.",
+     "p": {
+      "m": "2026-05",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Troca de gestora (XP Vista → inVista) aprovada em 25/02.",
+     "p": {
+      "m": "2026-02",
+      "p": null
+     }
+    },
+    {
+     "t": "Venda do portfólio ao XPLG11 aprovada em 27/03.",
+     "p": {
+      "m": "2026-03",
+      "p": null
+     }
+    },
+    {
+     "t": "P/VP de 0,67 em março.",
+     "p": {
+      "m": "2026-03",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Rendimento estável em R$ 0,85/cota.",
+     "p": {
+      "m": "2025-12",
+      "p": 1
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-05",
+   "o_que": "Amortização parcial na semana de 29/06 a 03/07",
+   "status": "cumprido",
+   "detalhe": "Anunciada em 30/06 e paga em julho.",
+   "ref": {
+    "m": "2026-09",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-09",
+   "o_que": "Amortização final e encerramento no início de 2027",
+   "status": "em andamento",
+   "detalhe": "A partir de 15/03/2027, fim do lock-up do IVBP11.",
+   "ref": {
+    "m": "2026-10",
+    "p": 3
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Amortização final a partir de 15/03/2027, com entrega de cotas do IVBP11, após o lock-up de 6 meses da oferta do IVBP11 (encerrada em 15/09).",
+       "p": 3
+      },
+      {
+       "t": "Cotistas devem informar o custo médio de aquisição para o cálculo do IR na amortização final.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "05/10: demonstrações financeiras.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1340502&cvm=true"
+      },
+      {
+       "t": "16/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353771&cvm=true"
+      },
+      {
+       "t": "19/11: fato relevante — lock-up do IVBP11 até 15/03/2027; amortização final a partir dessa data.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1389427&cvm=true"
+      },
+      {
+       "t": "17/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1387827&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "30/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397573&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 4223
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Amortização parcial feita em julho: 0,3226 cota do XPLG11 e R$ 2,52 em dinheiro por cota (R$ 242,8 milhões em cotas e R$ 18 milhões em caixa).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,33/cota no mês.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Carteira só com cotas do IVBP11, que detém cotas do IBBP11; amortização final e encerramento previstos para o início de 2027.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1296128&cvm=true"
+      },
+      {
+       "t": "18/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324007&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "27/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1359759&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 4245
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Primeiro mês sem imóveis: portfólio vendido ao IBBP11 e ao XPLG11; o fundo passa a deter cotas desses dois FIIs.",
+       "p": 3
+      },
+      {
+       "t": "Ativos a entregar aos cotistas: ~3% em caixa, 57% em cotas do IBBP11 e 40% do XPLG11, pelo valor patrimonial.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "O gestor prevê a amortização parcial na semana de 29/06 a 03/07 e a distribuição final da reserva de lucros com pagamento em 24/07.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/05: aviso aos cotistas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1198551&cvm=true"
+      },
+      {
+       "t": "18/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1224167&cvm=true"
+      },
+      {
+       "t": "30/06: fato relevante — liquidação em duas etapas: amortização parcial (cotas do XPLG11 + R$ 18 milhões) e final (cotas do IVBP11).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1236212&cvm=true"
+      },
+      {
+       "t": "17/07: aviso aos cotistas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1252502&cvm=true"
+      },
+      {
+       "t": "21/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1261490&cvm=true"
+      },
+      {
+       "t": "23/07: fato relevante — novo cronograma até a entrega das cotas do IVBP11; amortização parcial mantida.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1263128&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "29/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1233062&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 1686
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Assembleia de 27/03 aprovou vender imóveis ao XP Log (XPLG11) por R$ 287,6 milhões, até 17/04 (78,22% a favor).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota, com uso de parte do saldo de resultado acumulado.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 70,05 e patrimonial de R$ 105,14 (P/VP 0,67).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "11/03: consulta formal (AGE) — venda de imóveis ao XPLG11 por R$ 287,6 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1133816&cvm=true"
+      },
+      {
+       "t": "12/03: proposta da administradora.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1133882&cvm=true"
+      },
+      {
+       "t": "12/03: reapresentação da consulta formal.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1133939&cvm=true"
+      },
+      {
+       "t": "18/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1140234&cvm=true"
+      },
+      {
+       "t": "27/03: ata da AGE — venda aprovada (78,22%).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1147234&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1182055&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 4037
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 72,67 e patrimonial de R$ 103,47 (P/VP 0,70); 40.163 cotistas.",
+       "p": 2
+      },
+      {
+       "t": "Assembleia de 25/02 aprovou a troca da gestora XP Vista pela inVista (25,95% a favor, 8,53% contra).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1103883&cvm=true"
+      },
+      {
+       "t": "10/02: consulta formal (AGE) — troca da gestora XP Vista pela inVista e proposta do IBBP11 para comprar imóveis.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1106376&cvm=true"
+      },
+      {
+       "t": "10/02: proposta da administradora para a AGE.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1106603&cvm=true"
+      },
+      {
+       "t": "17/02: esclarecimentos sobre a proposta do IBBP11.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117180&cvm=true"
+      },
+      {
+       "t": "25/02: ata da AGE — troca de gestora aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1121570&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1153136&cvm=true",
+   "paginas": 14,
+   "tokens_lidos": 3925
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota (dividend yield de 12,6% a.a. sobre a cota de R$ 80,79).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "16/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1086299&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "24/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1120399&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 4308
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota (dividend yield de 12,3% a.a. sobre a cota de R$ 82,78).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "09/12: resultado da AGO — matéria aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1057410&cvm=true"
+      },
+      {
+       "t": "16/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1064318&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "28/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1094925&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 4280
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota comunicada em 16/12/2025 (dividend yield de 13,4% a.a. sobre a cota de R$ 75,95).",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "17/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1042689&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "29/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1072251&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 4225
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 748396031.53,
+    "vp": 104.664596,
+    "cotistas": 45829.0,
+    "rent": 0.003747,
+    "rent_pat": -0.0033,
+    "dy": 0.007047,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.007047,
+    "rend_cota": 0.737571408012,
+    "rent_mes": 0.003747,
+    "cotacao": 67.62,
+    "pvp": 0.6460637367768562
+   },
+   {
+    "mes": "2025-03",
+    "pl": 741554183.5,
+    "vp": 103.707751,
+    "cotistas": 44611.0,
+    "rent": -0.007815,
+    "rent_pat": -0.014844,
+    "dy": 0.00703,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.00703,
+    "rend_cota": 0.7290654895299999,
+    "rent_mes": -0.007815,
+    "cotacao": 70.8,
+    "pvp": 0.6826876421223328
+   },
+   {
+    "mes": "2025-06",
+    "pl": 744290328.49,
+    "vp": 104.090406,
+    "cotistas": 43532.0,
+    "rent": 0.016446,
+    "rent_pat": 0.009271,
+    "dy": 0.007175,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.007175,
+    "rend_cota": 0.74684866305,
+    "rent_mes": 0.016446,
+    "cotacao": 70.45,
+    "pvp": 0.6768154982506265
+   },
+   {
+    "mes": "2025-09",
+    "pl": 722665306.63,
+    "vp": 101.066106,
+    "cotistas": 41994.0,
+    "rent": -0.00755,
+    "rent_pat": -0.015151,
+    "dy": 0.007601,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.007601,
+    "rend_cota": 0.768203471706,
+    "rent_mes": -0.00755,
+    "cotacao": 74.89,
+    "pvp": 0.7410001529098192
+   },
+   {
+    "mes": "2025-12",
+    "pl": 733994607.77,
+    "vp": 102.65053,
+    "cotistas": 40970.0,
+    "rent": 0.015744,
+    "rent_pat": 0.007402,
+    "dy": 0.008342,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.008342,
+    "rend_cota": 0.8563107212600001,
+    "rent_mes": 0.015744,
+    "cotacao": 82.78,
+    "pvp": 0.8064254514808642
+   },
+   {
+    "mes": "2026-03",
+    "pl": 751801070.21,
+    "vp": 105.140797,
+    "cotistas": 39441.0,
+    "rent": 0.024372,
+    "rent_pat": 0.016157,
+    "dy": 0.008215,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.008215,
+    "rend_cota": 0.8637316473550001,
+    "rent_mes": 0.024372,
+    "cotacao": 70.05,
+    "pvp": 0.6662494673689795
+   },
+   {
+    "mes": "2026-06",
+    "pl": 583807695.49,
+    "vp": 81.646607,
+    "cotistas": 36191.0,
+    "rent": 0.103229,
+    "rent_pat": 0.091861,
+    "dy": 0.011367,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.011367,
+    "rend_cota": 0.9280769817690001,
+    "rent_mes": 0.103229,
+    "cotacao": 65.0,
+    "pvp": 0.7961139156707393
+   },
+   {
+    "mes": "2026-09",
+    "pl": 345515543.57,
+    "vp": 48.321,
+    "cotistas": 35843.0,
+    "rent": 0.008438,
+    "rent_pat": 0.001186,
+    "dy": 0.007252,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.007252,
+    "rend_cota": 0.35042389199999996,
+    "rent_mes": 0.008438,
+    "cotacao": null,
+    "pvp": null
+   }
+  ]
+ }
+}

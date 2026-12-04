@@ -39,10 +39,13 @@ import numpy as np
 import pandas as pd
 import requests
 
+from pipeline import banco
+
 from config.config import RAW_DIR
 from pipeline import DIR_DADOS_SITE, DIR_INTERMEDIARIO
 
 BASE = "https://dados.cvm.gov.br/dados/FI"
+RAIZ_PROJETO = __import__('pathlib').Path(__file__).resolve().parents[1]
 DIR_CACHE = RAW_DIR / "cvm_fundos"
 DIR_SLIM = DIR_INTERMEDIARIO / "fundos"
 DIR_SAIDA = DIR_DADOS_SITE / "fundos"
@@ -60,6 +63,9 @@ def _baixar(url, max_horas):
     """Arquivo da CVM em cache; rebaixa só se o guardado tiver mais de max_horas (None = nunca rebaixa)."""
     arq = DIR_CACHE / url.rsplit("/", 1)[1]
     if arq.exists() and (max_horas is None or time.time() - arq.stat().st_mtime < max_horas * 3600):
+        return arq
+    DIR_CACHE.mkdir(parents=True, exist_ok=True)
+    if "dados.cvm.gov.br" in url and banco.arquivo_cvm(arq):   # banco da 4UM primeiro; sem ele (ou sem o período), CVM
         return arq
     r = requests.get(url, timeout=600)
     if r.status_code == 404:
@@ -127,10 +133,12 @@ def _numero(s):
 
 def _limpo(v):
     """Valor pronto para JSON: sem NaN, números curtos, textos sem espaços nas pontas."""
-    if v is None or (isinstance(v, float) and not math.isfinite(v)):
+    if v is None or v is pd.NA or v is pd.NaT:
         return None
     if isinstance(v, (np.floating, float)):
-        v = float(v)
+        v = float(v)   # np.float32 não é float do Python: o NaN dele passava direto e quebrava o JSON no navegador
+        if not math.isfinite(v):
+            return None
         return round(v, 6) if abs(v) < 1000 else round(v, 2)
     if isinstance(v, (np.integer,)):
         return int(v)
@@ -158,9 +166,12 @@ def _cadastro():
     fundo = next(v for k, v in partes.items() if "registro_fundo" in k)
     classe = next(v for k, v in partes.items() if "registro_classe" in k)
     sub = next(v for k, v in partes.items() if "registro_subclasse" in k)
-    classe = classe[classe["Tipo_Classe"].isin(TIPOS_CLASSE) & classe["Situacao"].isin(SITUACOES) & classe["Classificacao"].isin(CLASSES_CVM)
-                    & ~classe["Classificacao_Anbima"].fillna("").str.contains("FGTS|^Previd", regex=True)].copy()
+    # previdência fica fora da pesquisa (decisão do usuário), exceto os fundos de config/fundos_previdencia.txt (acompanhados no Monitoramento)
+    arq_prev = RAIZ_PROJETO / "config" / "fundos_previdencia.txt"
+    prev_ok = {l.strip()[:14] for l in arq_prev.read_text(encoding="utf-8").splitlines() if l.strip()[:14].isdigit()} if arq_prev.exists() else set()
     classe["cnpj"] = _digitos(classe["CNPJ_Classe"])
+    classe = classe[classe["Tipo_Classe"].isin(TIPOS_CLASSE) & classe["Situacao"].isin(SITUACOES) & classe["Classificacao"].isin(CLASSES_CVM)
+                    & (~classe["Classificacao_Anbima"].fillna("").str.contains("FGTS|^Previd", regex=True) | classe["cnpj"].isin(prev_ok))].copy()
     fundo = fundo.rename(columns={c: f"F_{c}" for c in fundo.columns})
     classe = classe.merge(fundo, left_on="ID_Registro_Fundo", right_on="F_ID_Registro_Fundo", how="left")
     classe = classe.drop_duplicates("cnpj", keep="first")
@@ -265,6 +276,8 @@ def _desempenho(cnpjs):
             "p": [None if pd.isna(v) else round(float(v)) for v in g["pl"]],
             "n": [None if pd.isna(v) else int(v) for v in g["cotst"]],
             "l": [None if pd.isna(a) else round(float(a - (b if pd.notna(b) else 0))) for a, b in zip(g["capt"], g["resg"])],
+            "a": [None if pd.isna(v) else round(float(v)) for v in g["capt"]],   # captações do mês
+            "r": [None if pd.isna(v) else round(float(v)) for v in g["resg"]],   # resgates do mês
         }
     return ind, series, rot, ultima
 
@@ -312,8 +325,24 @@ def _lamina(cnpjs):
 DESCRICAO_ATIVO = ("NM_FUNDO_CLASSE_SUBCLASSE_COTA", "DS_ATIVO", "CD_ATIVO", "EMISSOR", "TP_TITPUB", "DS_SWAP", "TP_ATIVO")
 
 
-def _carteira(cnpjs):
+def _carteira_completa():
+    """CDA mais recente que já está completa: a CVM publica o arquivo do mês aos poucos (no começo só com os poucos fundos
+    que já entregaram). Se o mais recente tiver menos da metade do tamanho do mês anterior, usa o anterior."""
     am, arq = _mensal_mais_recente("CDA", "cda_fi")
+    for k, am2 in enumerate(_meses(8)):
+        if am2 < am:
+            try:
+                arq2 = _baixar(f"{BASE}/DOC/CDA/DADOS/cda_fi_{am2}.zip", _horas_mes(am2))
+            except FileNotFoundError:
+                continue
+            if arq.stat().st_size < 0.5 * arq2.stat().st_size:
+                return am2, arq2
+            break
+    return am, arq
+
+
+def _carteira(cnpjs):
+    am, arq = _carteira_completa()
     partes = _ler(arq)
     abertas, confid = [], []
     for nome, df in partes.items():
@@ -472,7 +501,7 @@ def gerar():
     except Exception as e:
         avisos["mudancas"] = repr(e)[:300]
         extra["mudancas"] = {}
-    for nome, f in (("extrato", _extrato), ("documentos", _documentos), ("entregas", _entregas)):
+    for nome, f in (("extrato", _extrato), ("documentos", _documentos), ("entregas", _entregas), ("anbima", banco.taxas_anbima)):
         try:
             extra[nome] = f(cnpjs)
         except Exception as e:
@@ -494,7 +523,7 @@ def gerar():
             det["ind"] = {k: (str(i[k].date()) if k == "data" else _limpo(i[k]))
                           for k in ("data", "cota", "pl", "cotst", "mes", "ano", "m12", "m24", "m36", "vol12", "queda", "capt12")}
             det["serie"] = series.get(c)
-        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas", "mudancas"):
+        for k in ("perfil", "lamina", "carteira", "extrato", "documentos", "entregas", "mudancas", "anbima"):
             if c in extra[k]:
                 det[k] = extra[k][c]
         grupos.setdefault(c[:3], {})[c] = det

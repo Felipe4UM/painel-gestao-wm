@@ -1,0 +1,972 @@
+{
+ "cnpj": "42154687000160",
+ "nome": "MULTIPLIKE PLUS FUNDO DE INVESTIMENTO EM DIREITOS CREDITÓRIOS",
+ "ticker": null,
+ "tipo": "fidc",
+ "gestor": "Multiplike Gestão de Recursos",
+ "foco": null,
+ "atualizado_em": "2026-11-25",
+ "fonte": "Informes trimestrais do Fundos.NET (4T24 a 3T26), fatos relevantes, atas de assembleia e comunicados de nov/24 a out/26",
+ "nota_fonte": "O fundo não publica relatório gerencial: o informe trimestral é o formulário regulatório (verificação de lastro e perguntas ao gestor). Os eventos e os dados da CVM completam o acompanhamento.",
+ "modelo": "FIDC: carteira e cedentes, inadimplência e lastro, subordinação e cotas, regulamento e eventos de avaliação",
+ "leitura": {
+  "relatorios": 27,
+  "paginas": 116,
+  "tokens_brutos": 19746,
+  "tokens_lidos": 29402
+ },
+ "trimestres": [
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Pelo informe mensal da CVM, o maior cedente chegou a 28,8% dos direitos creditórios em set/26 (11,7% em jun); o informe traz o mesmo percentual para o maior, os 5 e os 9 maiores, o que sugere que só um cedente foi informado. Vale confirmar com o gestor.",
+     "p": null
+    },
+    {
+     "t": "A série mezanino 15ª teve o resgate antecipado para pagamento único em 12/01/2027 (AGE de 02/10/26).",
+     "p": null
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos de 0,22% no lastro e 0,6% dos direitos creditórios na CVM, os menores da série.",
+       "p": {
+        "m": "2026-09",
+        "p": 1
+       }
+      }
+     ]
+    },
+    {
+     "nome": "Subordinação e cotas",
+     "itens": [
+      {
+       "t": "Subordinação da sênior em 41,4% e da mezanino (só júnior) em 22,4% (CVM, set/26).",
+       "p": null
+      },
+      {
+       "t": "Novas séries: 28ª sênior e 20ª mezanino (fato relevante de 08/10/26).",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "A CVM suspendeu por até 30 dias as ofertas de 8 séries (mezanino 13ª a 17ª e sênior 20ª a 22ª) em 20/05/26; a suspensão foi revogada em 17/06/26 depois de mudanças nas ofertas.",
+     "p": null
+    },
+    {
+     "t": "Fatos relevantes de emissões de janeiro e abril só foram divulgados em junho, depois da suspensão.",
+     "p": null
+    },
+    {
+     "t": "AGE de junho trocou a agência de rating (S&P para Fitch) e incluiu CPR; os cotistas mezanino presentes somavam 27,7% da subclasse.",
+     "p": null
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Regulamento e eventos de avaliação",
+     "itens": [
+      {
+       "t": "Criados índices de cobertura para sênior e mezanino e evento de avaliação por recompra média acima de 5% do PL.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos no lastro subiram para 0,67% (R$ 13,4 mi); na CVM, 0,9% dos direitos creditórios.",
+       "p": {
+        "m": "2026-06",
+        "p": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "AGE de 18/03/26: duplicatas podem cair a 20% do PL e CCB/notas comerciais subir a 80%; em 2025 os limites eram de 50% e 40%.",
+     "p": null
+    },
+    {
+     "t": "Captação de R$ 346,7 mi no trimestre pela CVM (séries mezanino 14ª a 17ª aprovadas em março).",
+     "p": null
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos de 0,32% no lastro; na CVM, a inadimplência caiu de 4,8% (dez) para 1,8% dos direitos creditórios.",
+       "p": {
+        "m": "2026-03",
+        "p": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Administradora renomeada para QI Corretora; 52 créditos sem evidência de lastro (R$ 63,5 mil).",
+     "p": {
+      "m": "2025-12",
+      "p": [
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Subordinação e cotas",
+     "itens": [
+      {
+       "t": "Novas séries sênior 15ª e 17ª e mezanino 9ª e 10ª (fatos relevantes de out e dez/25).",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "3T25",
+   "meses": [
+    "2025-09"
+   ],
+   "atencao": [
+    {
+     "t": "AGE de setembro: duplicatas de no mínimo 40% (antes 50%) e CCB/NCC até 60% (antes 40%).",
+     "p": null
+    },
+    {
+     "t": "O formulário de lastro informou zero aquisições no trimestre.",
+     "p": {
+      "m": "2025-09",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos caíram de 2,57% para 0,68%.",
+       "p": {
+        "m": "2025-09",
+        "p": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "2T25",
+   "meses": [
+    "2025-06"
+   ],
+   "atencao": [
+    {
+     "t": "Vencidos no lastro subiram para 2,57% (R$ 26,9 mi), o maior nível da série.",
+     "p": {
+      "m": "2025-06",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Regulamento e eventos de avaliação",
+     "itens": [
+      {
+       "t": "Voto passa a ser proporcional ao valor financeiro da posição (AGE de 13/06/25).",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "1T25",
+   "meses": [
+    "2025-03"
+   ],
+   "atencao": [
+    {
+     "t": "196 créditos com divergência de lastro (12,2% da amostra).",
+     "p": {
+      "m": "2025-03",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Regulamento e eventos de avaliação",
+     "itens": [
+      {
+       "t": "AGE de abril: limites de CCB/NCC por cedente e garantia mínima de 50%.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tri": "4T24",
+   "meses": [
+    "2024-12"
+   ],
+   "atencao": [
+    {
+     "t": "7,39% dos direitos creditórios (R$ 109 mi) rejeitados no registro, na adaptação à CVM 175.",
+     "p": {
+      "m": "2024-12",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [
+    {
+     "nome": "Regulamento e eventos de avaliação",
+     "itens": [
+      {
+       "t": "Regulamento reformado para a CVM 175 (AGE de 18/11/24).",
+       "p": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-09",
+   "o_que": "Gestor convoca AGE se o rating de qualquer série cair um subnível",
+   "status": "em andamento",
+   "detalhe": "Sem convocação por esse motivo até out/26; a agência foi trocada de S&P para Fitch em jun/26.",
+   "ref": null
+  },
+  {
+   "quando": "2026-10",
+   "o_que": "Resgate integral da série mezanino 15ª em 12/01/2027",
+   "status": "em andamento",
+   "detalhe": "A conferir no informe de jan/27.",
+   "ref": null
+  }
+ ],
+ "eventos": [
+  {
+   "data": "2026-10-08",
+   "tipo": "Fato relevante",
+   "t": "1ª emissão da 28ª série sênior e da 20ª série mezanino.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1343419&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2026-10-02",
+   "tipo": "AGE",
+   "t": "Série mezanino 15ª passa a ter resgate único (bullet) em 12/01/2027.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1339317&cvm=true",
+   "paginas": 5
+  },
+  {
+   "data": "2026-06-17",
+   "tipo": "Comunicado",
+   "t": "Mesma revogação da suspensão, para as séries sênior 20ª a 22ª.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1223736&cvm=true",
+   "paginas": 4
+  },
+  {
+   "data": "2026-06-17",
+   "tipo": "Comunicado",
+   "t": "A CVM havia suspendido em 20/05/26 (Ofício 97/2026) as ofertas das séries mezanino 13ª a 17ª e sênior 20ª a 22ª; após mudanças nas ofertas, a suspensão foi revogada em 17/06/26. Investidores puderam desistir em até 5 dias úteis.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1223741&cvm=true",
+   "paginas": 4
+  },
+  {
+   "data": "2026-06-16",
+   "tipo": "AGE",
+   "t": "Agência de rating trocada de S&P para Fitch; CPR passa a ser aceita; índices de cobertura mínimos para sênior e mezanino; evento de avaliação se a média de recompra de 12 meses passar de 5% do PL; a instituição bancarizadora de CCB deixa de contar como cedente nos limites de concentração (70,8% presentes; mezanino com 27,7%).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1223028&cvm=true",
+   "paginas": 8
+  },
+  {
+   "data": "2026-06-08",
+   "tipo": "Fato relevante",
+   "t": "Emissão da 13ª série mezanino (datado de 28/01/26, divulgado em 08/06/26).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1213793&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2026-06-05",
+   "tipo": "Fato relevante",
+   "t": "Emissão das séries sênior 21ª e 22ª (documento datado de 02/04/26, divulgado em 05/06/26).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1212780&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2026-03-18",
+   "tipo": "AGE",
+   "t": "Duplicatas de no mínimo 20% do PL (antes 40%) e CCB/notas comerciais até 80% (antes 60%); duplicatas só performadas; CCB/NCC sem carência, salvo com alienação fiduciária (até 12 meses); garantia mínima de 60% da carteira de CCB/NCC; novos eventos de avaliação com atraso acima de 30 dias (aprovado por 69,4%, 4,9% contra).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1140134&cvm=true",
+   "paginas": 7
+  },
+  {
+   "data": "2026-03-05",
+   "tipo": "AGE",
+   "t": "Séries mezanino 14ª (R$ 75 mi), 15ª, 16ª e 17ª (R$ 20 mi cada), para investidores profissionais; aprovado pelos cotistas júnior.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1129536&cvm=true",
+   "paginas": 18
+  },
+  {
+   "data": "2026-03-05",
+   "tipo": "Fato relevante",
+   "t": "AGE de 02/03/26 aprovou as séries mezanino 14ª a 17ª.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1129537&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2025-12-08",
+   "tipo": "Fato relevante",
+   "t": "1ª emissão da 17ª série sênior.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1056099&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2025-10-15",
+   "tipo": "Fato relevante",
+   "t": "Emissões da 15ª série sênior e da 9ª série, e 2ª emissão mezanino.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1014849&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2025-10-07",
+   "tipo": "Fato relevante",
+   "t": "1ª emissão da 10ª série mezanino.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1008021&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2025-09-03",
+   "tipo": "AGE",
+   "t": "Elegibilidade: devedor não pode ter atraso de mais de 12 dias úteis; duplicatas de no mínimo 40% do PL (antes 50%) e CCB/NCC até 60% (antes 40%); limites por devedor de CCB/NCC. Gestor se compromete a convocar AGE se o rating cair um subnível (82,2% a favor, 6,1% contra).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=983203&cvm=true",
+   "paginas": 6
+  },
+  {
+   "data": "2025-07-02",
+   "tipo": "AGE",
+   "t": "Voto proporcional ao valor financeiro da posição de cada cotista (aprovado por 54,4%).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=937851&cvm=true",
+   "paginas": 4
+  },
+  {
+   "data": "2025-06-16",
+   "tipo": "Fato relevante",
+   "t": "4ª emissão de cotas subordinadas júnior.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=925831&cvm=true",
+   "paginas": 1
+  },
+  {
+   "data": "2025-04-30",
+   "tipo": "AGE",
+   "t": "Limites para CCB e NCC: 3,5% do PL por cedente e 20% para os 10 maiores; garantia mínima de 50% da carteira de CCB/NCC; novo evento de avaliação se a recompra de 30 dias passar de 10% do PL (56,7% presentes).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=890895&cvm=true",
+   "paginas": 5
+  },
+  {
+   "data": "2024-11-26",
+   "tipo": "AGE",
+   "t": "Regulamento reformado para a CVM 175 (presença de 50,4% das cotas).",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=788013&cvm=true",
+   "paginas": 2
+  },
+  {
+   "data": "2024-11-05",
+   "tipo": "Fato relevante",
+   "t": "1ª emissão da 12ª série sênior e da mezanino F.",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=771340&cvm=true",
+   "paginas": 1
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-09",
+   "entrega": "12/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1379470&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 879,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos: 0,22% (R$ 4,7 mi), o menor da série; substituídos/recomprados: 0,28% (R$ 5,8 mi); aquisições de R$ 1,72 bi.",
+       "p": 1
+      },
+      {
+       "t": "Lastro: nenhum crédito sem evidência. Registro: 0,12% rejeitados.",
+       "p": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: nenhum originador com 10% ou mais; sem alterações de política, garantias ou cessão; sem ocorrências nos fluxos.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-06",
+   "entrega": "11/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1284320&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 876,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos voltaram a 0,67% (R$ 13,4 mi); aquisições de R$ 1,91 bi; nenhuma substituição informada.",
+       "p": 1
+      },
+      {
+       "t": "Registro: 0,58% rejeitados (R$ 7,7 mi).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: nenhum originador com 10% ou mais; sem alterações.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2026-03",
+   "entrega": "15/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1194952&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 931,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos: 0,32% (R$ 5,6 mi); substituídos/recomprados: 0,64% (R$ 11,2 mi); aquisições de R$ 1,46 bi.",
+       "p": 1
+      },
+      {
+       "t": "Lastro: 1 crédito sem evidência. Registro: 0,17% rejeitados.",
+       "p": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: sem alterações; sem ocorrências nos fluxos.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-12",
+   "entrega": "12/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1112368&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 884,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos: 0,34% (R$ 5,6 mi); substituídos/recomprados: 0,54% (R$ 8,7 mi); aquisições de R$ 1,73 bi no trimestre.",
+       "p": 1
+      },
+      {
+       "t": "Lastro: 52 créditos sem evidência (R$ 63,5 mil). Registro: 0,18% rejeitados.",
+       "p": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Administradora passa a assinar como QI Corretora (antes Singulare). Gestor: nenhum originador com 10% ou mais da carteira.",
+       "p": [
+        2,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-09",
+   "entrega": "25/11/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1046401&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 944,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos caíram para 0,68% (R$ 8,1 mi). Lastro: 3 créditos sem evidência (R$ 2,5 mil). Registro: 0,20% rejeitados.",
+       "p": 2
+      },
+      {
+       "t": "O formulário informa zero aquisições e zero substituições no trimestre, enquanto o informe mensal da CVM mostra a carteira crescendo.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: sem alterações nem ocorrências.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-06",
+   "entrega": "24/09/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=997596&cvm=true",
+   "paginas": 5,
+   "tokens_lidos": 1164,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos subiram para 2,57% (R$ 26,9 mi), o maior nível da série; substituídos: 0,51%.",
+       "p": 2
+      },
+      {
+       "t": "Lastro: 2 créditos sem evidência (R$ 16,2 mil). Registro: 0,32% rejeitados.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: sem alterações nem ocorrências.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2025-03",
+   "entrega": "27/06/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=934257&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 2095,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos: 1,55% (R$ 14,6 mi); substituídos/recomprados: 0,91% (R$ 8,6 mi).",
+       "p": 2
+      },
+      {
+       "t": "Lastro: 6 créditos sem evidência (R$ 50,7 mil) e 196 com divergência (12,2% da amostra).",
+       "p": 2
+      },
+      {
+       "t": "Registro: 1,35% rejeitados (R$ 11,1 mi).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: sem alterações nem ocorrências.",
+       "p": [
+        5,
+        6
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mes": "2024-12",
+   "entrega": "24/02/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=847053&cvm=true",
+   "paginas": 7,
+   "tokens_lidos": 3445,
+   "titulo": "Informe trimestral (verificação de lastro e relatório do gestor)",
+   "secoes": [
+    {
+     "nome": "Inadimplência e lastro",
+     "itens": [
+      {
+       "t": "Vencidos na data da verificação: 1,05% da carteira (R$ 8,9 mi); substituídos no trimestre: 1,18% (R$ 10,0 mi).",
+       "p": 3
+      },
+      {
+       "t": "Lastro: 10 créditos inexistentes (R$ 15,6 mil) e 18 com divergência.",
+       "p": 3
+      },
+      {
+       "t": "Registro: 7,39% dos direitos creditórios rejeitados (R$ 109,0 mi), em adaptação à CVM 175.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira e cedentes",
+     "itens": [
+      {
+       "t": "Gestor: carteira enquadrada; sem mudança de critério de crédito, de garantias nem contratos relevantes; sem ocorrências nos fluxos.",
+       "p": [
+        6,
+        7
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fidc",
+  "fonte": "CVM (informe mensal)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 921310227.97,
+    "cotistas": 110,
+    "dc": 878902198.49,
+    "inad": 0.05506,
+    "sub": 0.40144,
+    "sub_mez": 0.2036,
+    "atr_a30": 0.026261,
+    "atr_a90": 0.000209,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.0108,
+    "rent_mez": 0.0122,
+    "rent_sub": 0.0367,
+    "capt": 11500000.0,
+    "resg": 0.0,
+    "amort": 3922965.52,
+    "rent_jun": 0.0367,
+    "tri": "4T24",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-03",
+    "pl": 1058443642.82,
+    "cotistas": 134,
+    "dc": 987550067.82,
+    "inad": 0.050624,
+    "sub": 0.40094,
+    "sub_mez": 0.202042,
+    "atr_a30": 0.044723,
+    "atr_a90": 0.000437,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.01135,
+    "rent_mez": 0.0128,
+    "rent_sub": 0.0417,
+    "capt": 70625162.02,
+    "resg": 455102.24,
+    "amort": 3593170.49,
+    "rent_jun": 0.0417,
+    "tri": "1T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-06",
+    "pl": 1294577802.41,
+    "cotistas": 184,
+    "dc": 1207249644.85,
+    "inad": 0.060788,
+    "sub": 0.4198,
+    "sub_mez": 0.213958,
+    "atr_a30": 0.019938,
+    "atr_a90": 0.000349,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.0129,
+    "rent_mez": 0.0143,
+    "rent_sub": 0.0385,
+    "capt": 105820452.88,
+    "resg": 11400.0,
+    "amort": 48451298.19,
+    "rent_jun": 0.0385,
+    "tri": "2T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-09",
+    "pl": 1374926501.22,
+    "cotistas": 223,
+    "dc": 1251454424.41,
+    "inad": 0.041817,
+    "sub": 0.416961,
+    "sub_mez": 0.220034,
+    "atr_a30": 0.005851,
+    "atr_a90": 6.9e-05,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.0143,
+    "rent_mez": 0.01585,
+    "rent_sub": 0.0263,
+    "capt": 5000000.0,
+    "resg": 18928.06,
+    "amort": 54726889.24,
+    "rent_jun": 0.0263,
+    "tri": "3T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1788736052.79,
+    "cotistas": 255,
+    "dc": 1667849094.76,
+    "inad": 0.04843,
+    "sub": 0.406335,
+    "sub_mez": 0.207224,
+    "atr_a30": 0.00744,
+    "atr_a90": 0.000142,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.0143,
+    "rent_mez": 0.0158,
+    "rent_sub": 0.0278,
+    "capt": 62699999.97,
+    "resg": 227136.87,
+    "amort": 63748721.94,
+    "rent_jun": 0.0278,
+    "tri": "4T25",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-03",
+    "pl": 2173763095.58,
+    "cotistas": 298,
+    "dc": 2071774404.52,
+    "inad": 0.018387,
+    "sub": 0.402805,
+    "sub_mez": 0.205969,
+    "atr_a30": 0.004324,
+    "atr_a90": 4.1e-05,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": null,
+    "ced5": null,
+    "ced9": null,
+    "rent_sen": 0.014,
+    "rent_mez": 0.0157,
+    "rent_sub": 0.0196,
+    "capt": 346718999.87,
+    "resg": 9441566.97,
+    "amort": 61138570.57,
+    "rent_jun": 0.0196,
+    "tri": "1T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-06",
+    "pl": 2118132225.34,
+    "cotistas": 273,
+    "dc": 2047452974.53,
+    "inad": 0.008992,
+    "sub": 0.422565,
+    "sub_mez": 0.223029,
+    "atr_a30": 0.006188,
+    "atr_a90": 5.3e-05,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": 0.1165,
+    "ced5": 0.1165,
+    "ced9": 0.1165,
+    "rent_sen": 0.013,
+    "rent_mez": 0.0145,
+    "rent_sub": 0.0165,
+    "capt": 0.0,
+    "resg": 0.0,
+    "amort": 44628108.52,
+    "rent_jun": 0.0165,
+    "tri": "2T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-09",
+    "pl": 2251649723.5,
+    "cotistas": 285,
+    "dc": 2187430903.01,
+    "inad": 0.005992,
+    "sub": 0.414263,
+    "sub_mez": 0.223625,
+    "atr_a30": 0.003078,
+    "atr_a90": 5.5e-05,
+    "atr_a180": 0.0,
+    "atr_a360": 0.0,
+    "atr_amais": 0.0,
+    "ced1": 0.2883,
+    "ced5": 0.2883,
+    "ced9": 0.2883,
+    "rent_sen": 0.0125,
+    "rent_mez": 0.0141,
+    "rent_sub": 0.0164,
+    "capt": 106296400.0,
+    "resg": 372112.28,
+    "amort": 46432164.1,
+    "rent_jun": 0.0164,
+    "tri": "3T26",
+    "dy_mes": null,
+    "rend_cota": null,
+    "rent_mes": null,
+    "cotacao": null,
+    "pvp": null
+   }
+  ]
+ }
+}

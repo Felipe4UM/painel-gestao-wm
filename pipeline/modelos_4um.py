@@ -10,7 +10,7 @@ O arquivo vai só para site/dados/modelos.json, que não é versionado: a aba Mo
 (servidor_local.py) e não no site publicado, porque a carteira-modelo é informação interna da 4UM.
 
 Uso (na raiz do repositório, com a VPN ligada):
-    "%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.modelos_4um
+    py -m pipeline.modelos_4um
 """
 
 import json
@@ -265,19 +265,20 @@ TABELAS = ["WM.perfis_modelo", "WM.perfis_modelo_detalhe", "WM.perfis_modelo_cla
 
 def assinatura():
     """Contagem e checksum de cada tabela (consulta leve, sem trazer os dados)."""
-    import os
-    import pyodbc
-    servidor = os.environ.get("DB_SERVER", "tprb22018")
+    from src.db import conectar
     partes = []
-    with pyodbc.connect(f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER={servidor};DATABASE=DB_Wealth;"
-                        "Trusted_Connection=yes;", timeout=30) as cn:
+    cn = conectar("DB_Wealth")
+    try:
         cur = cn.cursor()
         for t in TABELAS:
             try:
-                n, ck = cur.execute(f"SELECT COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM {t}").fetchone()
+                cur.execute(f"SELECT COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM {t}")
+                n, ck = cur.fetchone()
                 partes.append(f"{t}:{n}:{ck}")
-            except pyodbc.Error:
+            except Exception:  # noqa: BLE001 - tabela ausente ou sem acesso
                 partes.append(f"{t}:-")
+    finally:
+        cn.close()
     return "|".join(partes)
 
 
