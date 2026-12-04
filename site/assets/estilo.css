@@ -678,3 +678,8 @@ table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
 
 /* tabela de critérios do rating: cabeçalho verde */
 table.tabela.tabela-criterios th { background: var(--verde-marca); color: #FFFFFF; }
+
+/* tabelas de análise vertical (DRE, balanço, DFC): valores e contas maiores; coluna % (análise vertical) menor */
+table.tabela.tabela-av td { font-size: 13.5px; }
+table.tabela.tabela-av td.sub { font-size: 11px; }
+table.tabela.tabela-av th.sub { font-size: 9.5px; }

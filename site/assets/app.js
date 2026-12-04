@@ -6319,7 +6319,7 @@ function desenharDreBalanco(emp) {
   const nivel = (c) => c.split(".").length - 1;
   const estilo = (c, tot) => (c === tot || nivel(c) === 0 ? "total" : nivel(c) === 1 ? "subtotal" : "");
   const tabela = (linhas, base, extra = []) => `<table class="tabela tabela-av">
-    <tr><th style="text-align:left">R$ milhões</th>${cols.map((t) => `<th>${t}</th><th class="sub">AV</th>`).join("")}</tr>
+    <tr><th style="text-align:left">R$ milhões</th>${cols.map((t) => `<th>${t}</th><th class="sub">%</th>`).join("")}</tr>
     ${[...linhas, ...extra].map((l) => `<tr class="${l.estilo != null ? l.estilo : estilo(l.c, "")}"><td style="text-align:left;padding-left:${6 + Math.max(0, nivel(l.c || "x") - 1) * 14}px">${esc(l.r)}</td>
       ${l.v.map((x, i) => `<td>${mi(x)}</td><td class="sub">${av(x, base[i])}</td>`).join("")}</tr>`).join("")}</table>`;
   const linha = (ls, c) => (ls.find((l) => l.c === c) || { v: [] }).v;
@@ -6343,7 +6343,7 @@ function desenharDreBalanco(emp) {
     const desenharDre = () => {
       const aberto = (c) => DRE_ABERTAS.has(c) || DRE_ABERTAS.has("*");
       document.getElementById("tab-dre-tabela").innerHTML = `<table class="tabela tabela-av">
-        <tr><th style="text-align:left">R$ milhões</th>${cols.map((c) => `<th>${c}</th><th class="sub">AV</th>`).join("")}</tr>
+        <tr><th style="text-align:left">R$ milhões</th>${cols.map((c) => `<th>${c}</th><th class="sub">%</th>`).join("")}</tr>
         ${ls.filter(visivel).map((l) => `<tr class="${TOTAIS.includes(l.c) ? "total" : SUBTOTAIS.includes(l.c) ? "subtotal" : ""}${l.f ? "" : " detalhe"}">
           <td style="text-align:left;padding-left:${6 + Math.max(0, nivel(l.c) - 1) * 14}px">${temFilhos.has(l.c)
             ? `<span class="abre-conta" data-c="${l.c}" title="${aberto(l.c) ? "Fechar" : "Abrir"} as contas de baixo">${aberto(l.c) ? "▾" : "▸"} ${esc(l.r)}</span>` : esc(l.r)}</td>
@@ -6355,7 +6355,7 @@ function desenharDreBalanco(emp) {
       <div class="nota">DRE completa como a empresa entregou à CVM (consolidado; individual só quando a empresa não consolida). Clique em ▸ para abrir
       as contas de baixo. Em cinza, as linhas próprias da empresa (fora do plano padronizado da CVM), com o nome usado no documento de cada ano
       (se uma linha muda de significado entre anos, aparece separada). Anos fechados: número oficial da DFP; LTM: soma dos últimos 4 trimestres.
-      AV em % da receita líquida. Lucro por ação em R$ por ação, só nos anos fechados. Custos e despesas incluem a depreciação e amortização.</div>`;
+      % = análise vertical, em % da receita líquida. Lucro por ação em R$ por ação, só nos anos fechados. Custos e despesas incluem a depreciação e amortização.</div>`;
     document.getElementById("tab-dre-tabela").addEventListener("click", (ev) => {
       const s = ev.target.closest(".abre-conta"); if (!s) return;
       const c = s.dataset.c;
@@ -6370,12 +6370,12 @@ function desenharDreBalanco(emp) {
     desenharDre();
   } else {
     document.getElementById("tab-dre").innerHTML = tabela(simples, receita) + `<div class="nota">Linhas principais da DRE da CVM (as mesmas do Excel).
-    Anos fechados: número oficial da DFP; LTM: soma dos últimos 4 trimestres. AV em % da receita líquida.
+    Anos fechados: número oficial da DFP; LTM: soma dos últimos 4 trimestres. % = análise vertical, em % da receita líquida.
     Custos e despesas incluem a depreciação e amortização (a CVM não a separa); EBIT = resultado antes do resultado financeiro e dos tributos.</div>`;
   }
   const ativo = linha(dm.bp, "1");
   document.getElementById("tab-bp").innerHTML = tabela(dm.bp, ativo) + `<div class="nota">Mesmas contas da aba Demonstrações do Excel (padrão da CVM),
-    posição no fim de cada exercício e, na coluna LTM, no último trimestre. AV em % do ativo total (igual ao passivo total). Contas zeradas em todas as datas ficam de fora.</div>`;
+    posição no fim de cada exercício e, na coluna LTM, no último trimestre. % = análise vertical, em % do ativo total (igual ao passivo total). Contas zeradas em todas as datas ficam de fora.</div>`;
 }
 
 // Aba Histórico de ajustes: o que o pipeline corrigiu nos dados da empresa, o que o validador automático apontou
@@ -6419,7 +6419,7 @@ function desenharDreBalancoResumido(emp) {
   const mi = (x) => (x == null ? "—" : num(x / 1e6, 0));
   const av = (x, base) => (x == null || !base ? "—" : `${num((x / base) * 100, 1)}%`);
   const tabela = (linhas, base, rotuloBase) => `<table class="tabela tabela-av">
-    <tr><th style="text-align:left">R$ milhões</th>${cols.map((c) => `<th>${c.titulo}</th><th class="sub">AV</th>`).join("")}</tr>
+    <tr><th style="text-align:left">R$ milhões</th>${cols.map((c) => `<th>${c.titulo}</th><th class="sub">%</th>`).join("")}</tr>
     ${linhas.map(([nome, f, estilo]) => `<tr class="${estilo || ""}"><td style="text-align:left">${nome}</td>${cols.map((c) => { const x = f(c); return `<td>${mi(x)}</td><td class="sub">${av(x, base(c))}</td>`; }).join("")}</tr>`).join("")}
   </table>`;
   if (!cols.length) { ["tab-dre", "tab-bp"].forEach((id) => (document.getElementById(id).innerHTML = `<p class="sub">Sem anos fechados nem LTM disponíveis.</p>`)); return; }
@@ -6435,7 +6435,7 @@ function desenharDreBalancoResumido(emp) {
     ["Lucro antes do IR (LAIR)", (c) => g(c, "lair"), "subtotal"],
     ["(−) IR e CSLL", (c) => g(c, "ir")],
     ["Lucro líquido", (c) => g(c, "lucro_liquido"), "total"],
-  ], receita) + `<div class="nota">Anos fechados (DFP) e últimos 12 meses (LTM). AV = análise vertical, em % da receita líquida do período.
+  ], receita) + `<div class="nota">Anos fechados (DFP) e últimos 12 meses (LTM). % = análise vertical, em % da receita líquida do período.
     Custos e despesas incluem a depreciação e amortização (a CVM não a separa). Despesas operacionais incluem equivalência patrimonial e outras
     receitas/despesas operacionais. Lucro líquido consolidado, inclusive a parte dos minoritários.</div>`;
 
@@ -6458,7 +6458,7 @@ function desenharDreBalancoResumido(emp) {
     ["Passivo total + PL", at, "total"],
     ["Memória: arrendamentos (IFRS 16, CP + LP)", (c) => g(c, "arrendamentos"), "memoria"],
     ["Memória: dívida líquida (sem IFRS 16)", (c) => g(c, "divida_liquida"), "memoria"],
-  ], at) + `<div class="nota">Posição no fim de cada exercício; na coluna LTM, o balanço do último trimestre. AV em % do ativo total.
+  ], at) + `<div class="nota">Posição no fim de cada exercício; na coluna LTM, o balanço do último trimestre. % = análise vertical, em % do ativo total.
     Empréstimos incluem debêntures. Os arrendamentos (IFRS 16) estão dentro dos "outros passivos" e aparecem também como memória.
     Passivo não circulante = ativo total − passivo circulante − PL (PL consolidado, com minoritários).</div>`;
 }
@@ -8604,7 +8604,7 @@ async function paginaEmpresaMundo(id) {
         if (!t) return `<p class="sub">Demonstração não encontrada no relatório.</p>`;
         const base = baseRe ? (t.linhas.find((l) => !l.secao && baseRe.test(l.r)) || null) : null;
         const av = (x, i) => (base && x != null && base.v[i] ? `${num((x / base.v[i]) * 100, 1)}%` : "");
-        return `<table class="tabela tabela-av"><tr><th style="text-align:left">${esc(t.unidade)}</th>${t.colunas.map((c) => `<th>${esc(c)}</th>${base ? '<th class="sub">AV</th>' : ""}`).join("")}</tr>
+        return `<table class="tabela tabela-av"><tr><th style="text-align:left">${esc(t.unidade)}</th>${t.colunas.map((c) => `<th>${esc(c)}</th>${base ? '<th class="sub">%</th>' : ""}`).join("")}</tr>
           ${t.linhas.map((l) => `<tr class="${l.secao ? "subtotal" : /^total|^net income|^net (loss|earnings)|^gross (margin|profit)|^operating income/i.test(l.r) ? "subtotal" : ""}">
             <td style="text-align:left;${l.secao ? "color:var(--ambar)" : ""}">${esc(l.r)}</td>
             ${l.v.map((x, i) => `<td>${x == null ? "" : num(x, Math.abs(x) < 100 && x % 1 ? 2 : 0)}</td>${base ? `<td class="sub">${av(x, i)}</td>` : ""}`).join("")}</tr>`).join("")}</table>`;
@@ -8616,7 +8616,7 @@ async function paginaEmpresaMundo(id) {
         <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Demonstrações como divulgadas à SEC</h2>
           <div class="seletor" id="sel-dem">${opcoes.map(([k, r]) => `<button data-k="${k}" class="${k === DEMONSTRACAO_MUNDO ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
           ${d ? `<div class="nota">${esc(d.documento)} entregue em ${dataBR(d.data)} · <a href="${esc(d.link)}" target="_blank" rel="noopener">abrir o documento na SEC</a> ·
-            linhas, nomes e abertura exatamente como a empresa divulgou (em inglês); AV = análise vertical (DRE sobre a receita total; balanço sobre o ativo total).</div>` :
+            linhas, nomes e abertura exatamente como a empresa divulgou (em inglês); % = análise vertical (DRE sobre a receita total; balanço sobre o ativo total).</div>` :
             `<p class="sub">Demonstrações indisponíveis.</p>`}</div>
         ${d ? `<div class="painel" data-info="demonstracoes_sec"><h2>${esc((d.dre || {}).titulo || "Income statement")}</h2><div class="rolagem">${tabela(d.dre, /^(total )?(net )?(revenues?|sales)|^net sales|^total net revenue|^revenues?,? net/i)}</div></div>
           <div class="painel" data-info="demonstracoes_sec"><h2>${esc((d.balanco || {}).titulo || "Balance sheet")}</h2><div class="rolagem">${tabela(d.balanco, /^total assets$/i)}</div></div>
