@@ -1,0 +1,964 @@
+{
+ "cnpj": "32892018000131",
+ "nome": "HSI MALLS FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "HSML11",
+ "tipo": "fii",
+ "gestor": "HSI Gestora de Fundos Imobiliários",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de dez/25 a nov/26 (11 relatórios), e comunicados do período",
+ "modelo": "FII de shopping centers: NOI e vendas por shopping, ocupação e inadimplência, desinvestimentos, guidance e securitização",
+ "leitura": {
+  "relatorios": 11,
+  "paginas": 194,
+  "tokens_brutos": 103102,
+  "tokens_lidos": 68111
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10",
+    "2026-11"
+   ],
+   "atencao": [
+    {
+     "t": "AGE para trocar o administrador (S3 Caceis → HSI Holding Financeira) em consulta formal.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "C&A assina como âncora no espaço da Lojas Marisa.",
+     "p": {
+      "m": "2026-11",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Ganho de capital de R$ 48,2 milhões com a venda de 19% do Pátio Maceió, usado para reduzir dívida, sem distribuição extra.",
+     "p": {
+      "m": "2026-08",
+      "p": 5
+     }
+    },
+    {
+     "t": "NOI de junho −3% e Pátio Maceió fraco (−12% em julho, −6% em agosto).",
+     "p": {
+      "m": "2026-10",
+      "p": 4
+     }
+    },
+    {
+     "t": "Cota de mercado cai de R$ 87,28 para R$ 83,58 (P/VP ~0,84).",
+     "p": {
+      "m": "2026-10",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor diz priorizar a redução da despesa financeira e mantém o guidance de R$ 0,74 a 0,78/cota.",
+     "refs": [
+      [
+       "2026-08",
+       5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Venda de 19% do Pátio Maceió por ~R$ 143,5 milhões (cap rate de 7,9%), concluída em 26/05.",
+     "p": {
+      "m": "2026-05",
+      "p": null
+     }
+    },
+    {
+     "t": "Rendimento sobe de R$ 0,70 para R$ 0,71 (abril) e R$ 0,75/cota (junho).",
+     "p": {
+      "m": "2026-06",
+      "p": 5
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Securitização de ~R$ 631 milhões, 36% em CDI.",
+     "p": {
+      "m": "2026-01",
+      "p": 5
+     }
+    },
+    {
+     "t": "Ocupação de 96,7% e inadimplência de 8,6% (dez/25).",
+     "p": {
+      "m": "2026-03",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor atribui a desaceleração de vendas à política monetária restritiva.",
+     "refs": [
+      [
+       "2025-11",
+       4
+      ],
+      [
+       "2026-01",
+       6
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Compra do Pátio Cianê concluída em 19/12/2025.",
+     "p": {
+      "m": "2025-12",
+      "p": 4
+     }
+    },
+    {
+     "t": "Guidance do 1S26 elevado para R$ 0,70–0,75/cota.",
+     "p": {
+      "m": "2025-12",
+      "p": 5
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-12",
+   "o_que": "Distribuir entre R$ 0,70 e R$ 0,75/cota no 1º semestre de 2026",
+   "status": "cumprido",
+   "detalhe": "R$ 0,70 em março e R$ 0,75 em junho.",
+   "ref": {
+    "m": "2026-06",
+    "p": 5
+   }
+  },
+  {
+   "quando": "2026-08",
+   "o_que": "Distribuir entre R$ 0,74 e R$ 0,78/cota",
+   "status": "em andamento",
+   "detalhe": "R$ 0,75/cota de jul a nov/26.",
+   "ref": {
+    "m": "2026-11",
+    "p": 3
+   }
+  },
+  {
+   "quando": "2026-03",
+   "o_que": "Concluir a expansão do Shopping Uberaba",
+   "status": "em andamento",
+   "detalhe": "Em acabamentos em jun/26.",
+   "ref": {
+    "m": "2026-06",
+    "p": 5
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de setembro +4,2% e vendas +5,5% (R$ 1.363,22/m²); cinema puxou o aluguel percentual (Via Verde +95,6%, Pátio Maceió +90,5%).",
+       "p": 4
+      },
+      {
+       "t": "C&A assinou como nova âncora no espaço de ~1,4 mil m² da Lojas Marisa (inauguração prevista para 2027).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "09/11: ata da AGO — contas aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373068&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397171&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373074&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 6647
+  },
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de agosto +8% e vendas +7%, todos os shoppings positivos em vendas; Pátio Maceió −6% no NOI por inadimplência maior e menos luvas.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 83,58 e patrimonial de R$ 99,41.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/10: convocação de AGE por consulta formal — substituição do administrador pela HSI Holding Financeira, entre outras matérias.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1343531&cvm=true"
+      },
+      {
+       "t": "08/10: proposta da administração para a AGE (recomenda aprovar).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1343536&cvm=true"
+      },
+      {
+       "t": "09/10: convocação de AGO por consulta formal — contas do exercício encerrado em 30/06/2026.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1344832&cvm=true"
+      },
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365720&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345017&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 7943
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de julho +0,4% (Pátio Maceió −12%, Uberaba −10% pela expansão); vendas +5%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 84,63 e patrimonial de R$ 99,67.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/09: demonstrações financeiras do exercício encerrado em 30/06/2026.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1331743&cvm=true"
+      },
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335806&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1312284&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 5469
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de junho −3% (Tucuruvi −11%, Uberaba −13%); no 2º trimestre, +2%; vendas +5%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebida em 01/07 a 2ª e última parcela da venda de 19% do Pátio Maceió (R$ 105,5 milhões), com ganho de capital de R$ 48,2 milhões.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota; guidance de R$ 0,74 a 0,78/cota.",
+       "p": 3
+      },
+      {
+       "t": "O gestor diz que prioriza reduzir a despesa financeira em vez de distribuições extraordinárias com o ganho da venda.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Valor de mercado de R$ 1,86 bilhão (R$ 87,28/cota) e patrimonial de R$ 2,13 bilhões (R$ 100,06/cota).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272032&cvm=true"
+      },
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305520&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280449&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 5720
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de maio +5% e vendas +9% (R$ 1.675,96/m²), todos os shoppings acima da inflação; estacionamento +36,1%.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Expansão de Uberaba em fase de acabamentos.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,75/cota anunciada em 30/06 (dividend yield de 10,5% a.a.).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "ABL própria cai de 187,9 para 179,6 mil m² após a venda de parte do Pátio Maceió.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235354&cvm=true"
+      },
+      {
+       "t": "01/07: comunicado — recebida a 2ª parcela (R$ 105,5 milhões), ganho de capital de R$ 48,2 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1237493&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241382&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 5005
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: 19% do Pátio Maceió por ~R$ 143,5 milhões (cap rate de 7,9%), com a transferência da opção de 30%; operação concluída em 26/05.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição elevada para R$ 0,71/cota em abril (dividend yield de 8,9% a.a.); piso do guidance do 1S26 sobe para R$ 0,71 (teto de R$ 0,75).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/05: resposta à B3 sobre oscilação atípica da cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1199510&cvm=true"
+      },
+      {
+       "t": "26/05: fato relevante — conclusão da venda parcial do Pátio Maceió.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1204081&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207857&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1183663&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 5279
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de março +2% e vendas +9% (R$ 1.420,06/m²).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "MOU vinculante para 49% do Pátio Maceió: venda direta de 19% e transferência da opção de compra de 30% adicionais da transação de fev/24 (fato relevante de 30/04).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Uberaba: concretagem do piso, treliças, telhas e combate a incêndio em andamento.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,70/cota em março (dividend yield de 8,8% a.a.).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/04: fato relevante — MOU vinculante para venda de 49% do Pátio Maceió (19% direto por ~R$ 143,5 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177790&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177077&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157032&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 4701
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de fevereiro +4% e vendas +2%; ocupação de 96,7% e custo de ocupação de 10,0%; Uberaba (−4%) afetado pela expansão.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Obras e desenvolvimentos",
+     "itens": [
+      {
+       "t": "Expansão do Shopping Uberaba em andamento (alvenaria e cobertura).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/03: comunicado — informes de rendimentos de 2025 em dois escrituradores (troca de escriturador no ano).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130489&cvm=true"
+      },
+      {
+       "t": "19/03: comunicado — informes de rendimentos de 2025 corrigidos e republicados.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1140634&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150509&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130493&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 5152
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de janeiro +3% e vendas +6%; Pátio Cianê passa a entrar na tabela (+21% no NOI).",
+       "p": 4
+      },
+      {
+       "t": "O gestor diz que a base comparativa foi afetada pelo aluguel percentual de Natal antecipado por lojistas em dezembro.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124161&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1104206&cvm=true",
+   "paginas": 22,
+   "tokens_lidos": 10298
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de dezembro forte, liderado por Osasco (+39%); inadimplência de 8,6% em dez/25; vendas −1% em janeiro (R$ 2.221,19/m² em dezembro).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Obrigações por securitização de recebíveis de ~R$ 631 milhões; cerca de 36% indexadas ao CDI.",
+       "p": 5
+      },
+      {
+       "t": "O gestor diz que a queda de juros reduz a despesa financeira de imediato.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Retorno ajustado de 2025 de +40,2% (330,5% do CDI líquido) contra +26,7% dos FIIs de shopping do IFIX; P/VP de 0,88.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097781&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1077741&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 6380
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI de novembro +9% contra 2024 e vendas +1% (R$ 1.680,99/m²); destaque para SuperShopping Osasco (+27% no NOI).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Compra do Pátio Cianê concluída em 19/12/2025; entra nos indicadores a partir do relatório seguinte.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Teto do guidance do 1º semestre de 2026 elevado: entre R$ 0,70 e R$ 0,75/cota (dividend yield de 9,1% a.a. sobre a cota de 30/12/2025).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073260&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055502&cvm=true",
+   "paginas": 17,
+   "tokens_lidos": 5517
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "NOI do portfólio −0,03% em outubro contra 2024 (+2% sem não recorrentes); vendas −0,2% (R$ 1.401,81/m²); Metrô Tucuruvi −14% no NOI.",
+       "p": 4
+      },
+      {
+       "t": "O gestor atribui a desaceleração de vendas e NOI no 2º semestre à política monetária restritiva.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebida a 3ª de 5 parcelas da venda de 25% do Shopping Uberaba, com ganho de capital de R$ 5,85 milhões (R$ 0,27/cota).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050099&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": null,
+   "url": null,
+   "paginas": null,
+   "tokens_lidos": 0,
+   "titulo": "Sem relatório gerencial do mês no Fundos.NET"
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 2272953176.29,
+    "vp": 109.231579,
+    "cotistas": 191848.0,
+    "rent": 0.01044,
+    "rent_pat": 0.003093,
+    "dy": 0.007347,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.007347,
+    "rend_cota": 0.802524410913,
+    "rent_mes": 0.01044,
+    "cotacao": 72.91,
+    "pvp": 0.6674809672027171
+   },
+   {
+    "mes": "2025-03",
+    "pl": 2270095987.33,
+    "vp": 109.094271,
+    "cotistas": 190760.0,
+    "rent": 0.003438,
+    "rent_pat": -0.002505,
+    "dy": 0.005943,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.005943,
+    "rend_cota": 0.6483472525530001,
+    "rent_mes": 0.003438,
+    "cotacao": 83.95,
+    "pvp": 0.7695179520471794
+   },
+   {
+    "mes": "2025-06",
+    "pl": 2182644730.91,
+    "vp": 104.891615,
+    "cotistas": 188980.0,
+    "rent": -0.031057,
+    "rent_pat": -0.037024,
+    "dy": 0.005967,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.005967,
+    "rend_cota": 0.625888266705,
+    "rent_mes": -0.031057,
+    "cotacao": 85.31,
+    "pvp": 0.8133157259519743
+   },
+   {
+    "mes": "2025-09",
+    "pl": 2219330332.65,
+    "vp": 104.047484,
+    "cotistas": 186783.0,
+    "rent": 0.005999,
+    "rent_pat": -0.000533,
+    "dy": 0.006532,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.006532,
+    "rend_cota": 0.6796381654879999,
+    "rent_mes": 0.005999,
+    "cotacao": 86.41,
+    "pvp": 0.830486203779805
+   },
+   {
+    "mes": "2025-12",
+    "pl": 2236031475.09,
+    "vp": 104.830473,
+    "cotistas": 184837.0,
+    "rent": 0.013088,
+    "rent_pat": 0.006368,
+    "dy": 0.00672,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.00672,
+    "rend_cota": 0.70446077856,
+    "rent_mes": 0.013088,
+    "cotacao": 92.54,
+    "pvp": 0.8827585849011671
+   },
+   {
+    "mes": "2026-03",
+    "pl": 2216407942.16,
+    "vp": 103.910475,
+    "cotistas": 191533.0,
+    "rent": 0.005327,
+    "rent_pat": -0.0014,
+    "dy": 0.006727,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.006727,
+    "rend_cota": 0.699005765325,
+    "rent_mes": 0.005327,
+    "cotacao": 95.07,
+    "pvp": 0.914922196246336
+   },
+   {
+    "mes": "2026-06",
+    "pl": 2134211186.25,
+    "vp": 100.056896,
+    "cotistas": 189962.0,
+    "rent": -0.032539,
+    "rent_pat": -0.039737,
+    "dy": 0.007198,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.007198,
+    "rend_cota": 0.720209537408,
+    "rent_mes": -0.032539,
+    "cotacao": 85.7,
+    "pvp": 0.8565126785464143
+   },
+   {
+    "mes": "2026-09",
+    "pl": 2113802120.42,
+    "vp": 99.10007,
+    "cotistas": 188108.0,
+    "rent": 0.004386,
+    "rent_pat": -0.003158,
+    "dy": 0.007544,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.007544,
+    "rend_cota": 0.7476109280800001,
+    "rent_mes": 0.004386,
+    "cotacao": 83.58,
+    "pvp": 0.8433899188971309
+   }
+  ]
+ }
+}

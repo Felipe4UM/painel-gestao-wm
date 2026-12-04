@@ -142,9 +142,24 @@ def listar(cnpj, meses=12, tipos=TIPOS_RELATORIO):
 def _paginas(arq):
     try:
         import pypdf
-        return [(p.extract_text() or "") for p in pypdf.PdfReader(str(arq)).pages]
+        return [_remontar(p.extract_text() or "") for p in pypdf.PdfReader(str(arq)).pages]
     except Exception:
         return []
+
+
+def _remontar(t):
+    """PDF que sai com quase uma palavra por linha (BTG: "R$\\n 0\\n,\\n41"): junta as linhas curtas em frases, para os
+    números ficarem no texto. Páginas com linhas normais ficam como estão."""
+    ls = [l for l in t.splitlines() if l.strip()]
+    if not ls or sum(len(l.strip()) for l in ls) / len(ls) > 14:
+        return t
+    s = " ".join(l.strip() for l in ls)
+    s = re.sub(r"\s+([,.;:%)/²])", r"\1", s)
+    s = re.sub(r"(\d)[,.] (\d)", lambda m: m.group(0).replace(" ", ""), s)
+    s = re.sub(r"([($]) ", r"\1", s)
+    s = re.sub(r"R \$", "R$", s)
+    # quebra em frases (uma por linha) para a limpeza da moldura continuar funcionando
+    return re.sub(r"(?<=[.!?:]) (?=[A-ZÀ-Ú])", "\n", s)
 
 
 def _norm(linha):
@@ -200,7 +215,9 @@ def preparar(cnpj, meses=12, tipos=TIPOS_RELATORIO):
                 if re.search(r"\d", l):
                     return not RUIDO.search(l)
                 return not (_norm(l) in repetidas and len(l) > 60) and not RUIDO.search(l)
-            return _norm(l) not in repetidas and _util(l)
+            # linha curta repetida fica: em PDF que quebra o texto quase palavra por palavra (BTG), tirar as palavras
+            # repetidas ("vacância", "locação") deixava o texto ilegível
+            return (len(l) < 30 or _norm(l) not in repetidas) and _util(l)
         for i, p in enumerate(pags, 1):
             linhas = [re.sub(r"[ \t]+", " ", l).strip() for l in p.splitlines()]
             linhas = [(l[:110] + "…" if form and re.match(r"^[IVX]+\s*[-–]", l) and len(l) > 110 else l) for l in linhas if l and fica(l)]

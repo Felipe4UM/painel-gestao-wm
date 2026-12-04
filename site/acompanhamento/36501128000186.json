@@ -1,0 +1,884 @@
+{
+ "cnpj": "36501128000186",
+ "nome": "FUNDO DE INVESTIMENTO IMOBILIÁRIO RIZA TERRAX",
+ "ticker": "RZTR11",
+ "tipo": "fii",
+ "gestor": "Riza Asset Management",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (11 relatórios), e comunicados do período",
+ "modelo": "FII de terras agrícolas (Sale & Leaseback, Buy to Lease e Land Equity): arrendatários e inadimplência, vendas de fazendas, rendimento",
+ "leitura": {
+  "relatorios": 11,
+  "paginas": 400,
+  "tokens_brutos": 127932,
+  "tokens_lidos": 110901
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Venda da Fazenda São Francisco I por R$ 200 milhões, com R$ 118 milhões a prazo.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Acordo na Bom Jardim (13/11): fundo mantém a fazenda e firma novo arrendamento até 2030.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Cota de mercado cai 13,7% em outubro, para R$ 72,78.",
+     "p": {
+      "m": "2026-10",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Rendimento cortado de R$ 0,90 para R$ 0,85/cota em agosto.",
+     "p": {
+      "m": "2026-08",
+      "p": 4
+     }
+    },
+    {
+     "t": "Recebidos R$ 48,8 milhões antecipados do Grupo Cereal Ouro.",
+     "p": {
+      "m": "2026-08",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor diz que a expectativa de distribuição foi revisada para baixo pelo menor fluxo de recebimentos do 2º semestre e que busca vender fazendas da estratégia de Land Equity.",
+     "refs": [
+      [
+       "2026-07",
+       4
+      ],
+      [
+       "2026-08",
+       4
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Inadimplência e rescisão do arrendamento da Fazenda Bom Jardim (Grupo Macedo, em recuperação judicial).",
+     "p": {
+      "m": "2026-06",
+      "p": null
+     }
+    },
+    {
+     "t": "Rendimento cortado de R$ 1,00 para R$ 0,90/cota em junho.",
+     "p": {
+      "m": "2026-06",
+      "p": 4
+     }
+    },
+    {
+     "t": "Opção de compra da San Francisco II reduzida de R$ 115 para R$ 50 milhões.",
+     "p": {
+      "m": "2026-04",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor reduziu a distribuição para dar estabilidade aos rendimentos do semestre, citando a quebra de safra.",
+     "refs": [
+      [
+       "2026-06",
+       4
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Sem relatório de fevereiro no Fundos.NET.",
+     "p": {
+      "m": "2026-03",
+      "p": null
+     }
+    },
+    {
+     "t": "AGO de janeiro não instalada por falta de votos.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Rendimento de R$ 1,00/cota e dividend yield de ~13% em 12 meses.",
+     "p": {
+      "m": "2025-12",
+      "p": 3
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-06",
+   "o_que": "Vender fazendas da estratégia de Land Equity, incluindo a Bom Jardim",
+   "status": "em andamento",
+   "detalhe": "São Francisco I vendida em out/26; Bom Jardim rearrendada em nov/26 após acordo.",
+   "ref": {
+    "m": "2026-10",
+    "p": null
+   }
+  },
+  {
+   "quando": "2026-06",
+   "o_que": "Dar estabilidade aos rendimentos no 2º semestre",
+   "status": "não cumprido",
+   "detalhe": "Novo corte, de R$ 0,90 para R$ 0,85/cota, em ago/26.",
+   "ref": {
+    "m": "2026-08",
+    "p": 4
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: Fazenda São Francisco I (Canarana/MT, 5.346 ha) por R$ 200 milhões (fato relevante de 13/10).",
+       "p": null,
+       "sub": [
+        "Pagamento: permuta por fazenda em Getulina/SP (594,93 ha, R$ 40 milhões), R$ 42 milhões à vista e R$ 118 milhões em 4 parcelas anuais corrigidas a 10% a.a.",
+        "A fazenda (São Francisco I e II) foi comprada em ago/24 por R$ 297 milhões; a São Francisco II está em Buy to Lease por R$ 115 milhões, com yield de 12% a.a."
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota (dividend yield de 1,17%).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado caiu de R$ 84,36 para R$ 72,78 no mês (−13,7%).",
+       "p": 4
+      },
+      {
+       "t": "Administração passou do Banco Genial para a Genial Investimentos CVM a partir de 01/10.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "01/10: fato relevante — troca de administrador para a Genial Investimentos CVM.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1338028&cvm=true"
+      },
+      {
+       "t": "13/10: fato relevante — venda da Fazenda São Francisco I por R$ 200 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348111&cvm=true"
+      },
+      {
+       "t": "16/10: esclarecimento sobre a Fazenda Bom Jardim: sem fato novo relevante; detalhes processuais mantidos em reserva.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353915&cvm=true"
+      },
+      {
+       "t": "16/10: comunicado — Genial Investimentos passa a ser também escrituradora.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1353921&cvm=true"
+      },
+      {
+       "t": "30/10: aviso de rendimento de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365846&cvm=true"
+      },
+      {
+       "t": "13/11: fato relevante — acordo com o Grupo Macedo na Bom Jardim: reconhece a propriedade do fundo, encerra as ações e firma novo arrendamento até 30/04/2030 com novo arrendatário (pagamentos anuais antecipados de R$ 2,7 a 3,3 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1386032&cvm=true"
+      },
+      {
+       "t": "30/11: convocação de AGO por consulta formal, com votos até 30/12.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397662&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397160&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "30/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1395494&cvm=true",
+   "paginas": 34,
+   "tokens_lidos": 12385
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,85/cota; ITR das fazendas pago em setembro.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 84,36.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/09: aviso de rendimento de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335697&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "23/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1358017&cvm=true",
+   "paginas": 34,
+   "tokens_lidos": 10837
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebidos R$ 48,8 milhões do Grupo Cereal Ouro pelas opções de compra antecipadas (parcelas de abr/27 a abr/32).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição reduzida para R$ 0,85/cota (dividend yield de 0,99%).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota de mercado de R$ 86,10 (R$ 88,04 em julho).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "11/08: fato relevante — Grupo Cereal Ouro quitou antecipadamente R$ 48,8 milhões em opções de compra.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1284317&cvm=true"
+      },
+      {
+       "t": "31/08: aviso de rendimento de R$ 0,85/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305681&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1343384&cvm=true",
+   "paginas": 35,
+   "tokens_lidos": 10588
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Campo Verde/MT: cessão do arrendamento e da opção de compra da Produsol para a Agrícola Librelotto (fato relevante de 23/07).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Grupo Cereal Ouro exerceu antecipadamente as opções de compra de 2027 a 2032 (Porto Alegre do Norte/MT).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,90/cota; DRE completa passa a ser publicada no relatório.",
+       "p": 4
+      },
+      {
+       "t": "O gestor diz que a expectativa de distribuição foi revisada para baixo pelo menor fluxo de recebimentos do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/07: fato relevante — cessão do arrendamento de Campo Verde/MT para a Agrícola Librelotto.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1263069&cvm=true"
+      },
+      {
+       "t": "31/07: aviso de rendimento de R$ 0,90/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272143&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "28/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1303778&cvm=true",
+   "paginas": 36,
+   "tokens_lidos": 9710
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Fazenda Bom Jardim: arrendamento de abril não pago; contrato rescindido e opção de compra extinta (fato relevante de 23/06).",
+       "p": null
+      },
+      {
+       "t": "O gestor diz que os rendimentos da safra confirmam a quebra esperada.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "O gestor diz negociar a venda de fazendas da estratégia de Land Equity, incluindo a Bom Jardim, primeira com posse consolidada pela execução de garantias.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição reduzida para R$ 0,90/cota (R$ 1,00 antes).",
+       "p": 4
+      },
+      {
+       "t": "O gestor diz que a redução busca estabilidade nos rendimentos do próximo semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/06: fato relevante — Fazenda Bom Jardim: inadimplência do arrendamento de abril, rescisão do contrato e fim da opção de compra.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1226794&cvm=true"
+      },
+      {
+       "t": "30/06: aviso de rendimento de R$ 0,90/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235535&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "31/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272426&cvm=true",
+   "paginas": 38,
+   "tokens_lidos": 9676
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Fazenda Bom Jardim (Montividiu/GO, Grupo Macedo): laudo da S&P Global de jun/25 aponta valor de liquidação de R$ 82,1 milhões, contra R$ 60 milhões pagos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota, em linha com a geração de resultado, segundo o gestor.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 98,07; 25 ativos e 86.280 hectares; taxa média de 14,73%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1208000&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "26/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1229307&cvm=true",
+   "paginas": 38,
+   "tokens_lidos": 9578
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Fazenda San Francisco II (Canarana/MT): opção de compra da Úbere reduzida de R$ 115 milhões para R$ 50 milhões, com parte dos imóveis passando a novos contratos de arrendamento e opção de compra.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/04: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177220&cvm=true"
+      },
+      {
+       "t": "30/04: fato relevante — aditamento dos contratos da Fazenda San Francisco II com a Úbere (opção de compra de R$ 115 para R$ 50 milhões) e novos contratos para o restante.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1178098&cvm=true"
+      },
+      {
+       "t": "04/05: resposta à B3 sobre oscilação da cota: nenhum fato não divulgado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1179543&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "22/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1201518&cvm=true",
+   "paginas": 40,
+   "tokens_lidos": 10306
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota (dividend yield de 13,4% em 12 meses).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 91,74 e de mercado de R$ 94,98.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124321&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150613&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1188230&cvm=true",
+   "paginas": 37,
+   "tokens_lidos": 9883
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota (dividend yield de 12,9% em 12 meses).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/01: AGO não instalada por falta de votos; nova convocação a ser feita.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1093874&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097995&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "27/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1122715&cvm=true",
+   "paginas": 36,
+   "tokens_lidos": 9411
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota (dividend yield de 13,0% em 12 meses).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 94,62 e de mercado de R$ 97,99 (P/VP 0,99); taxa média de arrendamento de 15,01%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/12: consulta formal (AGO) para aprovar as demonstrações do exercício encerrado em 30/06/2025, até 19/01/2026.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1066774&cvm=true"
+      },
+      {
+       "t": "30/12: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073512&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "04/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1101076&cvm=true",
+   "paginas": 36,
+   "tokens_lidos": 9280
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 1,00/cota (dividend yield de 1,08% no mês e 13,73% em 12 meses).",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 96,29 e de mercado de R$ 92,75 (P/VP 0,96); 24 ativos, 84.075 hectares; taxa média de arrendamento de 15,48%.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento de R$ 1,00/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050291&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "26/11/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1046892&cvm=true",
+   "paginas": 36,
+   "tokens_lidos": 9247
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 1850707572.74,
+    "vp": 98.171815,
+    "cotistas": 133598.0,
+    "rent": 0.013918,
+    "rent_pat": 0.002156,
+    "dy": 0.011762,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.011762,
+    "rend_cota": 1.15469688803,
+    "rent_mes": 0.013918,
+    "cotacao": 86.26,
+    "pvp": 0.8786635960636971
+   },
+   {
+    "mes": "2025-03",
+    "pl": 1808937298.92,
+    "vp": 95.956088,
+    "cotistas": 138950.0,
+    "rent": 0.003817,
+    "rent_pat": -0.007048,
+    "dy": 0.010865,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.010865,
+    "rend_cota": 1.04256289612,
+    "rent_mes": 0.003817,
+    "cotacao": 89.9,
+    "pvp": 0.9368868810074876
+   },
+   {
+    "mes": "2025-06",
+    "pl": 1831940650.26,
+    "vp": 97.176313,
+    "cotistas": 143080.0,
+    "rent": 0.02012,
+    "rent_pat": 0.009215,
+    "dy": 0.010905,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.010905,
+    "rend_cota": 1.0597076932649998,
+    "rent_mes": 0.02012,
+    "cotacao": 94.99,
+    "pvp": 0.9775015851856821
+   },
+   {
+    "mes": "2025-09",
+    "pl": 1826211535.24,
+    "vp": 96.872409,
+    "cotistas": 146471.0,
+    "rent": -0.000194,
+    "rent_pat": -0.010409,
+    "dy": 0.010215,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.010215,
+    "rend_cota": 0.9895516579350001,
+    "rent_mes": -0.000194,
+    "cotacao": 92.9,
+    "pvp": 0.9589933909871076
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1783796877.14,
+    "vp": 94.6225,
+    "cotistas": 147152.0,
+    "rent": -0.035013,
+    "rent_pat": -0.045105,
+    "dy": 0.010092,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.010092,
+    "rend_cota": 0.9549302700000001,
+    "rent_mes": -0.035013,
+    "cotacao": 97.99,
+    "pvp": 1.035588787022114
+   },
+   {
+    "mes": "2026-03",
+    "pl": 1729501522.37,
+    "vp": 91.742373,
+    "cotistas": 148461.0,
+    "rent": -1.1e-05,
+    "rent_pat": -0.010793,
+    "dy": 0.010782,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.010782,
+    "rend_cota": 0.989166265686,
+    "rent_mes": -1.1e-05,
+    "cotacao": 94.98,
+    "pvp": 1.0352904213628746
+   },
+   {
+    "mes": "2026-06",
+    "pl": 1891868471.17,
+    "vp": 100.355218,
+    "cotistas": 146324.0,
+    "rent": 0.032515,
+    "rent_pat": 0.023338,
+    "dy": 0.009177,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.009177,
+    "rend_cota": 0.9209598355859999,
+    "rent_mes": 0.032515,
+    "cotacao": 89.69,
+    "pvp": 0.8937253267687586
+   },
+   {
+    "mes": "2026-09",
+    "pl": 1890863033.13,
+    "vp": 100.301884,
+    "cotistas": 145497.0,
+    "rent": 0.012115,
+    "rent_pat": 0.00361,
+    "dy": 0.008505,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.008505,
+    "rend_cota": 0.85306752342,
+    "rent_mes": 0.012115,
+    "cotacao": 84.36,
+    "pvp": 0.8410609714968066
+   }
+  ]
+ }
+}

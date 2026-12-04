@@ -1,0 +1,983 @@
+{
+ "cnpj": "09072017000129",
+ "nome": "PATRIA ESCRITÓRIOS FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "HGRE11",
+ "tipo": "fii",
+ "gestor": "Patria Real Estate",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "modelo": "FII de lajes corporativas: vacância física e financeira, locações e renovações, reciclagem de ativos, reserva e guidance",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 242,
+  "tokens_brutos": 72724,
+  "tokens_lidos": 36197
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Compras de ~R$ 650 milhões em novembro com a 10ª emissão (One Eleven, Spot Leblon, JMA, IPO, Pátio São Paulo e Módulo Rebouças).",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Troca de administrador dentro do Grupo Genial.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor mantém R$ 0,85/cota como guidance do 2º semestre.",
+     "refs": [
+      [
+       "2026-10",
+       5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "10ª emissão de R$ 700 milhões para investidores profissionais.",
+     "p": {
+      "m": "2026-08",
+      "p": 4
+     }
+    },
+    {
+     "t": "Venda do Projeto Alegria por R$ 115,5 milhões, a prazo e sujeita a condições.",
+     "p": {
+      "m": "2026-08",
+      "p": null
+     }
+    },
+    {
+     "t": "Saída da Armac do Jatobá em julho.",
+     "p": {
+      "m": "2026-01",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor projeta R$ 0,85/cota no 2º semestre.",
+     "refs": [
+      [
+       "2026-07",
+       4
+      ],
+      [
+       "2026-08",
+       5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Vacância financeira passa de 4,0% para 7,6% com a nova metodologia (carências).",
+     "p": {
+      "m": "2026-06",
+      "p": 4
+     }
+    },
+    {
+     "t": "Rendimento de R$ 1,50/cota em junho, com R$ 0,79 da reserva.",
+     "p": {
+      "m": "2026-06",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Renovação da Totvs no Sêneca (24.484 m²).",
+     "p": {
+      "m": "2026-02",
+      "p": 4
+     }
+    },
+    {
+     "t": "Reserva sobe para R$ 2,96/cota com as parcelas das vendas do Vivo Curitiba e do Faria Lima.",
+     "p": {
+      "m": "2026-03",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor projeta manter R$ 0,85/cota no semestre.",
+     "refs": [
+      [
+       "2026-01",
+       4
+      ],
+      [
+       "2026-03",
+       4
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Rendimento extraordinário de R$ 1,50/cota em dezembro.",
+     "p": {
+      "m": "2025-12",
+      "p": 4
+     }
+    },
+    {
+     "t": "P/VP de 0,77 em novembro.",
+     "p": {
+      "m": "2025-11",
+      "p": 4
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2026-01",
+   "o_que": "Manter R$ 0,85/cota no 1º semestre de 2026",
+   "status": "cumprido",
+   "detalhe": "R$ 0,85 de jan a mai e R$ 1,50 em jun.",
+   "ref": {
+    "m": "2026-06",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2026-07",
+   "o_que": "Manter R$ 0,85/cota no 2º semestre de 2026",
+   "status": "em andamento",
+   "detalhe": "R$ 0,85/cota de jul a out.",
+   "ref": {
+    "m": "2026-10",
+    "p": 5
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Sem movimentações de locatários; dois contratos saíram da carência.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 0,85/cota; reserva de R$ 3,03/cota.",
+       "p": 5
+      },
+      {
+       "t": "O gestor mantém R$ 0,85/cota como guidance do 2º semestre.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Comprou (após o mês, com recursos da 10ª emissão): 67 salas do One Eleven (Vila Olímpia, 3.831 m²) por R$ 73,5 milhões (23/11); Spot Leblon (RJ, 2.600 m², 100% locado) por R$ 100,4 milhões (26/11); JMA, IPO Corporate e Pátio São Paulo por R$ 475,0 milhões (30/11); ~14,4% do Módulo Rebouças (locado ao Nubank até 2030) (01/12).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "01/10: fato relevante — administração passa para outra empresa do Grupo Genial.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1338094&cvm=true"
+      },
+      {
+       "t": "15/10: anúncio de encerramento da 10ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1352837&cvm=true"
+      },
+      {
+       "t": "19/10: comunicado sobre a troca de administrador.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1354516&cvm=true"
+      },
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365795&cvm=true"
+      },
+      {
+       "t": "23/11: fato relevante — compra de 67 salas do One Eleven por R$ 73,5 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1390198&cvm=true"
+      },
+      {
+       "t": "26/11: fato relevante — compra do Spot Leblon por R$ 100,4 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1393468&cvm=true"
+      },
+      {
+       "t": "30/11: fato relevante — compra de JMA, IPO Corporate e Pátio São Paulo por R$ 475,0 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397977&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397198&cvm=true"
+      },
+      {
+       "t": "01/12: fato relevante — compra de ~14,4% do Módulo Rebouças.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1399096&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1384732&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2789
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Parcela final da venda do Transatlântico (lucro de R$ 0,04/cota).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 1,03/cota; reserva de R$ 3,03/cota.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/09: fato relevante e aviso ao mercado da 10ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1327264&cvm=true"
+      },
+      {
+       "t": "25/09: resposta a ofício da CVM.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1328749&cvm=true"
+      },
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335996&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348103&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2972
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Compromisso de venda do Projeto Alegria por R$ 115,5 milhões (sinal de R$ 5,5 milhões e 5 parcelas anuais corrigidas pelo IPCA), sujeito a condições em até 6 meses.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "10ª emissão de cotas, de R$ 700 milhões, para investidores profissionais (anúncio de início em 28/08).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 1,11/cota; reserva de R$ 2,84/cota.",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/08: resposta à B3 sobre oscilação atípica da cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1302623&cvm=true"
+      },
+      {
+       "t": "28/08: fato relevante — venda do Projeto Alegria por R$ 115,5 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1304069&cvm=true"
+      },
+      {
+       "t": "28/08: fato relevante e anúncio de início da 10ª emissão.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1304075&cvm=true"
+      },
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305808&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "11/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1316899&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3201
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: conjuntos 111 e 112 do One Berrini (918 m²), com lucro de R$ 0,45/cota; zerou as posições em FIIs.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 1,15/cota; reserva de R$ 2,58/cota.",
+       "p": 4
+      },
+      {
+       "t": "O gestor projeta manter R$ 0,85/cota no 2º semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "15/07: fato relevante — venda dos conjuntos 111 e 112 do One Berrini.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1249746&cvm=true"
+      },
+      {
+       "t": "15/07: consulta formal (AGE).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1249755&cvm=true"
+      },
+      {
+       "t": "15/07: proposta da administração para a AGE.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1249757&cvm=true"
+      },
+      {
+       "t": "31/07: ata da AGE — 10ª emissão aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272423&cvm=true"
+      },
+      {
+       "t": "31/07: ata da AGO — demonstrações de 2025 aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272477&cvm=true"
+      },
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272106&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "12/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1287329&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3187
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância de 5,8% física e 7,6% financeira, com a nova metodologia que inclui carências.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 1,50/cota, com R$ 0,79/cota da reserva, para cumprir os 95% do semestre; resultado de R$ 0,71/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Distrato da compra do imóvel da Rua da Alegria (Projeto Alegria) por falta de aprovações urbanísticas (fato relevante de 07/07).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235545&cvm=true"
+      },
+      {
+       "t": "07/07: fato relevante — distrato da compra do imóvel da Rua da Alegria.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241516&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1246183&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2880
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 0,89/cota (R$ 0,07 de ganho com FIIs); reserva de R$ 3,07/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "26/05: regulamento alterado para segregar as taxas dos prestadores.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1204233&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207982&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "11/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1218335&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2679
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Sem movimentações; vacância de 5,8% física; nova metodologia da vacância financeira (área de alimentação do Martiniano).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 0,92/cota; reserva de R$ 3,03/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/04: consulta formal (AGO) — demonstrações de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1168411&cvm=true"
+      },
+      {
+       "t": "23/04: proposta da administração para a AGO.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1168412&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177306&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1189513&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2900
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebida a última parcela da venda do Faria Lima (R$ 0,63/cota).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 1,44/cota; reserva sobe para R$ 2,96/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "26/03: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1144637&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150657&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "17/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1166267&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2341
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância de 5,8% física e 4,0% financeira; renovação com a Totvs (24.484 m² no Sêneca) concluída.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebida parcela da venda do Vivo Curitiba (R$ 0,33/cota) e lucro com venda de FIIs (R$ 0,11/cota).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 1,06/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124346&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1137662&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2777
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância estável; a Armac avisou que rescindirá o contrato no Jatobá, com saída em julho.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota; resultado de R$ 0,75/cota.",
+       "p": 4
+      },
+      {
+       "t": "O gestor projeta manter R$ 0,85/cota no semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1098042&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "20/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1119126&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3145
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância de 5,9% física e 4,1% financeira; renovação antecipada com a Totvs em andamento.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Resultado distribuível de R$ 0,75/cota; rendimento extraordinário de R$ 1,50/cota para cumprir os 95% do lucro caixa do semestre.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "P/VP de 0,84.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073790&cvm=true"
+      },
+      {
+       "t": "14/01: fato relevante — laudo de avaliação dos imóveis a valor justo em 31/12/2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082736&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "23/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1091246&cvm=true",
+   "paginas": 22,
+   "tokens_lidos": 4187
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Entrada da Rede D'Or no Jatobá (1.143 m²).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Rendimento de R$ 0,85/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 156,26 e de mercado de R$ 119,75 (P/VP 0,77).",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050302&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "16/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1064634&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3139
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 1825198931.0,
+    "vp": 154.445331,
+    "cotistas": 144971.0,
+    "rent": 0.013735,
+    "rent_pat": 0.008641,
+    "dy": 0.005094,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.005094,
+    "rend_cota": 0.786744516114,
+    "rent_mes": 0.013735,
+    "cotacao": 103.6,
+    "pvp": 0.6707875163930983
+   },
+   {
+    "mes": "2025-03",
+    "pl": 1822420082.9,
+    "vp": 154.210189,
+    "cotistas": 143234.0,
+    "rent": 0.004671,
+    "rent_pat": -0.000836,
+    "dy": 0.005507,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.005507,
+    "rend_cota": 0.8492355108230001,
+    "rent_mes": 0.004671,
+    "cotacao": 111.26,
+    "pvp": 0.7214828068202419
+   },
+   {
+    "mes": "2025-06",
+    "pl": 1840540878.33,
+    "vp": 155.743541,
+    "cotistas": 142900.0,
+    "rent": 0.005472,
+    "rent_pat": -0.010726,
+    "dy": 0.016198,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.016198,
+    "rend_cota": 2.522733877118,
+    "rent_mes": 0.005472,
+    "cotacao": 119.91,
+    "pvp": 0.7699195692487819
+   },
+   {
+    "mes": "2025-09",
+    "pl": 1841716939.28,
+    "vp": 155.843057,
+    "cotistas": 140775.0,
+    "rent": 0.006166,
+    "rent_pat": 0.000708,
+    "dy": 0.005458,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.005458,
+    "rend_cota": 0.850591405106,
+    "rent_mes": 0.006166,
+    "cotacao": 123.44,
+    "pvp": 0.7920789182157791
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1745796942.27,
+    "vp": 147.726465,
+    "cotistas": 140628.0,
+    "rent": -0.04443,
+    "rent_pat": -0.054056,
+    "dy": 0.009626,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.009626,
+    "rend_cota": 1.4220149520899998,
+    "rent_mes": -0.04443,
+    "cotacao": 124.01,
+    "pvp": 0.8394568975843294
+   },
+   {
+    "mes": "2026-03",
+    "pl": 1744036723.16,
+    "vp": 147.577518,
+    "cotistas": 144199.0,
+    "rent": 0.004708,
+    "rent_pat": -0.001046,
+    "dy": 0.005754,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.005754,
+    "rend_cota": 0.8491610385719999,
+    "rent_mes": 0.004708,
+    "cotacao": 120.5,
+    "pvp": 0.8165200338983882
+   },
+   {
+    "mes": "2026-06",
+    "pl": 1732042024.9,
+    "vp": 146.562546,
+    "cotistas": 143433.0,
+    "rent": 0.004556,
+    "rent_pat": -0.005621,
+    "dy": 0.010177,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.010177,
+    "rend_cota": 1.491567030642,
+    "rent_mes": 0.004556,
+    "cotacao": 128.98,
+    "pvp": 0.88003383893181
+   },
+   {
+    "mes": "2026-09",
+    "pl": 1780836081.23,
+    "vp": 150.691419,
+    "cotistas": 142235.0,
+    "rent": 0.00651,
+    "rent_pat": 0.000861,
+    "dy": 0.005649,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.005649,
+    "rend_cota": 0.851255825931,
+    "rent_mes": 0.00651,
+    "cotacao": 117.16,
+    "pvp": 0.777482890382763
+   }
+  ]
+ }
+}

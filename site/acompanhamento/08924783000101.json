@@ -1,0 +1,1083 @@
+{
+ "cnpj": "08924783000101",
+ "nome": "BTG PACTUAL CORPORATE OFFICE FUND - FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "BRCR11",
+ "tipo": "fii",
+ "gestor": "BTG Pactual Gestora",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (11 relatórios), e comunicados do período",
+ "modelo": "FII de lajes corporativas: vacância e locações, revisionais, vendas, rendimento e obrigações",
+ "leitura": {
+  "relatorios": 11,
+  "paginas": 170,
+  "tokens_brutos": 54699,
+  "tokens_lidos": 39160
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Reorganização aprovada em 12/11: imóveis de renda vão para um novo fundo (BTOT) e os ativos de venda ficam no BRCR.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Vacância financeira em 7,4%, a menor da janela (10,5% em dez/25).",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    },
+    {
+     "t": "Cota de mercado ~51% abaixo da patrimonial (R$ 39,57 × R$ 80,60).",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor diz que parte das locações ainda está abaixo do mercado e que a praça segue em valorização real.",
+     "refs": [
+      [
+       "2026-10",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Venda do MV9 por R$ 93,1 milhões (cap rate de 10,1%), 11% abaixo do laudo, paga em cotas do TRXF11.",
+     "p": {
+      "m": "2026-09",
+      "p": 3
+     }
+    },
+    {
+     "t": "Eldorado chega a R$ 245/m² (recorde) e troca IGP-M por IPCA na revisional.",
+     "p": {
+      "m": "2026-09",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor manteve no trimestre a leitura de valorização dos aluguéis em São Paulo, com contratos defasados a revisar, e diz que parte das empresas deve esperar o 2º turno para fechar locações.",
+     "refs": [
+      [
+       "2026-07",
+       2
+      ],
+      [
+       "2026-08",
+       2
+      ],
+      [
+       "2026-09",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Revisionais no Eldorado com alta média de 22% e ativo 100% locado.",
+     "p": {
+      "m": "2026-06",
+      "p": 2
+     }
+    },
+    {
+     "t": "Cota patrimonial cai de R$ 85,64 para R$ 80,79 na reavaliação.",
+     "p": {
+      "m": "2026-06",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor descreveu no trimestre um pipeline de locações e revisionais em patamares recordes no Eldorado, no Diamond e no EZ Towers.",
+     "refs": [
+      [
+       "2026-04",
+       2
+      ],
+      [
+       "2026-05",
+       2
+      ],
+      [
+       "2026-06",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Cerca de 5.800 m² locados em março; vacância financeira cai de 11,8% (jan) para 9,4% (fev).",
+     "p": {
+      "m": "2026-03",
+      "p": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "t": "Sem relatório de janeiro no Fundos.NET.",
+     "p": {
+      "m": "2026-02",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor confirmou em março a locação de dois andares na Torre Almirante que havia anunciado em fevereiro.",
+     "refs": [
+      [
+       "2026-02",
+       2
+      ],
+      [
+       "2026-03",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Mais de 15 mil m² absorvidos em 2025 e R$ 10 milhões recuperados em processos.",
+     "p": {
+      "m": "2025-12",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor fechou 2025 com três minutas de locação em andamento para o início de 2026.",
+     "refs": [
+      [
+       "2025-11",
+       2
+      ],
+      [
+       "2025-12",
+       2
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-11",
+   "o_que": "Assinar uma locação de grande porte em São Paulo entre dez/25 e jan/26",
+   "status": "cumprido com atraso",
+   "detalhe": "Locações no Eldorado e EZ Towers assinadas em fev e mar/26.",
+   "ref": {
+    "m": "2026-03",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-02",
+   "o_que": "Locar ~2.500 m² na Torre Almirante em março",
+   "status": "cumprido",
+   "detalhe": "2.493 m² assinados em março.",
+   "ref": {
+    "m": "2026-03",
+    "p": 4
+   }
+  },
+  {
+   "quando": "2026-04",
+   "o_que": "Locar o último andar do Eldorado perto de R$ 230/m²",
+   "status": "melhor que o previsto",
+   "detalhe": "Ativo 100% locado em jun; nova troca a R$ 245/m² em jul.",
+   "ref": {
+    "m": "2026-07",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-08",
+   "o_que": "Concluir ao menos duas novas locações e duas revisionais no 2º semestre",
+   "status": "em andamento",
+   "detalhe": "Revisionais no Eldorado (set) e no Diamond (out); novas locações ainda não anunciadas.",
+   "ref": {
+    "m": "2026-10",
+    "p": 2
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 7,4% e física de 9,5%; ABL de 129.561 m² após a venda do MV9.",
+       "p": 2
+      },
+      {
+       "t": "Diamond: revisional de um andar a R$ 160/m², o maior valor do edifício e da região da Chucri Zaidan.",
+       "p": 2
+      },
+      {
+       "t": "EZ Towers: aprovado projeto de quadras de tênis em área ociosa do estacionamento, com investimento do operador (sem capex do fundo).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que parte das locações ainda está abaixo do mercado, o que pode elevar a receita nos próximos ciclos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; dividend yield de 12,43%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "LTV de 12,2%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cap rate implícito de 16,0% na cota de mercado contra 8,5% na patrimonial; cota de R$ 39,57 contra R$ 80,60 patrimonial.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "07/10: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342224&cvm=true"
+      },
+      {
+       "t": "08/10: consulta formal para a reorganização do fundo: cisão que leva os imóveis de renda para um novo fundo (BTOT, taxa de gestão de 1,10%) e deixa no BRCR os ativos para venda; o cotista recebe cotas dos dois.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1343936&cvm=true"
+      },
+      {
+       "t": "09/11: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1372355&cvm=true"
+      },
+      {
+       "t": "12/11: apuração — reorganização aprovada (27,7% das cotas a favor, 6,5% contra; 41,7% votaram).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1380765&cvm=true"
+      },
+      {
+       "t": "02/12: comunicado — 39.164 cotas exerceram a prerrogativa de saída até 22/11; a implementação depende das condições precedentes.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1400045&cvm=true"
+      },
+      {
+       "t": "02/12: resposta à B3 sobre oscilação atípica da cota (−8,4% em 01/12 após +8,9% em 30/11): nenhum fato não divulgado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1400079&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "10/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1375210&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 3773
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 7,9%; física cai de 10,4% para ~9,5% com a venda do MV9.",
+       "p": [
+        2,
+        3
+       ]
+      },
+      {
+       "t": "Eldorado: revisional com extensão de 3 anos a R$ 245/m² e troca do indexador de IGP-M para IPCA; Diamond: renovação por 60 meses a R$ 140/m².",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que parte das empresas deve esperar o 2º turno para fechar locações, mas tem locações e revisionais encaminhadas para este ano.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: MV9 (Mayrink Veiga 9, Rio; 15.174 m², classe B, monousuário, 82% ocupado) por R$ 93,1 milhões, a cap rate de 10,1%.",
+       "p": 3,
+       "sub": [
+        "Impacto de −0,83% no PL (−R$ 0,67/cota; 11% abaixo do laudo).",
+        "Pagamento em compensação na subscrição de cotas do TRXF11, que deve render ~R$ 120 mil/mês (R$ 0,06/cota ao ano).",
+        "Fundo passa a 8 imóveis, 7 AAA; AAA sobe para 88% do portfólio (78% antes)."
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; dividend yield de 11,77%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/09: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1312003&cvm=true"
+      },
+      {
+       "t": "30/09: comunicado da venda do MV9 (29/09), pela alienação do veículo dono do imóvel.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1336733&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1338354&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 4358
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 7,9% e física de 10,4%.",
+       "p": 2
+      },
+      {
+       "t": "EZ Towers: renovações passaram de R$ 90–100/m² para ~R$ 130/m²; Torre Almirante: locação de dois andares (~2.500 m²).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz ter três negociações avançadas e esperar ao menos duas novas locações e duas revisionais no 2º semestre.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; dividend yield de 12,96%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "07/08: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280299&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1307507&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 3239
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 8,5% e física de 10,4%.",
+       "p": 2
+      },
+      {
+       "t": "Eldorado: troca de locatário por empresa do setor financeiro a R$ 245/m², novo recorde do ativo.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que o Diamond encaminha a última revisional do ano, a R$ 145/m², e vê ganho nos próximos ciclos revisionais.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; dividend yield de 12,20% sobre a cota de mercado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cap rate implícito de 19,5% na cota de mercado contra 9,7% na patrimonial.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "07/07: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241232&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1277921&cvm=true",
+   "paginas": 15,
+   "tokens_lidos": 3114
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 8,8% e física de 10,4%; Eldorado 100% locado.",
+       "p": 2
+      },
+      {
+       "t": "Revisionais no Eldorado em mais de 5.000 m², com alta média de 22% (acima de 30% nos contratos mais defasados) e valores de até R$ 230/m².",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz negociar uma renovação relevante por 60 meses, com alvo perto de R$ 130/m².",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 80,79 (R$ 85,64 em maio), após a reavaliação.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/06: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1214156&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1237729&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3303
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 8,8% e física de 11,1%.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz ter dois contratos em fase final no Eldorado (um acima de R$ 230/m²), mais uma revisional no Diamond para ~R$ 140/m², estar no shortlist de duas multinacionais para 2 e 3 andares no EZ Towers e negociar três novos contratos.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Reavaliação de maio: cota patrimonial de R$ 85,64.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/05: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1183278&cvm=true"
+      },
+      {
+       "t": "13/05: regulamento atualizado por ato do administrador: a remuneração dos prestadores passa a ser divulgada pela ferramenta da ANBIMA, sem mudança nos valores.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1189716&cvm=true"
+      },
+      {
+       "t": "18/05: ata da AGO — demonstrações financeiras de 2025 aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1198068&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1209752&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3316
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 8,8% e física de 11,1%; nova locação de um andar na Torre Almirante (1.246 m², Siqueira Castro).",
+       "p": [
+        2,
+        4
+       ]
+      },
+      {
+       "t": "Revisional no Diamond Tower: aluguel de dois andares de R$ 125 para R$ 140/m² a partir de abril.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz encaminhar a locação do último andar disponível do Eldorado a uma multinacional, perto de R$ 230/m², que deixaria o ativo 100% ocupado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "01/04: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1152193&cvm=true"
+      },
+      {
+       "t": "08/04: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1156873&cvm=true"
+      },
+      {
+       "t": "24/04: consulta formal (AGO) para aprovar as demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1169228&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "04/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1179465&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3440
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 9,4% e física de 11,6%.",
+       "p": 2
+      },
+      {
+       "t": "Cerca de 5.800 m² locados em março: um andar no Eldorado (2.126 m², acima de R$ 220/m²), dois andares na Torre Almirante (2.493 m²) e mais um andar na Torre (~1.300 m²), além de meia laje no EZ Towers.",
+       "p": [
+        2,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; dividend yield de 10,52% sobre a cota de mercado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/03: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130477&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1152905&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3348
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 11,8% e física de 13,1% em janeiro, com a devolução de 3 andares no MV9.",
+       "p": 4
+      },
+      {
+       "t": "Locações e renovações: meio andar no EZ Towers (986,71 m², expansão de locatário, contrato até 2036; ocupação ~84%); renovação no Diamond por 60 meses a ~R$ 140/m²; renovação do MV9 por 60 meses com o órgão público, com aluguel maior por m².",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz ter em fase final uma locação de ~2.500 m² na Torre Almirante, com assinatura em março, e duas empresas interessadas na área devolvida em fevereiro.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; FFO ajustado de R$ 0,41/cota em janeiro.",
+       "p": [
+        8,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Obrigações por aquisição de imóveis de R$ 285,6 milhões (12,0% do ativo).",
+       "p": 8
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/01: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1077566&cvm=true"
+      },
+      {
+       "t": "06/02: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1104224&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1126150&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3805
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 10,5% e física de 11,5% (sem entradas nem saídas); a maior área vaga é a da Torre Almirante (11.653 m²).",
+       "p": 4
+      },
+      {
+       "t": "A saída no Eldorado não afetou o resultado: a multa rescisória compensou o aluguel.",
+       "p": 4
+      },
+      {
+       "t": "O gestor diz ter fechado 2025 com mais de 15 mil m² absorvidos, EZ Towers acima de 82% ocupado e reajuste de ~17% no Diamond, e ter três minutas em andamento para o início de 2026.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; FFO ajustado de R$ 0,47/cota em novembro.",
+       "p": [
+        8,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Obrigações por aquisição de imóveis de R$ 331,9 milhões (12,5% do ativo).",
+       "p": 8
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Mais de R$ 10 milhões recuperados em processos judiciais e arbitrais em 2025.",
+       "p": 2
+      },
+      {
+       "t": "Cota de mercado de R$ 45,95 contra R$ 86,96 patrimonial (desconto de 47%).",
+       "p": 9
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "05/12: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055524&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1074779&cvm=true",
+   "paginas": 16,
+   "tokens_lidos": 3593
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Portfólio estável no mês, após mais de 15 mil m² locados no 2º e 3º trimestres.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz trabalhar na minuta de uma locação de grande porte em São Paulo, com assinatura esperada entre dezembro e janeiro, e em novas operações no Rio.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,41/cota; FFO ajustado de R$ 0,31/cota em outubro.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Obrigações por aquisição de imóveis de 12,8% do ativo, ligadas ao Diamond Tower e à Torre Almirante.",
+       "p": [
+        6,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Retorno do cotista de +4,0% em outubro (IFIX +1,9%); em 12 meses, +10,9% contra +17,9% do IFIX. Reavaliação do portfólio feita em maio e novembro.",
+       "p": [
+        4,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "07/11: aviso de rendimento de R$ 0,41/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1030546&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1051847&cvm=true",
+   "paginas": 13,
+   "tokens_lidos": 3871
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 2311477819.77,
+    "vp": 86.773042,
+    "cotistas": 129817.0,
+    "rent": -0.019553,
+    "rent_pat": -0.024267,
+    "dy": 0.004714,
+    "amort": 0.999998,
+    "tri": "4T24",
+    "dy_mes": 0.004714,
+    "rend_cota": 0.40904811998800006,
+    "rent_mes": -0.019553,
+    "cotacao": 41.56,
+    "pvp": 0.47895059389527916
+   },
+   {
+    "mes": "2025-03",
+    "pl": 2312843296.53,
+    "vp": 86.824302,
+    "cotistas": 125898.0,
+    "rent": 0.00506,
+    "rent_pat": 0.000347,
+    "dy": 0.004713,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.004713,
+    "rend_cota": 0.40920293532600005,
+    "rent_mes": 0.00506,
+    "cotacao": 40.0,
+    "pvp": 0.46070050756065967
+   },
+   {
+    "mes": "2025-06",
+    "pl": 2263415655.42,
+    "vp": 84.968785,
+    "cotistas": 124589.0,
+    "rent": 0.004854,
+    "rent_pat": 0.000434,
+    "dy": 0.00442,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.00442,
+    "rend_cota": 0.3755620297,
+    "rent_mes": 0.004854,
+    "cotacao": 42.25,
+    "pvp": 0.4972414281315191
+   },
+   {
+    "mes": "2025-09",
+    "pl": 2265811385.58,
+    "vp": 85.058721,
+    "cotistas": 120672.0,
+    "rent": 0.002172,
+    "rent_pat": -0.001774,
+    "dy": 0.003946,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.003946,
+    "rend_cota": 0.335641713066,
+    "rent_mes": 0.002172,
+    "cotacao": 43.59,
+    "pvp": 0.5124694973958049
+   },
+   {
+    "mes": "2025-12",
+    "pl": 2279418567.5,
+    "vp": 85.569535,
+    "cotistas": 117699.0,
+    "rent": -0.014002,
+    "rent_pat": -0.014919,
+    "dy": 0.000917,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.000917,
+    "rend_cota": 0.078467263595,
+    "rent_mes": -0.014002,
+    "cotacao": 45.95,
+    "pvp": 0.5369901799746838
+   },
+   {
+    "mes": "2026-03",
+    "pl": 2282809837.1,
+    "vp": 85.696844,
+    "cotistas": 116475.0,
+    "rent": 0.002764,
+    "rent_pat": -0.001595,
+    "dy": 0.004359,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.004359,
+    "rend_cota": 0.373552542996,
+    "rent_mes": 0.002764,
+    "cotacao": 46.76,
+    "pvp": 0.5456443646862887
+   },
+   {
+    "mes": "2026-06",
+    "pl": 2150203695.8,
+    "vp": 80.7188,
+    "cotistas": 111553.0,
+    "rent": -0.006107,
+    "rent_pat": -0.010913,
+    "dy": 0.004806,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.004806,
+    "rend_cota": 0.38793455280000005,
+    "rent_mes": -0.006107,
+    "cotacao": 41.96,
+    "pvp": 0.5198293334390501
+   },
+   {
+    "mes": "2026-09",
+    "pl": 2199341303.2,
+    "vp": 82.563429,
+    "cotistas": 107748.0,
+    "rent": 0.035756,
+    "rent_pat": 0.022977,
+    "dy": 0.012779,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.012779,
+    "rend_cota": 1.055078059191,
+    "rent_mes": 0.035756,
+    "cotacao": 41.8,
+    "pvp": 0.5062774221744109
+   }
+  ]
+ }
+}

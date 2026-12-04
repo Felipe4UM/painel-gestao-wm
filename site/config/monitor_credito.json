@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-01",
+ "gerado_em": "2026-12-04",
  "ordem_ratings": [
   "S/R",
   "D",
@@ -80,7 +80,7 @@
   },
   "42294971000131": {
    "ticker": "BIDB11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 188732112.0,
    "monitorado": false,
    "ativos": 62,
@@ -116,7 +116,7 @@
   },
   "55239865000105": {
    "ticker": "BINC11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 1149534592.0,
    "monitorado": false,
    "ativos": 67,
@@ -156,7 +156,7 @@
   },
   "41771670000199": {
    "ticker": "BODB11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 498269952.0,
    "monitorado": false,
    "ativos": 41,
@@ -196,7 +196,7 @@
   },
   "64026723000142": {
    "ticker": "BODI11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 253291680.0,
    "monitorado": false,
    "ativos": 42,
@@ -352,7 +352,7 @@
   },
   "58390457000130": {
    "ticker": "DIVS11",
-   "mes": "2026-10",
+   "mes": "2026-11",
    "pl": 965211584.0,
    "monitorado": false,
    "ativos": 353,
@@ -456,7 +456,7 @@
   },
   "53556099000179": {
    "ticker": "IFRI11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 1470695296.0,
    "monitorado": false,
    "ativos": 122,
@@ -504,7 +504,7 @@
   },
   "55940336000126": {
    "ticker": "IRIF11",
-   "mes": "2026-09",
+   "mes": "2026-10",
    "pl": 44460320.0,
    "monitorado": false,
    "ativos": 33,
@@ -552,19 +552,19 @@
   },
   "42730834000100": {
    "ticker": "JURO11",
-   "mes": "2026-10",
+   "mes": "2026-11",
    "pl": 2040662272.0,
    "monitorado": true,
-   "ativos": 329,
-   "lido": 97.2,
+   "ativos": 424,
+   "lido": 104.6,
    "dist": [
     [
      "S/R",
-     7.3
+     6.4
     ],
     [
      "C",
-     0.6
+     0.7
     ],
     [
      "CCC+",
@@ -572,35 +572,35 @@
     ],
     [
      "BBB",
-     0.3
+     0.8
     ],
     [
      "A",
-     1.9
+     3.5
     ],
     [
      "A+",
-     9.2
+     7.3
     ],
     [
      "AA-",
-     7.7
+     6.9
     ],
     [
      "AA",
-     8.5
+     11.7
     ],
     [
      "AA+",
-     13.0
+     10.8
     ],
     [
      "AAA",
-     47.0
+     54.8
     ]
    ],
-   "abaixo_de_a": 2.6,
-   "sem_rating": 7.3
+   "abaixo_de_a": 3.2,
+   "sem_rating": 6.4
   },
   "26324298000189": {
    "ticker": "KDIF11",
@@ -909,7 +909,7 @@
      "rating": "S/R",
      "peso": 1.8,
      "taxa": null,
-     "spread": 0.8,
+     "spread": 1.2,
      "idx": null,
      "valor": 36731921
     }
@@ -1319,7 +1319,7 @@
     "CDII11": 0.4,
     "CPTI11": 1.5,
     "DIVS11": 0.1,
-    "JURO11": 0.4
+    "JURO11": 0.5
    },
    "series": [
     {
@@ -1371,69 +1371,16 @@
      "codigo": "IFPT11",
      "emissor": "IFINParticipações Saneamento",
      "rating": "S/R",
-     "peso": 0.4,
+     "peso": 0.5,
      "taxa": null,
-     "spread": 0.1,
+     "spread": -0.1,
      "idx": null,
-     "valor": 8162649
+     "valor": 10203311
     }
    ],
-   "valor": 57539459,
+   "valor": 59580121,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "Eneva",
-   "empresa": "ENEV3",
-   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do JURO11",
-   "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
-   "exposicao": {
-    "CDII11": 0.9,
-    "DIVS11": 1.1,
-    "JURO11": 1.1
-   },
-   "series": [
-    {
-     "fundo": "CDII11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 0.9,
-     "taxa": null,
-     "spread": -1.1,
-     "idx": null,
-     "valor": 24271887
-    },
-    {
-     "fundo": "DIVS11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": null,
-     "spread": 0.5,
-     "idx": null,
-     "valor": 10617327
-    },
-    {
-     "fundo": "JURO11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": null,
-     "spread": -1.1,
-     "idx": null,
-     "valor": 22447285
-    }
-   ],
-   "valor": 57336499,
-   "pior": "S/R",
-   "balanco": "ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x",
-   "situacao": "normal",
    "sinais": []
   },
   {
@@ -1530,6 +1477,59 @@
    "valor": 50867931,
    "pior": "S/R",
    "balanco": "ECOR3, balanço de 2026-09-30: dívida líquida/EBITDA de 4,5x",
+   "situacao": "normal",
+   "sinais": []
+  },
+  {
+   "grupo": "Eneva",
+   "empresa": "ENEV3",
+   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do JURO11",
+   "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
+   "exposicao": {
+    "CDII11": 0.9,
+    "DIVS11": 1.1,
+    "JURO11": 0.6
+   },
+   "series": [
+    {
+     "fundo": "CDII11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
+     "rating": "S/R",
+     "peso": 0.9,
+     "taxa": null,
+     "spread": -1.1,
+     "idx": null,
+     "valor": 24271887
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
+     "rating": "S/R",
+     "peso": 1.1,
+     "taxa": null,
+     "spread": 0.5,
+     "idx": null,
+     "valor": 10617327
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
+     "rating": "S/R",
+     "peso": 0.6,
+     "taxa": null,
+     "spread": 0.8,
+     "idx": null,
+     "valor": 12243974
+    }
+   ],
+   "valor": 47133188,
+   "pior": "S/R",
+   "balanco": "ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x",
    "situacao": "normal",
    "sinais": []
   },
@@ -1636,10 +1636,10 @@
      "fundo": "JURO11",
      "codigo": "SAUC16",
      "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
-     "rating": "S/R",
+     "rating": "BBB",
      "peso": 0.5,
      "taxa": null,
-     "spread": 4.0,
+     "spread": 5.2,
      "idx": null,
      "valor": 10203311
     }
@@ -1648,7 +1648,7 @@
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
-    "spread de até 4,2%"
+    "spread de até 5,2%"
    ]
   },
   {
@@ -2146,7 +2146,7 @@
      "rating": "S/R",
      "peso": 0.4,
      "taxa": null,
-     "spread": 5.2,
+     "spread": 5.6,
      "idx": null,
      "valor": 8162649
     },
@@ -2157,7 +2157,7 @@
      "rating": "S/R",
      "peso": 0.3,
      "taxa": null,
-     "spread": 7.7,
+     "spread": 8.1,
      "idx": null,
      "valor": 6121987
     }
@@ -2166,7 +2166,7 @@
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
-    "spread de até 7,7%"
+    "spread de até 8,1%"
    ]
   },
   {
@@ -2491,7 +2491,8 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CDII11": 0.6
+    "CDII11": 0.6,
+    "JURO11": 0
    },
    "series": [
     {
@@ -2504,6 +2505,17 @@
      "spread": 0.0,
      "idx": null,
      "valor": 16181258
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "EDPT11",
+     "emissor": "Horizon ES Transmissão de Energia",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 0.5,
+     "idx": null,
+     "valor": 0
     }
    ],
    "valor": 16181258,
@@ -3118,7 +3130,8 @@
    "detalhe": null,
    "exposicao": {
     "CDII11": 0.3,
-    "DIVS11": 0.1
+    "DIVS11": 0.1,
+    "JURO11": 0
    },
    "series": [
     {
@@ -3142,6 +3155,17 @@
      "spread": -0.1,
      "idx": null,
      "valor": 965212
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "PENP11",
+     "emissor": "Proton Energy Geração de Energia",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": -0.2,
+     "idx": null,
+     "valor": 0
     }
    ],
    "valor": 9055841,
@@ -3717,7 +3741,8 @@
    "detalhe": null,
    "exposicao": {
     "CDII11": 0,
-    "DIVS11": 0.1
+    "DIVS11": 0.1,
+    "JURO11": 0
    },
    "series": [
     {
@@ -3741,6 +3766,17 @@
      "spread": 1.2,
      "idx": null,
      "valor": 965212
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "ERPM11",
+     "emissor": "EPR Rodovias",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 1.2,
+     "idx": null,
+     "valor": 0
     }
    ],
    "valor": 965212,
@@ -3788,7 +3824,7 @@
    "exposicao": {
     "CDII11": 0.3,
     "DIVS11": 0,
-    "JURO11": 0.6,
+    "JURO11": 0.7,
     "SNID11": 0.7
    },
    "series": [
@@ -3852,11 +3888,11 @@
      "codigo": "BRKMA6",
      "emissor": "Braskem Indústria Petroquímica",
      "rating": "C",
-     "peso": 0.3,
+     "peso": 0.4,
      "taxa": null,
-     "spread": 50.7,
+     "spread": 45.8,
      "idx": null,
-     "valor": 6121987
+     "valor": 8162649
     },
     {
      "fundo": "JURO11",
@@ -3865,7 +3901,7 @@
      "rating": "C",
      "peso": 0.3,
      "taxa": null,
-     "spread": 45.5,
+     "spread": 39.0,
      "idx": null,
      "valor": 6121987
     },
@@ -3876,7 +3912,18 @@
      "rating": "C",
      "peso": 0.0,
      "taxa": null,
-     "spread": 34.0,
+     "spread": 30.1,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "BRKMB8",
+     "emissor": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 28.7,
      "idx": null,
      "valor": 0
     },
@@ -3892,7 +3939,7 @@
      "valor": 464789
     }
    ],
-   "valor": 20799391,
+   "valor": 22840053,
    "pior": "C",
    "balanco": "BRKM3, balanço de 2026-09-30: patrimônio líquido negativo, prejuízo de R$ 7,7 bi em 12 meses, dívida líquida/EBITDA de 6,3x",
    "eventos": [
@@ -4223,7 +4270,7 @@
      "rating": "CCC+",
      "peso": 1.7,
      "taxa": null,
-     "spread": 7.9,
+     "spread": 8.3,
      "idx": null,
      "valor": 34691259
     },
@@ -4234,7 +4281,7 @@
      "rating": "BBB",
      "peso": 0.3,
      "taxa": null,
-     "spread": 6.7,
+     "spread": 6.5,
      "idx": null,
      "valor": 6121987
     },
@@ -4245,7 +4292,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.8,
+     "spread": 6.9,
      "idx": null,
      "valor": 0
     },
@@ -4256,7 +4303,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.6,
+     "spread": 6.9,
      "idx": null,
      "valor": 0
     },
@@ -4267,7 +4314,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.8,
+     "spread": 6.9,
      "idx": null,
      "valor": 0
     },
@@ -4278,7 +4325,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 26.7,
+     "spread": 24.6,
      "idx": null,
      "valor": 0
     },
