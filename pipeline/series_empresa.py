@@ -122,7 +122,8 @@ SERIES_DESCRICAO = {
 # Capex e dividendos vêm das séries acima; o que não casar com nenhum grupo fica em "outros" (calculado no site).
 I = re.I
 JUROS_PAGOS = re.compile(r"(?:juros|encargos)[^;]*(?:pag|liquida|quita)|(?:pagamento|pagamentos|liquida[çc][ãa]o|quita[çc][ãa]o)s? de (?:juros|encargos)|amortiza[çc][ãa]o de juros", re.I)
-EXCLUI_JUROS_PAGOS = re.compile(r"capital pr[óo]prio|jcp|dividend|receb|sal[áa]rio|setoriais|consumidor|a pagar|tribut|imposto", re.I)
+# "a pagar" (saldo de passivo) só exclui quando a linha não fala em juros pagos: "Juros pagos s/ ... arrend. a pagar" entra
+EXCLUI_JUROS_PAGOS = re.compile(r"capital pr[óo]prio|jcp|dividend|receb|sal[áa]rio|setoriais|consumidor|^(?!.*\bpag(?:os?|amentos?)\b).*a pagar|tribut|imposto", re.I)
 SERIES_ABERTAS = {
     "inv_aplic": ("6.02", re.compile(r"aplica[çc]|resgate|t[íi]tulos e valores|investimentos? financeir|ativos? financeir|fundos? de invest|caixa restrito|dep[óo]sitos? (?:judic|vincul)", I),
                   re.compile(r"imobilizado|intang[ií]vel|controlad|participa[çc]", I)),
@@ -138,6 +139,8 @@ SERIES_ABERTAS = {
     # Juros pagos dentro do FCO: cada empresa lança em Variações de ativos e passivos (6.01.02) ou à parte (6.01.03)
     "fco_juros_var": ("6.01.02", JUROS_PAGOS, EXCLUI_JUROS_PAGOS),
     "fco_juros_out": ("6.01.03", JUROS_PAGOS, EXCLUI_JUROS_PAGOS),
+    # juros pagos lançados no FCfin (já estão em fin_amort): só para avisar no gráfico de FCO onde a empresa lança os juros
+    "fin_juros": ("6.03", JUROS_PAGOS, EXCLUI_JUROS_PAGOS),
     "fin_acoes": ("6.03", re.compile(r"aumento (?:l[íi]quido )?(?:de |do )?capital|emiss[ãa]o de a[çc][õo]es|recompra|a[çc][õo]es em tesouraria|integraliza[çc][ãa]o de capital|aporte de capital|subscri", I),
                   re.compile(r"deb[êe]nt|dividend", I)),
 }

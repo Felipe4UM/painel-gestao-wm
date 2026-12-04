@@ -6075,7 +6075,9 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Variações de ativos e passivos", valores: menos(serieDe(S, "fco_var", n), jv), cor: COR.vermelho, pilha: "fco" },
         { nome: "Juros pagos", valores: juros, cor: COR.cinza, pilha: "fco" },
         { nome: "Outros", valores: menos(serieDe(S, "fco_outros", n), jo), cor: COR.roxo, pilha: "fco" },
-        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }; },
+        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }],
+          // juros pagos lançados no FCfin (não no FCO): aviso embaixo do gráfico, período a período
+          avisoJuros: serieDe(S, "fin_juros", n).map((x, i) => (x && !juros[i] ? x : null)) }; },
         { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Juros pagos = juros da dívida pagos que a empresa lança dentro do FCO (seja nas variações de ativos e passivos, seja à parte), tirados do grupo de origem; quem paga juros no FCfin não tem esta barra. Outros = demais linhas lançadas à parte no FCO (em geral IR pago; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
       ["fciaberto", "FCinv aberto: capex, aplicações, aquisições e vendas", (S, n) => {
         const neg = (k) => serieDe(S, k, n).map((x) => (x == null ? null : -x)), fci = serieDe(S, "fci", n);
@@ -6192,6 +6194,7 @@ function desenharGraficosEmpresa(emp) {
         <div style="display:flex;gap:8px;flex-wrap:wrap">${extra.seletor ? extra.seletor() : ""}
         <div class="seletor" data-visao="${id}">${VISOES_GRAF.map(([v, r]) => `<button data-v="${v}" class="${v === (VISAO_GRAF[id] || "trimestral") ? "ativo" : ""}">${r}</button>`).join("")}</div></div></div>
       <div class="grafico" id="ge-${id}"></div>${extra.tabela ? `<div class="rolagem" id="ge-${id}-tab" style="margin-top:10px"></div>` : ""}
+      ${id === "fcoaberto" ? `<div class="nota" id="ge-${id}-aviso" style="color:#9D9D9D"></div>` : ""}
       ${extra.nota ? `<div class="nota">${extra.nota}</div>` : ""}</div>`).join("");
 
   // Visão anual: anos fechados + o LTM (soma dos últimos 4 trimestres das contas da DRE e do fluxo de caixa; balanço na data) como último ponto,
@@ -6253,6 +6256,11 @@ function desenharGraficosEmpresa(emp) {
     if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
     const n = v.periodos.length, rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
     const op = monta(v.series, n, visao, v);
+    const avisoEl = document.getElementById(`ge-${id}-aviso`);
+    if (avisoEl) {
+      const ps = (op.avisoJuros || []).map((x, i) => (x == null ? null : `${rot[i]} (R$ ${(Math.abs(x) / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} mi)`)).filter(Boolean);
+      avisoEl.innerHTML = ps.length ? `<b>Juros pagos no FCfin, não no FCO</b> em: ${ps.join(", ")}. Nesses períodos a empresa lança os juros no fluxo de financiamento (estão em "Amortização e juros da dívida", no FCfin aberto), e o FCO não tem a barra de juros.` : "";
+    }
     inst[id] = grafico(el, { rotulos: rot, janela: 1000, ...op,
       crescimento: extra.semCresc ? null : { trimestral: 4, semestral: 2, anual: 1 }[visao] });
     if (extra.tabela) {
