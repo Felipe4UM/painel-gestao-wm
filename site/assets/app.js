@@ -1419,7 +1419,7 @@ async function contatoNaPagina(el, cnpjGestor) {
   if (!cs.length || !el.isConnected) return;
   el.insertAdjacentHTML("beforeend", `<div class="painel" style="margin-top:14px"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0">
     <thead><tr><th colspan="4" style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0">Contato</th></tr>
-    <tr><th style="background:#5F655C;color:#fff">Nome</th><th style="background:#5F655C;color:#fff">Cargo</th><th style="background:#5F655C;color:#fff">E-mail</th><th style="background:#5F655C;color:#fff">Telefone</th></tr></thead>
+    <tr><th style="background:#9D9D9D;color:#fff">Nome</th><th style="background:#9D9D9D;color:#fff">Cargo</th><th style="background:#9D9D9D;color:#fff">E-mail</th><th style="background:#9D9D9D;color:#fff">Telefone</th></tr></thead>
     <tbody>${cs.map((x) => `<tr><td>${esc(x.nome)}</td><td>${esc(x.cargo || "—")}</td><td>${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : "—"}</td><td>${esc(x.telefone || "—")}</td></tr>`).join("")}</tbody></table>
     <div class="nota">Contatos de ${esc(cs[0].gestora_nome)} cadastrados no Monitoramento (só neste computador).</div></div>`);
 }
@@ -3176,7 +3176,7 @@ async function paginaEstruturado(cnpj) {
   };
   const tabInfo = (linhas, nota) => `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0"><thead><tr>
       <th colspan="2" style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0">Informações</th></tr></thead><tbody>
-      ${linhas.map(([k, v]) => (k === null ? `<tr><td colspan="2" style="text-align:center;font-weight:700;background:#5F655C;color:#fff;padding:8px 12px">${esc(v)}</td></tr>`
+      ${linhas.map(([k, v]) => (k === null ? `<tr><td colspan="2" style="text-align:center;font-weight:700;background:#9D9D9D;color:#fff;padding:8px 12px">${esc(v)}</td></tr>`
         : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
     <div class="nota">${nota}</div></div>`;
   // imóveis do informe trimestral (sem as linhas repetidas sem classe)
@@ -4122,7 +4122,7 @@ async function paginaFundoCvm(cnpj, INF = null) {
       ];
       const th = `style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0"`;
       area().innerHTML = `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0"><thead><tr><th colspan="2" ${th}>Informações</th></tr></thead><tbody>
-        ${linhas.map(([k, v]) => (k === null ? `<tr><td colspan="2" style="text-align:center;font-weight:700;background:#5F655C;color:#fff;padding:8px 12px">${esc(v)}</td></tr>`
+        ${linhas.map(([k, v]) => (k === null ? `<tr><td colspan="2" style="text-align:center;font-weight:700;background:#9D9D9D;color:#fff;padding:8px 12px">${esc(v)}</td></tr>`
           : `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`)).join("")}</tbody></table>
         <div class="nota">Fontes: cadastro de fundos, informe diário, perfil mensal (${mesCvm(M.perfil_mes)}), lâmina (${mesCvm(M.lamina_mes)}) e extrato de informações da CVM.
           Taxas pela lâmina; sem lâmina, pelo extrato (documento anual, pode trazer a taxa máxima).</div></div>`;
