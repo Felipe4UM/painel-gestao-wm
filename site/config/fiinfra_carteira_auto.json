@@ -1,5 +1,5 @@
 {
- "lido_em": "2026-12-03",
+ "lido_em": "2026-12-04",
  "fonte": "tabela de carteira do último relatório de cada gestor (pipeline/fiinfra_leitor.py)",
  "fundos": {
   "40502607000194": {
@@ -144,21 +144,25 @@
   "48973783000116": {
    "ticker": "CDII11",
    "modelo": "Sparta",
-   "mes": "2026-10",
+   "mes": "2026-11",
    "origem": "média ponderada",
    "pagina": 7,
-   "ativos": 388,
-   "cobertura": 88.9,
-   "duration": 5.33,
-   "spread": 1.1,
+   "ativos": 364,
+   "cobertura": 89.4,
+   "duration": 5.44,
+   "spread": 1.51,
    "divulgado": {
     "indexador": "CDI",
-    "taxa": 1.0,
+    "taxa": 1.5,
     "base": "carteira",
-    "trecho": "a.a.) R$ 2,7 bilhões Patrimônio Líquido CDI + 1,0% Carrego da Carteira (a.a.) R$ 90,48 Cota de Merca"
+    "trecho": "a.a.) R$ 2,7 bilhões Patrimônio Líquido CDI + 1,5% Carrego da Carteira (a.a.) R$ 90,60 Cota de Merca"
    },
-   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-11-05T15-44-16-pdf",
-   "relatorio": "Relatório Gerencial - Outubro/2026"
+   "divulgado_spread": {
+    "spread": 1.5,
+    "trecho": "em 12m (a.a.) R$ 97,42 Cota Patrimonial 1,5% Spread de Crédito (a.a.) R$ 2,7 bilhões Patrimô"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/CDII-2026-12-03T19-20-10-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
   },
   "38065012000177": {
    "ticker": "CPTI11",
@@ -185,21 +189,25 @@
   "58390457000130": {
    "ticker": "DIVS11",
    "modelo": "Sparta",
-   "mes": "2026-09",
+   "mes": "2026-11",
    "origem": "média ponderada",
    "pagina": 7,
-   "ativos": 349,
-   "cobertura": 82.5,
-   "duration": 5.09,
-   "spread": 0.69,
+   "ativos": 401,
+   "cobertura": 89.4,
+   "duration": 5.32,
+   "spread": 1.08,
    "divulgado": {
     "indexador": "IPCA",
-    "taxa": 8.3,
+    "taxa": 8.7,
     "base": "carteira",
-    "trecho": " Distribuição R$ 96,11 Cota Patrimonial IPCA + 8,3% Carrego da Carteira (a.a.) 5,0 anos Duration do R"
+    "trecho": "em 12m (a.a.) R$ 94,29 Cota Patrimonial IPCA + 8,7% Carrego da Carteira (a.a.) 5,0 anos Duration do R"
    },
-   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/DIVS-2026-10-05T18-49-12-pdf",
-   "relatorio": "Relatório Gerencial - Setembro/2026"
+   "divulgado_spread": {
+    "spread": 1.1,
+    "trecho": "o Líquido R$ 86,91 Cota de Mercado (B3) 1,1% Spread de Crédito (a.a.) 5,1 anos Duration do S"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/DIVS-2026-12-03T15-26-23-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
   },
   "54803944000126": {
    "ticker": "EXIF11",
@@ -302,21 +310,25 @@
   "42730834000100": {
    "ticker": "JURO11",
    "modelo": "Sparta",
-   "mes": "2026-10",
+   "mes": "2026-11",
    "origem": "média ponderada",
    "pagina": 7,
-   "ativos": 330,
-   "cobertura": 88.1,
-   "duration": 5.31,
-   "spread": 1.57,
+   "ativos": 384,
+   "cobertura": 92.9,
+   "duration": 5.34,
+   "spread": 2.02,
    "divulgado": {
     "indexador": "IPCA",
     "taxa": 9.3,
     "base": "carteira",
-    "trecho": "m 12m (a.a.) R$ 100,03 Cota Patrimonial IPCA + 9,3% Carrego da Carteira (a.a.) 3,5 anos Duration R$ 2"
+    "trecho": "m 12m (a.a.) R$ 100,10 Cota Patrimonial IPCA + 9,3% Carrego da Carteira (a.a.) 3,0 anos Duration R$ 2"
    },
-   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-05T15-50-40-pdf",
-   "relatorio": "Relatório Gerencial - Outubro/2026"
+   "divulgado_spread": {
+    "spread": 2.0,
+    "trecho": "o Líquido R$ 93,05 Cota de Mercado (B3) 2,0% Spread de Crédito (a.a.) 5,7 anos Duration do S"
+   },
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-12-03T19-24-57-pdf",
+   "relatorio": "Relatório Gerencial - Novembro/2026"
   },
   "26324298000189": {
    "ticker": "KDIF11",
