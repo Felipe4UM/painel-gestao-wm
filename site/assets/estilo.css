@@ -519,6 +519,7 @@ body[data-produtos="sim"] table.tabela th, body[data-produtos="sim"] table.tabel
 .mod-resumo { background: var(--painel-2); border-left: 4px solid var(--verde-marca); padding: 12px 18px; font-size: 13px; color: var(--texto); line-height: 1.5; }
 .mod-resumo p { margin: 5px 0; }
 .mod-resumo b { color: var(--texto-forte); }
+.mod-resumo .mod-pq { display: block; margin-top: 2px; font-size: 12px; color: var(--texto-suave, var(--texto)); }
 .mod-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; margin: 22px 0 8px; }
 .mod-kpis-col { grid-template-columns: 1fr; margin: 0; gap: 16px; }
 .mod-kpi { border-top: 3px solid var(--verde-marca); padding-top: 8px; }
@@ -674,3 +675,17 @@ table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
   #seletor-lado { padding: 12px 12px 0; }
   h1 { font-size: 21px; }
 }
+
+/* equação (Juros: equação de Fisher) */
+.formula { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0; font-family: "Cambria Math", "Times New Roman", serif; font-size: 20px; }
+.formula .fr { display: inline-flex; flex-direction: column; align-items: center; }
+.formula .fr > span { padding: 0 6px; }
+.formula .fr > span:first-child { border-bottom: 1px solid currentColor; }
+.formula .num-eq { margin-left: 24px; font-size: 14px; color: var(--texto-fraco); }
+.formula sup, .legenda-formula sup { font-size: 0.6em; }
+.legenda-formula { border-collapse: collapse; margin: 4px 0 8px; font-size: 13px; }
+.legenda-formula td { padding: 3px 10px 3px 0; }
+.legenda-formula td:first-child { font-family: "Cambria Math", "Times New Roman", serif; font-size: 15px; text-align: right; }
+
+/* Addepar: os 7 cartões numa fileira só (como as páginas do Painel) */
+@media (min-width: 1100px) { .grade-cartoes.cart-cartoes { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; } .cart-cartoes .cartao .valor { font-size: 18px; white-space: nowrap; } }

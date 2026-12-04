@@ -4,6 +4,7 @@ Modelos WM — carteiras-modelo dos Perfis I a V que a 4UM usa com os clientes d
 Fonte: DB_Wealth, tabelas WM.perfis_modelo (um registro por mês, mercado e perfil: desvio-padrão, retorno esperado e
 duration da inflação) e WM.perfis_modelo_detalhe (peso e retorno esperado de cada classe, com a taxonomia 4UM).
 Mercados: Onshore e Offshore (desde fev/2023) e Consolidado (abr/2022 a jan/2023, antes da separação).
+Rodadas do otimizador por comitê quinzenal: schema alocacao (Onshore) e schema offshore (Offshore, desde dez/2026).
 
 O banco fica na rede interna (VPN) e só abre com o login do Windows de quem roda (o mesmo de pipeline.comite_4um).
 O arquivo vai só para site/dados/modelos.json, que não é versionado: a aba Modelos aparece no app local
@@ -197,30 +198,62 @@ def _comite(d):
     return 1 if d.day <= 15 else 2
 
 
-def rodadas(df):
-    """Rodadas do otimizador (schema alocacao, Onshore) tratadas como modelos de perfil, uma por comitê quinzenal
-    (a última rodada da quinzena vale): pesos e retorno/risco da Média das alocações, retorno de cada classe e a
-    fronteira (sem e com tetos) que o próprio otimizador gravou. Devolve as linhas no formato de ler(), o bloco de
-    risco de cada rodada e os rótulos ("nov/26 · 2º comitê")."""
-    pe = _wealth("SELECT data_referencia AS data, modelo, perfil, classe, peso FROM alocacao.pesos_perfil")
+# Otimizador por comitê: um schema por mercado, com as mesmas tabelas. O offshore não grava a fronteira nem a Selic
+# esperada: a fronteira sai da covariância e do retorno esperado da rodada.
+SCHEMAS_OTIMIZADOR = {"Onshore": "alocacao", "Offshore": "offshore"}
+
+
+def _ler_opcional(sql, colunas):
+    try:
+        return _wealth(sql)
+    except Exception:  # noqa: BLE001 - tabela ausente nesse schema
+        return pd.DataFrame(columns=colunas)
+
+
+def _cov_rodada(cv, cls, vol):
+    """Matriz de covariância da rodada na ordem de cls (None se faltar algum par)."""
+    import numpy as np
+    par = {(r.classe_i, r.classe_j): r for r in cv.itertuples()}
+    cov = np.full((len(cls), len(cls)), np.nan)
+    for a, x in enumerate(cls):
+        for b, y in enumerate(cls):
+            r = par.get((x, y)) or par.get((y, x))
+            if r is not None:
+                cov[a, b] = float(r.covariancia) if not pd.isna(r.covariancia) else float(r.correlacao) * vol[x] * vol[y]
+    return None if np.isnan(cov).any() else (cov + cov.T) / 2
+
+
+def rodadas(df, nome="Onshore"):
+    """Rodadas do otimizador (schema alocacao no Onshore, offshore no Offshore) tratadas como modelos de perfil, uma
+    por comitê quinzenal (a última rodada da quinzena vale): pesos e retorno/risco da Média das alocações, retorno de
+    cada classe e a fronteira (sem e com tetos), a que o próprio otimizador gravou ou, sem ela, a calculada pela
+    covariância da rodada. Devolve as linhas no formato de ler(), o bloco de risco de cada rodada e os rótulos
+    ("nov/26 · 2º comitê")."""
+    sc = SCHEMAS_OTIMIZADOR[nome]
+    pe = _ler_opcional(f"SELECT data_referencia AS data, modelo, perfil, classe, peso FROM {sc}.pesos_perfil",
+                       ["data", "modelo", "perfil", "classe", "peso"])
     if pe.empty:
         return None, {}, {}
-    rp = _wealth("SELECT data_referencia AS data, modelo, perfil, retorno_esperado, volatilidade FROM alocacao.resumo_perfil")
-    re_ = _wealth("SELECT data_referencia AS data, classe, retorno_esperado FROM alocacao.retorno_esperado")
-    rc = _wealth("SELECT data_referencia AS data, classe, volatilidade FROM alocacao.risco_classe")
-    fr = _wealth("SELECT data_referencia AS data, curva, ponto, volatilidade, retorno_esperado FROM alocacao.fronteira")
-    try:
-        te = _wealth("SELECT data_referencia AS data, classe, teto FROM alocacao.tetos")
-    except Exception:
-        te = pd.DataFrame(columns=["data", "classe", "teto"])
+    rp = _wealth(f"SELECT data_referencia AS data, modelo, perfil, retorno_esperado, volatilidade FROM {sc}.resumo_perfil")
+    re_ = _wealth(f"SELECT data_referencia AS data, classe, retorno_esperado FROM {sc}.retorno_esperado")
+    rc = _wealth(f"SELECT data_referencia AS data, classe, volatilidade FROM {sc}.risco_classe")
+    fr = _ler_opcional(f"SELECT data_referencia AS data, curva, ponto, volatilidade, retorno_esperado FROM {sc}.fronteira",
+                       ["data", "curva", "ponto", "volatilidade", "retorno_esperado"])
+    cvs = _ler_opcional(f"SELECT data_referencia AS data, classe_i, classe_j, covariancia, correlacao FROM {sc}.covariancia",
+                        ["data", "classe_i", "classe_j", "covariancia", "correlacao"])
+    te = _ler_opcional(f"SELECT data_referencia AS data, classe, teto FROM {sc}.tetos", ["data", "classe", "teto"])
+    # premissas macro do comitê: Selic esperada ano a ano (curva pré, só no onshore) e as premissas numéricas
+    se = _ler_opcional(f"SELECT data_referencia AS data, ano, spot_pre, termo_1a FROM {sc}.selic_esperada",
+                       ["data", "ano", "spot_pre", "termo_1a"])
+    pm = _ler_opcional(f"SELECT data_referencia AS data, premissa, valor FROM {sc}.premissas", ["data", "premissa", "valor"])
     media = lambda m: m.str.lower().str.contains("dia") & m.str.lower().str.contains("aloca")  # "Média das Alocações"
     pe, rp = pe[media(pe["modelo"])], rp[media(rp["modelo"])]
     # uma rodada por comitê: a mais recente de cada quinzena
     por_comite = {}
     for d in sorted(pd.Timestamp(x) for x in pe["data"].unique()):
         por_comite[(d.year, d.month, _comite(d))] = d
-    # taxonomia e ordem das classes e nome dos perfis: do modelo mensal mais recente do Onshore
-    on = df[df["mercado"] == "Onshore"].sort_values("data")
+    # taxonomia e ordem das classes e nome dos perfis: do modelo mensal mais recente do mesmo mercado
+    on = df[df["mercado"] == nome].sort_values("data")
     meta = on.drop_duplicates("classe_modelo", keep="last").set_index("classe_modelo")
     nomes = on.drop_duplicates("perfil_numero", keep="last").set_index("perfil_numero")["perfil"]
     linhas, risco, rotulos = [], {}, {}
@@ -234,25 +267,47 @@ def rodadas(df):
             n = int(str(x.perfil).split()[-1])
             cab = r[r["perfil"] == x.perfil]
             mt = meta.loc[x.classe] if x.classe in meta.index else None
-            linhas.append({"data": d, "mercado": "Onshore", "perfil_numero": n, "perfil": nomes.get(n, x.perfil),
+            linhas.append({"data": d, "mercado": nome, "perfil_numero": n, "perfil": nomes.get(n, x.perfil),
                            "desvio_padrao": float(cab["volatilidade"].iloc[0]) if len(cab) else None,
                            "retorno_esperado": float(cab["retorno_esperado"].iloc[0]) if len(cab) else None,
                            "duration_inflacao": None, "ordem": mt["ordem"] if mt is not None else 99,
                            "classe_modelo": x.classe, "peso": float(x.peso) if abs(x.peso) > 1e-9 else 0.0,
                            "retorno_esperado_classe": mu.get(x.classe),
                            **{k: (mt[k] if mt is not None else None) for k in ("classe_4um_n1", "classe_4um_n2", "classe_4um_n3", "indice")}})
-        f = fr[fr["data"] == d]
-        curva = lambda nome: f[f["curva"].str.upper() == nome].sort_values("ponto")[["volatilidade", "retorno_esperado"]].astype(float).round(6).values.tolist()
         cls = [x for x in vol.index if x in mu.index]
+        tetos = {x.classe: round(float(x.teto), 4) for x in te[te["data"] == d].itertuples()}
+        f = fr[fr["data"] == d]
+        curva = lambda nc: f[f["curva"].str.upper() == nc].sort_values("ponto")[["volatilidade", "retorno_esperado"]].astype(float).round(6).values.tolist()
+        sem, com = curva("SEM_TETOS"), curva("COM_TETOS")
+        if not sem and len(cls) >= 2:  # o otimizador não gravou a fronteira (offshore): calcula pela covariância da rodada
+            cov = _cov_rodada(cvs[cvs["data"] == d], cls, vol)
+            if cov is not None:
+                mu_v = mu[cls].to_numpy()
+                sem = _fronteira(mu_v, cov)
+                if any(tetos.get(x, 1.0) < 1 for x in cls):
+                    com = _fronteira(mu_v, cov, [tetos.get(x) for x in cls])
         item = {"classes": [{"nome": x, "vol": round(float(vol[x]), 6), "ret": round(float(mu[x]), 6)} for x in cls],
-                "sem_tetos": curva("SEM_TETOS"),
+                "sem_tetos": sem,
                 "perfis": {str(int(str(x.perfil).split()[-1])): [round(float(x.volatilidade), 6), round(float(x.retorno_esperado), 6)] for x in r.itertuples()},
                 "rodada": chave}
-        if len(curva("COM_TETOS")):
-            item["com_tetos"] = curva("COM_TETOS")
-        t = te[te["data"] == d]
-        if len(t):
-            item["tetos"] = {x.classe: round(float(x.teto), 4) for x in t.itertuples()}
+        if len(com):
+            item["com_tetos"] = com
+        if tetos:
+            item["tetos"] = tetos
+        macro = {}
+        sx = se[se["data"] == d].sort_values("ano")
+        if len(sx):
+            macro["selic"] = [[int(x.ano), round(float(x.spot_pre), 6), round(float(x.termo_1a), 6)] for x in sx.itertuples()]
+        prem = {}
+        for x in pm[pm["data"] == d].itertuples():
+            try:
+                prem[x.premissa] = float(x.valor)
+            except (TypeError, ValueError):  # textos e dicionários (fonte da curva, perfis, tetos) ficam de fora
+                pass
+        if prem:
+            macro["premissas"] = prem
+        if macro:
+            item["macro"] = macro
         risco[chave] = item
     return pd.DataFrame(linhas), risco, rotulos
 
@@ -260,7 +315,9 @@ def rodadas(df):
 # tabelas lidas pela aba: qualquer linha incluída, apagada ou alterada muda a assinatura
 TABELAS = ["WM.perfis_modelo", "WM.perfis_modelo_detalhe", "WM.perfis_modelo_classe", "WM.perfis_modelo_correlacao",
            "alocacao.pesos_perfil", "alocacao.fronteira", "alocacao.resumo_perfil", "alocacao.risco_classe",
-           "alocacao.retorno_esperado", "alocacao.tetos", "alocacao.premissas"]
+           "alocacao.retorno_esperado", "alocacao.tetos", "alocacao.premissas", "alocacao.selic_esperada",
+           "offshore.pesos_perfil", "offshore.resumo_perfil", "offshore.risco_classe", "offshore.retorno_esperado",
+           "offshore.covariancia", "offshore.tetos", "offshore.premissas"]
 
 
 def assinatura():
@@ -289,37 +346,42 @@ def gerar(assin=None):
         except Exception:
             assin = None
     df = ler()
-    # rodadas do otimizador (comitês quinzenais) entram como modelos do Onshore, ao lado dos meses do WM.perfis_modelo
+    # rodadas do otimizador (comitês quinzenais) entram como modelos de cada mercado (alocacao.* no Onshore,
+    # offshore.* no Offshore), ao lado dos meses do WM.perfis_modelo
+    base = df
     risco_rod, rotulos = {}, {}
-    try:
-        rod, risco_rod, rotulos = rodadas(df)
-        if rod is not None and len(rod):
-            rod = rod[df.columns].astype({"duration_inflacao": float})  # rodada não tem duration: coluna vazia, mas numérica
-            df = pd.concat([df, rod], ignore_index=True)
-            print("   comitês (otimizador): " + ", ".join(rotulos.values()))
-    except Exception as e:
-        print(f"   ⚠️ rodadas do otimizador: {e}"[:200])
-        assin = None  # parte falhou: sem assinatura, a próxima conferência refaz tudo
+    for nome in SCHEMAS_OTIMIZADOR:
+        try:
+            rod, risco_rod[nome], rotulos[nome] = rodadas(base, nome)
+            if rod is not None and len(rod):
+                rod = rod[df.columns].astype({"duration_inflacao": float})  # rodada não tem duration: coluna vazia, mas numérica
+                df = pd.concat([df, rod], ignore_index=True)
+                print(f"   comitês {nome} (otimizador): " + ", ".join(rotulos[nome].values()))
+        except Exception as e:
+            print(f"   ⚠️ rodadas do otimizador {nome}: {e}"[:200])
+            assin = None  # parte falhou: sem assinatura, a próxima conferência refaz tudo
     mercados = {m: mercado(df, m) for m in ORDEM_MERCADOS if (df["mercado"] == m).any()}
-    if "Onshore" in mercados and rotulos:
-        mercados["Onshore"]["rotulos"] = rotulos
+    for m, rt in rotulos.items():
+        if m in mercados and rt:
+            mercados[m]["rotulos"] = rt
     try:
         classes, corr, tetos = ler_risco()
         for m, M in mercados.items():
             M["risco"] = risco_mercado(m, M, df, classes, corr, tetos)
-            if m == "Onshore":
-                M["risco"].update(risco_rod)
-                if tetos:
-                    M["tetos"] = tetos
+            M["risco"].update(risco_rod.get(m) or {})
+            if m == "Onshore" and tetos:
+                M["tetos"] = tetos
         print("   fronteira: " + ", ".join(f"{m} {len(M.get('risco', {}))} modelos" for m, M in mercados.items()))
     except Exception as e:  # sem scipy ou sem as tabelas de risco: o resto da aba continua
         print(f"   ⚠️ fronteira eficiente: {e}"[:200])
-        if "Onshore" in mercados and risco_rod:
-            mercados["Onshore"]["risco"] = risco_rod
+        for m, rr in risco_rod.items():
+            if m in mercados and rr:
+                mercados[m]["risco"] = rr
         assin = None
     pacote = {"gerado_em": datetime.now().isoformat(timespec="minutes"), "assinatura": assin,
               "fonte": "DB_Wealth · WM.perfis_modelo, perfis_modelo_detalhe, perfis_modelo_classe, perfis_modelo_correlacao "
-                       "e rodadas do otimizador por comitê (alocacao.*, Média das alocações) · banco 4UM", "mercados": mercados}
+                       "e rodadas do otimizador por comitê (alocacao.* no onshore, offshore.* no offshore; Média das alocações) "
+                       "· banco 4UM", "mercados": mercados}
     ARQ.parent.mkdir(parents=True, exist_ok=True)
     tmp = ARQ.with_suffix(".tmp")  # troca de uma vez: a página nunca lê o arquivo pela metade
     tmp.write_text(json.dumps(pacote, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

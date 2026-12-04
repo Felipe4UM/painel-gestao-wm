@@ -7,7 +7,9 @@ buscadas direto nas fontes públicas que alimentam a base interna (DB_Wealth, ta
 - Banco Central (SGS): IBC-Br, produção de veículos, núcleo do IPCA, NFSP, dívida, crédito.
 - IBGE (SIDRA): PIB (taxas e valores encadeados), IPCA por grupo (variação e peso), PNAD Contínua, PIM e PMC.
 - Banco Central (Focus): expectativas de PIB, dívida, IPCA 12 meses e Selic por reunião do Copom.
-- Ipeadata: só o que não existe nas fontes acima (CAGED dessazonalizado, expectativa de IPCA 6 meses).
+- Ipeadata: só o que não existe nas fontes acima (saldo do Novo Caged com as declarações fora do prazo, expectativa de IPCA
+  6 meses). O "com ajuste" do Ipeadata no Caged é o das declarações fora do prazo, não ajuste sazonal: a dessazonalização
+  é feita aqui (CAGED_SALDO_DESSAZ).
 - No lugar da planilha da Bloomberg e dos processos internos (ETL): OCDE (confiança de consumidores e empresas),
   Fed de Atlanta (Fed Funds implícito nas opções de SOFR), Damodaran (prêmio de risco das ações), soma das empresas
   do S&P 500 (lucro de 12 meses e P/L, do site/dados/sp500.json) e Tesouro Direto (estrutura a termo prefixada, real e inflação implícita, por interpolação).
@@ -16,13 +18,18 @@ buscadas direto nas fontes públicas que alimentam a base interna (DB_Wealth, ta
 - Banco de dados da 4UM (data/banco_4um/comite.json, exportado por pipeline.comite_4um com a VPN): ETTJ da ANBIMA,
   debêntures (no lugar do IDEX), Caged e expectativa de IPCA do Ipeadata e Ibovespa da B3. Entram por cima das
   séries abertas equivalentes; o site usa as do banco quando existem.
+- Banco de dados da 4UM, por cópias que exportar_banco() grava com a VPN: confiança da OCDE (internacional.vw_observacoes,
+  data/banco_4um/ocde_comite.json) e preços do Tesouro Direto (pipeline.tesouro, data/banco_4um/tesouro_direto.json.gz).
+  O banco vale nos meses/dias que a cópia cobre; a fonte aberta completa depois dela (ou tudo, sem a cópia).
 
 O que no Power BI vem da planilha da Bloomberg entra por fontes abertas equivalentes (lista em SUBSTITUTOS_BBG,
 mostrada no site): o site não usa a planilha. Cada série que falhar fica com a versão anterior.
 
 Saída: site/dados/comite.json. Uso: py -m pipeline.comite
+Com a VPN, atualiza a cópia da OCDE: py -c "from pipeline.comite import exportar_banco; print(exportar_banco())"
 """
 
+import gzip
 import io
 import json
 import os
@@ -36,6 +43,16 @@ from pipeline import DIR_DADOS_SITE, RAIZ, sem_segredos
 
 ARQ = DIR_DADOS_SITE / "comite.json"
 ARQ_BANCO_4UM = RAIZ / "data" / "banco_4um" / "comite.json"  # exportado com a VPN por pipeline.comite_4um
+ARQ_REAL_ESTATE_BR = DIR_DADOS_SITE / "realestate" / "br.json.gz"  # gerado por pipeline.real_estate_br
+# Setor imobiliário no Painel (Brasil › Crescimento): séries do Real Estate Brasil copiadas para o comitê
+IMOBILIARIO_BR = {  # chave no comitê: (fonte no br.json.gz, caminho, nome)
+    "RE_BR_VENDA_12M": ("fipezap", ("geo", "br", "venda_12m"), "FipeZAP residencial — preço de venda, variação em 12 meses (%)"),
+    "RE_BR_ALUGUEL_12M": ("fipezap", ("geo", "br", "aluguel_12m"), "FipeZAP residencial — aluguel, variação em 12 meses (%)"),
+    "RE_BR_YIELD": ("fipezap", ("geo", "br", "yield"), "FipeZAP residencial — rental yield (% a.a.)"),
+    "RE_BR_LANCADAS": ("abrainc", ("nacional", "lancadas_total"), "ABRAINC/FIPE — unidades lançadas no mês"),
+    "RE_BR_VENDIDAS": ("abrainc", ("nacional", "vendidas_total"), "ABRAINC/FIPE — unidades vendidas no mês"),
+}
+FONTE_IMOBILIARIO = {"fipezap": "FIPE, Índice FipeZAP", "abrainc": "Indicadores ABRAINC/FIPE"}
 INICIO = "2000-01-01"
 INICIO_DIARIO = "2010-01-01"  # séries diárias: 15 anos bastam para média e desvio (o arquivo fica leve)
 
@@ -117,8 +134,7 @@ SGS = {
     "20784": "Spread PJ", "20785": "Spread PF", "20853": "Prazo médio das concessões PJ", "20854": "Prazo médio das concessões PF",
     "21085": "Inadimplência total (recursos livres)", "21086": "Inadimplência PJ (recursos livres)",
     "21112": "Inadimplência PF (recursos livres)",
-    "25351": "ICC total", "25352": "ICC PJ", "25353": "ICC PF", "29034": "Comprometimento de renda das famílias",
-    "28847": "Empresas — mercado de crédito", "28851": "Empresas — mercado de capitais",
+    "25351": "ICC total", "25352": "ICC PJ", "25353": "ICC PF", "29034": "Comprometimento de renda das famílias",    "28847": "Empresas — mercado de crédito", "28851": "Empresas — mercado de capitais",
     "28197": "Governo — mercado de crédito", "28198": "Governo — mercado de capitais",
     "28763": "Empregos formais (estoque do Novo Caged)",
 }
@@ -167,7 +183,7 @@ VARIAVEIS_IPCA = {"63": "M", "2265": "12M", "66": "PESO"}
 
 # ---------------- Ipeadata (só o que não há nas fontes acima) ----------------
 URL_IPEA = "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{}')"
-IPEA = {"CAGED12_SALDONAJU12": "Novo Caged — saldo dessazonalizado (Ipea)",
+IPEA = {"CAGED12_SALDONAJU12": "Novo Caged — saldo com declarações fora do prazo, sem ajuste sazonal (Ipea)",
         "BM12_IPCAEXP612": "Expectativa de IPCA 6 meses (Ipea, a partir do Focus)"}
 
 # ---------------- Focus ----------------
@@ -177,6 +193,11 @@ FOCUS_ANUAL = {"PIB": "PIB Total", "DBGG": "Dívida bruta do governo geral", "DL
 # ---------------- Substitutos abertos da planilha da Bloomberg e dos processos internos ----------------
 URL_OCDE = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/BRA+USA.M.BCICP+CCICP.IX._Z.AA...H"
             "?startPeriod=2000-01&format=csvfilewithlabels")
+# As mesmas séries no banco da 4UM (internacional.series, consultas OECD_CONF_EMPRESARIAL/CONSUMIDOR do DF_CLI 4.1:
+# índice com ajuste de amplitude, média de longo prazo = 100, igual ao IX._Z.AA...H acima)
+OCDE_BANCO = {"OCDE_BCICP_USA": "OECD_CONF_EMPRESARIAL:USA", "OCDE_CCICP_USA": "OECD_CONF_CONSUMIDOR:USA",
+              "OCDE_BCICP_BRA": "OECD_CONF_EMPRESARIAL:BRA", "OCDE_CCICP_BRA": "OECD_CONF_CONSUMIDOR:BRA"}
+COPIA_OCDE = "ocde_comite"
 URL_DAMODARAN = "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
 URL_ATLANTA = ("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
                "market-probability-tracker/mpt_histdata.xlsx")
@@ -253,14 +274,22 @@ def _fred(cod):
 def _sidra(tabela, variavel, classe=""):
     r = requests.get(URL_SIDRA.format(t=tabela, v=variavel, c=classe), timeout=120)
     r.raise_for_status()
-    linhas = r.json()[1:]
+    todas = r.json()
+    linhas = todas[1:]
+    trimestral = str(todas[0].get("D3N", "")).strip().lower() == "trimestre"  # "Trimestre Móvel" é mensal
     pontos = {}
     for l in linhas:
         if l.get("V") in (None, "", "...", "-", "X"):
             continue
         p = l["D3C"]  # 202601 (mês ou trimestre)
-        mes = int(p[4:]) * 3 - 2 if tabela in (5932, 1621, 6612) else int(p[4:])
-        # trimestre móvel da PNAD: datado pelo último mês (jun-jul-ago -> agosto)
+        # PIB: trimestre datado pelo 1º mês. PNAD trimestral (ex.: tabela 6461, "202603" = 3º trimestre): datada pelo
+        # último mês do trimestre, como o trimestre móvel da PNAD (jun-jul-ago -> agosto). Meses e trimestres móveis: o próprio mês.
+        if tabela in (5932, 1621, 6612):
+            mes = int(p[4:]) * 3 - 2
+        elif trimestral:
+            mes = int(p[4:]) * 3
+        else:
+            mes = int(p[4:])
         pontos[pd.Timestamp(int(p[:4]), mes, 1)] = float(l["V"])
     if not pontos:
         raise ValueError(f"SIDRA {tabela}/{variavel}: vazio")
@@ -345,7 +374,33 @@ def _focus():
     return saida, copom
 
 
-def _ocde():
+def exportar_banco():
+    """Com a VPN: grava as séries de confiança da OCDE do banco da 4UM (internacional.vw_observacoes, desde INICIO)
+    em data/banco_4um/ocde_comite.json. Devolve um resumo."""
+    from pipeline.banco_4um import consultar, salvar, serie_json
+    codigos = ", ".join(f"'{c}'" for c in OCDE_BANCO.values())
+    df = consultar(f"SELECT serie_codigo, data, valor FROM internacional.vw_observacoes WHERE serie_codigo IN ({codigos}) "
+                   f"AND data >= '{INICIO}' AND valor IS NOT NULL", "4UM_MERCADO")
+    dados = {}
+    for chave, cod in OCDE_BANCO.items():
+        g = df[df["serie_codigo"] == cod]
+        if not g.empty:
+            dados[chave] = serie_json(pd.Series(g["valor"].astype(float).values, index=pd.to_datetime(g["data"])), casas=10)
+    if not dados:
+        raise ValueError("OCDE: nenhuma série no banco")
+    arq = salvar(COPIA_OCDE, dados)
+    return "OCDE: " + ", ".join(f"{k} até {v['datas'][-1]}" for k, v in dados.items()) + f" -> {arq.name}"
+
+
+def _ocde_banco():
+    """Séries da OCDE da cópia do banco ({chave: pd.Series}), ou {}."""
+    from pipeline.banco_4um import copia, serie_de_json
+    c = copia(COPIA_OCDE) or {}
+    saida = {k: serie_de_json(v) for k, v in (c.get("dados") or {}).items()}
+    return {k: s for k, s in saida.items() if s is not None}
+
+
+def _ocde_publica():
     r = requests.get(URL_OCDE, headers=NAVEGADOR, timeout=120)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
@@ -356,6 +411,20 @@ def _ocde():
     if not saida:
         raise ValueError("OCDE: vazio")
     return saida
+
+
+def _ocde():
+    """Confiança da OCDE: banco da 4UM nos meses da cópia; o SDMX aberto completa depois (ou tudo, sem a cópia).
+    Com a cópia, a falha do SDMX não derruba o bloco (ficam os meses do banco)."""
+    from pipeline.banco_4um import completar
+    banco = _ocde_banco()
+    try:
+        publica = _ocde_publica()
+    except Exception:
+        if not banco:
+            raise
+        publica = {}
+    return {k: completar(banco.get(k), publica.get(k)) for k in sorted(set(banco) | set(publica), key=lambda k: k[-3:] + k)}
 
 
 def _damodaran():
@@ -466,6 +535,44 @@ def _ettj_tesouro():
     return {k: pd.Series(v).sort_index() for k, v in pontos.items() if v}
 
 
+def caged_dessazonalizado(series):
+    """Saldo do Novo Caged com ajuste sazonal (CAGED_SALDO_DESSAZ). Nem o Ipeadata nem o Ministério publicam o saldo
+    dessazonalizado: aqui sai do saldo com declarações fora do prazo (CAGED12_SALDONAJU12) por STL robusto (período 12,
+    janela sazonal 13), a partir de 2021 para a quebra da pandemia não contaminar os fatores sazonais."""
+    base = series.get("CAGED12_SALDONAJU12")
+    if not base or not base.get("datas"):
+        return
+    try:
+        from statsmodels.tsa.seasonal import STL
+    except ImportError:  # sem o statsmodels o site mostra o saldo sem ajuste
+        return
+    s = pd.Series(base["valores"], index=pd.to_datetime(base["datas"]), dtype=float).sort_index()
+    s = s[s.index >= pd.Timestamp(2021, 1, 1)].asfreq("MS").interpolate(limit_area="inside")
+    if len(s) < 36:
+        return
+    dessaz = (s - STL(s, period=12, robust=True, seasonal=13).fit().seasonal).round(0)
+    series["CAGED_SALDO_DESSAZ"] = {"nome": "Novo Caged — saldo dessazonalizado (STL, cálculo próprio)", "fonte": base.get("fonte", "Ipeadata"),
+                                    "codigo": "CAGED12_SALDONAJU12 dessazonalizado (STL)", **_serie(dessaz)}
+
+
+def imobiliario_br(series, antigas):
+    """Copia do Real Estate Brasil (site/dados/realestate/br.json.gz) as séries do bloco "Setor imobiliário" do Painel.
+    Sem o arquivo, fica a versão anterior."""
+    try:
+        fontes = json.loads(gzip.decompress(ARQ_REAL_ESTATE_BR.read_bytes()).decode("utf-8"))["fontes"]
+    except Exception:
+        fontes = {}
+    for chave, (fonte, caminho, nome) in IMOBILIARIO_BR.items():
+        s = fontes.get(fonte, {})
+        for passo in caminho:
+            s = s.get(passo, {}) if isinstance(s, dict) else {}
+        if s.get("datas"):
+            series[chave] = {"nome": nome, "fonte": FONTE_IMOBILIARIO[fonte], "codigo": "Brasil" if fonte == "fipezap" else "nacional",
+                             "datas": s["datas"], "valores": s["valores"]}
+        elif chave in antigas:
+            series[chave] = antigas[chave]
+
+
 def aplicar_banco_4um(j, pacote=None):
     """Põe no comite.json as séries exportadas do banco da 4UM. Série com a mesma chave (Caged e expectativa de IPCA
     do Ipeadata) fica com a versão de dado mais recente."""
@@ -545,10 +652,14 @@ def gerar():
                     "OCDE_BCICP_BRA": "Confiança empresarial — Brasil (OCDE)", "OCDE_CCICP_BRA": "Confiança do consumidor — Brasil (OCDE)",
                     "SP500_LUCRO12M": "Lucro de 12 meses do S&P 500 (US$ bi, soma das empresas)",
                     "SP500_PL": "Preço/lucro do S&P 500 (soma das empresas)"}
-    for prefixo, func, fonte, cod in (("OCDE_", _ocde, "OCDE", "indicadores de confiança (DF_CLI)"),
+    from pipeline.tesouro import ultima_data_banco as tesouro_no_banco
+    td_banco = tesouro_no_banco() is not None
+    for prefixo, func, fonte, cod in (("OCDE_", _ocde, "OCDE" + (" (banco 4UM)" if _ocde_banco() else ""),
+                                       "indicadores de confiança (DF_CLI)"),
                                       ("SP500_", _sp500_empresas, "Soma das empresas do S&P 500 (SEC EDGAR e Yahoo Finance)",
                                        "sp500.json"),
-                                      ("TD_", _ettj_tesouro, "Tesouro Direto (interpolado)", "PrecoTaxaTesouroDireto.csv")):
+                                      ("TD_", _ettj_tesouro, "Tesouro Direto (interpolado)" + (" (banco 4UM)" if td_banco else ""),
+                                       "tesouro.direto_precos_taxas" if td_banco else "PrecoTaxaTesouroDireto.csv")):
         try:
             for k, s in func().items():
                 series[k] = {"nome": nomes_blocos.get(k, k.replace("_", " ")), "fonte": fonte, "codigo": cod, **_serie(s)}
@@ -568,6 +679,8 @@ def gerar():
         raise RuntimeError("nenhuma série do comitê respondeu: " + "; ".join(falhas[:3]))
     saida = {"series": series}
     aplicar_banco_4um(saida)
+    caged_dessazonalizado(series)
+    imobiliario_br(series, antigas)
     if saida.get("banco_4um_em"):
         falhas = [f for f in falhas if not f.startswith("Ipeadata")]  # o banco da 4UM guarda as mesmas séries
     ARQ.write_text(json.dumps({"gerado_em": datetime.now().isoformat(timespec="minutes"), "series": series, "banco_4um_em": saida.get("banco_4um_em"),

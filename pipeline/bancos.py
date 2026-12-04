@@ -10,9 +10,15 @@ emissores bancários do usuário (abas INFO, DFS, CARTEIRA_RESUMO e CARTEIRA_TOT
   2º e o 4º trimestres saem por diferença (junho − março; dezembro − setembro).
 - Cada trimestre baixado fica guardado (data/raw/ifdata); só o trimestre mais recente é rebaixado
   (o BC revisa) e trimestres novos são buscados quando aparecem.
+- Banco de dados da 4UM (4UM_MERCADO, ifdata.valores/contas/cadastro) primeiro: exportar_banco() (com a VPN, via
+  pipeline.comite_4um) grava um arquivo por relatório e trimestre em data/banco_4um/ifdata/ (mesmas colunas da API:
+  CodInst, Grupo, NomeColuna, Saldo) e o cadastro do último trimestre. Na atualização diária essa cópia vale nos
+  trimestres e relatórios que cobre; a API só entra nos trimestres mais novos e no que o banco não tem: relatórios
+  de segmentação (6), indexador (7), região (9), clientes (10) e porte (14), e o cadastro dos conglomerados
+  prudenciais (o banco só traz as instituições).
 
 Saída: site/dados/bancos.json (lista) e site/dados/bancos/{id}.json (uma instituição).
-Uso: py -m pipeline.bancos
+Uso: py -m pipeline.bancos  ·  exportação do banco: py -c "from pipeline.bancos import exportar_banco; print(exportar_banco())"
 """
 
 import json
@@ -25,6 +31,7 @@ import requests
 
 from config.config import RAW_DIR
 from pipeline import DIR_DADOS_SITE
+from pipeline.banco_4um import DIR_COPIAS, copia
 
 API = "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/"
 DIR_CACHE = RAW_DIR / "ifdata"
@@ -95,6 +102,12 @@ LAYOUT_CAPITAL = [("e", "Patrimônio de Referência", 0), ("c", "Capital Nível 
                   ("l", "Índice de Capital Principal", 0), ("m", "Índice de Capital Nível I", 0), ("n", "Índice de Basileia", 0),
                   ("=adicional", "Adicional de Capital Principal", 0), ("o", "Razão de Alavancagem", 0)]
 INDICES_CAPITAL = {"l", "m", "n", "o"}  # em fração (0,16 = 16%)
+DIR_COPIA = DIR_COPIAS / "ifdata"  # cópia do banco 4UM: r{relatorio}_{AAAAMM}.json.gz e cadastro.json.gz
+USOU_BANCO = set()  # o que veio da cópia do banco nesta execução (para a fonte no site)
+CADASTRO_BANCO = {"NomeInstituicao": "nome_instituicao", "DataInicioAtividade": "data_inicio_atividade", "Tcb": "tcb", "Td": "td", "Tc": "tc",
+                  "SegmentoTb": "segmento_tb", "Atividade": "atividade", "Uf": "uf", "Municipio": "municipio", "Sr": "sr",
+                  "CodConglomeradoFinanceiro": "cod_conglomerado_financeiro", "CodConglomeradoPrudencial": "cod_conglomerado_prudencial",
+                  "CnpjInstituicaoLider": "cnpj_lider", "Situacao": "situacao"}
 PRAZOS = ["Vencido a Partir de 15 Dias", "A Vencer em até 90 Dias", "A Vencer Entre 91 a 360 Dias", "A Vencer Entre 361 a 1080 Dias",
           "A Vencer Entre 1081 a 1800 Dias", "A Vencer Entre 1801 a 5400 Dias", "A Vencer Acima de 5400 Dias"]
 
@@ -128,19 +141,57 @@ def _trimestres(inicio, fim):
     return saida
 
 
+def _ultimo_banco():
+    """Último trimestre da cópia do banco 4UM (resumo), ou None."""
+    datas = [int(a.name[3:9]) for a in DIR_COPIA.glob("r1_*.json*")]
+    return max(datas) if datas else None
+
+
+def _copia(nome):
+    """Cópia sem o cache de banco_4um.copia (são dezenas de arquivos grandes, lidos uma ou duas vezes)."""
+    return copia.__wrapped__(f"ifdata/{nome}")
+
+
+def _relatorio_banco(anomes, rel):
+    """Linhas do relatório na cópia do banco 4UM, no formato da API, ou None (trimestre ou relatório fora do banco)."""
+    c = _copia(f"r{rel}_{anomes}")
+    if not c:
+        return None
+    USOU_BANCO.add("valores")
+    colunas = c["dados"]["colunas"]
+    return [{"CodInst": cod, "Grupo": colunas[i][0], "NomeColuna": colunas[i][1], "Saldo": saldo} for cod, i, saldo in c["dados"]["linhas"]]
+
+
 def ultimo_trimestre():
+    """Trimestre mais recente: o da cópia do banco 4UM, ou um mais novo que a API já tenha (só esses são consultados)."""
     hoje = date.today()
-    for am in reversed(_trimestres(INICIO_LAYOUT_NOVO, hoje.year * 100 + hoje.month)):
-        url = (API + "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
-               f"?@AnoMes={am}&@TipoInstituicao=1&@Relatorio='1'&$format=json&$top=1")
-        if _get(url):
-            return am
+    banco = _ultimo_banco()
+    limite = hoje - timedelta(days=60)  # o IF.data sai meses depois da data-base: trimestre fechado há menos de 60 dias não existe
+    try:
+        for am in reversed(_trimestres(INICIO_LAYOUT_NOVO, limite.year * 100 + limite.month)):
+            if banco and am <= banco:
+                return banco
+            url = (API + "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
+                   f"?@AnoMes={am}&@TipoInstituicao=1&@Relatorio='1'&$format=json&$top=1")
+            if _get(url):
+                return am
+    except Exception as e:  # noqa: BLE001
+        if not banco:
+            raise
+        print(f"   ⚠️ IF.data (API) fora ({type(e).__name__}); usando o último trimestre do banco 4UM, {banco}")
+        return banco
+    if banco:
+        return banco
     raise RuntimeError("IF.data sem trimestre disponível")
 
 
 def relatorio(anomes, rel, ultimo):
-    """Linhas do relatório (cache em disco; o trimestre mais recente é rebaixado se o cache tiver mais de 6 dias)."""
+    """Linhas do relatório: cópia do banco 4UM, se tiver; senão a API, com cache em disco (o trimestre mais recente
+    é rebaixado se o cache tiver mais de 6 dias; com a API fora, fica o cache antigo)."""
     import gzip
+    linhas = _relatorio_banco(anomes, rel)
+    if linhas is not None:
+        return linhas
     DIR_CACHE.mkdir(parents=True, exist_ok=True)
     arq = DIR_CACHE / f"r{rel}_{anomes}.json.gz"  # comprimido: os relatórios de carteira passam de 30 MB
     antigo = DIR_CACHE / f"r{rel}_{anomes}.json"
@@ -151,8 +202,14 @@ def relatorio(anomes, rel, ultimo):
     velho = arq.exists() and anomes == ultimo and (time.time() - arq.stat().st_mtime) > 6 * 86400
     if arq.exists() and not velho:
         return json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
-    linhas = [{"CodInst": l["CodInst"], "Grupo": l.get("Grupo"), "NomeColuna": l["NomeColuna"], "Saldo": l.get("Saldo")}
-              for l in _valores(anomes, rel)]
+    try:
+        linhas = [{"CodInst": l["CodInst"], "Grupo": l.get("Grupo"), "NomeColuna": l["NomeColuna"], "Saldo": l.get("Saldo")}
+                  for l in _valores(anomes, rel)]
+    except Exception as e:  # noqa: BLE001
+        if not velho:
+            raise
+        print(f"   ⚠️ IF.data (API) relatório {rel} de {anomes}: {type(e).__name__}; usando o cache de {date.fromtimestamp(arq.stat().st_mtime)}")
+        return json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
     arq.write_bytes(gzip.compress(json.dumps(linhas, ensure_ascii=False, separators=(",", ":")).encode("utf-8")))
     return linhas
 
@@ -176,9 +233,35 @@ def _por_instituicao(linhas, chave):
     return saida
 
 
+def _cadastro_anterior():
+    """Cadastro dos conglomerados prudenciais refeito a partir da versão anterior do site (só se a API estiver fora)."""
+    controle = {v: k for k, v in CONTROLE.items()}
+    saida = {}
+    for arq in DIR_BANCOS.glob("c*.json"):
+        d = json.loads(arq.read_text(encoding="utf-8"))
+        if d.get("cod"):
+            saida[d["cod"]] = {"CodInst": d["cod"], "NomeInstituicao": d.get("nome"), "Sr": None if d.get("segmento_calculado") else d.get("segmento"),
+                               "Tcb": d.get("tipo_cod"), "Tc": controle.get(d.get("controle")), "Uf": d.get("uf"), "Municipio": d.get("municipio"),
+                               "Atividade": d.get("atividade"), "DataInicioAtividade": d.get("inicio_atividade"), "CnpjInstituicaoLider": d.get("cnpj_lider")}
+    return saida
+
+
 def _cadastro(anomes):
-    url = API + f"IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={anomes}&$format=json"
-    return {c["CodInst"]: c for c in _get(url)}
+    """Cadastro da data-base: instituições da cópia do banco 4UM (vale sobre a API) e conglomerados prudenciais da API
+    (o banco não os traz); com a API fora, os conglomerados vêm da versão anterior do site."""
+    c = _copia("cadastro")
+    banco = {l["CodInst"]: l for l in c["dados"]["linhas"]} if c and c["dados"].get("data_base") == anomes else {}
+    try:
+        url = API + f"IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={anomes}&$format=json"
+        api = {x["CodInst"]: x for x in _get(url)}
+    except Exception as e:  # noqa: BLE001
+        if not banco:
+            raise
+        print(f"   ⚠️ IF.data (API) cadastro: {type(e).__name__}; instituições do banco 4UM e conglomerados da versão anterior")
+        api = _cadastro_anterior()
+    if banco:
+        USOU_BANCO.add("cadastro")
+    return {**api, **banco}
 
 
 def _trimestral(valores_por_data, datas):
@@ -400,6 +483,7 @@ def segmentos_calculados(linhas_segmentacao):
 
 
 def gerar():
+    USOU_BANCO.clear()
     ultimo = ultimo_trimestre()
     novos = _trimestres(INICIO_LAYOUT_NOVO, ultimo)
     historico = _trimestres(INICIO_HISTORICO, ultimo)
@@ -549,9 +633,11 @@ def gerar():
     lista.sort(key=lambda x: (ordem_seg.get(x["segmento"], 9), -(x["ativo"] or 0)))
     (DIR_DADOS_SITE / "bancos.json").write_text(json.dumps({
         "gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "data_base": _iso(ultimo), "trimestres": [_iso(am) for am in novos],
-        "instituicoes": lista, "fonte": "Banco Central — IF.data (API Olinda), conglomerados prudenciais e instituições independentes"},
+        "instituicoes": lista, "fonte": "Banco Central — IF.data (API Olinda), conglomerados prudenciais e instituições independentes"
+        + (" (banco 4UM)" if USOU_BANCO else "")},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"✅ bancos: {len(lista)} instituições, data-base {_iso(ultimo)}; trimestres {novos[0]}–{novos[-1]}")
+    print(f"✅ bancos: {len(lista)} instituições, data-base {_iso(ultimo)}; trimestres {novos[0]}–{novos[-1]}"
+          f"; banco 4UM: {'até ' + str(_ultimo_banco()) + ' (' + ', '.join(sorted(USOU_BANCO)) + ')' if USOU_BANCO else 'não usado'}")
     # Excel só dos bancos mais relevantes (S1, S2 e S3) e dos listados na B3
     com_excel = [i for i in lista if i["tipo_cod"] in TIPOS_BANCO and (i["segmento"] in ("S1", "S2", "S3") or i["ticker"])]
     for i in lista:
@@ -563,6 +649,64 @@ def gerar():
     (DIR_DADOS_SITE / "bancos.json").write_text(json.dumps({**json.loads((DIR_DADOS_SITE / "bancos.json").read_text(encoding="utf-8")),
                                                            "instituicoes": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(lista)
+
+
+# ---------------- exportação do banco da 4UM (com a VPN) ----------------
+def exportar_banco():
+    """Cópia do que este módulo lê do IF.data no banco (4UM_MERCADO, tipo de instituição 1) em data/banco_4um/ifdata/:
+    um arquivo por relatório e trimestre (resumo desde INICIO_HISTORICO; os demais relatórios de RELATORIOS_NOVOS que o
+    banco tiver, desde INICIO_LAYOUT_NOVO), com as colunas da API (Grupo e NomeColuna de ifdata.contas), e o cadastro do
+    último trimestre. Só regrava o que mudou (o hash da carga em ifdata.cargas evita reler trimestres iguais)."""
+    import pandas as pd
+
+    from pipeline.banco_4um import consultar, salvar
+
+    DIR_COPIA.mkdir(parents=True, exist_ok=True)
+    rels = sorted({"1"} | set(RELATORIOS_NOVOS.values()), key=int)
+    cargas = consultar("SELECT data_base, relatorio, hash_sha256 FROM ifdata.cargas WHERE tipo_instituicao = 1 AND relatorio IN ("
+                       + ",".join(rels) + ")", "4UM_MERCADO")
+    cargas["am"] = pd.to_datetime(cargas["data_base"]).dt.strftime("%Y%m").astype(int)
+    cargas["relatorio"] = cargas["relatorio"].astype(int).astype(str)
+    cargas = cargas[(cargas["am"] >= INICIO_HISTORICO) & ((cargas["relatorio"] == "1") | (cargas["am"] >= INICIO_LAYOUT_NOVO))]
+    contas = None
+    novos = iguais = 0
+    for am, rel, data_base, hash_ in sorted(zip(cargas["am"], cargas["relatorio"], cargas["data_base"], cargas["hash_sha256"])):
+        nome = f"ifdata/r{rel}_{am}"
+        ant = copia.__wrapped__(nome)
+        if ant and ant["dados"].get("hash") == hash_:
+            iguais += 1
+            continue
+        if contas is None:
+            ct = consultar("SELECT relatorio, conta, grupo, nome FROM ifdata.contas WHERE relatorio IN (" + ",".join(rels) + ")", "4UM_MERCADO")
+            contas = {(str(int(r)), int(c)): (g, n) for r, c, g, n in zip(ct["relatorio"], ct["conta"], ct["grupo"], ct["nome"])}
+        v = consultar(f"SELECT cod_inst, conta, saldo FROM ifdata.valores WHERE tipo_instituicao = 1 AND relatorio = {rel} "
+                      f"AND data_base = '{pd.Timestamp(data_base):%Y-%m-%d}' AND saldo IS NOT NULL", "4UM_MERCADO")
+        # mesma ordem de linhas da API (instituição, grupo, conta como texto): a ordem das chaves de carteiras, pf e pj
+        # no site vem dela
+        usadas = sorted({int(c) for c in v["conta"]}, key=lambda c: ((contas.get((rel, c)) or (None,))[0] or "", str(c)))
+        indice = {c: i for i, c in enumerate(usadas)}
+        linhas = sorted(([cod, indice[int(c)], float(s)] for cod, c, s in zip(v["cod_inst"], v["conta"], v["saldo"])), key=lambda l: (l[0], l[1]))
+        dados = {"data_base": int(am), "relatorio": rel, "hash": hash_,
+                 "colunas": [list(contas.get((rel, c), (None, str(c)))) for c in usadas], "linhas": linhas}
+        salvar(nome, dados, compactar=True)
+        novos += 1
+    # cadastro (só a última data-base: é a única que o painel lê)
+    ultimo = int(cargas.loc[cargas["relatorio"] == "1", "am"].max())
+    cad = consultar(f"SELECT * FROM ifdata.cadastro WHERE data_base = '{_iso(ultimo)}'", "4UM_MERCADO")
+    linhas = []
+    for r in cad.to_dict("records"):
+        l = {"CodInst": r["cod_inst"]}
+        for k, col in CADASTRO_BANCO.items():
+            x = r.get(col)
+            l[k] = None if x is None or (isinstance(x, float) and x != x) else (x if isinstance(x, str) else int(x))
+        linhas.append(l)
+    dados = {"data_base": ultimo, "linhas": sorted(linhas, key=lambda l: l["CodInst"])}
+    ant = copia.__wrapped__("ifdata/cadastro")
+    if not ant or ant["dados"] != dados:
+        salvar("ifdata/cadastro", dados, compactar=True)
+    tamanho = sum(a.stat().st_size for a in DIR_COPIA.glob("*.json*"))
+    return (f"IF.data: {len(cargas)} relatórios×trimestres até {ultimo} ({novos} regravados, {iguais} sem mudança), "
+            f"cadastro de {len(linhas)} instituições; {tamanho / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

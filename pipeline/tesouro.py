@@ -2,12 +2,17 @@
 Títulos públicos do Tesouro Direto: curvas prefixada e IPCA+ em 5 datas, inflação implícita
 e histórico de taxa/preço de cada título à venda -> site/dados/tesouro.json e site/dados/tesouro/{id}.json
 
-- Histórico: dados abertos do Tesouro Transparente (um registro por dia, publicado com 1–2 dias de atraso).
+- Histórico: banco de dados da 4UM (tabela tesouro.direto_precos_taxas, a mesma base do Tesouro Transparente),
+  pela cópia data/banco_4um/tesouro_direto.json.gz que exportar_banco() grava com a VPN (o GitHub Actions não alcança
+  o banco). Os dados abertos do Tesouro Transparente (um registro por dia, publicado com 1–2 dias de atraso) completam
+  os dias depois da cópia; o arquivo só é baixado quando o Tesouro publicou depois do último dia da cópia. Sem a
+  cópia, tudo vem do arquivo aberto, como antes.
 - Tempo real (não oficial): taxas e preços que o site do Tesouro Direto mostra no momento (repreçados
   ao longo do dia), num bloco separado ("tempo_real") que nunca altera os dados oficiais. Endereço
   interno do site, sem documentação; passa por travas (LIMITE_SALTO) antes de ser publicado.
 
 Uso: py -m pipeline.tesouro [--intradia]   (--intradia reaproveita o CSV já baixado)
+     py -c "from pipeline.tesouro import exportar_banco; print(exportar_banco())"   (com a VPN: atualiza a cópia do banco)
 """
 
 import json
@@ -38,6 +43,58 @@ CABECALHO = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
              "Accept": "application/json"}
 LIMITE_SALTO = 1.0  # pontos percentuais entre a taxa do momento e a última taxa oficial do título
 DATAS_REFERENCIA = {"hoje": 0, "1 semana": 7, "1 mês": 30, "6 meses": 182, "1 ano": 365}
+# Cópia do banco da 4UM: colunas da tabela tesouro.direto_precos_taxas -> colunas do CSV do Tesouro Transparente
+COPIA_BANCO = "tesouro_direto"
+COLUNAS_BANCO = {"tipo_titulo": "Tipo Titulo", "data_vencimento": "Data Vencimento", "data_base": "Data Base",
+                 "taxa_compra_manha": "Taxa Compra Manha", "taxa_venda_manha": "Taxa Venda Manha",
+                 "pu_compra_manha": "PU Compra Manha", "pu_venda_manha": "PU Venda Manha", "pu_base_manha": "PU Base Manha"}
+
+
+def exportar_banco():
+    """Com a VPN: grava a tabela tesouro.direto_precos_taxas (4UM_MERCADO) em data/banco_4um/tesouro_direto.json.gz,
+    por colunas (o tipo do título vira índice da lista "tipos"). Devolve um resumo."""
+    from pipeline.banco_4um import consultar, salvar
+    sql = ("SELECT " + ", ".join(COLUNAS_BANCO) + " FROM tesouro.direto_precos_taxas "
+           "ORDER BY tipo_titulo, data_vencimento, data_base")
+    d = consultar(sql, "4UM_MERCADO")
+    if d.empty:
+        raise ValueError("tesouro.direto_precos_taxas vazia")
+    tipos = sorted(d["tipo_titulo"].unique())
+    indice = {t: i for i, t in enumerate(tipos)}
+    dados = {"tipos": tipos, "tipo": [indice[t] for t in d["tipo_titulo"]],
+             "data_vencimento": pd.to_datetime(d["data_vencimento"]).dt.strftime("%Y-%m-%d").tolist(),
+             "data_base": pd.to_datetime(d["data_base"]).dt.strftime("%Y-%m-%d").tolist()}
+    for col in list(COLUNAS_BANCO)[3:]:
+        dados[col] = [None if pd.isna(v) else round(float(v), 4) for v in d[col]]
+    arq = salvar(COPIA_BANCO, dados, compactar=True)
+    return (f"Tesouro Direto: {len(d)} registros, {len(tipos)} tipos, {d['data_base'].min()} a {d['data_base'].max()}"
+            f" -> {arq.name} ({arq.stat().st_size // 1024} KB)")
+
+
+def _do_banco():
+    """DataFrame com as colunas do CSV a partir da cópia do banco, ou None (sem cópia)."""
+    from pipeline.banco_4um import copia
+    c = copia(COPIA_BANCO)
+    if not c or not (c.get("dados") or {}).get("tipo"):
+        return None
+    x = c["dados"]
+    d = pd.DataFrame({col: x[col] for col in list(COLUNAS_BANCO)[1:]})
+    d.insert(0, "tipo_titulo", [x["tipos"][i] for i in x["tipo"]])
+    d = d.rename(columns=COLUNAS_BANCO)
+    d["Data Base"] = pd.to_datetime(d["Data Base"])
+    d["Data Vencimento"] = pd.to_datetime(d["Data Vencimento"])
+    for col in list(COLUNAS_BANCO.values())[3:]:
+        d[col] = d[col].astype(float)
+    d.attrs["banco_4um_em"] = c.get("gerado_em")
+    return d
+
+
+def ultima_data_banco():
+    """Último dia (Data Base) da cópia do banco, ou None."""
+    from pipeline.banco_4um import copia
+    c = copia(COPIA_BANCO)
+    datas = (c or {}).get("dados", {}).get("data_base")
+    return pd.Timestamp(max(datas)) if datas else None
 
 
 def versao_publicada():
@@ -48,7 +105,8 @@ def versao_publicada():
 
 
 def baixar():
-    """Baixa o arquivo só quando o Tesouro publicou uma versão nova.
+    """Baixa o arquivo só quando o Tesouro publicou uma versão nova e, havendo cópia do banco da 4UM, depois do último
+    dia dela (antes disso o arquivo não traz dia que o banco não tenha).
 
     O servidor recusa pedidos em excesso (HTTP 429): com uma cópia anterior, a falha não derruba a etapa
     e volta como aviso (o monitor acusa se os dados ficarem parados). Devolve o aviso ou None."""
@@ -60,6 +118,9 @@ def baixar():
         versao = None
     if versao and ARQ.exists() and ARQ_VERSAO.exists() and ARQ_VERSAO.read_text(encoding="utf-8") == versao:
         return None
+    ult_banco = ultima_data_banco()
+    if versao and ult_banco is not None and ARQ.exists() and pd.Timestamp(versao[:10]) <= ult_banco:
+        return None  # publicado até o último dia da cópia do banco: o arquivo não traz dia novo
     if versao and ARQ.exists() and not ARQ_VERSAO.exists():
         # cópia anterior a este controle: se foi baixada depois da publicação, já é a versão atual
         publicado = datetime.fromisoformat(versao[:19]).replace(tzinfo=timezone.utc)
@@ -76,19 +137,35 @@ def baixar():
         parcial.replace(ARQ)
     except requests.RequestException as e:
         parcial.unlink(missing_ok=True)
-        if not ARQ.exists():
+        if not ARQ.exists() and ultima_data_banco() is None:
             raise
-        return f"arquivo novo não baixado ({type(e).__name__}); mantida a versão anterior"
+        return f"arquivo novo não baixado ({type(e).__name__}); " + (
+            "mantida a versão anterior" if ARQ.exists() else "só a cópia do banco da 4UM")
     if versao:
         ARQ_VERSAO.write_text(versao, encoding="utf-8")
     return None
 
 
-def carregar():
+def _ler_csv():
     d = pd.read_csv(ARQ, sep=";", decimal=",")
     d["Data Base"] = pd.to_datetime(d["Data Base"], dayfirst=True)
     d["Data Vencimento"] = pd.to_datetime(d["Data Vencimento"], dayfirst=True)
-    return d.sort_values(["Tipo Titulo", "Data Vencimento", "Data Base"])
+    return d
+
+
+def carregar():
+    """Histórico de preços e taxas (colunas do CSV do Tesouro Transparente): cópia do banco da 4UM nos dias que ela
+    cobre e o CSV aberto nos dias depois dela (ou tudo do CSV, sem a cópia). d.attrs["banco_4um_em"] diz se usou o banco."""
+    banco = _do_banco()
+    if banco is None:
+        d = _ler_csv()
+    else:
+        publica = _ler_csv() if ARQ.exists() else None
+        partes = [banco] if publica is None else [banco, publica[publica["Data Base"] > banco["Data Base"].max()]]
+        d = pd.concat(partes, ignore_index=True)
+    d = d.sort_values(["Tipo Titulo", "Data Vencimento", "Data Base"])
+    d.attrs["banco_4um_em"] = banco.attrs["banco_4um_em"] if banco is not None else None
+    return d
 
 
 def _taxa(texto):
@@ -246,7 +323,8 @@ def gerar(baixar_arquivo=True):
     arquivo = DIR_DADOS_SITE / "tesouro.json"
     arquivo.write_text(json.dumps({
         "gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"),
-        "fonte": "Tesouro Transparente (dados abertos oficiais)", "data_base": ultima.strftime("%Y-%m-%d"),
+        "fonte": "Tesouro Transparente (dados abertos oficiais)" + (" (banco 4UM)" if d.attrs.get("banco_4um_em") else ""),
+        "data_base": ultima.strftime("%Y-%m-%d"),
         "publicado_em": ARQ_VERSAO.read_text(encoding="utf-8") if ARQ_VERSAO.exists() else None,
         "aviso_oficial": aviso_oficial, "curvas": curvas, "titulos": titulos, "tempo_real": agora, "falha_tempo_real": falha_ao_vivo,
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

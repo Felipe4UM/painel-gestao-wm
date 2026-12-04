@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, comite, cpi_itens, credito, curva_di, eleicoes, etfs, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fiscal_eua, fre_textos, ipca_itens, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500, valuation_eua,
+    from pipeline import (agenda, ibov_mapa, bancos, calendario_resultados, comite, cpi_itens, credito, curva_di, eleicoes, etfs, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fiscal_eua, fre_textos, ipca_itens, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500, valuation_eua,
                           offshore, planilhas, real_estate, real_estate_br, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -121,6 +121,7 @@ def main(tudo=False):
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
     _etapa("valuation_eua", valuation_eua.gerar, status)  # Mundo › Empresas: P/E do S&P 500 (Shiller, FactSet) e small caps (iShares)
+    _etapa("ibov_mapa", ibov_mapa.gerar, status)  # Brasil › Renda variável: mapa do Ibovespa (exportado do banco 4UM)
     _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê); usa o sp500.json
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)

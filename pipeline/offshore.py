@@ -10,6 +10,17 @@ Dados do exterior (Offshore), só de fontes oficiais e sem cadastro:
 - BCE: €STR, taxas de depósito e de refinanciamento e curva de juros AAA da Zona do Euro (API oficial);
 - Eurostat: inflação (HICP, núcleo e serviços), desemprego, PIB, produção industrial e varejo da Zona do Euro (API oficial).
 
+Banco de dados da 4UM (4UM_MERCADO, internacional.vw_observacoes): exportar_banco(), rodada localmente com a VPN
+(pipeline.comite_4um), grava em data/banco_4um/offshore.json o €STR, a taxa de refinanciamento (MRO) e o juro AAA de
+10 anos do BCE (ECB_ESTR, ECB_MRO, ECB_CURVA_10A), o desemprego da Zona do Euro do Eurostat (ESTAT_DESEMPREGO:EMU)
+e os juros de 3 meses e de 10 anos por país da OCDE (OECD_JURO_3M,
+OECD_JURO_10A; mesmas séries do KEI, vindas do DF_FINMARK). Na atualização diária o banco vale nas datas que ele cobre e
+a fonte pública completa as datas mais novas (ou tudo, sem a cópia); se a fonte pública cair, fica só a cópia. Ficam só
+na fonte pública (o banco não tem): taxa de depósito e curva AAA completa do BCE, juro de 10 anos por país da Zona do
+Euro (IRS), juro básico dos bancos centrais (BIS WS_CBPOL), HICP (cheio, núcleo e serviços), PIB, produção industrial e
+varejo do Eurostat, e o Fed de Nova York (o banco tem o DFF e a banda da meta do FRED, mas não o SOFR). FRED e BLS passam pelo
+banco em pipeline.banco_4um.sobrepor (data/banco_4um/series.json).
+
 Cada fonte que falhar fica com a versão anterior (registrada em "falhas"). Saída: site/dados/offshore.json.
 Uso: py -m pipeline.offshore
 """
@@ -304,19 +315,110 @@ def fred():
 URL_BCE = "https://data-api.ecb.europa.eu/service/data/{chave}?startPeriod={ini}&format=csvdata"
 
 
-def _bce(chave, ini=None):
+def _bce(chave, ini=None, vazio_ok=False):
     ini = ini or f"{date.today().year - ANOS_HISTORICO}-01-01"
     texto = _get(URL_BCE.format(chave=chave, ini=ini)).text
     linhas = list(csv.DictReader(io.StringIO(texto)))
-    if not linhas:
+    if not linhas and not vazio_ok:  # vazio_ok: complemento do banco, nada mais novo que a cópia é normal
         raise ValueError(f"BCE {chave}: vazio")
     return linhas
 
 
-def _bce_serie(chave, mensal=False, ini=None):
-    linhas = _bce(chave, ini)
+def _bce_serie(chave, mensal=False, ini=None, vazio_ok=False):
+    linhas = _bce(chave, ini, vazio_ok)
     idx = [pd.Timestamp(l["TIME_PERIOD"] + ("-01" if mensal else "")) for l in linhas]
-    return pd.Series([float(l["OBS_VALUE"]) for l in linhas], index=idx).sort_index()
+    return pd.Series([float(l["OBS_VALUE"]) for l in linhas], index=idx, dtype=float).sort_index()
+
+
+# ---------------- Banco de dados da 4UM (cópia em data/banco_4um/offshore.json) ----------------
+# bloco -> chave no JSON -> código em internacional.series (mesmas séries das APIs públicas)
+SERIES_BANCO = {
+    "bce": {"estr": "ECB_ESTR:EMU",                 # EST/B.EU000A2X2A25.WT
+            "aaa_10a": "ECB_CURVA_10A:EMU",         # YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y
+            "refinanciamento": "ECB_MRO:EMU"},      # FM/B.U2.EUR.4F.KR.MRR_FR.LEV (só as datas de mudança, como a API)
+    "eurostat": {"desemprego": "ESTAT_DESEMPREGO:EMU"},  # une_rt_m, geo=EA21, SA, TOTAL, T, PC_ACT
+    # ESTAT_HICP_AA:EMU não entra: em dez/2026 trazia, em 93 meses, valores de outras composições da Zona do Euro
+    # (EA19, EA21) em vez da série "EA" usada aqui; o HICP fica só na API do Eurostat
+}
+# OCDE: juro de 3 meses (IR3TIB) e de 10 anos (IRLT) por país, mensal (<consulta>:<ISO3>)
+OCDE_BANCO = {"longo_prazo": "OECD_JURO_10A", "curto_prazo": "OECD_JURO_3M"}
+INICIO_BANCO = "1999-01-01"
+
+
+def exportar_banco():
+    """Grava a cópia do banco da 4UM em data/banco_4um/offshore.json (só localmente, com a VPN)."""
+    from pipeline.banco_4um import consultar, salvar, serie_json
+    codigos = {cod: (bloco, k) for bloco, itens in SERIES_BANCO.items() for k, cod in itens.items()}
+    for alvo, consulta in OCDE_BANCO.items():
+        codigos.update({f"{consulta}:{pais}": ("ocde", alvo, pais) for pais in PAISES_OCDE})
+    lista = ", ".join(f"'{c}'" for c in codigos)
+    # uma linha por série e data (a carga mais recente, se houver mais de uma)
+    t = consultar(f"""
+        select serie_codigo, data, valor from (
+            select serie_codigo, data, valor,
+                   row_number() over (partition by serie_codigo, data order by data_carga desc, publicacao_id desc) as n
+            from internacional.vw_observacoes
+            where serie_codigo in ({lista}) and data >= '{INICIO_BANCO}' and valor is not null) x
+        where n = 1""", "4UM_MERCADO")
+    t["data"] = pd.to_datetime(t["data"])
+    dados = {"bce": {}, "eurostat": {}, "ocde": {alvo: {} for alvo in OCDE_BANCO}}
+    for cod, g in t.groupby("serie_codigo"):
+        destino = codigos.get(cod)
+        if destino is None:
+            continue
+        s = serie_json(g.set_index("data")["valor"].astype(float))
+        if destino[0] == "ocde":
+            dados["ocde"][destino[1]][destino[2]] = s
+        else:
+            dados[destino[0]][destino[1]] = s
+    arq = salvar("offshore", dados)
+    achadas = len(dados["bce"]) + len(dados["eurostat"]) + sum(len(v) for v in dados["ocde"].values())
+    return f"{achadas} de {len(codigos)} séries (BCE, Eurostat, OCDE), {len(t)} observações em {arq.name} ({arq.stat().st_size // 1024} KB)"
+
+
+def _dados_banco():
+    """Conteúdo da cópia do banco (data/banco_4um/offshore.json) ou {} sem a cópia."""
+    from pipeline.banco_4um import copia
+    return (copia("offshore") or {}).get("dados") or {}
+
+
+def _do_banco(*caminho):
+    """Série da cópia do banco (ex.: ('bce', 'estr') ou ('ocde', 'longo_prazo', 'DEU')) ou None sem a cópia."""
+    from pipeline.banco_4um import serie_de_json
+    d = _dados_banco()
+    for k in caminho:
+        d = d.get(k) or {}
+    return serie_de_json(d)
+
+
+def _com_banco(caminho, baixar, ini):
+    """Banco nas datas que ele cobre; baixar(desde: pd.Timestamp) traz da fonte pública só o que é posterior à cópia
+    (consulta curta) ou tudo, sem a cópia. Se a fonte pública cair, fica só a cópia."""
+    from pipeline.banco_4um import completar
+    ini = pd.Timestamp(ini)
+    banco = _do_banco(*caminho)
+    if banco is not None:
+        banco = banco[banco.index >= ini]
+        banco = banco if not banco.empty else None
+    # cópia que começa bem depois do início pedido: a consulta pública traz também o histórico anterior
+    falta_inicio = banco is not None and banco.index[0] > ini + pd.Timedelta(days=400)
+    desde = ini if banco is None or falta_inicio else banco.index[-1] + pd.Timedelta(days=1)
+    try:
+        publica = baixar(desde)
+    except Exception as e:
+        if banco is None:
+            raise
+        print(f"   {'/'.join(caminho)}: fonte pública fora ({sem_segredos(repr(e))[:120]}); fica a cópia do banco 4UM")
+        publica = None
+    s = completar(banco, publica)
+    if s is None or s.empty:
+        raise ValueError(f"{'/'.join(caminho)}: vazio")
+    return s[s.index >= ini]
+
+
+def _degraus(s):
+    """Só as datas em que a taxa mudou, mais o último dia (gráfico em degraus)."""
+    return pd.concat([s[s.ne(s.shift())], s.iloc[[-1]]]).pipe(lambda x: x[~x.index.duplicated()])
 
 
 PRAZOS_BCE = {"SR_3M": 0.25, "SR_6M": 0.5, "SR_1Y": 1, "SR_2Y": 2, "SR_3Y": 3, "SR_5Y": 5, "SR_7Y": 7, "SR_10Y": 10,
@@ -324,17 +426,19 @@ PRAZOS_BCE = {"SR_3M": 0.25, "SR_6M": 0.5, "SR_1Y": 1, "SR_2Y": 2, "SR_3Y": 3, "
 
 
 def bce():
-    deposito = _bce_serie("FM/B.U2.EUR.4F.KR.DFR.LEV", ini="1999-01-01")
-    mudou = deposito.ne(deposito.shift())
-    deposito = pd.concat([deposito[mudou], deposito.iloc[[-1]]]).pipe(lambda s: s[~s.index.duplicated()])
+    """€STR, refinanciamento (MRO) e AAA de 10 anos: banco da 4UM + API do BCE para o que vier depois da cópia.
+    Taxa de depósito e curva AAA completa (diária, 11 prazos): só a API do BCE (fora do banco)."""
+    deposito = _degraus(_bce_serie("FM/B.U2.EUR.4F.KR.DFR.LEV", ini="1999-01-01"))
     linhas = _bce("YC/B.U2.EUR.4F.G_N_A.SV_C_YM." + "+".join(PRAZOS_BCE), ini=(date.today() - timedelta(days=400)).isoformat())
     tabela = pd.DataFrame([{"data": pd.Timestamp(l["TIME_PERIOD"]), "prazo": l["KEY"].split(".")[-1], "taxa": float(l["OBS_VALUE"])}
                            for l in linhas]).pivot_table(index="data", columns="prazo", values="taxa")
-    curva10 = _bce_serie("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y")
-    mro = _bce_serie("FM/B.U2.EUR.4F.KR.MRR_FR.LEV", ini="1999-01-01")
-    mro = pd.concat([mro[mro.ne(mro.shift())], mro.iloc[[-1]]]).pipe(lambda s: s[~s.index.duplicated()])
+    ini10 = f"{date.today().year - ANOS_HISTORICO}-01-01"
+    novos = lambda chave: lambda d: _bce_serie(chave, ini=d.strftime("%Y-%m-%d"), vazio_ok=True)  # noqa: E731
+    curva10 = _com_banco(("bce", "aaa_10a"), novos("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y"), ini10)
+    mro = _degraus(_com_banco(("bce", "refinanciamento"), novos("FM/B.U2.EUR.4F.KR.MRR_FR.LEV"), "1999-01-01"))
+    estr = _com_banco(("bce", "estr"), novos("EST/B.EU000A2X2A25.WT"), ini10)
     return {
-        "estr": _serie(_bce_serie("EST/B.EU000A2X2A25.WT")), "deposito": _serie(deposito), "refinanciamento": _serie(mro),
+        "estr": _serie(estr), "deposito": _serie(deposito), "refinanciamento": _serie(mro),
         "curva": _curvas_por_data(tabela, PRAZOS_BCE), "aaa_10a": _serie(curva10),
     }
 
@@ -363,12 +467,15 @@ ZONA_EURO = "EA21"
 
 
 def eurostat():
+    """Desemprego: banco da 4UM + API do Eurostat para os meses depois da cópia. O resto só na API (fora do banco)."""
     # HICP pela classificação ECOICOP ver.2 (a série antiga, prc_hicp_manr, parou em dez/2025)
+    novos = lambda tabela, filtro: lambda d: _eurostat(tabela, filtro, d.strftime("%Y-%m"))  # noqa: E731
     return {
         "hicp_12m": _serie(_eurostat("prc_hicp_minr", "geo=EA&unit=RCH_A&coicop18=TOTAL", "2000-01")),
         "hicp_nucleo_12m": _serie(_eurostat("prc_hicp_minr", "geo=EA&unit=RCH_A&coicop18=TOT_X_NRG_FOOD", "2000-01")),
         "hicp_servicos_12m": _serie(_eurostat("prc_hicp_minr", "geo=EA&unit=RCH_A&coicop18=SERV", "2000-01")),
-        "desemprego": _serie(_eurostat("une_rt_m", f"geo={ZONA_EURO}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT", "2000-01")),
+        "desemprego": _serie(_com_banco(("eurostat", "desemprego"),
+                                        novos("une_rt_m", f"geo={ZONA_EURO}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT"), "2000-01-01")),
         "pib_tri": _serie(_eurostat("namq_10_gdp", f"geo={ZONA_EURO}&unit=CLV_PCH_PRE&s_adj=SCA&na_item=B1GQ", "2000-Q1")),
         "pib_12m": _serie(_eurostat("namq_10_gdp", f"geo={ZONA_EURO}&unit=CLV_PCH_SM&s_adj=SCA&na_item=B1GQ", "2000-Q1")),
         # produção industrial (indústria sem construção) e varejo (volume de vendas)
@@ -608,6 +715,9 @@ def juros_mundo():
             saida["bancos_centrais"][pais] = {"nome": nome, **_serie(s, 3)}
     except Exception as e:  # noqa: BLE001
         falhas.append(f"BIS: {e!r}"[:200])
+    # OCDE: banco da 4UM nas datas que ele cobre; a API (uma consulta só, todos os países) completa os meses mais novos
+    from pipeline.banco_4um import completar
+    publicas = {"longo_prazo": {}, "curto_prazo": {}}
     try:
         h = {"User-Agent": requests.utils.default_user_agent(), "Accept": "application/vnd.sdmx.data+csv; charset=utf-8"}
         t = pd.read_csv(io.StringIO(_get(URL_OCDE_KEI_JUROS.format(paises="+".join(PAISES_OCDE), ini=INICIO_JUROS[:7]), headers=h).text))
@@ -615,10 +725,18 @@ def juros_mundo():
             if pais not in PAISES_OCDE:
                 continue
             s = pd.Series(g["OBS_VALUE"].values, index=pd.to_datetime(g["TIME_PERIOD"] + "-01")).dropna().sort_index()
-            alvo = "longo_prazo" if medida == "IRLT" else "curto_prazo"
-            saida[alvo][pais] = {"nome": PAISES_OCDE[pais], **_serie(s, 2)}
+            publicas["longo_prazo" if medida == "IRLT" else "curto_prazo"][pais] = s
     except Exception as e:  # noqa: BLE001
-        falhas.append(f"OCDE: {e!r}"[:200])
+        if not any(_dados_banco().get("ocde", {}).values()):  # sem a cópia do banco: falha de verdade
+            falhas.append(f"OCDE: {e!r}"[:200])
+        else:
+            print(f"   OCDE fora ({sem_segredos(repr(e))[:120]}); fica a cópia do banco 4UM")
+    for alvo in publicas:
+        for pais in sorted(PAISES_OCDE):  # ordem alfabética, como vem da OCDE
+            banco = _do_banco("ocde", alvo, pais)
+            s = completar(banco[banco.index >= INICIO_JUROS] if banco is not None else None, publicas[alvo].get(pais))
+            if s is not None and not s.empty:
+                saida[alvo][pais] = {"nome": PAISES_OCDE[pais], **_serie(s.sort_index(), 2)}
     try:
         linhas = _bce(URL_BCE_IRS.format(paises="+".join(PAISES_EURO)), INICIO_JUROS[:7])
         for pais, nome in PAISES_EURO.items():
