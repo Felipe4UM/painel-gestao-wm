@@ -67,7 +67,8 @@ SERIES_FISCAIS = {
     "dmf_prazo": (10618, "Dívida mobiliária federal — prazo médio dos títulos emitidos", "meses"),
 }
 SERIES_NUCLEOS = [k for k in SERIES if k.startswith("nucleo_")]
-FOCUS = {"ipca": "IPCA", "selic": "Selic", "cambio": "Câmbio", "pib": "PIB Total"}
+FOCUS = {"ipca": "IPCA", "selic": "Selic", "cambio": "Câmbio", "pib": "PIB Total", "administrados": "IPCA Administrados",
+         "igpm": "IGP-M", "divida": "Dívida líquida do setor público", "primario": "Resultado primário"}
 
 
 def _get(url, params=None, tentativas=4):
@@ -85,6 +86,63 @@ def _get(url, params=None, tentativas=4):
 
 
 def baixar_sgs(codigo, inicio=INICIO, janela=10):
+    """Banco de dados da 4UM primeiro (pipeline.banco_4um). A API do Banco Central só completa o que o banco não tem:
+    os dias depois da última data do banco (consulta curta) e, quando o banco começa bem depois de `inicio`, o histórico
+    anterior (baixado uma vez e guardado em data/raw/sgs). Série fora do banco vem inteira da API, como antes."""
+    from pipeline.banco_4um import serie as do_banco, sobrepor
+    banco = do_banco("sgs", codigo)
+    if banco is None:
+        s = _baixar_sgs_publica(codigo, inicio, janela)
+        return s[s.index >= pd.Timestamp(inicio, 1, 1)]
+    partes = []
+    if banco.index[0] > pd.Timestamp(inicio, 1, 1) + pd.Timedelta(days=400):
+        try:
+            partes.append(_sgs_antes_do_banco(codigo, inicio, banco.index[0], janela))
+        except Exception as e:  # o gráfico fica com o período do banco
+            print(f"   ⚠️ SGS {codigo}: histórico anterior ao banco indisponível ({type(e).__name__})")
+    try:
+        partes.append(_sgs_desde(codigo, banco.index[-1] + pd.Timedelta(days=1)))
+    except Exception:  # Banco Central fora do ar: fica a série do banco
+        pass
+    partes = [p for p in partes if not p.empty]
+    s = sobrepor("sgs", codigo, pd.concat(partes).sort_index() if partes else None)
+    return s[s.index >= pd.Timestamp(inicio, 1, 1)]
+
+
+def _sgs_desde(codigo, desde):
+    """Pontos do SGS a partir de `desde` (o que saiu depois da exportação do banco): uma consulta só; vazio se nada novo."""
+    hoje = date.today()
+    if desde.date() > hoje:
+        return pd.Series(dtype=float)
+    dados = _get(URL_SGS.format(codigo=codigo, ini=desde.strftime("%d/%m/%Y"), fim=hoje.strftime("%d/%m/%Y")), tentativas=2)
+    if not isinstance(dados, list) or not dados:
+        return pd.Series(dtype=float)
+    df = pd.DataFrame(dados)
+    s = pd.to_numeric(df["valor"], errors="coerce").set_axis(pd.to_datetime(df["data"], format="%d/%m/%Y"))
+    return s[~s.index.duplicated(keep="last")].sort_index().dropna()
+
+
+def _sgs_antes_do_banco(codigo, inicio, inicio_banco, janela=10):
+    """Histórico público anterior ao começo da série no banco. Não muda: baixado uma vez e guardado; reaproveita a cópia
+    completa do download antigo (data/raw/sgs/<código>_<início>.json) quando ela existe."""
+    arq = DIR_SGS / f"{codigo}_{inicio}_antes_banco.json"
+    for candidato in (arq, DIR_SGS / f"{codigo}_{inicio}.json"):
+        try:
+            g = json.loads(candidato.read_text(encoding="utf-8"))
+            s = pd.Series(g["valores"], index=pd.to_datetime(g["datas"]), dtype=float)
+        except (OSError, ValueError, KeyError):
+            continue
+        if not s.empty and s.index[-1] >= inicio_banco - pd.Timedelta(days=400):  # encosta no começo do banco
+            return s[s.index < inicio_banco]
+    s = _baixar_sgs_janelas(codigo, inicio, janela)
+    s = s[s.index < inicio_banco]
+    if not s.empty:
+        arq.write_text(json.dumps({"datas": [d.strftime("%Y-%m-%d") for d in s.index],
+                                   "valores": [float(v) for v in s.values]}), encoding="utf-8")
+    return s
+
+
+def _baixar_sgs_publica(codigo, inicio=INICIO, janela=10):
     """Série desde `inicio`, com cópia local (data/raw/sgs): nos dias comuns baixa só os últimos
     REVISAO_SGS_ANOS anos e junta ao histórico guardado (as revisões do BC caem dentro dessa janela);
     a cada COMPLETA_SGS_DIAS dias, sem cópia ou se o pedaço novo não se encaixar, baixa a série inteira."""
@@ -169,23 +227,50 @@ def _empacotar(serie, nome, unidade, casas=4):
     }
 
 
-def baixar_focus(indicador, todos_os_anos=False):
-    """Mediana diária das expectativas (ano corrente e seguinte, ou todos os anos projetados), desde 2 anos atrás."""
+def baixar_focus(indicador, todos_os_anos=True):
+    """Mediana diária das expectativas (todos os anos projetados, ou só o corrente e o seguinte), desde 2 anos atrás.
+
+    Banco de dados da 4UM primeiro (focus.expectativas_anuais, exportado por pipeline.comite_4um); a API do Banco
+    Central só completa os dias depois da exportação. Sem o banco, tudo vem da API."""
+    from pipeline.banco_4um import focus as focus_banco
     hoje = date.today()
-    filtro = (f"Indicador eq '{indicador}' and baseCalculo eq 0 and Data ge '{hoje.year - 2}-01-01'")
+    inicio = f"{hoje.year - 2}-01-01"
+    banco = focus_banco(indicador)
+    ultimo_banco = max((s.index[-1] for s in banco.values()), default=None)
+    try:
+        api = _baixar_focus_api(indicador, ultimo_banco.strftime("%Y-%m-%d") if ultimo_banco is not None else inicio)
+    except Exception as e:  # noqa: BLE001 — com o banco, a API é só o complemento dos últimos dias
+        if not banco:
+            raise
+        print(f"   ⚠️ Focus {indicador}: API do BC fora ({e!r:.120}); só o banco")
+        api = {}
+    saida = {}
+    for ano in sorted(set(banco) | set(api)):
+        if int(ano) < hoje.year or (not todos_os_anos and int(ano) > hoje.year + 1):
+            continue
+        b = banco.get(ano, pd.Series(dtype=float))
+        b = b[b.index >= inicio]
+        a = api.get(ano, pd.Series(dtype=float))
+        serie = pd.concat([b, a[a.index > b.index[-1]] if len(b) else a]).sort_index()
+        if len(serie):
+            saida[ano] = {"datas": [d.strftime("%Y-%m-%d") for d in serie.index], "valores": [round(float(v), 4) for v in serie.values]}
+    return saida
+
+
+def _baixar_focus_api(indicador, desde):
+    """Mediana diária de cada ano projetado na API Olinda do Banco Central, a partir de `desde` ({ano: pd.Series})."""
+    filtro = (f"Indicador eq '{indicador}' and baseCalculo eq 0 and Data ge '{desde}'")
     # O Olinda rejeita espaço codificado como "+" (padrão do requests): monta a URL com %20
     url = (f"{URL_FOCUS}?$filter={quote(filtro)}&$select=Data,DataReferencia,Mediana"
            f"&$format=json&$top=100000")
     dados = _get(url)
     df = pd.DataFrame(dados.get("value", []) if isinstance(dados, dict) else [])
     saida = {}
-    anos = sorted({int(a) for a in df["DataReferencia"].unique() if str(a).isdigit() and int(a) >= hoje.year})         if todos_os_anos and not df.empty else (hoje.year, hoje.year + 1)
-    for ano in anos:
-        sub = df[df["DataReferencia"] == str(ano)].sort_values("Data") if not df.empty else df
-        if sub.empty:
-            continue
-        sub = sub.drop_duplicates("Data", keep="last")
-        saida[str(ano)] = {"datas": sub["Data"].tolist(), "valores": [round(float(v), 4) for v in sub["Mediana"]]}
+    if df.empty:
+        return saida
+    for ano, sub in df[df["DataReferencia"].astype(str).str.fullmatch(r"\d{4}")].groupby("DataReferencia"):
+        sub = sub.sort_values("Data").drop_duplicates("Data", keep="last")
+        saida[str(ano)] = pd.Series(sub["Mediana"].astype(float).values, index=pd.to_datetime(sub["Data"]))
     return saida
 
 
@@ -209,6 +294,24 @@ def baixar_desemprego():
         return baixar_sgs(SGS_DESEMPREGO), "Banco Central (SGS 24369)"
 
 
+# PIB trimestral direto do IBGE (Contas Nacionais Trimestrais): sai às 9h do dia da divulgação, enquanto o Banco Central
+# só republica no SGS dias depois. Mesma base dos códigos SGS 22109/22099 (média de 1995 = 100). O índice dessazonalizado
+# é revisto inteiro a cada divulgação, por isso a série vem toda do IBGE e o SGS fica só de reserva.
+PIB_IBGE = {"pib_indice": 1621, "pib_indice_obs": 1620}  # tabelas SIDRA: com ajuste sazonal / sem ajuste
+URL_SIDRA_PIB = "https://apisidra.ibge.gov.br/values/t/{tabela}/n1/all/v/all/p/all/c11255/90707"  # 90707 = PIB a preços de mercado
+
+
+def baixar_pib_ibge(tabela):
+    """Índice de volume trimestral do PIB (SIDRA); cada trimestre datado pelo 1º mês (3º tri/2026 -> 2026-07-01), como no SGS."""
+    linhas = requests.get(URL_SIDRA_PIB.format(tabela=tabela), timeout=90).json()[1:]
+    serie = pd.Series({pd.Timestamp(int(l["D3C"][:4]), (int(l["D3C"][4:]) - 1) * 3 + 1, 1): float(l["V"])
+                       for l in linhas if l.get("V") not in (None, "", "...", "-")}).sort_index()
+    serie = serie[serie.index >= pd.Timestamp(INICIO, 1, 1)]
+    if len(serie) < 80:
+        raise ValueError(f"IBGE devolveu só {len(serie)} trimestres")
+    return serie
+
+
 def _regrediu(nova, antiga, compactada=False):
     """Série baixada menor que a publicada antes (começo, fim ou pontos a menos) indica resposta incompleta da API."""
     if not antiga or not antiga["datas"]:
@@ -230,7 +333,14 @@ def gerar():
     brutas, falhas = {}, []
     for chave, (codigo, _, _) in SERIES.items():
         try:
-            nova = baixar_sgs(codigo)
+            nova = None
+            if chave in PIB_IBGE:
+                try:
+                    nova = baixar_pib_ibge(PIB_IBGE[chave])
+                except Exception as e:
+                    print(f"   ⚠️ {chave} pelo IBGE falhou, usando o Banco Central:", repr(e)[:120])
+            if nova is None:
+                nova = baixar_sgs(codigo)
             problema = _regrediu(nova, anteriores.get(chave), compactada=(chave == "selic_meta"))
             if problema:
                 raise RuntimeError(problema)
@@ -316,7 +426,7 @@ def gerar():
         saida["dmf_ipca"] = _empacotar(ipca_dmf[partes.index >= "2003-01-01"].round(2),
                                        "Dívida mobiliária federal — participação IPCA (por diferença: 100% − demais indexadores)", "%")
 
-    focus = {chave: baixar_focus(nome, todos_os_anos=(chave == "selic")) for chave, nome in FOCUS.items()}
+    focus = {chave: baixar_focus(nome) for chave, nome in FOCUS.items()}
     arquivo = DIR_DADOS_SITE / "macro.json"
     arquivo.write_text(json.dumps({"gerado_em": date.today().isoformat(), "series": saida, "focus": focus, "falhas": falhas},
                                   ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

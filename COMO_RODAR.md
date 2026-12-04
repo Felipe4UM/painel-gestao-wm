@@ -4,14 +4,18 @@ Este é um projeto Python comum. Tudo que ele faz é baixar dados abertos da CVM
 processar e gerar um Excel. Não depende de nada do Claude Code — roda em
 qualquer computador com Python instalado.
 
-Tem duas formas de usar: pela **Central de Downloads** (tela no navegador,
-sem digitar comando nenhum) ou pela **linha de comando** (mais rápido se você
-já sabe o que quer). A Central de Downloads é a recomendada no dia a dia.
+Para ver o **Painel de Gestão** no seu computador, dê **duplo-clique em
+`Iniciar_App.bat`**: ele abre o painel (pasta `site/`) no navegador em
+http://localhost:8765/. Para fechar, feche a janelinha preta que abriu junto.
 
-## 0. Central de Downloads (recomendado)
+Para gerar o Excel de uma empresa há duas formas: pela **Central de Downloads**
+(tela no navegador) ou pela **linha de comando** (mais rápido se você já sabe o
+que quer).
 
-Depois de instalar as dependências (passo 2 abaixo), é só dar **duplo-clique
-em `Iniciar_App.bat`**. Isso abre uma aba no seu navegador com:
+## 0. Central de Downloads
+
+Depois de instalar as dependências (passo 2 abaixo), rode no terminal
+`py -m streamlit run app.py`. Isso abre uma aba no seu navegador com:
 
 - uma caixa de busca com a lista de todas as empresas da CVM (digite parte
   do nome e escolha da lista — não precisa acertar o nome oficial);
@@ -20,14 +24,8 @@ em `Iniciar_App.bat`**. Isso abre uma aba no seu navegador com:
 
 Na primeira vez que você abrir, ele carrega a lista de empresas (pode levar
 alguns segundos). Depois disso, é só selecionar, escolher o período e clicar
-— igual usar um site. Pra fechar, feche a janela do navegador e a janelinha
-preta que abriu junto (ou aperte uma tecla nela, como o próprio `.bat` avisa).
-
-Se preferir rodar manualmente em vez do `.bat`:
-
-```bash
-py -m streamlit run app.py
-```
+— igual usar um site. Pra fechar, feche a janela do navegador e aperte
+Ctrl+C no terminal.
 
 ## 1. Confirmar que o Python está instalado
 
@@ -122,6 +120,25 @@ sem os valores.
 - **`PermissionError` ao salvar o Excel** → o arquivo já está aberto no
   Excel. Feche-o e rode de novo.
 
+## Comitê de Alocação: dados do banco da 4UM
+
+Parte dos gráficos do Comitê de Alocação (ETTJ da ANBIMA, debêntures, Caged e expectativa de IPCA do Ipeadata,
+Ibovespa da B3) vem do banco de dados da 4UM, que só responde dentro da rede da empresa. A atualização diária
+do GitHub não alcança o banco: com a VPN ligada, rode na raiz do projeto
+
+```bash
+py -m pipeline.comite_4um
+```
+
+Ele usa a conexão do próprio painel (`src/db.py`, com `DB_SERVER`, `DB_USER` e `DB_PASSWORD` do `key.env`; não precisa
+do plugin 4um-wealth), grava `data/banco_4um/comite.json` e `data/banco_4um/series.json` (todas as
+séries do Banco Central, FRED e BLS guardadas no banco, que o painel inteiro usa no lugar dos downloads públicos nas
+datas que o banco cobre) e já atualiza o painel local. O IDEX-CDI e o IDEX-Infra, o Questionário Pré-Copom, o ISM,
+o VIX Brasil e o prêmio de risco vêm do banco `DB_Wealth`, lido com o **login do Windows** de quem roda (o login do
+`key.env` não tem acesso a esse banco); sem esse acesso, essa parte falha e o resto segue. Para o
+site publicado receber os dados, faça commit e push desse arquivo. Sem o arquivo, o painel volta para as fontes
+abertas (Tesouro Direto no lugar da ETTJ, Yahoo no lugar do Ibovespa da B3).
+
 ## Estrutura do projeto (referência rápida)
 
 ```
@@ -133,6 +150,7 @@ src/mapa_contas.py      → gera o mapa de contas (sem valores)
 main.py                 → ponto de entrada por linha de comando
 gerar_mapa.py           → ponto de entrada do mapa de contas
 app.py                  → Central de Downloads (interface web local, Streamlit)
-Iniciar_App.bat         → atalho de duplo-clique pra abrir a Central de Downloads
+Iniciar_App.bat         → atalho de duplo-clique pra abrir o Painel de Gestão (pasta site/) no navegador
+servidor_local.py       → servidor do painel usado pelo Iniciar_App.bat (http://localhost:8765/)
 requirements.txt        → dependências (pandas, requests, openpyxl, streamlit)
 ```

@@ -1,0 +1,19 @@
+{
+  "_sobre": "Pesos do CPI-U (relative importance, % do índice) em dezembro de 2025, da tabela do BLS (bls.gov/cpi/tables/relative-importance/2025.htm). Não estão no banco da 4UM; o BLS publica a tabela nova em fevereiro: trocar os valores e 'base' quando sair a de dez/2026. Usado por pipeline.cpi_itens, que atualiza os pesos até o último mês pela variação de cada índice.",
+  "base": "2025-12-01",
+  "itens": {
+    "CUSR0000SAF1": 13.698,
+    "CUUR0000SAF11": 8.325,
+    "CUUR0000SEFV": 5.373,
+    "CUSR0000SAH": 44.469,
+    "CUSR0000SAA": 2.368,
+    "CUSR0000SAT": 16.316,
+    "CUSR0000SAM": 8.423,
+    "CUSR0000SAR": 5.137,
+    "CUSR0000SAE": 5.846,
+    "CUSR0000SAG": 2.902,
+    "CUSR0000SA0E": 6.383,
+    "CUUR0000SACL1E": 19.176,
+    "CUSR0000SASLE": 60.744
+  }
+}
