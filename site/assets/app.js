@@ -3955,7 +3955,7 @@ function cascataEfetivo(el, { pc, soma, delta, q }) {
     textStyle: { fontFamily: "Montserrat" }, grid: { left: 70, right: 20, top: 90, bottom: 50 },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => { const i = ps[0].dataIndex;
       return `${nomes[i]}<br><b>${fmt(sinal[i], i === 1 || i === 2)}</b>${i ? ` · ${pr(i)}` : ""}`; } },
-    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 14, color: "#1A1A1A", fontWeight: 600, interval: 0, width: 150, overflow: "break" } },
+    xAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLabel: { fontSize: 14, color: "#EDEFE9", fontWeight: 600, interval: 0, width: 150, overflow: "break" } },
     yAxis: { type: "value", axisLabel: { formatter: (v) => (q ? reais(v) : "R$ " + num(v, 0)) }, splitLine: { lineStyle: { type: "dotted" } } },
     series: [
       { type: "bar", stack: "c", silent: true, itemStyle: { color: "transparent" }, data: base },
@@ -4011,9 +4011,9 @@ function baixarImagemEfetivo() {
   // na tela os valores ficam brancos (tema escuro); na imagem de fundo branco, pretos
   const rot = (cor) => G_CASCATA.setOption({ series: G_CASCATA.getOption().series.map((x) => ({
     data: (x.data || []).map((d) => (d && d.label && d.label.rich && d.label.rich.v ? { ...d, label: { ...d.label, rich: { ...d.label.rich, v: { ...d.label.rich.v, color: cor } } } } : d)) })) });
-  rot("#1A1A1A");
+  rot("#1A1A1A"); G_CASCATA.setOption({ xAxis: { axisLabel: { color: "#1A1A1A" } } });
   img.src = G_CASCATA.getDataURL({ type: "png", pixelRatio: 3, backgroundColor: "#FFFFFF" });
-  rot("#FFFFFF");
+  rot("#FFFFFF"); G_CASCATA.setOption({ xAxis: { axisLabel: { color: "#EDEFE9" } } });
 }
 
 // FI-Infra listado na B3 (pipeline/fiinfra.py): página do fundo líquido + rendimentos e documentos da B3 no fim
@@ -5493,7 +5493,7 @@ async function desenharRating(emp) {
   if (sub === "historico") {
     el.innerHTML = `${abas}<div class="grade grade-empilhada">
       <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-hist"></div>
-        <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas pretas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50); abaixo de 50, CORP.5.</div></div>
+        <div class="nota">Pontuação de cada trimestre com 12 meses completos. Linhas cinza tracejadas: limites de CORP.1 (80), CORP.2 (70), CORP.3 (60) e CORP.4 (50); abaixo de 50, CORP.5.</div></div>
       <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">LTM</th>
         ${CRITERIOS_RATING.map((c) => `<th>${c.nome.split(" (")[0]}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
         ${[...hist].reverse().slice(0, 16).map((r) => `<tr><td style="text-align:left">${rot(r.data)}</td>
@@ -5501,12 +5501,12 @@ async function desenharRating(emp) {
           <td><b>${num(r.total, 0)}</b></td><td style="color:${CORES_RATING[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
         <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. Últimos 16 trimestres. ${notaCalculo}</div></div>
     </div>`;
-    // Pontuação em barras verdes; limites de cada rating em linhas pretas tracejadas, com o nome à direita (fora da área do gráfico)
+    // Pontuação em barras verdes; limites de cada rating em linhas cinza tracejadas, com o nome à direita (fora da área do gráfico)
     const g = grafico(document.getElementById("rating-hist"), { rotulos: hist.map((r) => rot(r.data)), eixoEsq: "qtd", limitesEsq: [0, 100, 10], janela: 60,
       series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.ambar }] });
     g.setOption({ grid: { right: 76 }, series: [{ markLine: { symbol: "none", silent: true,
-      lineStyle: { type: "dashed", color: "#1A1A1A", width: 1.5 },
-      label: { position: "end", distance: 8, color: "#1A1A1A", fontWeight: 700, fontSize: 11,
+      lineStyle: { type: "dashed", color: "#9D9D9D", width: 1.5 },
+      label: { position: "end", distance: 8, color: "#FFFFFF", fontWeight: 700, fontSize: 11,
         formatter: (p) => ({ 80: "CORP.1", 70: "CORP.2", 60: "CORP.3", 50: "CORP.4" })[p.value] },
       data: [80, 70, 60, 50].map((y) => ({ yAxis: y })) } }] });
   } else {
