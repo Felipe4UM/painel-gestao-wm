@@ -674,3 +674,6 @@ table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
   #seletor-lado { padding: 12px 12px 0; }
   h1 { font-size: 21px; }
 }
+
+/* tabela de critérios do rating: cabeçalho verde */
+table.tabela.tabela-criterios th { background: var(--verde-marca); color: #FFFFFF; }
