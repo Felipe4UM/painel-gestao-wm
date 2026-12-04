@@ -681,5 +681,8 @@ table.tabela.tabela-criterios th { background: var(--verde-marca); color: #FFFFF
 
 /* tabelas de análise vertical (DRE, balanço, DFC): valores e contas maiores; coluna % (análise vertical) menor */
 table.tabela.tabela-av td { font-size: 13.5px; }
-table.tabela.tabela-av td.sub { font-size: 11px; }
-table.tabela.tabela-av th.sub { font-size: 9.5px; }
+table.tabela.tabela-av td.sub { font-size: 12.5px; }
+table.tabela.tabela-av th.sub { font-size: 10.5px; }
+
+/* páginas de empresas sem cartões (pedido do usuário, 04/12/2026) */
+.grade-cartoes.sem-cartoes { display: none !important; }

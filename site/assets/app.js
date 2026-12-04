@@ -5517,7 +5517,7 @@ async function desenharRating(emp) {
         <div class="nota">${notaCalculo}</div></div>`;
     const quadro = (i) => {
       const r = hist[i], ant = i >= 4 ? hist[i - 4] : null;
-      document.getElementById("rating-cartoes").innerHTML = `<div class="grade-cartoes" style="margin-bottom:14px">
+      document.getElementById("rating-cartoes").innerHTML = `<div class="grade-cartoes sem-cartoes" style="margin-bottom:14px">
         ${cartao("Rating", `<span style="color:${CORES_RATING[r.classe]}">${r.classe}</span>`, `LTM ${rot(r.data)} · CORP.1 (melhor) a CORP.5`)}
         ${cartao("Pontuação", `${num(r.total, 0)} / 100`, ant ? `um ano antes: ${num(ant.total, 0)} (${ant.classe})` : "")}
         ${cartao("Previsibilidade", previs.editavel
@@ -5798,7 +5798,7 @@ async function paginaEmpresa(id) {
           ${seloResultado(proxResultado)}</div></div>
       <a class="botao" href="downloads/${encodeURIComponent(id)}.xlsx" download>Baixar Excel</a>
     </div>
-    <div class="grade-cartoes">
+    <div class="grade-cartoes sem-cartoes">
       ${cartao(`Preço ${esc(ref || "")}`, cot ? `R$ ${num(cot.preco, 2)}` : "—", cot ? `<span class="${classeSinal(cot.variacao_dia)}">${num(cot.variacao_dia, 2)}%</span> · ${dataBR(cot.data)}` : "")}
       ${cartao("Market cap", reais(mc), "ações ON/PN B3 × preço")}
       ${cartao("EV", reais(ev), "market cap + dív. líquida")}
@@ -5937,7 +5937,7 @@ function desenharFicha(f) {
     ${f.descricao ? `<p style="margin:0 0 8px;line-height:1.6">${esc(f.descricao)}</p>` : ""}
     <div class="nota">${[f.segmento, f.site ? `<a href="${esc(/^https?:/i.test(f.site) ? f.site : "https://" + f.site)}" target="_blank" rel="noopener">${esc(f.site)}</a>` : null,
       f.fre ? `<a href="${esc(f.fre.link)}" target="_blank" rel="noopener">Formulário de Referência ${esc(f.fre.referencia.slice(0, 4))} (v${esc(f.fre.versao)})</a>` : null].filter(Boolean).join(" · ")}</div>
-    <div class="grade-cartoes" style="margin-top:10px">
+    <div class="grade-cartoes sem-cartoes" style="margin-top:10px">
       ${cartao("Free float", f.free_float != null ? `${num(f.free_float, 1)}%` : "—", "ações em circulação")}
       ${cartao("Acionistas", f.base_acionistas ? n0((f.base_acionistas.pf || 0) + (f.base_acionistas.pj || 0) + (f.base_acionistas.institucionais || 0)) : "—",
         f.base_acionistas ? `PF ${n0(f.base_acionistas.pf)} · PJ ${n0(f.base_acionistas.pj)} · inst. ${n0(f.base_acionistas.institucionais)}` : "")}
@@ -6279,7 +6279,7 @@ function desenharCotacao(prov, m) {
   const ult52 = pares.filter(([d]) => d >= new Date(new Date(`${ultimo.d}T12:00:00`).getTime() - 365 * 864e5).toISOString().slice(0, 10)).map((p) => p[1]);
   const vcart = (rot, v, sub) => cartao(rot, v == null ? "—" : `<span class="${classeSinal(v)}">${num(v * 100, 1)}%</span>`, sub);
   area.innerHTML = `
-    <div class="grade-cartoes">
+    <div class="grade-cartoes sem-cartoes">
       ${cartao(`Preço ${esc(ref || "")}`, `R$ ${num(ultimo.v, 2)}`, atual ? `B3 · ${dataBR(atual.data)}` : `fechamento semanal · ${dataBR(ultimo.d)}`)}
       ${vcart("1 mês", varia(antes(30)), "variação")}
       ${vcart("No ano", varia(inicioAno), `desde o fechamento de ${Number(ultimo.d.slice(0, 4)) - 1}`)}
@@ -8546,7 +8546,7 @@ async function paginaEmpresaMundo(id) {
     <div class="cabecalho"><div><h1>${esc(emp.tickers.join(" / "))} · ${esc(emp.nome)}</h1>
       <div class="sub">${esc(emp.setor || "")} · ${esc(emp.cnpj)} · ${emp.peso_sp500 != null ? `${num(emp.peso_sp500, 2)}% do S&P 500 · ` : ""}último período ${ltm.periodos.length ? dataBR(ltm.periodos[n]) : "—"} · valores em US$</div></div>
       ${k10 ? `<a class="botao" href="${esc(k10.link)}" target="_blank" rel="noopener">Último 10-K na SEC</a>` : ""}</div>
-    <div class="grade-cartoes">
+    <div class="grade-cartoes sem-cartoes">
       ${cartao(`Preço ${esc(emp.id)}`, cot.preco ? `US$ ${num(cot.preco, 2)}` : "—", cot.preco ? `<span class="${classeSinal(cot.variacao_dia)}">${num(cot.variacao_dia, 2)}%</span> · ${dataBR(cot.data)} · Yahoo` : "")}
       ${cartao("Valor de mercado", reais(mc), "preço × ações em circulação")}
       ${cartao("EV", reais(ev), "valor de mercado + dív. líquida")}
@@ -10456,7 +10456,7 @@ async function paginaBanco(id) {
         <a class="botao" href="#/on/empresas/financeiras">Voltar à lista</a></div></div>
     ${soCvm ? `<div class="aviso">Esta instituição não aparece no IF.data do Banco Central: os números vêm das demonstrações entregues à CVM (ITR/DFP),
       no plano de contas da CVM, e não há dados de capital (Basileia) nem de carteira de crédito.</div>` : ""}
-    <div class="grade-cartoes">
+    <div class="grade-cartoes sem-cartoes">
       ${cot ? cartao(`Preço ${esc(mk.papel_referencia)}`, `R$ ${num(cot.preco, 2)}`, `<span class="${classeSinal(cot.variacao_dia)}">${num(cot.variacao_dia, 2)}%</span> · ${dataBR(cot.data)}`) : ""}
       ${mk.market_cap ? cartao("Market cap", reais(mk.market_cap), "ações B3 × preço") : ""}
       ${mk.market_cap && ultimoR("Patrimônio Líquido") > 0 ? cartao("P/VP", vezes(mk.market_cap / ultimoR("Patrimônio Líquido")), "market cap ÷ PL") : ""}
@@ -10521,7 +10521,7 @@ async function paginaBanco(id) {
       const H = bk.historico;
       // mínimos regulatórios (Res. CMN 4.958/2021): capital principal 4,5%, nível I 6%, PR 8%, mais o adicional de conservação de 2,5%
       const linhaMin = (nome, v, datas) => ({ nome, valores: datas.map((d) => [d, v]), tipo: "line", cor: COR.vermelho, tracejado: true });
-      area().innerHTML = `<div class="grade-cartoes">
+      area().innerHTML = `<div class="grade-cartoes sem-cartoes">
           ${cartao("Índice de Basileia", pct(C("n")[n]), triIF(T[n]))}
           ${cartao("Índice de Nível I", pct(C("m")[n]), "")}
           ${cartao("Índice de Capital Principal", pct(C("l")[n]), "")}
