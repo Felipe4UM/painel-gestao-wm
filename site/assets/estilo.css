@@ -474,7 +474,7 @@ details.subtopico > .grade { margin-top: 10px; }
   border-radius: 50%; border: 1px solid var(--borda-forte); background: var(--painel); color: var(--texto-fraco); font: 700 8px/1 var(--fonte);
   cursor: pointer; vertical-align: middle; }
 .info-criterio:hover, .info-criterio.ativo { background: #8CC63F; border-color: #8CC63F; color: #1A1A1A; }
-table.tabela-criterios td.nome-criterio { background: #F2F2F2; }
+table.tabela-criterios td.nome-criterio { background: #9D9D9D; color: #FFFFFF; }
 table.tabela-criterios tr.total-rating td { background: #1A1A1A; color: #FFFFFF; font-weight: 700; border-bottom: 0; }
 .caixa-criterio { position: absolute; z-index: 1000; width: 300px; max-width: calc(100vw - 16px); background: var(--painel); border: 1px solid var(--borda);
   border-radius: 8px; box-shadow: 0 8px 24px rgba(26,26,26,.18); padding: 12px 14px; font-size: 12px; color: var(--texto); }
