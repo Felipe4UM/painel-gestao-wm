@@ -235,8 +235,16 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
     });
     const passoRedondo = (x) => { const p = 10 ** Math.floor(Math.log10(x)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
     if (ext.every(([mn, mx]) => mx - mn > 0)) {
-      const passos = ext.map(([mn, mx]) => passoRedondo((mx - mn) / 5));
-      const acima = Math.max(...ext.map(([, mx], i) => Math.ceil(mx / passos[i] - 1e-9)));
+      // eixo de margem (limite fixo com topo em 100% ou mais): vai sempre até o topo, em 5 divisões; o outro eixo usa as mesmas 5 divisões acima do zero
+      const topoFixo = [limitesEsq, limitesDir].map((lim, i) => (lim && lim[1] >= 1 && (i ? eixoDir : eixoEsq) === "pct" ? lim[1] : null));
+      let passos, acima;
+      if (topoFixo.some((t) => t != null)) {
+        acima = 5;
+        passos = ext.map(([mn, mx], i) => (topoFixo[i] != null ? topoFixo[i] / acima : passoRedondo(Math.max(mx, 1e-9) / acima)));
+      } else {
+        passos = ext.map(([mn, mx]) => passoRedondo((mx - mn) / 5));
+        acima = Math.max(...ext.map(([, mx], i) => Math.ceil(mx / passos[i] - 1e-9)));
+      }
       const abaixo = Math.max(...ext.map(([mn], i) => Math.ceil(-mn / passos[i] - 1e-9)));
       eixosY.forEach((e, i) => Object.assign(e, { min: -abaixo * passos[i], max: acima * passos[i], interval: passos[i], scale: false }));
     }
@@ -5983,6 +5991,8 @@ function desenharFicha(f) {
 // Trimestral / Semestral / Anual. Nas barras em reais, a dica mostra o crescimento a/a e contra o período anterior (t/t ou s/s).
 let SUBABA_GRAFICOS = "resultado";
 const VISAO_GRAF = {};  // periodicidade escolhida em cada gráfico (fica enquanto a página está aberta)
+const MODO_GRAF = {};  // "valor" ou "cresc" em cada gráfico de valor da empresa
+const CRESC_GRAF = { receita: "receita", bruto: "lucro_bruto", ebitda: "ebitda", ebit: "ebit", lucro: "lucro_liquido", fc: "fco" };
 let ANO_INI_GRAF = null;  // ano inicial dos gráficos da empresa (anos cheios; o ano corrente e o LTM aparecem sempre)
 const VISOES_GRAF = [["trimestral", "Trimestral"], ["semestral", "Semestral"], ["anual", "Anual"]];
 const SUBABAS_GRAFICOS = [["resultado", "Resultado"], ["endividamento", "Endividamento"], ["indicadores", "Indicadores"]];
@@ -6174,6 +6184,7 @@ function desenharGraficosEmpresa(emp) {
     + lista.map(([id, titulo, , extra = {}]) => `<div class="painel" data-info="${INFO_EMPRESA[titulo] || (id === "fc" ? "fluxo_caixa" : id === "div" ? "endividamento" : "")}">
       <div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${extra.seletor ? extra.seletor() : ""}
+        ${CRESC_GRAF[id] ? `<div class="seletor" data-modo="${id}">${[["valor", "Valor"], ["cresc", "Crescimento"]].map(([k, r]) => `<button data-k="${k}" class="${k === (MODO_GRAF[id] || "valor") ? "ativo" : ""}">${r}</button>`).join("")}</div>` : ""}
         <div class="seletor" data-visao="${id}">${VISOES_GRAF.map(([v, r]) => `<button data-v="${v}" class="${v === (VISAO_GRAF[id] || "trimestral") ? "ativo" : ""}">${r}</button>`).join("")}</div></div></div>
       <div class="grafico" id="ge-${id}"></div>${extra.tabela ? `<div class="rolagem" id="ge-${id}-tab" style="margin-top:10px"></div>` : ""}
       ${extra.nota ? `<div class="nota">${extra.nota}</div>` : ""}</div>`).join("");
@@ -6215,7 +6226,23 @@ function desenharGraficosEmpresa(emp) {
   const inst = {};
   const desenhar = (id) => {
     const [, , monta, extra = {}] = lista.find((d) => d[0] === id);
-    const visao = VISAO_GRAF[id] || "trimestral", v = cortar(visao === "anual" ? anualComLtm() : emp[visao]);
+    const visao = VISAO_GRAF[id] || "trimestral", vTodo = visao === "anual" ? anualComLtm() : emp[visao], v = cortar(vTodo);
+    if (CRESC_GRAF[id] && MODO_GRAF[id] === "cresc" && v && v.periodos && v.periodos.length) {
+      // crescimento contra o mesmo período do ano anterior, calculado na série inteira (o 1º ano exibido também tem base);
+      // base zero ou negativa: sem crescimento (ponto em branco)
+      const k = CRESC_GRAF[id], x = vTodo.series[k] || [], passo = { trimestral: 4, semestral: 2, anual: 1 }[visao];
+      const tx = (a, b) => (a == null || b == null || b <= 0 ? null : a / b - 1);
+      const aa = x.map((a, i) => (vTodo.ltm && i === x.length - 1 ? tx(a, x.ltmAnoAnterior) : i >= passo ? tx(a, x[i - passo]) : null));
+      const s4 = (i) => (i < 3 || [0, 1, 2, 3].some((j) => x[i - j] == null) ? null : x[i] + x[i - 1] + x[i - 2] + x[i - 3]);
+      const doze = visao === "trimestral" ? x.map((_, i) => (i >= 7 ? tx(s4(i), s4(i - 4)) : null)) : null;
+      const i0 = vTodo.periodos.length - v.periodos.length, n = v.periodos.length;
+      const rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
+      if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
+      inst[id] = grafico(document.getElementById(`ge-${id}`), { rotulos: rot, janela: 1000, eixoEsq: "pct", series: [
+        { nome: visao === "anual" ? "Crescimento no ano (a/a)" : `Crescimento contra o mesmo ${visao === "trimestral" ? "trimestre" : "semestre"} do ano anterior`, valores: aa.slice(i0), cor: COR.ambar },
+        ...(doze ? [{ nome: "Crescimento em 12 meses (LTM)", valores: doze.slice(i0), tipo: "line", cor: COR.azul }] : [])] });
+      return;
+    }
     if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
     const el = document.getElementById(`ge-${id}`);
     if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
@@ -6244,6 +6271,12 @@ function desenharGraficosEmpresa(emp) {
     VISAO_GRAF[sel.dataset.visao] = b.dataset.v;
     sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
     desenhar(sel.dataset.visao);
+  }));
+  area.querySelectorAll("[data-modo]").forEach((sel) => sel.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    MODO_GRAF[sel.dataset.modo] = b.dataset.k;
+    sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    desenhar(sel.dataset.modo);
   }));
   area.querySelectorAll("[data-extra]").forEach((sel) => sel.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
