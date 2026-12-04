@@ -5814,7 +5814,8 @@ async function paginaEmpresa(id) {
   const ABAS = {
     graficos: () => {
       document.getElementById("aba-empresa").innerHTML = `
-        <div class="cabecalho"><h2 style="margin:0">Gráficos</h2>
+        <div class="cabecalho"><div style="display:flex;gap:10px;align-items:center"><h2 style="margin:0">Gráficos</h2>
+          <label class="sub" style="display:flex;gap:6px;align-items:center">desde <select class="filtro" id="graf-ano" style="width:auto;min-width:0"></select></label></div>
           <div class="seletor" id="visao">${["trimestral", "semestral", "anual"].map((v) => `<button data-v="${v}" class="${v === VISAO ? "ativo" : ""}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div></div>
         <div class="grade" id="graficos-empresa"></div>
         <div class="secao painel nota" id="notas">
@@ -5960,6 +5961,7 @@ function desenharFicha(f) {
 // Trimestral / Semestral / Anual. Nas barras em reais, a dica mostra o crescimento a/a e contra o período anterior (t/t ou s/s).
 let SUBABA_GRAFICOS = "resultado";
 const VISAO_GRAF = {};  // periodicidade escolhida em cada gráfico (fica enquanto a página está aberta)
+let ANO_INI_GRAF = null;  // ano inicial dos gráficos da empresa (anos cheios; o ano corrente e o LTM aparecem sempre)
 const VISOES_GRAF = [["trimestral", "Trimestral"], ["semestral", "Semestral"], ["anual", "Anual"]];
 const SUBABAS_GRAFICOS = [["resultado", "Resultado"], ["endividamento", "Endividamento"], ["indicadores", "Indicadores"]];
 // Modelo Fleuriet: tipo de estrutura financeira pelo sinal de CG, NCG e ST
@@ -6146,16 +6148,33 @@ function desenharGraficosEmpresa(emp) {
     });
     return { periodos: [...a.periodos, ult], series, ltm: true };
   };
+  // seletor "desde": anos cheios do primeiro dado até o ano anterior ao corrente
+  const anoAtual = new Date().getFullYear(), todos = (emp.trimestral || emp.anual || { periodos: [] }).periodos;
+  const anos = []; for (let y = todos.length ? +todos[0].slice(0, 4) : anoAtual - 1; y < anoAtual; y++) anos.push(y);
+  if (ANO_INI_GRAF == null || !anos.includes(ANO_INI_GRAF)) ANO_INI_GRAF = anos.includes(anoAtual - 4) ? anoAtual - 4 : anos[0];
+  const selAno = document.getElementById("graf-ano");
+  if (selAno) {
+    selAno.innerHTML = anos.map((y) => `<option value="${y}" ${y === ANO_INI_GRAF ? "selected" : ""}>${y}</option>`).join("");
+    selAno.onchange = () => { ANO_INI_GRAF = +selAno.value; lista.forEach(([id]) => desenhar(id)); };
+  }
+  const cortar = (v) => {
+    if (!v || !v.periodos || ANO_INI_GRAF == null) return v;
+    const i = v.periodos.findIndex((p) => +p.slice(0, 4) >= ANO_INI_GRAF);
+    if (i <= 0) return v;
+    const series = {};
+    Object.keys(v.series).forEach((k) => { const arr = (v.series[k] || []).slice(i); arr.ltmAnoAnterior = (v.series[k] || {}).ltmAnoAnterior; series[k] = arr; });
+    return { ...v, periodos: v.periodos.slice(i), series };
+  };
   const inst = {};
   const desenhar = (id) => {
     const [, , monta, extra = {}] = lista.find((d) => d[0] === id);
-    const visao = VISAO_GRAF[id] || "trimestral", v = visao === "anual" ? anualComLtm() : emp[visao];
+    const visao = VISAO_GRAF[id] || "trimestral", v = cortar(visao === "anual" ? anualComLtm() : emp[visao]);
     if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
     const el = document.getElementById(`ge-${id}`);
     if (!v || !v.periodos || !v.periodos.length) { el.innerHTML = '<p class="sub">Sem dados nesta periodicidade.</p>'; inst[id] = null; return; }
     const n = v.periodos.length, rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
     const op = monta(v.series, n, visao, v);
-    inst[id] = grafico(el, { rotulos: rot, janela: { trimestral: 16, semestral: 12, anual: 10 }[visao], ...op,
+    inst[id] = grafico(el, { rotulos: rot, janela: 1000, ...op,
       crescimento: extra.semCresc ? null : { trimestral: 4, semestral: 2, anual: 1 }[visao] });
     if (extra.tabela) {
       const S = v.series, cg = serieDe(S, "cg", n), ncg = serieDe(S, "ncg", n), st = serieDe(S, "st", n), rec = serieDe(S, "receita", n);
