@@ -6066,12 +6066,17 @@ function desenharGraficosEmpresa(emp) {
         },
         ativos: (k) => (k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)),
         nota: "FCO = operacional · FCinv = investimento · FCfin = financiamento · Soma = FCO + FCinv + FCfin (variação do caixa, antes da variação cambial)." }],
-      ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
+      ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => {
+        const jv = serieDe(S, "fco_juros_var", n), jo = serieDe(S, "fco_juros_out", n);
+        const menos = (s, j) => s.map((x, i) => (x == null ? null : x - (j[i] || 0)));
+        const juros = jv.map((x, i) => (x == null && jo[i] == null ? null : (x || 0) + (jo[i] || 0)));
+        return { series: [
         { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
-        { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
-        { nome: "Outros", valores: serieDe(S, "fco_outros", n), cor: COR.roxo, pilha: "fco" },
-        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }),
-        { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Outros = linhas que a empresa lança à parte no FCO (em geral IR e juros pagos; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
+        { nome: "Variações de ativos e passivos", valores: menos(serieDe(S, "fco_var", n), jv), cor: COR.vermelho, pilha: "fco" },
+        { nome: "Juros pagos", valores: juros, cor: COR.cinza, pilha: "fco" },
+        { nome: "Outros", valores: menos(serieDe(S, "fco_outros", n), jo), cor: COR.roxo, pilha: "fco" },
+        { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }; },
+        { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Juros pagos = juros da dívida pagos que a empresa lança dentro do FCO (seja nas variações de ativos e passivos, seja à parte), tirados do grupo de origem; quem paga juros no FCfin não tem esta barra. Outros = demais linhas lançadas à parte no FCO (em geral IR pago; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
       ["fciaberto", "FCinv aberto: capex, aplicações, aquisições e vendas", (S, n) => {
         const neg = (k) => serieDe(S, k, n).map((x) => (x == null ? null : -x)), fci = serieDe(S, "fci", n);
         const partes = { capex: neg("capex"), aplic: serieDe(S, "inv_aplic", n), aquis: serieDe(S, "inv_aquis", n), venda: serieDe(S, "inv_venda", n) };
