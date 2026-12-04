@@ -122,6 +122,17 @@ class Pagina(http.server.SimpleHTTPRequestHandler):
         try:
             if rota == "/api/carteiras/clientes":
                 return self._responder_json({"clientes": carteiras.listar_clientes()})
+            if rota == "/api/carteiras/painel":
+                codigo = (query.get("codigo") or [""])[0].strip()
+                data = (query.get("data") or [""])[0].strip() or None
+                if not codigo:
+                    return self._responder_json({"erro": "informe o código do cliente"}, 400)
+                chave = ("painel", codigo.upper(), data or "ultimo")
+                if (query.get("forcar") or [""])[0]:
+                    _CACHE_CARTEIRAS.pop(chave, None)
+                if chave not in _CACHE_CARTEIRAS:
+                    _CACHE_CARTEIRAS[chave] = carteiras.painel(codigo, data)
+                return self._responder_json(_CACHE_CARTEIRAS[chave])
             if rota in ("/api/carteiras/carteira", "/api/carteiras/detalhe"):
                 codigo = (query.get("codigo") or [""])[0].strip()
                 data = (query.get("data") or [""])[0].strip() or None

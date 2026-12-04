@@ -26,6 +26,8 @@ if (window.echarts) {
 }
 const cache = {};
 const graficos = [];
+// itens do menu lateral de Addepar (uma tela só; o item escolhe a seção)
+const CART_SECOES = [["rentabilidade", "Rentabilidade"], ["fluxo", "Fluxo financeiro"], ["movimentacoes", "Movimentações"], ["alocacao", "Alocação"]];
 let app = document.getElementById("app");  // let: abas que juntam duas páginas desenham a segunda dentro da primeira (juntarPaginas)
 
 const ARQUIVOS_PAGINA = new Set();  // arquivos de dados usados pela tela aberta (para o ⓘ dizer de onde vem cada gráfico)
@@ -865,8 +867,8 @@ function desenharMenuLateral(lado, secao) {
   const grupos = `<div class="lateral-grupo"><a href="#/cons" class="lateral-lado ${lado === "cons" && !noPainel ? "ativo" : ""}">Notícias e agenda</a></div>
     <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
     <div class="lateral-grupo"><a href="#/modelos" class="lateral-lado ${lado === "modelos" ? "ativo" : ""}">Modelos WM</a></div>
-    <div class="lateral-grupo"><a href="#/addepar/carteiras" class="lateral-lado ${lado === "addepar" ? "ativo" : ""}">Addepar</a>
-      <a href="#/addepar/carteiras" class="lateral-item ${lado === "addepar" && secao === "carteiras" ? "ativo" : ""}">Carteiras</a></div>`;
+    <div class="lateral-grupo"><a href="#/addepar/rentabilidade" class="lateral-lado ${lado === "addepar" ? "ativo" : ""}">Addepar</a>
+      ${CART_SECOES.map(([id, nome]) => `<a href="#/addepar/${id}" class="lateral-item ${lado === "addepar" && secao === id ? "ativo" : ""}">${nome}</a>`).join("")}</div>`;
   // como no Intel: as abas do topo escolhem a área (Gestão ou Produtos) e a navegação à esquerda mostra só as páginas dela
   const emProdutos = lado === "produtos" || emEmpresas || secao === "empresa";
   const abasTopo = document.getElementById("abas-topo");
@@ -5126,7 +5128,10 @@ async function rotear() {
   const partes = location.hash.replace(/^#\/?/, "").split("/");
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
   if (partes[0] === "modelos") { desenharNav("modelos", null); return executar(paginaModelos, partes[1] || "onshore"); }
-  if (partes[0] === "addepar") { desenharNav("addepar", partes[1] || "carteiras"); return executar(paginaCarteiras, partes[1] || "carteiras"); }
+  if (partes[0] === "addepar") {
+    const sec = CART_SECOES.some(([id]) => id === partes[1]) ? partes[1] : "rentabilidade";
+    desenharNav("addepar", sec); return executar(paginaCarteiras, sec);
+  }
   if (partes[0] === "produtos") {
     const [, secao = "", parametro] = partes;
     desenharNav("produtos", secao);
@@ -11165,10 +11170,11 @@ async function paginaModelos(chave) {
   ajustarGrades();
 }
 
-/* ============ Carteiras (Addepar): patrimônio, rentabilidade e alocação por cliente ============ */
+/* ============ Addepar: Rentabilidade, Fluxo financeiro, Movimentações e Alocação por cliente ============ */
 // Só no app local (servidor_local.py → /api/carteiras/*, que consulta a Addepar ao vivo com as credenciais do key.env).
-// No site publicado o endereço não existe: a tela avisa que as carteiras só abrem no app local.
-let CART_CODIGO = null, CART_DATA = "";
+// Uma tela só: o item do menu lateral escolhe a seção; os botões escolhem Consolidado, Onshore ou Offshore.
+let CART_CODIGO = null, CART_DATA = "", CART_SEG = "consolidado";
+const CART_CACHE = {};  // painel por cliente+data (trocar de seção não consulta de novo)
 
 async function apiCarteiras(rota) {
   const r = await fetch(rota, { cache: "no-store" });
@@ -11177,146 +11183,368 @@ async function apiCarteiras(rota) {
   return j;
 }
 
-function pizzaAddepar(el, fatias) {  // fatias: [{nome, valor}]
+const CART_TXT = "#D5D8CF", CART_GRADE = "rgba(255,255,255,.08)";
+function cartGrafico(el, opcao) {
+  if (!el) return null;
   const g = echarts.init(el, null, { renderer: "canvas" });
   graficos.push(g);
-  g.setOption({
+  g.setOption(Object.assign({
     backgroundColor: "transparent",
-    textStyle: { fontFamily: "Montserrat" },
-    tooltip: { trigger: "item", formatter: (p) => `${esc(p.name)}<br><b>${reais(p.value)}</b> · ${num(p.percent, 1)}%` },
-    legend: { bottom: 0, icon: "circle", textStyle: { fontFamily: "Montserrat", color: "#D5D8CF" } },
+    textStyle: { fontFamily: "Montserrat", color: CART_TXT },
     color: PALETA_DATAS,
+    grid: { left: 60, right: 18, top: 30, bottom: 40, containLabel: true },
+    legend: { bottom: 0, icon: "circle", textStyle: { fontFamily: "Montserrat", color: CART_TXT } },
+  }, opcao));
+  return g;
+}
+const cartEixoV = (fmt) => ({ type: "value", axisLabel: { color: CART_TXT, formatter: fmt }, splitLine: { lineStyle: { color: CART_GRADE } } });
+const cartEixoC = (dados, extra = {}) => Object.assign({ type: "category", data: dados, axisLabel: { color: CART_TXT }, axisLine: { lineStyle: { color: "#555" } } }, extra);
+const pctEixo = (v) => `${num(v * 100, 1)}%`;
+
+function pizzaAddepar(el, fatias, moeda = "BRL") {  // fatias: [{nome, valor}]
+  cartGrafico(el, {
+    tooltip: { trigger: "item", formatter: (p) => `${esc(p.name)}<br><b>${cartValor(p.value, moeda)}</b> · ${num(p.percent, 1)}%` },
     series: [{
       type: "pie", radius: ["42%", "70%"], center: ["50%", "44%"], avoidLabelOverlap: true,
       itemStyle: { borderColor: "#181B16", borderWidth: 2 },
       label: { formatter: (p) => (p.percent >= 4 ? `${num(p.percent, 0)}%` : ""), color: "#EDEFE9", fontWeight: 700 },
       labelLine: { show: false },
-      data: fatias.filter((f) => f.valor).map((f) => ({ name: f.nome, value: f.valor })),
+      data: fatias.filter((f) => f.valor > 0).map((f) => ({ name: f.nome, value: f.valor })),
     }],
   });
 }
 
-async function paginaCarteiras(sub) {
-  // lista de clientes (também diz se estamos no app local)
+const cartSimbolo = (moeda) => (moeda === "USD" ? "US$" : "R$");
+function cartValor(v, moeda = "BRL") {  // compacto: R$ 1,2 mi
+  const ant = MOEDA; MOEDA = cartSimbolo(moeda);
+  try { return reais(v); } finally { MOEDA = ant; }
+}
+function cartCheio(v, moeda = "BRL") {  // como no relatório: R$ 1.234.567, negativo entre parênteses
+  if (v == null || !isFinite(v)) return "—";
+  const s = `${cartSimbolo(moeda)} ${num(Math.abs(v), 0)}`;
+  return v < 0 ? `<span class="neg">(${s})</span>` : s;
+}
+function cartPct(v, casas = 2) {
+  if (v == null || !isFinite(v)) return "—";
+  const s = `${num(Math.abs(v) * 100, casas)}%`;
+  return v < 0 ? `<span class="neg">(${s})</span>` : s;
+}
+const cartMes = (m) => (m ? `${MESES[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}` : "—");
+const cartDias = (v) => (v == null ? "" : v >= 99999 ? "Ilíquido" : num(v, 0));
+const CART_ABERTOS = new Set();  // blocos que a pessoa abriu continuam abertos ao trocar de cliente ou de Consolidado/Onshore/Offshore
+function cartBloco(titulo, conteudo, n) {
+  return `<details class="subtopico" data-nome="${esc(titulo)}"${CART_ABERTOS.has(titulo) ? " open" : ""}><summary>${esc(titulo)} <span class="sub">· ${n}</span></summary><div class="grade">${conteudo}</div></details>`;
+}
+function cartTabela(cab, linhas, vazio = "Sem dados no período.") {
+  return `<div class="rolagem"><table class="tabela"><thead><tr>${cab.map((c, i) => `<th${i === 0 ? ' style="text-align:left"' : ""}>${c}</th>`).join("")}</tr></thead><tbody>
+    ${linhas.length ? linhas.join("") : `<tr><td colspan="${cab.length}" class="sub">${vazio}</td></tr>`}</tbody></table></div>`;
+}
+
+async function paginaCarteiras(secao = "rentabilidade") {
+  const nomeSecao = (CART_SECOES.find(([id]) => id === secao) || CART_SECOES[0])[1];
   let lista;
   try {
     lista = (await apiCarteiras("/api/carteiras/clientes")).clientes || [];
   } catch (e) {
-    app.innerHTML = `<div class="cabecalho"><div><h1>Carteiras</h1><div class="sub">Patrimônio, rentabilidade e alocação dos clientes — direto da Addepar</div></div></div>
+    app.innerHTML = `<div class="cabecalho"><div><h1>${esc(nomeSecao)}</h1><div class="sub">Carteiras dos clientes — direto da Addepar</div></div></div>
       <div class="painel"><p>As carteiras vêm da Addepar e só aparecem no <b>app local</b> (as credenciais ficam no computador, não no site publicado).</p>
         <p class="sub">Abra o painel pelo <code>Iniciar_App.bat</code>. Detalhe técnico: ${esc(e.message)}.</p></div>`;
     return;
   }
   if (!CART_CODIGO || !lista.some((c) => c.codigo === CART_CODIGO)) {
-    CART_CODIGO = lembrado("carteiras:cliente") && lista.some((c) => c.codigo === lembrado("carteiras:cliente"))
-      ? lembrado("carteiras:cliente") : (lista[0] && lista[0].codigo) || null;
+    const l = lembrado("carteiras:cliente");
+    CART_CODIGO = l && lista.some((c) => c.codigo === l) ? l : (lista[0] && lista[0].codigo) || null;
   }
+  CART_SEG = lembrado("carteiras:segmento") || CART_SEG;
 
+  const campo = "padding:5px 8px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit;font-size:13px;background:var(--painel);color:var(--texto-forte)";
   app.innerHTML = `
-    <div class="cabecalho"><div><h1>Carteiras</h1>
-      <div class="sub">Patrimônio, rentabilidade e alocação dos clientes — direto da Addepar (app local)</div></div></div>
-    <div class="painel" style="margin-bottom:14px"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
-      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--texto-fraco)">Cliente
-        <select id="cart-cliente" style="min-width:160px;padding:7px 10px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit;font-size:14px">
+    <div class="cabecalho"><div><h1 id="cart-titulo">${esc(CART_CODIGO || "")} · ${esc(nomeSecao)}</h1>
+      <div class="sub" id="cart-sub">Addepar (Views de portfólio e transações do cliente) · app local</div></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px">
+      <div class="seletor" id="cart-seg">
+        <button data-s="consolidado">Consolidado</button><button data-s="onshore">Onshore</button><button data-s="offshore">Offshore</button></div>
+      <span style="flex:1"></span>
+      <label class="sub" style="display:flex;align-items:center;gap:6px">Cliente
+        <select id="cart-cliente" style="${campo};min-width:120px">
           ${lista.map((c) => `<option value="${esc(c.codigo)}" ${c.codigo === CART_CODIGO ? "selected" : ""}>${esc(c.codigo)}</option>`).join("")}</select></label>
-      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--texto-fraco)">Data-base
-        <input id="cart-data" type="date" value="${esc(CART_DATA)}" style="padding:6px 10px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit;font-size:14px"></label>
+      <label class="sub" style="display:flex;align-items:center;gap:6px">Data-base
+        <input id="cart-data" type="date" value="${esc(CART_DATA)}" style="${campo}"></label>
       <button id="cart-atualizar" class="botao" type="button">Atualizar</button>
-      <div class="sub" style="margin-left:auto;max-width:360px">Vazio na data = último fechamento. Os números são os valores ao vivo da Addepar (patrimônio, rentabilidade, classes e ativos).</div>
-    </div></div>
+    </div>
     <div id="cart-resultado"><p class="carregando">Carregando carteira…</p></div>`;
 
   const area = () => document.getElementById("cart-resultado");
-  let seq = 0;  // só o fetch mais recente desenha (evita que um pedido lento sobrescreva o novo)
+  let seq = 0, painelAtual = null;
 
-  async function carregar() {
+  function marcarBotoes(d) {
+    document.querySelectorAll("#cart-seg button").forEach((b) => {
+      const s = b.dataset.s, existe = d && d.segmentos && d.segmentos[s];
+      b.disabled = !existe;
+      b.title = existe ? "" : (s === "offshore" ? "Cliente sem posição offshore" : "Cliente sem posição onshore");
+      b.classList.toggle("ativo", s === CART_SEG);
+    });
+  }
+
+  async function carregar(forcar = false) {
     const meu = ++seq;
     CART_CODIGO = document.getElementById("cart-cliente").value;
     CART_DATA = document.getElementById("cart-data").value || "";
     lembrar("carteiras:cliente", CART_CODIGO);
+    const chave = `${CART_CODIGO}|${CART_DATA}`;
+    if (forcar) delete CART_CACHE[chave];
     area().innerHTML = `<p class="carregando">Consultando a Addepar…</p>`;
     let d;
     try {
-      const q = `codigo=${encodeURIComponent(CART_CODIGO)}${CART_DATA ? `&data=${CART_DATA}` : ""}`;
-      d = await apiCarteiras(`/api/carteiras/carteira?${q}`);
+      d = CART_CACHE[chave] || await apiCarteiras(`/api/carteiras/painel?codigo=${encodeURIComponent(CART_CODIGO)}${CART_DATA ? `&data=${CART_DATA}` : ""}${forcar ? "&forcar=1" : ""}`);
+      CART_CACHE[chave] = d;
+      if (d.data) CART_CACHE[`${CART_CODIGO}|${d.data}`] = d;
     } catch (e) {
       if (meu === seq) area().innerHTML = `<div class="painel"><p class="erro">Não foi possível carregar a carteira (${esc(e.message)}).</p>
         <p class="sub">A Addepar exige a rede da empresa (VPN). Ligue a VPN e tente de novo.</p></div>`;
       return;
     }
-    if (meu === seq) desenhar(d, meu);
+    if (meu !== seq) return;
+    const campo = document.getElementById("cart-data");
+    if (campo && d.data) { campo.value = d.data; CART_DATA = d.data; }
+    painelAtual = d;
+    desenhar();
   }
 
-  async function carregarDetalhe(codigo, data, token) {
-    const alvo = document.getElementById("cart-detalhe");
-    if (!alvo) return;
-    let d;
-    try {
-      const q = `codigo=${encodeURIComponent(codigo)}${data ? `&data=${data}` : ""}`;
-      d = await apiCarteiras(`/api/carteiras/detalhe?${q}`);
-    } catch (e) {
-      if (token === seq && alvo.isConnected) alvo.innerHTML = `<div class="painel largo"><p class="sub">Classes e ativos indisponíveis (${esc(e.message)}).</p></div>`;
-      return;
-    }
-    if (token !== seq || !alvo.isConnected) return;
-    const classes = d.classes || [], ativos = d.ativos || [];
-    alvo.innerHTML = `
-      <div class="painel"><h2>Alocação por classe de ativo</h2><div class="grafico" id="cart-classe"></div></div>
-      <div class="painel"><h2>Classes</h2><div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Classe</th><th>Valor (R$)</th><th>% da carteira</th></tr></thead><tbody>
-        ${classes.map((c) => `<tr><td style="text-align:left">${esc(c.nome)}</td><td>${reais(c.valor_brl)}</td><td>${pct(c.pct)}</td></tr>`).join("") || `<tr><td colspan="3" class="sub">Sem classes.</td></tr>`}
-      </tbody></table></div></div>
-      <div class="painel largo"><h2>Ativos (${ativos.length})</h2>
-        <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Carteira</th><th>Valor (R$)</th><th>% da carteira</th></tr></thead><tbody>
-          ${ativos.map((a) => `<tr><td style="text-align:left">${esc(a.nome)}</td><td style="text-align:left">${a.lado === "offshore" ? "Offshore" : "Local"}</td><td>${reais(a.valor_brl)}</td><td>${pct(a.pct)}</td></tr>`).join("") || `<tr><td colspan="4" class="sub">Sem ativos.</td></tr>`}
-        </tbody></table></div></div>`;
-    pizzaAddepar(document.getElementById("cart-classe"), classes.map((c) => ({ nome: c.nome, valor: c.valor_brl })));
+  function desenhar() {
+    const d = painelAtual;
+    if (!d) return;
+    if (!d.segmentos[CART_SEG]) CART_SEG = "consolidado";
+    marcarBotoes(d);
+    // gráficos da visão anterior saem antes de redesenhar
+    area().querySelectorAll(".grafico").forEach((el) => { const g = echarts.getInstanceByDom(el); if (g) { const i = graficos.indexOf(g); if (i >= 0) graficos.splice(i, 1); g.dispose(); } });
+    const s = d.segmentos[CART_SEG], moeda = s.moeda;
+    const rotSeg = { consolidado: "Consolidado (R$)", onshore: "Onshore (R$)", offshore: "Offshore (US$)" }[CART_SEG];
+    document.getElementById("cart-titulo").textContent = `${d.codigo} · ${nomeSecao}`;
+    document.getElementById("cart-sub").textContent = `Addepar (Views de portfólio e transações do cliente) · ${rotSeg} · data-base ${dataBR(d.data)} · app local`;
+    const r = s.resumo || {}, mesRef = cartMes(d.data.slice(0, 7));
+    // benchmark principal do segmento no mês e em 12 meses (mesma régua do gráfico acumulado)
+    const bNome = moeda === "USD" ? "S&P 500" : "CDI", bSerie = (s.bench_mensal || {})[bNome] || [];
+    const comp = (v) => { let a = 1, ok = false; v.forEach((x) => { if (x != null) { a *= 1 + x; ok = true; } }); return ok ? a - 1 : null; };
+    const b12 = comp(bSerie);
+    const sinal = (v) => `<span class="${classeSinal(v)}">${pct(v, 2)}</span>`;
+    const cards = `<div class="grade-cartoes cart-cartoes">
+      ${cartao("Patrimônio", cartValor(r.fim, moeda), `${rotSeg.split(" ")[0].toLowerCase()} · ${mesRef}`)}
+      ${cartao("Movimentação", cartValor(r.fluxo, moeda), `aportes e resgates · ${mesRef}`)}
+      ${cartao("Renda no mês", cartValor(r.renda, moeda), `juros e proventos · ${mesRef}`)}
+      ${cartao("Retorno no mês", sinal(r.twr_mes), `TWR · ${mesRef}`)}
+      ${cartao("Retorno no ano", sinal(r.twr_ano), `TWR · ${d.data.slice(0, 4)}`)}
+      ${cartao("Retorno 12 meses", sinal(r.twr_12m), "TWR")}
+      ${cartao(`${bNome} 12 meses`, pct(b12, 2), b12 && r.twr_12m != null && bNome === "CDI" ? `carteira = ${num(r.twr_12m / b12 * 100, 0)}% do CDI` : "benchmark")}
+    </div>`;
+    const fn = { rentabilidade: secRentabilidade, fluxo: secFluxo, movimentacoes: secMovimentacoes, alocacao: secAlocacao }[secao] || secRentabilidade;
+    area().innerHTML = cards + `<div id="cart-secao" style="margin-top:14px"></div>
+      <div class="nota secao">Fonte: Addepar (consulta ao vivo, app local) — Views "4UM Portfólio Detalhado", "HDV Monthly Returns" e "Projected Cashflows", e as transações do cliente.
+        Rentabilidade time-weighted (TWR). Onshore em R$, offshore em US$; no consolidado o offshore entra em R$ pelo câmbio da data-base${d.fx ? ` (US$ 1 = R$ ${num(d.fx, 4)})` : ""}.
+        Benchmarks do gráfico acumulado: CDI e IPCA (Banco Central), S&amp;P 500 e T-bill 3m (FRED).</div>`;
+    fn(document.getElementById("cart-secao"), s, d);
+    const blocos = area().querySelectorAll("details.subtopico");
+    if (blocos.length === 1) blocos[0].open = true;  // seção de um bloco só (Movimentações, Alocação) já abre
+    area().querySelectorAll("details.subtopico").forEach((det) => det.addEventListener("toggle", () => {
+      if (det.open) CART_ABERTOS.add(det.dataset.nome); else CART_ABERTOS.delete(det.dataset.nome);
+      if (det.open) det.querySelectorAll(".grafico").forEach((el) => { const g = echarts.getInstanceByDom(el); if (g) g.resize(); });
+    }));
     ajustarGrades();
   }
 
-  function desenhar(d, token) {
-    const p = d.patrimonio || {}, r = d.rentabilidade || {};
-    const campoData = document.getElementById("cart-data");  // mostra a data que o dado de fato representa
-    if (campoData && d.data) { campoData.value = d.data; CART_DATA = d.data; }
-    const sinal = (v) => (v == null ? "" : v >= 0 ? "pos" : "neg");
-    const seta = (v) => (v == null ? "" : v >= 0 ? "▲ " : "▼ ");
-    area().innerHTML = `
-      <div class="grade-cartoes">
-        ${cartao("Patrimônio consolidado", reais(p.consolidado_brl), `em ${dataBR(d.data)}`)}
-        ${cartao("Carteira local", reais(p.local_brl), p.variacao_local_brl != null ? `<span class="${sinal(p.variacao_local_brl)}">${seta(p.variacao_local_brl)}${reais(Math.abs(p.variacao_local_brl))} no mês</span>` : "onshore (BRL)")}
-        ${cartao("Carteira offshore", `US$ ${num((p.offshore_usd || 0) / 1e3, 0)} mil`, p.offshore_brl != null ? `${reais(p.offshore_brl)}` : "internacional (USD)")}
-        ${cartao("Rentabilidade no mês", `<span class="${sinal(r.consolidado_mes)}">${pct(r.consolidado_mes)}</span>`, "consolidado (TWR)")}
-        ${cartao("Rentabilidade 12 meses", `<span class="${sinal(r.consolidado_12m)}">${pct(r.consolidado_12m)}</span>`, "consolidado (TWR)")}
-      </div>
-      <div class="grade">
-        <div class="painel"><h2>Alocação por moeda</h2><div class="grafico" id="cart-moeda"></div></div>
-        <div class="painel"><h2>Alocação por instituição</h2><div class="grafico" id="cart-inst"></div></div>
-        <div class="painel largo"><h2>Rentabilidade (TWR) e patrimônio por carteira</h2>
-          <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Carteira</th><th>Patrimônio (R$)</th><th>No mês</th><th>12 meses</th></tr></thead><tbody>
-            <tr><td style="text-align:left"><b>Consolidado</b></td><td>${reais(p.consolidado_brl)}</td><td class="${sinal(r.consolidado_mes)}">${pct(r.consolidado_mes)}</td><td class="${sinal(r.consolidado_12m)}">${pct(r.consolidado_12m)}</td></tr>
-            <tr><td style="text-align:left">Local (onshore)</td><td>${reais(p.local_brl)}</td><td class="${sinal(r.local_mes)}">${pct(r.local_mes)}</td><td class="sub">—</td></tr>
-            <tr><td style="text-align:left">Offshore</td><td>${reais(p.offshore_brl)} · US$ ${num(p.offshore_usd, 0)}</td><td class="${sinal(r.offshore_mes)}">${pct(r.offshore_mes)}</td><td class="sub">—</td></tr>
-          </tbody></table></div></div>
-        <div class="painel largo"><h2>Instituições</h2>
-          <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Instituição</th><th style="text-align:left">Lado</th><th>Patrimônio (R$)</th><th>% da carteira</th></tr></thead><tbody>
-            ${(d.alocacao_instituicao || []).map((i) => `<tr><td style="text-align:left">${esc(i.nome)}</td><td style="text-align:left">${i.lado === "offshore" ? "Offshore" : "Local"}</td><td>${reais(i.valor_brl)}</td><td>${pct(i.pct)}</td></tr>`).join("") || `<tr><td colspan="4" class="sub">Sem instituições.</td></tr>`}
-          </tbody></table></div></div>
-      </div>
-      <div id="cart-detalhe" class="grade" style="margin-top:14px"><div class="painel largo"><p class="carregando">Carregando classes e ativos…</p></div></div>
-      <div class="nota secao">Fonte: Addepar (consulta ao vivo, app local). Valores por carteira em R$; a offshore também em US$. A rentabilidade é time-weighted (TWR).
-        As classes e os ativos vêm das Views de portfólio da Addepar (as mesmas dos relatórios).</div>`;
-
-    pizzaAddepar(document.getElementById("cart-moeda"),
-      (d.alocacao_moeda || []).map((m) => ({ nome: m.nome, valor: m.valor_brl })));
-    pizzaAddepar(document.getElementById("cart-inst"),
-      (d.alocacao_instituicao || []).map((i) => ({ nome: i.nome, valor: i.valor_brl })));
-    ajustarGrades();
-    carregarDetalhe(d.codigo, d.data, token);
-  }
-
-  document.getElementById("cart-cliente").addEventListener("change", carregar);
-  document.getElementById("cart-atualizar").addEventListener("click", carregar);
+  document.getElementById("cart-cliente").addEventListener("change", () => carregar());
+  document.getElementById("cart-atualizar").addEventListener("click", () => carregar(true));
   document.getElementById("cart-data").addEventListener("keydown", (e) => { if (e.key === "Enter") carregar(); });
+  document.querySelectorAll("#cart-seg button").forEach((b) => b.addEventListener("click", () => {
+    if (b.disabled) return;
+    CART_SEG = b.dataset.s; lembrar("carteiras:segmento", CART_SEG); desenhar();
+  }));
   await carregar();
+}
+
+/* ---- Rentabilidade ---- */
+function secRentabilidade(alvo, s) {
+  const moeda = s.moeda, M = s.mensal || [], meses = M.map((m) => m.mes);
+  const classes = s.classes || [], bt = s.bench_tabela || [];
+  const nomeBench = (n) => (/CDI/i.test(n) ? "CDI" : /IPCA/i.test(n) ? "IPCA" : /Bovespa/i.test(n) ? "Ibovespa" : n.replace(/\s*\(.*?\)\s*/g, " ").trim());
+  const linhasClasse = classes.map((c) => `<tr><td style="text-align:left">${esc(c.nome)}${CART_SEG === "consolidado" && c.lado === "USD" ? ' <span class="sub">· offshore</span>' : ""}</td>
+    <td>${cartCheio(c.fim, c.lado)}</td><td>${cartPct(c.periodo)}</td><td>${cartPct(c.ano)}</td><td>${cartPct(c.m12)}</td></tr>`);
+  const linhasBench = bt.map((b) => `<tr class="sub"><td style="text-align:left">${esc(nomeBench(b.nome))}</td><td>—</td><td>${cartPct(b.periodo)}</td><td>${cartPct(b.ano)}</td><td>${cartPct(b.m12)}</td></tr>`);
+  alvo.innerHTML =
+    cartBloco("Performance no mês", `
+      <div class="painel"><h2>Retorno no mês por classe 4UM</h2><div class="grafico" id="cg-mes-classe"></div></div>
+      <div class="painel"><h2>Carteira x benchmarks no mês</h2><div class="grafico" id="cg-mes-bench"></div></div>`, "2 gráficos") +
+    cartBloco("Retorno acumulado contra os benchmarks", `
+      <div class="painel largo"><h2>Retorno acumulado em 12 meses</h2><div class="grafico" id="cg-acum"></div></div>`, "1 gráfico") +
+    cartBloco("Retorno por classe 4UM", `
+      <div class="painel largo"><h2>Tabela de retorno — classes 4UM e benchmarks</h2>
+        ${cartTabela(["Classe 4UM", "Saldo final", "Mês", "Ano", "12 meses"], [...linhasClasse, ...linhasBench])}</div>`, "1 tabela") +
+    cartBloco("Outros gráficos", `
+      <div class="painel"><h2>Retorno mensal x ${moeda === "USD" ? "S&amp;P 500" : "CDI"}</h2><div class="grafico" id="cg-mensal"></div></div>
+      <div class="painel"><h2>Evolução do patrimônio</h2><div class="grafico" id="cg-pl"></div></div>
+      <div class="painel"><h2>Alocação por classe 4UM</h2><div class="grafico" id="cg-pz-classe"></div></div>
+      <div class="painel"><h2>Alocação por instituição</h2><div class="grafico" id="cg-pz-inst"></div></div>`, "4 gráficos");
+
+  const cm = classes.filter((c) => c.periodo != null && (c.fim || 0) > 0);
+  cartGrafico(document.getElementById("cg-mes-classe"), {
+    grid: { left: 10, right: 50, top: 10, bottom: 10, containLabel: true }, legend: { show: false },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => pct(v, 2) },
+    xAxis: cartEixoV(pctEixo), yAxis: cartEixoC(cm.map((c) => c.nome), { inverse: true }),
+    series: [{ type: "bar", data: cm.map((c) => ({ value: c.periodo, itemStyle: { color: c.periodo >= 0 ? "#8CC63F" : "#E05A4F" } })),
+      label: { show: true, position: "right", color: CART_TXT, formatter: (p) => pct(p.value, 2) } }],
+  });
+  const bm = [{ nome: "Carteira", v: (s.resumo || {}).twr_mes, cor: "#8CC63F" }, ...bt.map((b) => ({ nome: nomeBench(b.nome), v: b.periodo, cor: "#9D9D9D" }))].filter((x) => x.v != null);
+  cartGrafico(document.getElementById("cg-mes-bench"), {
+    grid: { left: 10, right: 50, top: 10, bottom: 10, containLabel: true }, legend: { show: false },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => pct(v, 2) },
+    xAxis: cartEixoV(pctEixo), yAxis: cartEixoC(bm.map((x) => x.nome), { inverse: true }),
+    series: [{ type: "bar", data: bm.map((x) => ({ value: x.v, itemStyle: { color: x.cor } })),
+      label: { show: true, position: "right", color: CART_TXT, formatter: (p) => pct(p.value, 2) } }],
+  });
+  const acum = (rets) => { let a = 1; return rets.map((r) => (r == null ? null : ((a *= 1 + r), a - 1))); };
+  const series = [{ name: "Carteira", type: "line", data: acum(M.map((m) => m.twr)), symbolSize: 6, lineStyle: { width: 3 } }];
+  Object.entries(s.bench_mensal || {}).forEach(([n, v]) => series.push({ name: n, type: "line", data: acum(v), symbolSize: 4, lineStyle: { width: 2, type: "dashed" } }));
+  cartGrafico(document.getElementById("cg-acum"), {
+    tooltip: { trigger: "axis", valueFormatter: (v) => pct(v, 2) },
+    xAxis: cartEixoC(meses.map(cartMes)), yAxis: cartEixoV(pctEixo), series,
+  });
+  const bNome = moeda === "USD" ? "S&P 500" : "CDI", bSerie = (s.bench_mensal || {})[bNome] || [];
+  cartGrafico(document.getElementById("cg-mensal"), {
+    tooltip: { trigger: "axis", valueFormatter: (v) => pct(v, 2) },
+    xAxis: cartEixoC(meses.map(cartMes)), yAxis: cartEixoV(pctEixo),
+    series: [{ name: "Carteira", type: "bar", data: M.map((m) => ({ value: m.twr, itemStyle: { color: (m.twr || 0) >= 0 ? "#8CC63F" : "#E05A4F" } })) },
+      { name: bNome, type: "line", data: bSerie, symbolSize: 5, itemStyle: { color: "#EDEFE9" } }],
+  });
+  cartGrafico(document.getElementById("cg-pl"), {
+    tooltip: { trigger: "axis", valueFormatter: (v) => cartValor(v, moeda) }, legend: { show: false },
+    xAxis: cartEixoC(meses.map(cartMes)), yAxis: cartEixoV((v) => cartValor(v, moeda)),
+    series: [{ name: "Saldo final", type: "line", areaStyle: { opacity: 0.15 }, data: M.map((m) => m.fim), symbolSize: 5 }],
+  });
+  pizzaAddepar(document.getElementById("cg-pz-classe"),
+    classes.map((c) => ({ nome: c.nome, valor: moeda === "USD" ? c.fim : c.fim_conv })), moeda);
+  pizzaAddepar(document.getElementById("cg-pz-inst"), (s.instituicoes || []).map((i) => ({ nome: i.nome, valor: i.valor })), moeda);
+}
+
+/* ---- Fluxo financeiro ---- */
+function secFluxo(alvo, s) {
+  const moeda = s.moeda, F = s.fluxo || {}, P = s.projetado || {};
+  const venc = s.vencimentos || [];
+  const porAno = {};
+  venc.forEach((v) => { const a = v.vencimento.slice(0, 4); porAno[a] = (porAno[a] || 0) + (v.valor_conv || 0); });
+  const anos = Object.keys(porAno).sort();
+  const proximos = (P.ativos || []).filter((p) => p.proximo_mes);
+  const linhasTx = (lst) => lst.map((t) => `<tr><td style="text-align:left">${dataBR(t.data)}</td><td style="text-align:left">${esc(t.tipo_pt)}</td>
+    <td style="text-align:left">${esc(t.ativo || "")}</td><td>${cartCheio(t.valor, t.moeda)}</td></tr>`);
+  const liq = s.liquidez || [], liqTot = liq.reduce((a, x) => a + Math.max(x.valor, 0), 0);
+  let acc = 0;
+  const liqLinhas = liq.map((x) => { acc += Math.max(x.valor, 0); return `<tr><td style="text-align:left">${esc(x.faixa)}</td><td>${cartCheio(x.valor, moeda)}</td><td>${cartPct(liqTot ? x.valor / liqTot : null, 1)}</td><td>${cartPct(liqTot ? acc / liqTot : null, 1)}</td></tr>`; });
+
+  alvo.innerHTML =
+    cartBloco("Vencimentos e próximos vencimentos", `
+      <div class="painel"><h2>Vencimentos por ano</h2><div class="grafico" id="cf-venc-ano"></div></div>
+      <div class="painel"><h2>Próximos vencimentos</h2>${cartTabela(["Ativo", "Carteira", "Vencimento", "Saldo atual"],
+        venc.map((v) => `<tr><td style="text-align:left">${esc(v.ativo)}</td><td>${esc(v.carteira || "")}</td><td>${dataBR(v.vencimento)}</td><td>${cartCheio(v.valor, v.moeda)}</td></tr>`), "Sem ativos com vencimento.")}</div>`, "1 gráfico · 1 tabela") +
+    cartBloco("Juros e próximo pagamento de juros", `
+      <div class="painel"><h2>Juros recebidos (12 meses)</h2><div class="grafico" id="cf-juros"></div></div>
+      <div class="painel"><h2>Fluxo projetado — próximos 12 meses</h2><div class="grafico" id="cf-proj"></div></div>
+      <div class="painel largo"><h2>Próximo pagamento por ativo</h2>
+        ${cartTabela(["Ativo", "Próximo pagamento", "Valor previsto", "Total em 12 meses", "Vencimento"],
+          proximos.map((p) => `<tr><td style="text-align:left">${esc(p.ativo)}</td><td>${cartMes(p.proximo_mes)}</td><td>${cartCheio(p.proximo_valor, p.moeda)}</td><td>${cartCheio(p.total_12m, p.moeda)}</td><td>${p.vencimento ? cartMes(p.vencimento) : "—"}</td></tr>`), "Sem fluxos projetados.")}
+        <p class="sub">Projeção da Addepar: inclui juros, amortizações e o principal no mês do vencimento.</p></div>
+      <div class="painel largo"><h2>Juros recebidos — lançamentos</h2>${cartTabela(["Data", "Tipo", "Ativo", "Valor"], linhasTx(s.juros_lista || []))}</div>`, "2 gráficos · 2 tabelas") +
+    cartBloco("Amortizações", `
+      <div class="painel"><h2>Amortizações e distribuições (12 meses)</h2><div class="grafico" id="cf-amort"></div></div>
+      <div class="painel"><h2>Lançamentos</h2>${cartTabela(["Data", "Tipo", "Ativo", "Valor"], linhasTx(s.amortizacoes_lista || []))}</div>`, "1 gráfico · 1 tabela") +
+    cartBloco("Liquidez", `
+      <div class="painel"><h2>Prazo para virar caixa (4UM Liquidez)</h2><div class="grafico" id="cf-liq"></div></div>
+      <div class="painel"><h2>Faixas de liquidez</h2>${cartTabela(["Faixa", "Saldo", "% da carteira", "% acumulado"], liqLinhas)}</div>`, "1 gráfico · 1 tabela") +
+    cartBloco("Entradas e saídas", `
+      <div class="painel largo"><h2>Entradas e saídas por mês</h2><div class="grafico" id="cf-es"></div></div>
+      <div class="painel largo"><h2>Aportes e resgates</h2>${cartTabela(["Data", "Tipo", "Ativo", "Valor"], linhasTx(s.entradas_saidas_lista || []))}</div>`, "1 gráfico · 1 tabela");
+
+  const mesesF = (F.meses || []).map(cartMes), fmtV = (v) => cartValor(v, moeda);
+  const barras = (id, dados, nome, cor) => cartGrafico(document.getElementById(id), {
+    tooltip: { trigger: "axis", valueFormatter: fmtV }, legend: { show: false },
+    xAxis: cartEixoC(mesesF), yAxis: cartEixoV(fmtV), series: [{ name: nome, type: "bar", data: dados, itemStyle: { color: cor } }],
+  });
+  cartGrafico(document.getElementById("cf-venc-ano"), {
+    tooltip: { trigger: "axis", valueFormatter: fmtV }, legend: { show: false },
+    xAxis: cartEixoC(anos), yAxis: cartEixoV(fmtV), series: [{ name: "A vencer", type: "bar", data: anos.map((a) => porAno[a]), itemStyle: { color: "#8CC63F" } }],
+  });
+  barras("cf-juros", F.juros || [], "Juros", "#8CC63F");
+  cartGrafico(document.getElementById("cf-proj"), {
+    tooltip: { trigger: "axis", valueFormatter: fmtV }, legend: { show: false },
+    xAxis: cartEixoC((P.meses || []).map(cartMes)), yAxis: cartEixoV(fmtV),
+    series: [{ name: "Fluxo previsto", type: "bar", data: P.total_mes || [], itemStyle: { color: "#C3E29B" } }],
+  });
+  barras("cf-amort", F.amortizacoes || [], "Amortizações", "#5E9021");
+  cartGrafico(document.getElementById("cf-liq"), {
+    grid: { left: 10, right: 40, top: 10, bottom: 10, containLabel: true }, legend: { show: false },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: fmtV },
+    xAxis: cartEixoV(fmtV), yAxis: cartEixoC(liq.map((x) => x.faixa), { inverse: true }),
+    series: [{ type: "bar", data: liq.map((x) => x.valor), itemStyle: { color: "#8CC63F" },
+      label: { show: true, position: "right", color: CART_TXT, formatter: (p) => (liqTot ? `${num(p.value / liqTot * 100, 0)}%` : "") } }],
+  });
+  cartGrafico(document.getElementById("cf-es"), {
+    tooltip: { trigger: "axis", valueFormatter: fmtV },
+    xAxis: cartEixoC(mesesF), yAxis: cartEixoV(fmtV),
+    series: [{ name: "Entradas", type: "bar", stack: "es", data: F.entradas || [], itemStyle: { color: "#8CC63F" } },
+      { name: "Saídas", type: "bar", stack: "es", data: F.saidas || [], itemStyle: { color: "#E05A4F" } },
+      { name: "Fluxo líquido (Addepar)", type: "line", data: F.liquido || [], symbolSize: 5, itemStyle: { color: "#EDEFE9" } }],
+  });
+}
+
+/* ---- Movimentações ---- */
+function secMovimentacoes(alvo, s) {
+  const T = s.transacoes || [];
+  const tipos = [...new Set(T.map((t) => t.tipo_pt))].sort();
+  const meses = [...new Set(T.map((t) => t.data.slice(0, 7)))].sort().reverse();
+  const estilo = "padding:6px 8px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit";
+  alvo.innerHTML = cartBloco("Movimentações", `
+    <div class="painel largo">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+        <label class="sub" style="display:flex;flex-direction:column;gap:4px">Tipo
+          <select id="mv-tipo" style="${estilo}"><option value="">Todos</option>${tipos.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:4px">Mês
+          <select id="mv-mes" style="${estilo}"><option value="">Últimos 12 meses</option>${meses.map((m) => `<option value="${m}">${cartMes(m)}</option>`).join("")}</select></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:4px">Buscar ativo
+          <input id="mv-busca" type="search" style="${estilo}"></label>
+        <span class="sub" id="mv-total" style="margin-left:auto"></span>
+      </div>
+      <div id="mv-tabela"></div></div>`, `${T.length} lançamentos`);
+  const pinta = () => {
+    const ti = document.getElementById("mv-tipo").value, me = document.getElementById("mv-mes").value, bu = document.getElementById("mv-busca").value.toLowerCase();
+    const f = T.filter((t) => (!ti || t.tipo_pt === ti) && (!me || t.data.startsWith(me)) && (!bu || `${t.ativo} ${t.descricao}`.toLowerCase().includes(bu)));
+    document.getElementById("mv-total").textContent = `${f.length} lançamento${f.length === 1 ? "" : "s"}`;
+    document.getElementById("mv-tabela").innerHTML = cartTabela(["Data", "Tipo", "Ativo", "Conta", "Quantidade", "Valor", "Descrição"],
+      f.map((t) => `<tr><td style="text-align:left">${dataBR(t.data)}</td><td style="text-align:left">${esc(t.tipo_pt)}</td><td style="text-align:left">${esc(t.ativo || "")}</td>
+        <td style="text-align:left">${esc(t.conta || "")}</td><td>${t.quantidade ? num(t.quantidade, 2) : ""}</td><td>${cartCheio(t.valor, t.moeda)}</td>
+        <td style="text-align:left" class="sub">${esc(t.descricao || "")}</td></tr>`), "Nenhuma movimentação com esses filtros.");
+  };
+  ["mv-tipo", "mv-mes", "mv-busca"].forEach((id) => document.getElementById(id).addEventListener("input", pinta));
+  pinta();
+}
+
+/* ---- Alocação ---- */
+function secAlocacao(alvo, s) {
+  const linhas = [];
+  let n = 0;
+  const anda = (l, moeda) => {
+    const grupo = !l.ativo, fundo = l.nivel === 0 ? "rgba(140,198,63,.16)" : l.nivel === 1 ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.035)";
+    if (!grupo) n++;
+    linhas.push(`<tr style="${grupo ? `background:${fundo};font-weight:700` : ""}">
+      <td style="text-align:left;padding-left:${8 + l.nivel * 14}px">${esc(l.nome)}</td>
+      <td style="text-align:left">${grupo ? "" : esc(l.carteira || "")}</td>
+      <td>${cartCheio(l.ini, moeda)}</td><td>${cartCheio(l.mov, moeda)}</td><td>${cartCheio(l.fim, moeda)}</td>
+      <td>${cartPct(l.part)}</td><td>${cartPct(l.periodo)}</td><td>${cartPct(l.ano)}</td><td>${cartPct(l.m12)}</td>
+      <td>${cartDias(l.resgate)}</td><td>${cartDias(l.liquidez)}</td></tr>`);
+    l.filhos.forEach((f) => anda(f, moeda));
+  };
+  (s.arvore || []).forEach((l) => anda(l, l.moeda));
+  alvo.innerHTML = cartBloco("Alocação", `
+    <div class="painel largo"><h2>Posição por classe 4UM e ativo</h2>
+      ${cartTabela(["Ativos", "Carteira", "Saldo inicial", "Mov.", "Saldo final", "Part. (%)", "Período", "Ano", "12M", "4UM Resgate", "4UM Liquidez"], linhas)}
+      <p class="sub">Part. sobre o ${CART_SEG === "consolidado" ? "patrimônio consolidado" : `total ${CART_SEG}`}. Onshore em R$, offshore em US$. 4UM Resgate e 4UM Liquidez em dias.</p></div>`, `${n} ativos`);
 }
 
 /* ============ Status dos dados ============ */

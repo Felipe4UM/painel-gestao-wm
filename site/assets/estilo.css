@@ -686,3 +686,6 @@ table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
 .legenda-formula { border-collapse: collapse; margin: 4px 0 8px; font-size: 13px; }
 .legenda-formula td { padding: 3px 10px 3px 0; }
 .legenda-formula td:first-child { font-family: "Cambria Math", "Times New Roman", serif; font-size: 15px; text-align: right; }
+
+/* Addepar: os 7 cartões numa fileira só (como as páginas do Painel) */
+@media (min-width: 1100px) { .grade-cartoes.cart-cartoes { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; } .cart-cartoes .cartao .valor { font-size: 18px; white-space: nowrap; } }
