@@ -6020,8 +6020,8 @@ function desenharGraficosEmpresa(emp) {
       ["fc", "Fluxo de caixa (DFC)", (S, n) => {
         const fco = serieDe(S, "fco", n), fci = serieDe(S, "fci", n), fcfin = serieDe(S, "fcfin", n);
         const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
-        const s = { fco: { nome: "FCO", valores: fco, cor: COR.ambar }, fci: { nome: "FCinv", valores: fci, cor: COR.vermelho },
-          fcfin: { nome: "FCfin", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCinv+FCfin)", valores: somaFc, cor: COR.verde } };
+        const s = { fco: { nome: "FCO", valores: fco, cor: COR.ambar }, fci: { nome: "FCinv", valores: fci, cor: "#9D9D9D" },
+          fcfin: { nome: "FCfin", valores: fcfin, cor: COR.azul }, soma: { nome: "Soma (FCO+FCinv+FCfin)", valores: somaFc, cor: COR.verde } };
         return { series: ["fco", "fci", "fcfin", "soma"].filter((k) => FC_SEL.has(k)).map((k) => s[k]) };
       }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${(k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)) ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
         // cada botão liga ou desliga a sua série (fica pelo menos uma); "Todos" volta para FCO + FCinv + FCfin
