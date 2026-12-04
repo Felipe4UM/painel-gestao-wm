@@ -6122,13 +6122,13 @@ function desenharGraficosEmpresa(emp) {
         { nota: "Empréstimos, financiamentos e debêntures do passivo circulante (vence em até 12 meses) e não circulante, como no balanço (inclui arrendamentos quando a empresa os classifica nessa conta)." }],
       ["alav", "Alavancagem: dívida líquida / EBITDA e EBIT", (S, n) => {
         const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
-        return { eixoEsq: "vezes", limitesEsq: [-5, 5, 1], series: [  // eixo fixo de -5x a 5x, de 1 em 1
+        return { eixoEsq: "vezes", series: [  // eixo pelos dados
           { nome: `Dív. líq./EBITDA${r}`, valores: serieDe(S, `dl_ebitda${c}`, n), tipo: "line", cor: COR.ambar },
           { nome: `Dív. líq./EBIT${r}`, valores: serieDe(S, `dl_ebit${c}`, n), tipo: "line", cor: COR.vermelho }] };
       }, { seletor: () => `<div class="seletor" data-extra="alav"><button data-k="sem" class="${DIV_IFRS16 ? "" : "ativo"}">Sem IFRS 16</button>
           <button data-k="com" class="${DIV_IFRS16 ? "ativo" : ""}">+ Arrendamentos (IFRS 16)</button></div>`,
         aoEscolher: (k) => { DIV_IFRS16 = k === "com"; },
-        nota: "Sem IFRS 16: dívida de empréstimos, financiamentos e debêntures; com IFRS 16: soma os arrendamentos. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo. Eixo fixo de −5x a 5x (o valor exato aparece ao passar o mouse).", semCresc: true }],
+        nota: "Sem IFRS 16: dívida de empréstimos, financiamentos e debêntures; com IFRS 16: soma os arrendamentos. EBITDA e EBIT dos últimos 12 meses. Valor negativo = caixa líquido; sem valor quando o denominador é negativo.", semCresc: true }],
       ["alavpl", "Alavancagem: dívida líquida / PL e capital total", (S, n) => {
         const c = DIV_IFRS16 && S.divida_liquida_ifrs16 ? "_ifrs16" : "", r = c ? " c/ arrend." : "";
         return { eixoEsq: "vezes", eixoDir: "pct", series: [
