@@ -169,7 +169,7 @@ def gerar(pasta_txt=None):
             m = re.search(r"id=(\d+)", u)
             did = m.group(1) if m else re.sub(r"\W", "", u.rsplit("/", 1)[-1])[:60]
             try:
-                textos[r["ticker"]] = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, cnpj, {"id": did, "url": None if m else u}))).pages]
+                textos[r["ticker"]] = fn.paginas(fn._baixar(s, cnpj, {"id": did, "url": None if m else u}))
             except Exception as e:  # noqa: BLE001
                 print(r["ticker"], "não abriu:", e.__class__.__name__)
     out = {}

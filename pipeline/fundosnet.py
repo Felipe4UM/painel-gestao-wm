@@ -40,6 +40,7 @@ from pipeline.monitoramento import ler_lista
 
 BASE = "https://fnet.bmfbovespa.com.br/fnet/publico/"
 DIR_RAW = RAW_DIR / "fundosnet"
+PAG = ".pag.json.gz"   # texto do PDF por página, no lugar do PDF (ver paginas)
 DIR_SAIDA = DIR_DADOS_SITE / "monitoramento" / "fnet"
 SO_O_MAIS_RECENTE = ("Regulamento", "Instrumento Particular de Alteração do Regulamento",   # pedido do usuário
                      "Anexo do regulamento", "Apêndice do regulamento")
@@ -132,9 +133,19 @@ def _selecionar(docs):
     return out
 
 
+def _existente(pasta, did):
+    """Arquivo já baixado do documento: o texto do PDF (PAG) vale como baixado, pois o PDF é apagado depois de lido."""
+    if not pasta.exists():
+        return None
+    for ext in (PAG, ".pdf", ".xml", ".zip", ".bin"):
+        if (pasta / f"{did}{ext}").exists():
+            return pasta / f"{did}{ext}"
+    return next((a for a in pasta.glob(f"{did}.*") if a.suffix != ".txt"), None)
+
+
 def _baixar(s, cnpj, d):
     pasta = DIR_RAW / cnpj
-    existente = next(pasta.glob(f"{d['id']}.*"), None) if pasta.exists() else None
+    existente = _existente(pasta, d["id"])
     if existente:
         return existente
     r = s.get(d["url"], timeout=180) if d.get("url") else s.get(BASE + "downloadDocumento", params={"id": d["id"]}, timeout=180)
@@ -153,16 +164,32 @@ def _baixar(s, cnpj, d):
     return arq
 
 
-def _texto_pdf(arq):
-    cache = arq.with_suffix(".txt")
+def eh_pdf(arq):
+    return arq.suffix == ".pdf" or arq.name.endswith(PAG)
+
+
+def paginas(arq):
+    """Texto de cada página de um PDF do Fundos.NET (pypdf, extract_text).
+
+    Na primeira leitura o texto vai para {id}.pag.json.gz e o PDF é apagado: o painel abre o documento pelo link da
+    B3/CVM, e o PDF guardado só ocupava espaço (e sincronização do OneDrive). PDF que não abre fica onde está.
+    """
+    cache = arq if arq.name.endswith(PAG) else arq.with_name(arq.name.split(".")[0] + PAG)
     if cache.exists():
-        return cache.read_text(encoding="utf-8")
+        return json.loads(gzip.decompress(cache.read_bytes()).decode("utf-8"))
+    import pypdf
+    pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(arq)).pages]
+    cache.write_bytes(gzip.compress(json.dumps(pags, ensure_ascii=False).encode("utf-8")))
+    arq.unlink(missing_ok=True)
+    arq.with_suffix(".txt").unlink(missing_ok=True)
+    return pags
+
+
+def _texto_pdf(arq):
     try:
-        import pypdf
-        t = "\n".join((p.extract_text() or "") for p in pypdf.PdfReader(str(arq)).pages)
+        t = "\n".join(paginas(arq))
     except Exception:
         t = ""
-    cache.write_text(t, encoding="utf-8")
     return t
 
 
@@ -551,10 +578,10 @@ def gerar():
                     elif arq.suffix == ".xml" and "Rendimentos" in item["tipo"]:
                         item["proventos"] = _proventos(arq)
                         proventos += item["proventos"]
-                    elif arq.suffix == ".pdf" and fonte == "B3" and "rendimentos" in item["tipo"].lower():
+                    elif eh_pdf(arq) and fonte == "B3" and "rendimentos" in item["tipo"].lower():
                         item["proventos"] = b3fundos.rendimento(_texto_pdf(arq), cods_b3[cnpj])
                         proventos += [p for p in item["proventos"] if p[2] is not None]
-                    elif arq.suffix == ".pdf":
+                    elif eh_pdf(arq):
                         item["resumo"] = _resumo_pdf(d, _texto_pdf(arq))
                 except Exception as e:   # um documento com problema não derruba os outros
                     item["erro"] = repr(e)[:200]

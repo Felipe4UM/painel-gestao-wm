@@ -57,7 +57,8 @@ def _fundos():
 
 def _carteira(cnpj, ident):
     pasta = RAW_DIR / "fundosnet" / cnpj
-    arq = next(pasta.glob(re.sub(r"\W", "", ident)[:60] + ".pdf"), None) or next(pasta.glob(ident[:40] + "*.pdf"), None)
+    arq = next((a for pad in (re.sub(r"\W", "", ident)[:60] + fn.PAG, re.sub(r"\W", "", ident)[:60] + ".pdf", ident[:40] + "*" + fn.PAG, ident[:40] + "*.pdf")
+                for a in pasta.glob(pad)), None)
     if not arq:
         return None
     linhas, caixa = [], 0.0

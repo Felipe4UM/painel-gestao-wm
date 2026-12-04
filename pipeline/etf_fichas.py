@@ -170,7 +170,7 @@ def taxas(s, cnpj):
     out = {"documento": f"{fn.BASE}exibirDocumento?id={d['id']}&cvm=true", "entrega": d.get("dataEntrega"), "taxas": {}, "trechos": {}}
     try:
         arq = fn._baixar(s, cnpj, d)
-        texto = re.sub(r"\s+", " ", fn._texto_pdf(arq)) if arq.suffix == ".pdf" else ""
+        texto = re.sub(r"\s+", " ", fn._texto_pdf(arq)) if fn.eh_pdf(arq) else ""
     except Exception as e:
         out["erro"] = repr(e)[:200]
         return out
