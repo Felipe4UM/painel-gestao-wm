@@ -219,6 +219,28 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
   // nas páginas de Produtos todos os eixos partem do zero (pedido do usuário em 18/11/2026)
   const produtos = /^#\/produtos/.test(location.hash);
   eixosY.forEach((e, i) => { if (produtos || series.some((x) => (x.tipo || "bar") === "bar" && (x.eixo === "dir" ? 1 : 0) === i)) e.scale = false; });
+  // com dois eixos, o zero dos dois fica sempre na mesma altura (pedido do usuário, 04/12/2026): mesmo número de divisões
+  // acima e abaixo do zero nos dois eixos, cada um com o seu passo "redondo"
+  if (eixoDir) {
+    const ext = [0, 1].map((ix) => {
+      let mn = 0, mx = 0;
+      const doEixo = series.filter((x) => (x.eixo === "dir" ? 1 : 0) === ix), val = (v) => (Array.isArray(v) ? v[1] : v);
+      const pilhas = {};
+      doEixo.forEach((x) => (x.valores || []).forEach((v, j) => {
+        v = val(v); if (v == null || !isFinite(v)) return;
+        if (x.pilha) { const p = (pilhas[x.pilha] ||= {}), k = v >= 0 ? "p" : "n"; (p[k] ||= [])[j] = ((p[k] || [])[j] || 0) + v; v = p[k][j]; }
+        mn = Math.min(mn, v); mx = Math.max(mx, v);
+      }));
+      return [mn, mx];   // pelos dados (os limites fixos de cada eixo, como 0–100% da margem, desalinhariam o zero ou achatariam as barras)
+    });
+    const passoRedondo = (x) => { const p = 10 ** Math.floor(Math.log10(x)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+    if (ext.every(([mn, mx]) => mx - mn > 0)) {
+      const passos = ext.map(([mn, mx]) => passoRedondo((mx - mn) / 5));
+      const acima = Math.max(...ext.map(([, mx], i) => Math.ceil(mx / passos[i] - 1e-9)));
+      const abaixo = Math.max(...ext.map(([mn], i) => Math.ceil(-mn / passos[i] - 1e-9)));
+      eixosY.forEach((e, i) => Object.assign(e, { min: -abaixo * passos[i], max: acima * passos[i], interval: passos[i], scale: false }));
+    }
+  }
   // só barras num eixo de datas: as datas viram categorias, sem os vãos entre uma data e a seguinte
   let datasBarra = null;
   if (xTempo && series.length && series.every((s) => (s.tipo || "bar") === "bar")) {
