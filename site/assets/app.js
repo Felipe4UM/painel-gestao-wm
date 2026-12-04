@@ -2536,6 +2536,34 @@ async function desenharAlertasFundo(el, cnpj) {
         🟡 atenção: rating B ou BB, spread de 3% ou mais, taxa de IPCA + 11% ou mais, ou grupo controlador a confirmar. "Também em": outros FI-Infra lidos que têm o mesmo grupo. Gerado em ${dataBR(d.gerado_em)}.</div></div>`;
 }
 
+// ---------- página do FI-Infra › Carteira › Alterações: entradas e saídas entre a carteira lida de um mês e a do relatório anterior ----------
+let MES_ALT_INF = null;
+async function desenharAlteracoesFundo(el, cnpj) {
+  const d = await dados("config/fiinfra_carteira_ativos.json").catch(() => null);
+  const F = d && d.fundos[cnpj], M = F ? Object.keys(F.meses).sort() : [];
+  if (M.length < 2) { el.innerHTML = '<div class="painel"><p class="sub">Sem duas carteiras lidas dos relatórios do gestor para comparar (só FI-Infra do Monitoramento com tabela de carteira legível).</p></div>'; return; }
+  const opc = M.slice(1).reverse();   // o mês mais antigo só serve de base
+  if (!opc.includes(MES_ALT_INF)) MES_ALT_INF = opc[0];
+  const b = MES_ALT_INF, a = M[M.indexOf(b) - 1], A = F.meses[a], B = F.meses[b];
+  const ia = new Map(A.ativos.map((x) => [x[0], x])), ib = new Map(B.ativos.map((x) => [x[0], x]));
+  const ent = B.ativos.filter((x) => !ia.has(x[0])).sort((p, q) => (q[2] || 0) - (p[2] || 0));
+  const sai = A.ativos.filter((x) => !ib.has(x[0])).sort((p, q) => (q[2] || 0) - (p[2] || 0));
+  const soma = (l) => l.reduce((t, x) => t + (x[2] || 0), 0);
+  const mesesEntre = (x, y) => (+y.slice(0, 4) * 12 + +y.slice(5)) - (+x.slice(0, 4) * 12 + +x.slice(5));
+  const tab = (l, titulo, cls) => `<div class="painel" style="margin-top:14px"><h2>${titulo} (${l.length} · ${num(soma(l), 1)}% do PL)</h2>
+    ${l.length ? `<div class="rolagem"><table class="tabela tabela-compacta"><tr><th style="text-align:left">Código</th><th style="text-align:left">Emissor / descrição</th><th>% do PL</th><th>Rating</th></tr>
+      ${l.map((x) => `<tr><td style="text-align:left">${esc(x[0] || "—")}</td><td style="text-align:left;white-space:normal">${esc(x[1] || "—")}</td><td class="${cls}">${num(x[2], 2)}%</td><td>${esc(x[3] || "—")}</td></tr>`).join("")}</table></div>`
+      : '<p class="sub">Nenhum.</p>'}</div>`;
+  el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">Alterações na carteira</h2>
+      <select class="filtro" id="alt-mes" style="width:auto;min-width:0">${opc.map((m) => `<option value="${m}" ${m === b ? "selected" : ""}>${mesAno(m + "-01")}</option>`).join("")}</select></div>
+      <div class="sub">Carteira de ${mesAno(b + "-01")} (${B.ativos.length} ativos) contra a de ${mesAno(a + "-01")} (${A.ativos.length} ativos)${mesesEntre(a, b) > 1 ? ` · sem carteira lida nos meses entre os dois relatórios` : ""}.</div>
+      <div class="nota">Tabela de carteira dos relatórios mensais do gestor (B3), lida ativo a ativo pelo código; % do PL de cada relatório.
+        Entrada = código que não estava na carteira anterior; saída = código que deixou de aparecer.
+        Relatórios: <a href="${esc(A.url)}" target="_blank" rel="noopener">${mesAno(a + "-01")}</a> · <a href="${esc(B.url)}" target="_blank" rel="noopener">${mesAno(b + "-01")}</a>.</div></div>
+    ${tab(ent, "Entradas", "pos")}${tab(sai, "Saídas", "neg")}`;
+  document.getElementById("alt-mes").addEventListener("change", (ev) => { MES_ALT_INF = ev.target.value; desenharAlteracoesFundo(el, cnpj); });
+}
+
 // ---------- página do FI-Infra › Carteira › Carrego: histórico do carrego da carteira e do carrego no preço ----------
 async function desenharCarregoFundo(el, cnpj) {
   const d = await carregoInfraHoje();
@@ -4202,12 +4230,12 @@ async function paginaFundoCvm(cnpj, INF = null) {
     carteiraNova: async () => {
       // FI-Infra: subseções Composição (CVM) e Carrego (tabela de carteira dos relatórios do gestor)
       const seletorInf = () => { if (!INF) return;
-        area().insertAdjacentHTML("afterbegin", `<div class="seletor" id="sub-cart-inf" style="margin-bottom:12px">${[["carrego", "Carrego"], ["alertas", "Alertas"], ["composicao", "Composição"]].map(([k, t]) =>
+        area().insertAdjacentHTML("afterbegin", `<div class="seletor" id="sub-cart-inf" style="margin-bottom:12px">${[["carrego", "Carrego"], ["composicao", "Composição"], ["alteracoes", "Alterações"], ["alertas", "Alertas"]].map(([k, t]) =>
           `<button data-k="${k}" class="${k === SUB_CART_INF ? "ativo" : ""}">${t}</button>`).join("")}</div>`);
         document.getElementById("sub-cart-inf").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; SUB_CART_INF = b.dataset.k; limparGraficos(); desenhar.carteiraNova(); }); };
-      if (INF && (SUB_CART_INF === "carrego" || SUB_CART_INF === "alertas")) {
+      if (INF && ["carrego", "alertas", "alteracoes"].includes(SUB_CART_INF)) {
         area().innerHTML = '<div id="cart-inf"></div>';
-        await (SUB_CART_INF === "alertas" ? desenharAlertasFundo : desenharCarregoFundo)(document.getElementById("cart-inf"), cnpj);
+        await ({ alertas: desenharAlertasFundo, alteracoes: desenharAlteracoesFundo, carrego: desenharCarregoFundo })[SUB_CART_INF](document.getElementById("cart-inf"), cnpj);
         seletorInf();
         return;
       }

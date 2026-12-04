@@ -297,6 +297,15 @@ def gravar():
     raiz = Path(__file__).resolve().parent.parent
     ult = json.loads((raiz / "data" / "relatorios" / "fiinfra_ultimos.json").read_text(encoding="utf-8"))
     s, out = fn._sessao(), {}
+    import csv
+    from pipeline import fiinfra_alertas as AL
+    with open(raiz / "config" / "monitoramento.csv", encoding="utf-8") as fh:
+        monit = {r["cnpj"] for r in csv.DictReader(fh, delimiter=";")}
+    ativos_ant = json.loads(ATIVOS.read_text(encoding="utf-8")).get("fundos", {}) if ATIVOS.exists() else {}
+    hoje = date.today()
+    k = hoje.year * 12 + hoje.month - 1 - 13
+    corte_at = f"{k // 12}-{k % 12 + 1:02d}"   # 13 meses de relatório: o mais antigo só serve de base para o 1º mês
+    ativos_out = {}
     for tk, u in ult.items():
         if not u.get("url"):
             continue
@@ -321,6 +330,8 @@ POR_MODELO = {"Itaú": "itau", "Kinea": "kinea", "BTG (taxa a mercado)": "btg_to
               "Suno": "suno", "Sparta": "sparta"}
 MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
 HIST = Path(__file__).resolve().parent.parent / "site" / "config" / "fiinfra_carteira_hist.json"
+# ativos de cada mês (FI-Infra do Monitoramento, últimos 13 meses) para Carteira › Alterações (entradas e saídas mês a mês)
+ATIVOS = Path(__file__).resolve().parent.parent / "site" / "config" / "fiinfra_carteira_ativos.json"
 
 
 def _mes_ref(nome, entrega):
@@ -356,6 +367,15 @@ def historico(meses=24):
     corte = f"{date.today().year - meses // 12}-{date.today().month:02d}"
     rel = re.compile(r"(?i)relat[óo]rio (gerencial|mensal)|carta (do|ao)s? (gestor|cotistas)|carta mensal")
     s, out = fn._sessao(), {}
+    import csv
+    from pipeline import fiinfra_alertas as AL
+    with open(raiz / "config" / "monitoramento.csv", encoding="utf-8") as fh:
+        monit = {r["cnpj"] for r in csv.DictReader(fh, delimiter=";")}
+    ativos_ant = json.loads(ATIVOS.read_text(encoding="utf-8")).get("fundos", {}) if ATIVOS.exists() else {}
+    hoje = date.today()
+    k = hoje.year * 12 + hoje.month - 1 - 13
+    corte_at = f"{k // 12}-{k % 12 + 1:02d}"   # 13 meses de relatório: o mais antigo só serve de base para o 1º mês
+    ativos_out = {}
     for cnpj, a in auto.items():
         f = fi.get(cnpj) or {}
         por_mes = {}
@@ -371,8 +391,11 @@ def historico(meses=24):
                 por_mes[m] = (quando, x)
         velho = (antigo.get(cnpj) or {}).get("meses", {})
         lidos = {}
+        acomp = cnpj in monit and a.get("modelo") in (set(AL.PADROES) | {"Bocaina"})
+        lista = {m: v for m, v in ((ativos_ant.get(cnpj) or {}).get("meses") or {}).items() if m >= corte_at}
         for m, (_, x) in sorted(por_mes.items()):
-            if m in velho and velho[m].get("url") == x["link"] and "--reler" not in sys.argv:
+            falta_lista = acomp and m >= corte_at and (lista.get(m) or {}).get("url") != x["link"]
+            if m in velho and velho[m].get("url") == x["link"] and "--reler" not in sys.argv and not falta_lista:
                 lidos[m] = velho[m]
                 continue
             did = re.sub(r"\W", "", x.get("id") or x["link"].rsplit("/", 1)[-1])[:60]
@@ -393,10 +416,19 @@ def historico(meses=24):
                                          if r.get("origem") == "total do gestor" and r.get("spread") is not None else spread_divulgado(pags, r["divulgado"]))
             if r and (r.get("cobertura") or 0) >= 70:
                 lidos[m] = {**r, "url": x["link"], "relatorio": x.get("especie") or x.get("tipo")}
+            if acomp and m >= corte_at:
+                at = AL._ativos(pags, a["modelo"])
+                if at:
+                    lista[m] = {"url": x["link"], "pagina": r.get("pagina") if r else None,
+                                "ativos": [[z.get("codigo"), (z.get("descricao") or "").strip(), z.get("peso"), z.get("rating")] for z in at]}
         out[cnpj] = {"ticker": a["ticker"], "meses": lidos}
+        if acomp and lista:
+            ativos_out[cnpj] = {"ticker": a["ticker"], "meses": dict(sorted(lista.items()))}
         print(a["ticker"], len(por_mes), "relatórios,", len(lidos), "lidos:", ", ".join(f"{m}:{(v.get('taxa') if v.get('taxa') is not None else v.get('spread'))}" for m, v in lidos.items()))
     HIST.write_text(json.dumps({"lido_em": date.today().isoformat(), "fonte": "tabela de carteira dos relatórios mensais (B3), pipeline/fiinfra_leitor.py",
                                 "fundos": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    ATIVOS.write_text(json.dumps({"lido_em": date.today().isoformat(), "fonte": "tabela de carteira dos relatórios mensais (B3), pipeline/fiinfra_leitor.py --historico",
+                                  "colunas": ["código", "descrição", "% do PL", "rating"], "fundos": ativos_out}, ensure_ascii=False), encoding="utf-8")
     # o "último relatório" de cada fundo (fiinfra_carteira_auto.json, usado no carrego) passa a ser o mês mais recente lido
     # no histórico: assim o carrego acompanha sozinho cada carta nova, sem depender da lista fixa fiinfra_ultimos.json
     novos = 0
