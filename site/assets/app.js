@@ -6062,6 +6062,31 @@ function desenharGraficosEmpresa(emp) {
         { nome: "Outros", valores: serieDe(S, "fco_outros", n), cor: COR.roxo, pilha: "fco" },
         { nome: "FCO", valores: serieDe(S, "fco", n), tipo: "line", cor: COR.azul }] }),
         { nota: "DFC pelo método indireto. Caixa gerado nas operações = lucro líquido + itens sem efeito caixa (depreciação, provisões, juros apropriados, equivalência etc.). Variações de ativos e passivos = capital de giro (clientes, estoques, fornecedores, impostos etc.): negativo = o giro consumiu caixa. Outros = linhas que a empresa lança à parte no FCO (em geral IR e juros pagos; em locadoras, a compra de carros e máquinas para alugar). FCO = soma das três." }],
+      ["fciaberto", "FCinv aberto: capex, aplicações, aquisições e vendas", (S, n) => {
+        const neg = (k) => serieDe(S, k, n).map((x) => (x == null ? null : -x)), fci = serieDe(S, "fci", n);
+        const partes = { capex: neg("capex"), aplic: serieDe(S, "inv_aplic", n), aquis: serieDe(S, "inv_aquis", n), venda: serieDe(S, "inv_venda", n) };
+        const outros = fci.map((t, i) => (t == null ? null : t - Object.values(partes).reduce((a, p) => a + (p[i] || 0), 0)));
+        return { series: [
+          { nome: "Capex (imobilizado e intangível)", valores: partes.capex, cor: COR.ambar, pilha: "fci" },
+          { nome: "Aplicações financeiras (líquido)", valores: partes.aplic, cor: "#9D9D9D", pilha: "fci" },
+          { nome: "Aquisições de empresas e participações", valores: partes.aquis, cor: COR.vermelho, pilha: "fci" },
+          { nome: "Venda de ativos", valores: partes.venda, cor: COR.verde, pilha: "fci" },
+          { nome: "Outros", valores: outros, cor: COR.cinza, pilha: "fci" },
+          { nome: "FCinv", valores: fci, tipo: "line", cor: COR.azul }] };
+      }, { nota: "Contas da DFC dentro do fluxo de investimento, agrupadas pela descrição que a empresa usa em cada envio (os nomes não são padronizados pela CVM). Sinal da DFC: saída de caixa negativa. Outros = FCinv menos os grupos identificados." }],
+      ["fcfinaberto", "FCfin aberto: dívida, dividendos, arrendamentos e ações", (S, n) => {
+        const neg = (k) => serieDe(S, k, n).map((x) => (x == null ? null : -x)), fcfin = serieDe(S, "fcfin", n);
+        const partes = { capt: serieDe(S, "fin_capt", n), amort: serieDe(S, "fin_amort", n), arrend: serieDe(S, "fin_arrend", n), div: neg("div_pagos"), acoes: serieDe(S, "fin_acoes", n) };
+        const outros = fcfin.map((t, i) => (t == null ? null : t - Object.values(partes).reduce((a, p) => a + (p[i] || 0), 0)));
+        return { series: [
+          { nome: "Captação de dívida", valores: partes.capt, cor: COR.ambar, pilha: "fin" },
+          { nome: "Amortização e juros da dívida", valores: partes.amort, cor: COR.vermelho, pilha: "fin" },
+          { nome: "Dividendos e JCP", valores: partes.div, cor: COR.verde, pilha: "fin" },
+          { nome: "Arrendamentos (IFRS 16)", valores: partes.arrend, cor: "#9D9D9D", pilha: "fin" },
+          { nome: "Ações (capital e recompra)", valores: partes.acoes, cor: COR.ciano, pilha: "fin" },
+          { nome: "Outros", valores: outros, cor: COR.cinza, pilha: "fin" },
+          { nome: "FCfin", valores: fcfin, tipo: "line", cor: COR.azul }] };
+      }, { nota: "Contas da DFC dentro do fluxo de financiamento, agrupadas pela descrição que a empresa usa em cada envio. Juros da dívida entram aqui só quando a empresa os lança no financiamento (muitas lançam no operacional). Sinal da DFC: saída negativa. Outros = FCfin menos os grupos identificados." }],
     ],
     endividamento: [
       ["div", "Endividamento", (S, n) => {

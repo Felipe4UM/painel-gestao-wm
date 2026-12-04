@@ -117,6 +117,26 @@ SERIES_DESCRICAO = {
     "div_pagos": ("6.03", PADRAO_DIV, EXCLUI_DIV, -1),
 }
 
+# FCinv e FCfin abertos: as contas de nível 3 da DFC são livres (cada empresa nomeia as suas), então cada grupo sai da
+# descrição, com exclusões que impedem a mesma linha de cair em dois grupos. Valores com o sinal da DFC (saída negativa).
+# Capex e dividendos vêm das séries acima; o que não casar com nenhum grupo fica em "outros" (calculado no site).
+I = re.I
+SERIES_ABERTAS = {
+    "inv_aplic": ("6.02", re.compile(r"aplica[çc]|resgate|t[íi]tulos e valores|investimentos? financeir|ativos? financeir|fundos? de invest|caixa restrito|dep[óo]sitos? (?:judic|vincul)", I),
+                  re.compile(r"imobilizado|intang[ií]vel|controlad|participa[çc]", I)),
+    "inv_aquis": ("6.02", re.compile(r"aquisi[çc][ãa]o (?:de |da |das |do |dos )?(?:controlad|participa|investimento|empresa|subsidi|neg[óo]cio|coligad|sociedade)|combina[çc][ãa]o de neg|aporte|integraliza[çc][ãa]o de capital|aumento de capital em", I),
+                  re.compile(r"imobilizado|intang[ií]vel|aplica|t[íi]tulos|financeir", I)),
+    "inv_venda": ("6.02", re.compile(r"venda|aliena[çc]", I),
+                  re.compile(r"aplica|t[íi]tulos|resgate|financeir", I)),
+    "fin_capt": ("6.03", re.compile(r"capta[çc]|ingresso|obten[çc]|emiss[ãa]o de (?:deb[êe]nt|notas|t[íi]tulos|bonds|cr[ée]dito|cpr|cra|cri)|empr[ée]stimos(?: e financiamentos)? (?:obtidos|tomados|contra[íi]dos|captados|recebidos)|novos empr|recebimento de empr|^(?:empr[ée]stimos|financiamentos|deb[êe]ntures)(?: e financiamentos)?$", I),
+                 re.compile(r"amortiza|pagamento|pago|liquida|quita|juros|a[çc][õo]es|capital|arrendament|leasing", I)),
+    "fin_amort": ("6.03", re.compile(r"(?:amortiza|pagamento|pagos?|liquida|quita|resgate)[^;]*(?:empr|financ|deb[êe]nt|juros|d[íi]vida|notas|bonds|principal|t[íi]tulos)|juros pagos|^amortiza|^pagamento de (?:principal|juros)", I),
+                  re.compile(r"arrendament|leasing|direito de uso|loca[çc]|dividend|juros sobre (?:o )?capital|jcp|a[çc][õo]es|capta", I)),
+    "fin_arrend": ("6.03", re.compile(r"arrendament|leasing|direito de uso|passivo de loca", I), re.compile(r"capta[çc]", I)),
+    "fin_acoes": ("6.03", re.compile(r"aumento de capital|emiss[ãa]o de a[çc][õo]es|recompra|a[çc][õo]es em tesouraria|integraliza[çc][ãa]o de capital|aporte de capital|subscri", I),
+                  re.compile(r"deb[êe]nt|dividend", I)),
+}
+
 
 def _consecutivos(datas):
     return all(70 <= (b - a).days <= 105 for a, b in zip(datas, datas[1:]))
@@ -155,6 +175,9 @@ def montar_trimestral(blocos, fator, base):
         valores = pd.Series({d: tri.get(d, 0.0 if tem_dfc else float("nan")) for d in q.index})
         q[nome] = sinal * valores
         notas[{"da": "da", "capex": "capex", "div_pagos": "dividendos"}[nome]] = usadas
+    for nome, (prefixo, padrao, exclui) in SERIES_ABERTAS.items():
+        tri, _, notas[nome] = serie_por_descricao(linhas, prefixo, padrao, exclui)
+        q[nome] = pd.Series({d: tri.get(d, 0.0 if tem_dfc else float("nan")) for d in q.index})
     tri_vj, _, notas["valor_justo_biologico"] = valor_justo_biologico(base)
     q["vj_bio"] = pd.Series({d: tri_vj.get(d, 0.0) for d in q.index})
     q["ebitda"] = q["ebit"] + q["da"] - q["vj_bio"]  # EBITDA ajustado: sem o valor justo dos ativos biológicos
@@ -176,7 +199,7 @@ def montar_trimestral(blocos, fator, base):
     return q, notas
 
 
-FLUXOS_TODOS = list(FLUXOS) + ["da", "capex", "div_pagos", "vj_bio", "ebitda", "fcf"]
+FLUXOS_TODOS = list(FLUXOS) + ["da", "capex", "div_pagos", "vj_bio", "ebitda", "fcf"] + list(SERIES_ABERTAS)
 SALDOS_TODOS = list(SALDOS) + ["arrendamentos", "divida_bruta", "divida_liquida", "divida_bruta_ifrs16", "divida_liquida_ifrs16"]
 
 
@@ -257,6 +280,9 @@ def fluxos_anuais_dfp(base):
     for nome, (prefixo, padrao, exclui, sinal) in SERIES_DESCRICAO.items():
         _, anual, _ = serie_por_descricao(linhas, prefixo, padrao, exclui)
         a[nome] = [sinal * anual[d] if d in anual else float("nan") for d in a.index]
+    for nome, (prefixo, padrao, exclui) in SERIES_ABERTAS.items():
+        _, anual, _ = serie_por_descricao(linhas, prefixo, padrao, exclui)
+        a[nome] = [anual[d] if d in anual else float("nan") for d in a.index]
     _, anual_vj, _ = valor_justo_biologico(base)
     a["vj_bio"] = [anual_vj.get(d, 0.0) for d in a.index]
     a["ebitda"] = a["ebit"] + a["da"] - a["vj_bio"]
@@ -271,7 +297,7 @@ def aplicar_anual_dfp(visoes, base):
         return visoes
     datas = [d for d in v.index if d in anual_dfp.index]
     for col in FLUXOS_TODOS:
-        v.loc[datas, col] = anual_dfp.loc[datas, col].fillna(0.0).values if col in ("da", "capex", "div_pagos", "vj_bio") else anual_dfp.loc[datas, col].values
+        v.loc[datas, col] = anual_dfp.loc[datas, col].fillna(0.0).values if col in ("da", "capex", "div_pagos", "vj_bio", *SERIES_ABERTAS) else anual_dfp.loc[datas, col].values
     return visoes
 
 
