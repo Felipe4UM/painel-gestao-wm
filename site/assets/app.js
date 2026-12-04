@@ -5755,7 +5755,7 @@ const INFO_EMPRESA = {
   "EBIT e margem EBIT": "ebit", "Lucro líquido e margem líquida": "lucro_liquido", "Resultado financeiro": "resultado_financeiro",
   "Retorno (LTM)": "retorno",
 };
-const OPCOES_FC = [["todos", "Todos"], ["fco", "FCO"], ["fci", "FCI"], ["fcfin", "FCFi"], ["soma", "Soma"]];
+const OPCOES_FC = [["todos", "Todos"], ["fco", "FCO"], ["fci", "FCinv"], ["fcfin", "FCfin"], ["soma", "Soma"]];
 
 const INDICADORES_LTM = [
   ["Receita líquida", "receita", reais], ["EBITDA", "ebitda", reais], ["EBIT", "ebit", reais], ["Lucro líquido", "lucro_liquido", reais],
@@ -6020,18 +6020,18 @@ function desenharGraficosEmpresa(emp) {
       ["fc", "Fluxo de caixa (DFC)", (S, n) => {
         const fco = serieDe(S, "fco", n), fci = serieDe(S, "fci", n), fcfin = serieDe(S, "fcfin", n);
         const somaFc = fco.map((x, i) => (x == null && fci[i] == null && fcfin[i] == null ? null : (x || 0) + (fci[i] || 0) + (fcfin[i] || 0)));
-        const s = { fco: { nome: "FCO", valores: fco, cor: COR.azul }, fci: { nome: "FCI", valores: fci, cor: COR.vermelho },
-          fcfin: { nome: "FCFi", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCI+FCFi)", valores: somaFc, cor: COR.verde } };
+        const s = { fco: { nome: "FCO", valores: fco, cor: COR.azul }, fci: { nome: "FCinv", valores: fci, cor: COR.vermelho },
+          fcfin: { nome: "FCfin", valores: fcfin, cor: COR.roxo }, soma: { nome: "Soma (FCO+FCinv+FCfin)", valores: somaFc, cor: COR.verde } };
         return { series: ["fco", "fci", "fcfin", "soma"].filter((k) => FC_SEL.has(k)).map((k) => s[k]) };
       }, { seletor: () => `<div class="seletor" data-extra="fc">${OPCOES_FC.map(([k, r]) => `<button data-k="${k}" class="${(k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)) ? "ativo" : ""}">${r}</button>`).join("")}</div>`,
-        // cada botão liga ou desliga a sua série (fica pelo menos uma); "Todos" volta para FCO + FCI + FCFi
+        // cada botão liga ou desliga a sua série (fica pelo menos uma); "Todos" volta para FCO + FCinv + FCfin
         aoEscolher: (k) => {
           if (k === "todos") FC_SEL = new Set(["fco", "fci", "fcfin"]);
           else if (FC_SEL.has(k)) { if (FC_SEL.size > 1) FC_SEL.delete(k); }
           else FC_SEL.add(k);
         },
         ativos: (k) => (k === "todos" ? ["fco", "fci", "fcfin"].every((x) => FC_SEL.has(x)) && FC_SEL.size === 3 : FC_SEL.has(k)),
-        nota: "FCO = operacional · FCI = investimento · FCFi = financiamento · Soma = FCO + FCI + FCFi (variação do caixa, antes da variação cambial)." }],
+        nota: "FCO = operacional · FCinv = investimento · FCfin = financiamento · Soma = FCO + FCinv + FCfin (variação do caixa, antes da variação cambial)." }],
       ["fcoaberto", "FCO: geração das operações x capital de giro", (S, n) => ({ series: [
         { nome: "Caixa gerado nas operações", valores: serieDe(S, "fco_oper", n), cor: COR.verde, pilha: "fco" },
         { nome: "Variações de ativos e passivos", valores: serieDe(S, "fco_var", n), cor: COR.vermelho, pilha: "fco" },
