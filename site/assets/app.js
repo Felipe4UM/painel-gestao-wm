@@ -6187,9 +6187,9 @@ function desenharGraficosEmpresa(emp) {
   area.innerHTML = `<div class="seletor seletor-editoria" id="subabas-graf" style="margin-bottom:4px">${SUBABAS_GRAFICOS.map(([k, n]) =>
       `<button data-k="${k}" class="${k === aba ? "ativo" : ""}">${n}</button>`).join("")}</div>`
     + lista.map(([id, titulo, , extra = {}]) => `<div class="painel" data-info="${INFO_EMPRESA[titulo] || (id === "fc" ? "fluxo_caixa" : id === "div" ? "endividamento" : "")}">
-      <div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
+      <div class="cabecalho" style="margin-bottom:6px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">${titulo}</h2>
+        ${CRESC_GRAF[id] ? `<div class="seletor" data-modo="${id}">${[["valor", "Valor"], ["cresc", "Crescimento"]].map(([k, r]) => `<button data-k="${k}" class="${k === (MODO_GRAF[id] || "valor") ? "ativo" : ""}">${r}</button>`).join("")}</div>` : ""}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${extra.seletor ? extra.seletor() : ""}
-        ${CRESC_GRAF[id] ? `<div class="seletor" data-modo="${id}">${[["valor", "Valor"], ["cresc", "Crescimento"]].map(([k, r]) => `<button data-k="${k}" class="${k === (MODO_GRAF[id] || "valor") ? "ativo" : ""}">${r}</button>`).join("")}</div>` : ""}
         <div class="seletor" data-visao="${id}">${VISOES_GRAF.map(([v, r]) => `<button data-v="${v}" class="${v === (VISAO_GRAF[id] || "trimestral") ? "ativo" : ""}">${r}</button>`).join("")}</div></div></div>
       <div class="grafico" id="ge-${id}"></div>${extra.tabela ? `<div class="rolagem" id="ge-${id}-tab" style="margin-top:10px"></div>` : ""}
       ${extra.nota ? `<div class="nota">${extra.nota}</div>` : ""}</div>`).join("");
@@ -6233,9 +6233,9 @@ function desenharGraficosEmpresa(emp) {
     const [, , monta, extra = {}] = lista.find((d) => d[0] === id);
     const visao = VISAO_GRAF[id] || "trimestral", vTodo = visao === "anual" ? anualComLtm() : emp[visao], v = cortar(vTodo);
     if (CRESC_GRAF[id] && MODO_GRAF[id] === "cresc" && v && v.periodos && v.periodos.length) {
-      // crescimento contra o mesmo período do ano anterior, calculado na série inteira (o 1º ano exibido também tem base);
+      // crescimento contra o período imediatamente anterior (t/t, s/s, a/a; o LTM contra o LTM de um ano antes), calculado na série inteira (o 1º ano exibido também tem base);
       // base zero ou negativa: sem crescimento (ponto em branco)
-      const k = CRESC_GRAF[id], x = vTodo.series[k] || [], passo = { trimestral: 4, semestral: 2, anual: 1 }[visao];
+      const k = CRESC_GRAF[id], x = vTodo.series[k] || [], passo = 1;
       const tx = (a, b) => (a == null || b == null || b <= 0 ? null : a / b - 1);
       const aa = x.map((a, i) => (vTodo.ltm && i === x.length - 1 ? tx(a, x.ltmAnoAnterior) : i >= passo ? tx(a, x[i - passo]) : null));
       const s4 = (i) => (i < 3 || [0, 1, 2, 3].some((j) => x[i - j] == null) ? null : x[i] + x[i - 1] + x[i - 2] + x[i - 3]);
@@ -6244,7 +6244,7 @@ function desenharGraficosEmpresa(emp) {
       const rot = v.periodos.map((p, i) => (v.ltm && i === n - 1 ? `LTM ${MESES[+p.slice(5, 7) - 1]}/${p.slice(2, 4)}` : rotuloPeriodo(p, visao, mesFim)));
       if (inst[id]) { inst[id].dispose(); graficos.splice(graficos.indexOf(inst[id]), 1); }
       inst[id] = grafico(document.getElementById(`ge-${id}`), { rotulos: rot, janela: 1000, eixoEsq: "pct", series: [
-        { nome: visao === "anual" ? "Crescimento no ano (a/a)" : `Crescimento contra o mesmo ${visao === "trimestral" ? "trimestre" : "semestre"} do ano anterior`, valores: aa.slice(i0), cor: COR.ambar },
+        { nome: visao === "anual" ? "Crescimento contra o ano anterior" : `Crescimento contra o ${visao === "trimestral" ? "trimestre" : "semestre"} anterior`, valores: aa.slice(i0), cor: COR.ambar },
         ...(doze ? [{ nome: "Crescimento em 12 meses (LTM)", valores: doze.slice(i0), tipo: "line", cor: COR.azul }] : [])] });
       return;
     }
