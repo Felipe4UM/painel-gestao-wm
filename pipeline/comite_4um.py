@@ -10,9 +10,11 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
 - Debêntures da ANBIMA (4UM_ANBIMA.dbo.DEBENTURES e TITULOS_PUBLICOS): mediana do spread sobre o CDI (DI+) e do
   spread sobre a NTN-B de referência (IPCA+ incentivadas, Lei 12.431) e da duration, no fim de cada mês — no lugar do
   IDEX-CDI e do IDEX-Infra (JGP), que usam pesos e critérios de seleção próprios.
-- Ipeadata guardado no banco (4UM_MERCADO.ipea.raw_indices_ipea): Novo Caged dessazonalizado e expectativa de
+- Ipeadata guardado no banco (4UM_MERCADO.ipea.raw_indices_ipea): saldo do Novo Caged (com declarações fora do prazo, sem
+  ajuste sazonal; a dessazonalização é feita em pipeline.comite) e expectativa de
   IPCA de 6 meses (o site do Ipeadata costuma não responder).
-- Ibovespa oficial da B3 (4UM_MERCADO.dbo.vw_indices_diarios_all), no lugar do Yahoo Finance.
+- Ibovespa oficial da B3 (4UM_MERCADO.dbo.vw_indices_diarios_all), no lugar do Yahoo Finance, e os outros índices da
+  B3 da aba Renda variável do Brasil (IBrX, Small Caps, IDIV, IFIX e setoriais; lista INDICES_B3).
 - Séries do Banco Central (SGS), FRED e BLS guardadas no banco (4UM_MERCADO: bcb, fred e bls.raw_indices_*), em
   data/banco_4um/series.json: os downloads do painel inteiro usam o banco nas datas que ele cobre (pipeline.banco_4um),
   e o comitê marca essas séries como "banco 4UM" na fonte.
@@ -21,6 +23,11 @@ arquivo no lugar das fontes abertas aproximadas. Também atualiza na hora o site
   Questionário Pré-Copom (etl.QPC), ISM Services New Orders (etl.us_ism), PMIs da S&P Global do Brasil e dos EUA
   — composto, indústria e serviços (etl.pmi_br e etl.pmi_us), S&P/B3 Ibovespa VIX (etl.vix_bra) e prêmio
   de risco das ações (etl.erp). O login do key.env não lê esse banco: a conexão usa o login do Windows de quem roda.
+
+- Cópias por fonte em data/banco_4um/ (exportar_banco() de cada pipeline, lista EXPORTADORES): arrecadação, SICONFI,
+  DPF e RTN (fiscal), Comex (setor_externo), IF.data (bancos), Tesouro Direto (tesouro), OCDE do comitê (comite),
+  OCDE/FMI/BIS/Banco Mundial (mundo) e BCE/OCDE/BIS/Eurostat (offshore). A atualização diária lê essas cópias e a fonte
+  pública só completa o que vier depois da exportação.
 
 A conexão é a do próprio painel (src/db.py, credenciais do key.env); não precisa do plugin 4um-wealth.
 Uso (na raiz do repositório, com a VPN ligada):
@@ -113,7 +120,7 @@ def ipea(db):
     df = db.executar_query("SELECT indice, data, valor FROM ipea.raw_indices_ipea "
                            "WHERE indice IN ('CAGED12_SALDONAJU12', 'BM12_IPCAEXP612')", database="4UM_MERCADO")
     df["data"] = pd.to_datetime(df["data"])
-    nomes = {"CAGED12_SALDONAJU12": "Novo Caged — saldo dessazonalizado (Ipea)",
+    nomes = {"CAGED12_SALDONAJU12": "Novo Caged — saldo com declarações fora do prazo, sem ajuste sazonal (Ipea)",
              "BM12_IPCAEXP612": "Expectativa de IPCA 6 meses (Ipea, a partir do Focus)"}
     return {k: _serie(g.set_index("data")["valor"].astype(float), nomes[k], "Ipeadata (banco 4UM)", k)
             for k, g in df.groupby("indice")}
@@ -161,11 +168,27 @@ def pib(db):
     return saida
 
 
+# Índices da B3 da aba Renda variável do Brasil: código no banco -> (chave, nome)
+INDICES_B3 = {
+    "IBOVESPA": ("B3_IBOV", "Ibovespa"), "IBXX": ("B3_IBXX", "IBrX-100"), "IBXL": ("B3_IBXL", "IBrX-50"),
+    "SMLL": ("B3_SMLL", "Small Caps (SMLL)"), "MLCX": ("B3_MLCX", "MidLarge Cap (MLCX)"), "IDIV": ("B3_IDIV", "Dividendos (IDIV)"),
+    "IFIX": ("B3_IFIX", "Fundos imobiliários (IFIX)"), "IFNC": ("B3_IFNC", "Financeiro (IFNC)"), "IMAT": ("B3_IMAT", "Materiais básicos (IMAT)"),
+    "IEEX": ("B3_IEEX", "Energia elétrica (IEEX)"), "ICON": ("B3_ICON", "Consumo (ICON)"), "IMOB": ("B3_IMOB", "Imobiliário (IMOB)"),
+    "UTIL": ("B3_UTIL", "Utilidade pública (UTIL)"), "INDX": ("B3_INDX", "Industrial (INDX)"),
+}
+
+
 def ibovespa(db):
-    df = db.executar_query("SELECT data, cota FROM dbo.vw_indices_diarios_all WHERE indice = 'IBOVESPA' AND origem = 'B3' "
-                           "AND data >= DATEADD(year, -6, GETDATE())", database="4UM_MERCADO")
-    s = df.set_index(pd.to_datetime(df["data"]))["cota"].astype(float)
-    return {"B3_IBOV": _serie(s, "Ibovespa (pontos)", "B3 (banco 4UM)", "IBOVESPA", 2)}
+    """Ibovespa e os outros índices da B3 (fechamento diário, pontos) dos últimos 11 anos."""
+    df = db.executar_query("SELECT indice, data, cota FROM dbo.vw_indices_diarios_all WHERE origem = 'B3' AND indice IN ("
+                           + ",".join(f"'{i}'" for i in INDICES_B3) + ") AND data >= DATEADD(year, -11, GETDATE())", database="4UM_MERCADO")
+    df["data"] = pd.to_datetime(df["data"])
+    saida = {}
+    for ind, g in df.groupby("indice"):
+        chave, nome = INDICES_B3[ind]
+        s = g.drop_duplicates("data", keep="last").set_index("data")["cota"].astype(float)
+        saida[chave] = _serie(s, f"{nome} (pontos)", "B3 (banco 4UM)", ind, 2)
+    return saida
 
 
 def _wealth(sql):
@@ -265,6 +288,23 @@ def do_comite(publicas):
     return saida
 
 
+# Pipelines que guardam uma cópia do que usam do banco em data/banco_4um/ (função exportar_banco() de cada um):
+# a atualização diária, sem acesso ao banco, lê essa cópia e a fonte pública só completa o que vier depois.
+EXPORTADORES = ("fiscal", "setor_externo", "bancos", "tesouro", "comite", "mundo", "offshore", "ibov_mapa")
+
+
+def exportar_fontes(falhas):
+    import importlib
+    for nome in EXPORTADORES:
+        try:
+            modulo = importlib.import_module(f"pipeline.{nome}")
+            if not hasattr(modulo, "exportar_banco"):
+                continue
+            print(f"   {nome}: {modulo.exportar_banco()}")
+        except Exception as e:  # uma fonte fora não derruba as outras
+            falhas.append(f"{nome}: {e}"[:200])
+
+
 def gerar():
     db = _banco()
     series, falhas = {}, []
@@ -281,6 +321,7 @@ def gerar():
               + f", Focus {len(publicas.get('focus', {}))} indicadores")
     except Exception as e:
         falhas.append(f"SGS/FRED/BLS: {e}"[:200])
+    exportar_fontes(falhas)
     if not series:
         raise RuntimeError("nada lido do banco da 4UM: " + "; ".join(falhas))
     ARQ.parent.mkdir(parents=True, exist_ok=True)

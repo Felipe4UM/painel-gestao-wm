@@ -12,8 +12,15 @@ que já estão em pipeline/macro.py:
 - Banco Central (SGS): dívida líquida por esfera (% do PIB), PIB acumulado em 12 meses e IPCA (para % do PIB e
   valores a preços de hoje).
 
+Banco de dados da 4UM (4UM_MERCADO) primeiro: o RTN (tesouro.rtn_valores), a arrecadação da Receita
+(receita.vw_arrecadacao_brasil), o estoque da DPF (tesouro.dpf_estoque) e o RGF dos estados (siconfi.vw_relatorio_fiscal)
+são exportados por exportar_banco() (com a VPN, via pipeline.comite_4um) para data/banco_4um/fiscal.json. Na
+atualização diária (GitHub Actions, sem banco) essa cópia vale nas datas que cobre e as fontes públicas acima só
+completam o que for mais novo (ou tudo, sem a cópia). Ficam só na fonte pública: estoque do Tesouro Direto, RGF das
+capitais e a abertura do resultado primário entre Tesouro Nacional e Banco Central (fora do banco).
+
 Cada parte que falhar fica com a versão anterior. Saída: site/dados/fiscal.json.
-Uso: py -m pipeline.fiscal
+Uso: py -m pipeline.fiscal  ·  exportação do banco: py -c "from pipeline.fiscal import exportar_banco; print(exportar_banco())"
 """
 
 import io
@@ -28,6 +35,7 @@ import requests
 
 from config.config import RAW_DIR
 from pipeline import DIR_DADOS_SITE, sem_segredos
+from pipeline.banco_4um import completar, copia, serie_de_json
 from pipeline.macro import _empacotar, baixar_sgs
 
 ARQ = DIR_DADOS_SITE / "fiscal.json"
@@ -73,6 +81,21 @@ RTN = {  # chave -> (código da série no RTN, nome)
     "juros_central": ("10.08.1", "Juros nominais do Governo Central"), "nominal_central": ("10.09.1", "Resultado nominal do Governo Central"),
     "investimento": ("10.99.3.2", "Investimento do governo federal"),
 }
+# RTN no banco (tesouro.rtn_valores, aba 1.2 da planilha do Tesouro, R$ milhões correntes): código da linha da planilha.
+# Sem a abertura do resultado entre Tesouro Nacional e Banco Central (resultado_tesouro e resultado_bcb seguem a API);
+# o resultado da Previdência é a arrecadação líquida do RGPS menos os benefícios (mesma conta do Tesouro).
+RTN_BANCO = {
+    "receita_total": "1", "receita_liquida": "3", "transferencias": "2", "receita_rfb": "1.1", "receita_rgps": "1.3",
+    "receita_nao_adm": "1.4", "concessoes": "1.4.1", "dividendos": "1.4.2", "recursos_naturais": "1.4.4",
+    "div_bb": "1.4.2.1", "div_bndes": "1.4.2.3", "div_caixa": "1.4.2.4", "div_eletrobras": "1.4.2.6", "div_petrobras": "1.4.2.8",
+    "despesa_total": "4", "previdencia": "4.1", "pessoal": "4.2", "outras_obrig": "4.3", "controle_fluxo": "4.4.1",
+    "discricionarias": "4.4.2", "obr_abono": "4.3.01", "obr_bpc": "4.3.05", "obr_subsidios": "4.3.15", "obr_fundeb": "4.3.10",
+    "obr_sentencas": "4.3.14", "obr_creditos": "4.3.07", "obr_compensacao": "4.3.08",
+    "cf_bolsa": "4.4.1.2", "cf_saude": "4.4.1.3", "cf_educacao": "4.4.1.4",
+    **{f"disc_{k}": f"4.4.2.{i}" for i, k in enumerate(["saude", "educacao", "defesa", "transporte", "administracao", "ciencia",
+                                                        "seguranca", "assistencia", "demais"], start=1)},
+    "resultado_central": "5", "juros_central": "9", "nominal_central": "10", "investimento": "MEMO: Investimento",
+}
 # diferenças calculadas para as barras somadas fecharem no total
 RTN_RESTOS = {
     "nao_adm_demais": ("receita_nao_adm", ["concessoes", "dividendos", "recursos_naturais"], "Demais receitas não administradas"),
@@ -99,6 +122,23 @@ TRIBUTOS = {
     "comercio": ("Imposto de importação e exportação", None, ["IMPOSTO SOBRE IMPORTAÇÃO", "IMPOSTO SOBRE EXPORTAÇÃO"]),
     "iof": ("IOF", None, ["IMPOSTO S/ OPERAÇÕES FINANCEIRAS"]),
     "outros_orgaos": ("Administradas por outros órgãos", None, ["ADMINISTRADAS POR OUTROS ÓRGÃOS"]),
+}
+# arrecadação no banco (receita.vw_arrecadacao_brasil, desde 2003, R$): código -> coluna do arquivo da Receita; os
+# códigos fora da lista entram com o próprio nome (vão para "demais tributos", como as colunas não usadas do arquivo)
+ARR_BANCO = {
+    "IRPF": "IRPF", "IRPJ_FINANCEIRAS": "IRPJ - ENTIDADES FINANCEIRAS", "IRPJ_DEMAIS": "IRPJ - DEMAIS EMPRESAS",
+    "IRRF_TRABALHO": "IRRF - RENDIMENTOS DO TRABALHO", "IRRF_CAPITAL": "IRRF - RENDIMENTOS DO CAPITAL",
+    "IRRF_REMESSAS_EXTERIOR": "IRRF - REMESSAS P/ EXTERIOR", "IRRF_OUTROS": "IRRF - OUTROS RENDIMENTOS",
+    "PREVIDENCIARIA": "RECEITA PREVIDENCIÁRIA", "PREVIDENCIARIA_PROPRIA": "RECEITA PREVIDENCIÁRIA - PRÓPRIA",
+    "PREVIDENCIARIA_DEMAIS": "RECEITA PREVIDENCIÁRIA - DEMAIS",
+    "COFINS": "COFINS", "COFINS_FINANCEIRAS": "COFINS - FINANCEIRAS", "COFINS_DEMAIS": "COFINS - DEMAIS",
+    "PIS_PASEP": "CONTRIBUIÇÃO PARA O PIS/PASEP", "PIS_PASEP_FINANCEIRAS": "CONTRIBUIÇÃO PARA O PIS/PASEP - FINANCEIRAS",
+    "PIS_PASEP_DEMAIS": "CONTRIBUIÇÃO PARA O PIS/PASEP - DEMAIS",
+    "CSLL": "CSLL", "CSLL_FINANCEIRAS": "CSLL - FINANCEIRAS", "CSLL_DEMAIS": "CSLL - DEMAIS",
+    "IPI_FUMO": "IPI - FUMO", "IPI_BEBIDAS": "IPI - BEBIDAS", "IPI_AUTOMOVEIS": "IPI - AUTOMÓVEIS",
+    "IPI_VINCULADO_IMPORTACAO": "IPI - VINCULADO À IMPORTACAO", "IPI_OUTROS": "IPI - OUTROS",
+    "II": "IMPOSTO SOBRE IMPORTAÇÃO", "IE": "IMPOSTO SOBRE EXPORTAÇÃO", "IOF": "IMPOSTO S/ OPERAÇÕES FINANCEIRAS",
+    "OUTROS_ORGAOS": "ADMINISTRADAS POR OUTROS ÓRGÃOS",
 }
 # subdivisões do Imposto de Renda (tabela)
 IR_PARTES = {"irpf": ("IRPF (pessoa física)", ["IRPF"]), "irpj": ("IRPJ (empresas)", ["IRPJ - ENTIDADES FINANCEIRAS", "IRPJ - DEMAIS EMPRESAS"]),
@@ -127,6 +167,8 @@ TIPOS_TD = [("Selic", "Tesouro Selic"), ("Prefixado", "Tesouro Prefixado"), ("IP
 # ---------------- SICONFI (RGF dos estados e das capitais) ----------------
 URL_SICONFI = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/{}"
 ANO_INICIAL_RGF = 2019
+CONTAS_RGF = ("DividaConsolidadaLiquida", "RGF2ReceitaCorrenteLiquida", "PercentualDaDCLSobreARCL", "DespesaComPessoalTotal",
+              "ReceitaCorrenteLiquidaAjustada")
 UF_IBGE = {11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB",
            26: "PE", 27: "AL", 28: "SE", 29: "BA", 31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS",
            51: "MT", 52: "GO", 53: "DF"}
@@ -185,23 +227,70 @@ def _a_precos_de_hoje(mensal, ipca_mensal):
     return mensal * indice.iloc[-1] / indice
 
 
+# ---------------- cópia do banco da 4UM ----------------
+def _banco(parte, chave_teste, minimo=24):
+    """Séries mensais de uma parte da cópia do banco ({chave: pd.Series}), ou {} se não houver cópia ou se ela estiver
+    claramente incompleta (sem a série de teste ou com poucos meses)."""
+    c = copia("fiscal")
+    series = {k: serie_de_json(v) for k, v in (((c or {}).get("dados") or {}).get(parte) or {}).items()}
+    series = {k: s for k, s in series.items() if s is not None and not s.empty}
+    if chave_teste not in series or len(series[chave_teste]) < minimo:
+        return {}
+    return series
+
+
+def _ultimo_mes(s):
+    return s.index[-1].strftime("%Y-%m") if s is not None and not s.empty else ""
+
+
+def _serie_anterior(anterior, chave):
+    """Série mensal já publicada (para completar o histórico anterior ao início do banco sem baixar a fonte pública)."""
+    s = (anterior.get("series") or {}).get(chave)
+    return pd.Series(s["valores"], index=pd.to_datetime(s["datas"]), dtype=float) if s and s.get("datas") else None
+
+
+def _juntar(banco, publica, anterior, prefixo):
+    """Banco nas datas que ele cobre; a pública (ou, sem download, a série já publicada) completa antes e depois.
+    Série que não está no banco nem foi baixada agora fica fora (o site mantém a versão anterior)."""
+    mensal = {}
+    for k in dict.fromkeys([*banco, *publica]):
+        complemento = publica.get(k) if k in publica else _serie_anterior(anterior, f"{prefixo}{k}")
+        mensal[k] = completar(banco.get(k), complemento)
+    return {k: s.sort_index() for k, s in mensal.items() if s is not None and not s.empty}
+
+
 # ---------------- partes ----------------
-def rtn(anterior, controle, hoje):
-    ult = ((anterior.get("series") or {}).get("rtn_receita_total") or {}).get("datas", [None])[-1]
-    if not _precisa(controle, "rtn", (ult or "")[:7], _mes_anterior(hoje, 2), hoje):
-        return None
-    controle["rtn"]["tentado_em"] = hoje.isoformat()
+def _rtn_publico():
     regs = _get(URL_RTN, params={"tema": "10", "pageSize": 200000}, timeout=300).json().get("registros", [])
     if len(regs) < 10000:
         raise RuntimeError(f"RTN: só {len(regs)} registros (resposta incompleta?)")
     d = pd.DataFrame(regs)
     d["data"] = pd.to_datetime(d["data"].str[:10])
     tab = d.pivot_table(index="data", columns="codigoSerie", values="valor", aggfunc="last").sort_index()
-    mensal = {k: tab[cod].dropna() for k, (cod, _) in RTN.items() if cod in tab}
+    return {k: tab[cod].dropna() for k, (cod, _) in RTN.items() if cod in tab}
+
+
+def rtn(anterior, controle, hoje, falhas):
+    """RTN do banco (cópia); a API do Tesouro só quando a cópia não tem o mês esperado, na revisão semanal (traz também
+    a abertura do resultado entre Tesouro e Banco Central, que não está no banco) ou sem cópia."""
+    banco = _banco("rtn", "receita_total")
+    ult = _ultimo_mes(banco.get("receita_total")) if banco else _ultimo_mes(_serie_anterior(anterior, "rtn_receita_total"))
+    publica = {}
+    if _precisa(controle, "rtn", ult, _mes_anterior(hoje, 2), hoje):
+        controle["rtn"]["tentado_em"] = hoje.isoformat()
+        try:
+            publica = _rtn_publico()
+            controle["rtn"]["ok_em"] = hoje.isoformat()
+        except Exception as e:  # noqa: BLE001 — com a cópia do banco, a falha da API só é registrada
+            if not banco:
+                raise
+            falhas.append(sem_segredos(f"Tesouro (RTN, API pública; usando o banco 4UM): {e}")[:300])
+    if not banco and not publica:
+        return None
+    mensal = _juntar(banco, publica, anterior, "rtn_")
     for k, (total, partes, _) in RTN_RESTOS.items():
         if total in mensal and all(p in mensal for p in partes):
-            mensal[k] = mensal[total] - sum(mensal[p] for p in partes)
-    controle["rtn"]["ok_em"] = hoje.isoformat()
+            mensal[k] = (mensal[total] - sum(mensal[p] for p in partes)).dropna()
     return mensal
 
 
@@ -221,14 +310,48 @@ def _numero_receita(v):
         return 0.0
 
 
-def arrecadacao(anterior, controle, hoje):
-    ult = ((anterior.get("series") or {}).get("arr_total") or {}).get("datas", [None])[-1]
+def _arrecadacao_de(br):
+    """Grupos de tributos e partes do IR a partir da tabela mensal por coluna do arquivo da Receita (R$ milhões)."""
+    colunas = list(br.columns)
+    mensal, usadas = {}, set()
+    for k, (_, total, partes) in TRIBUTOS.items():
+        p = br[[c for c in partes if c in br]].sum(axis=1)
+        t = br[total] if total and total in br else 0
+        mensal[f"arr_{k}"] = p.where(p != 0, t) if total else p
+        usadas |= set(partes) | ({total} if total else set())
+    mensal["arr_outros"] = br[[c for c in colunas if c not in usadas]].sum(axis=1)
+    mensal["arr_total"] = br[colunas].sum(axis=1)
+    for k, (_, cols) in IR_PARTES.items():
+        mensal[f"ir_{k}"] = br[[c for c in cols if c in br]].sum(axis=1)
+    return mensal
+
+
+def arrecadacao(anterior, controle, hoje, falhas):
+    """Arrecadação do banco (cópia, desde 2003); o arquivo da Receita só quando a cópia não tem o mês esperado, na
+    revisão semanal, sem cópia ou quando o site ainda não tem o histórico de 2000–2002 (anterior ao banco)."""
+    banco = _banco("arrecadacao", "arr_total")
+    anterior_total = _serie_anterior(anterior, "arr_total")
+    ult = _ultimo_mes(banco.get("arr_total")) if banco else _ultimo_mes(anterior_total)
+    sem_historico = bool(banco) and (anterior_total is None or anterior_total.index[0] >= banco["arr_total"].index[0])
     # leitura dos números mudou (formatos antigos do arquivo): refaz uma vez, mesmo já tendo consultado hoje
     leitura_nova = (controle.get("receita_federal") or {}).get("leitura") != LEITURA_RECEITA
-    if not leitura_nova and not _precisa(controle, "receita_federal", (ult or "")[:7], _mes_anterior(hoje, 2), hoje):
+    publica = {}
+    if leitura_nova or sem_historico or _precisa(controle, "receita_federal", ult, _mes_anterior(hoje, 2), hoje):
+        controle.setdefault("receita_federal", {})
+        controle["receita_federal"]["tentado_em"] = hoje.isoformat()
+        try:
+            publica = _arrecadacao_publica()
+            controle["receita_federal"].update(ok_em=hoje.isoformat(), leitura=LEITURA_RECEITA)
+        except Exception as e:  # noqa: BLE001 — com a cópia do banco, a falha do arquivo só é registrada
+            if not banco:
+                raise
+            falhas.append(sem_segredos(f"Receita Federal (arquivo público; usando o banco 4UM): {e}")[:300])
+    if not banco and not publica:
         return None
-    controle.setdefault("receita_federal", {})
-    controle["receita_federal"]["tentado_em"] = hoje.isoformat()
+    return _juntar(banco, publica, anterior, "")
+
+
+def _arrecadacao_publica():
     d = pd.read_csv(io.BytesIO(_get(URL_ARRECADACAO, timeout=180).content), sep=";", encoding="latin1", dtype=str)
     d["mes"] = d["Mês"].str.strip().str.lower().map(MESES_PT)
     if d["mes"].isna().any():
@@ -241,18 +364,7 @@ def arrecadacao(anterior, controle, hoje):
     faltando = [c for g in TRIBUTOS.values() for c in ([g[1]] if g[1] else []) + g[2] if c not in br]
     if any(c in faltando for g in TRIBUTOS.values() for c in g[2][:1]):
         raise RuntimeError(f"Receita Federal: colunas ausentes {faltando[:5]} (layout mudou?)")
-    mensal, usadas = {}, set()
-    for k, (_, total, partes) in TRIBUTOS.items():
-        p = br[[c for c in partes if c in br]].sum(axis=1)
-        t = br[total] if total and total in br else 0
-        mensal[f"arr_{k}"] = p.where(p != 0, t) if total else p
-        usadas |= set(partes) | ({total} if total else set())
-    mensal["arr_outros"] = br[[c for c in colunas if c not in usadas]].sum(axis=1)
-    mensal["arr_total"] = br[colunas].sum(axis=1)
-    for k, (_, cols) in IR_PARTES.items():
-        mensal[f"ir_{k}"] = br[[c for c in cols if c in br]].sum(axis=1)
-    controle["receita_federal"].update(ok_em=hoje.isoformat(), leitura=LEITURA_RECEITA)
-    return mensal
+    return _arrecadacao_de(br)
 
 
 def _versao_ckan(recurso):
@@ -273,7 +385,26 @@ def _baixar_ckan(recurso):
     return conteudo, True
 
 
-def divida_federal():
+def divida_federal(falhas=None):
+    """DPF em mercado do banco (cópia); o arquivo do Tesouro Transparente só enquanto a cópia não tiver o mês passado
+    (o estoque do mês sai no fim do mês seguinte) ou sem cópia."""
+    banco = _banco("dpf", "dpf_total")
+    venc_banco = ((copia("fiscal") or {}).get("dados") or {}).get("vencimentos_dpf") if banco else None
+    if banco and _ultimo_mes(banco["dpf_total"]) >= _mes_anterior(date.today(), 1):
+        return banco, venc_banco
+    try:
+        publica, venc_pub = _dpf_publico()
+    except Exception as e:  # noqa: BLE001 — com a cópia do banco, a falha do arquivo só é registrada
+        if not banco:
+            raise
+        if falhas is not None:
+            falhas.append(sem_segredos(f"Tesouro (Dívida Pública Federal): arquivo público indisponível, usando o banco 4UM — {e}")[:300])
+        return banco, venc_banco
+    venc = venc_pub if not venc_banco or venc_pub["data"] > venc_banco["data"] else venc_banco
+    return _juntar(banco, publica, {}, ""), venc
+
+
+def _dpf_publico():
     conteudo, _ = _baixar_ckan("estoque_dpf")
     d = pd.read_csv(io.BytesIO(conteudo), sep=";", encoding="latin1", dtype=str)
     d.columns = ["titulo", "vencimento", "valor", "quantidade", "mes", "classe", "tipo"]
@@ -281,7 +412,12 @@ def divida_federal():
     d["valor"] = pd.to_numeric(d["valor"].str.replace(",", ".", regex=False), errors="coerce").fillna(0) / 1e6  # R$ milhões
     d["data"] = pd.to_datetime("01/" + d["mes"].str.strip(), format="%d/%m/%Y")
     d["venc"] = pd.to_datetime(d["vencimento"].str.strip(), format="%d/%m/%Y", errors="coerce")
+    return _dpf_de(d)
 
+
+def _dpf_de(d):
+    """Estoque por indexador, parcela que vence em 12 meses e perfil de vencimentos do último mês. d: uma linha por
+    título/contrato e mês, com titulo, tipo, valor (R$ milhões), data (mês) e venc (vencimento)."""
     def indexador(linha):
         if "Externa" in linha["tipo"]:
             return "cambio"
@@ -319,16 +455,20 @@ def tesouro_direto():
 
 
 def _rgf(ano, periodo, anexo, esfera, ente):
-    """RGF de um ente num quadrimestre, com cópia local (o que já foi publicado não é pedido de novo)."""
-    arq = DIR_RAW / "siconfi" / f"{esfera}{ente}_{ano}_{periodo}_{anexo[-2:]}.json"
+    """RGF de um ente num quadrimestre: cópia do banco da 4UM (estados), depois cópia local (o que já foi publicado não é
+    pedido de novo) e, por fim, a API do SICONFI."""
+    chave = f"{esfera}{ente}_{ano}_{periodo}_{anexo[-2:]}"
+    banco = ((copia("fiscal") or {}).get("dados") or {}).get("rgf") or {}
+    if banco.get(chave):
+        return banco[chave]
+    arq = DIR_RAW / "siconfi" / f"{chave}.json"
     if arq.exists():
         return json.loads(arq.read_text(encoding="utf-8"))
     r = _get(URL_SICONFI.format("rgf"), params={"an_exercicio": ano, "in_periodicidade": "Q", "nr_periodo": periodo,
              "co_tipo_demonstrativo": "RGF", "no_anexo": anexo, "co_esfera": esfera, "co_poder": "E", "id_ente": ente}, timeout=120)
     itens = r.json().get("items", [])
     linhas = [{"c": x["cod_conta"], "col": x["coluna"], "v": x["valor"]} for x in itens
-              if x["cod_conta"] in ("DividaConsolidadaLiquida", "RGF2ReceitaCorrenteLiquida", "PercentualDaDCLSobreARCL",
-                                    "DespesaComPessoalTotal", "ReceitaCorrenteLiquidaAjustada")]
+              if x["cod_conta"] in CONTAS_RGF]
     if linhas:  # período ainda não publicado não é guardado (tenta de novo depois)
         arq.parent.mkdir(parents=True, exist_ok=True)
         arq.write_text(json.dumps(linhas), encoding="utf-8")
@@ -435,17 +575,17 @@ def gerar():
                 series[f"{prefixo}{k}_12m_real"] = _pacote(r12, f"{nome} — 12 meses, a preços de hoje (IPCA)", unidade, 1)
                 series[f"{prefixo}{k}_cresc_real"] = _pacote((r12 / r12.shift(12) - 1) * 100, f"{nome} — crescimento real em 12 meses", "%", 2)
 
-    m = parte("Tesouro (RTN)", lambda: rtn(anterior, controle, hoje))
+    m = parte("Tesouro (RTN)", lambda: rtn(anterior, controle, hoje, falhas))
     if m:
         nomes = {k: v[1] for k, v in RTN.items()} | {k: v[2] for k, v in RTN_RESTOS.items()}
         com12m(m, "rtn_", nomes)
-    m = parte("Receita Federal (arrecadação)", lambda: arrecadacao(anterior, controle, hoje))
+    m = parte("Receita Federal (arrecadação)", lambda: arrecadacao(anterior, controle, hoje, falhas))
     if m:
         nomes = {f"arr_{k}": v[0] for k, v in TRIBUTOS.items()} | {"arr_outros": "Demais tributos e contribuições",
                                                                      "arr_total": "Arrecadação federal total"}
         nomes |= {f"ir_{k}": v[0] for k, v in IR_PARTES.items()}
         com12m(m, "", nomes, real=True)
-    r = parte("Tesouro (Dívida Pública Federal)", divida_federal)
+    r = parte("Tesouro (Dívida Pública Federal)", lambda: divida_federal(falhas))
     if r:
         mensal, extras["vencimentos_dpf"] = r
         for k, s in mensal.items():
@@ -489,7 +629,7 @@ def atualizar_divida_federal():
     d = json.loads(ARQ.read_text(encoding="utf-8"))
     falhas = [f for f in d.get("falhas", []) if not f.startswith(("Tesouro (Dívida Pública Federal)", "Tesouro (Tesouro Direto)"))]
     try:
-        mensal, d["vencimentos_dpf"] = divida_federal()
+        mensal, d["vencimentos_dpf"] = divida_federal(falhas)
         for k, s in mensal.items():
             nome = "Parcela que vence em 12 meses" if k == "dpf_vence_12m" else ("DPF em mercado — total" if k == "dpf_total"
                                                                                 else NOMES_INDEXADOR[k.replace("dpf_", "")])
@@ -504,6 +644,59 @@ def atualizar_divida_federal():
         falhas.append(sem_segredos(f"Tesouro (Tesouro Direto): {e}")[:300])
     d["falhas"] = falhas
     ARQ.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+
+
+# ---------------- exportação do banco da 4UM (com a VPN) ----------------
+def exportar_banco():
+    """Cópia do que este módulo usa do banco (4UM_MERCADO) em data/banco_4um/fiscal.json: RTN, arrecadação federal,
+    estoque da DPF (já agregados, R$ milhões) e RGF dos estados (mesmo formato da cópia local da API do SICONFI)."""
+    from pipeline.banco_4um import consultar, salvar, serie_json
+
+    def series(mensal):
+        return {k: serie_json(s, casas=12) for k, s in mensal.items() if s is not None and not s.dropna().empty}
+
+    # RTN (aba 1.2 da planilha do Tesouro, R$ milhões)
+    d = consultar("SELECT codigo, mes_referencia, valor FROM tesouro.rtn_valores WHERE aba = '1.2' AND valor IS NOT NULL AND codigo IN ("
+                  + ",".join(f"'{c}'" for c in RTN_BANCO.values()) + ")", "4UM_MERCADO")
+    d["valor"] = d["valor"].astype(float)
+    tab = d.pivot_table(index=pd.to_datetime(d["mes_referencia"]), columns="codigo", values="valor", aggfunc="last").sort_index()
+    rtn_b = {k: tab[c].dropna() for k, c in RTN_BANCO.items() if c in tab}
+    if "receita_rgps" in rtn_b and "previdencia" in rtn_b:
+        rtn_b["resultado_previdencia"] = (rtn_b["receita_rgps"] - rtn_b["previdencia"]).dropna()
+
+    # arrecadação federal (R$ -> R$ milhões), com os nomes das colunas do arquivo da Receita
+    d = consultar("SELECT competencia, codigo, valor FROM receita.vw_arrecadacao_brasil", "4UM_MERCADO")
+    d["valor"] = d["valor"].astype(float) / 1e6
+    d["coluna"] = d["codigo"].map(ARR_BANCO).fillna(d["codigo"])
+    br = d.pivot_table(index=pd.to_datetime(d["competencia"]), columns="coluna", values="valor", aggfunc="sum").fillna(0).sort_index()
+    arr_b = _arrecadacao_de(br)
+
+    # Dívida Pública Federal em mercado (R$ -> R$ milhões)
+    d = consultar("SELECT titulo_contrato AS titulo, tipo_divida AS tipo, mes_estoque, vencimento, valor_estoque "
+                  "FROM tesouro.dpf_estoque WHERE classe_carteira = 'Mercado'", "4UM_MERCADO")
+    d["valor"] = d["valor_estoque"].astype(float) / 1e6
+    d["data"] = pd.to_datetime(d["mes_estoque"])
+    d["venc"] = pd.to_datetime(d["vencimento"], errors="coerce")
+    d["titulo"], d["tipo"] = d["titulo"].fillna(""), d["tipo"].fillna("")
+    dpf_b, venc_b = _dpf_de(d)
+
+    # RGF dos estados (Executivo, anexos 1 e 2, só as contas lidas), por ente, exercício, quadrimestre e anexo
+    d = consultar("SELECT cod_ibge, exercicio, periodo, anexo, cod_conta, coluna, valor FROM siconfi.vw_relatorio_fiscal "
+                  f"WHERE demonstrativo = 'RGF' AND periodicidade = 'Q' AND co_poder = 'E' AND exercicio >= {ANO_INICIAL_RGF} "
+                  "AND anexo IN ('RGF-Anexo 01', 'RGF-Anexo 02') AND cod_ibge < 100 AND valor IS NOT NULL "
+                  "AND cod_conta IN (" + ",".join(f"'{c}'" for c in CONTAS_RGF) + ") ORDER BY cod_ibge, exercicio, periodo, anexo, repeticao",
+                  "4UM_MERCADO")
+    rgf = {}
+    for (ente, ano, q, anexo), g in d.groupby(["cod_ibge", "exercicio", "periodo", "anexo"], sort=False):
+        g = g.drop_duplicates(["cod_conta", "coluna"])
+        rgf[f"E{int(ente)}_{int(ano)}_{int(q)}_{anexo[-2:]}"] = [{"c": c, "col": col, "v": round(float(v), 2)}
+                                                                 for c, col, v in zip(g["cod_conta"], g["coluna"], g["valor"])]
+
+    arq = salvar("fiscal", {"rtn": series(rtn_b), "arrecadacao": series(arr_b), "dpf": series(dpf_b),
+                            "vencimentos_dpf": venc_b, "rgf": rgf})
+    return (f"fiscal: RTN até {_ultimo_mes(rtn_b['receita_total'])}, arrecadação até {_ultimo_mes(arr_b['arr_total'])}, "
+            f"DPF até {_ultimo_mes(dpf_b['dpf_total'])}, RGF de {len({k.split('_')[0] for k in rgf})} estados "
+            f"({len(rgf)} relatórios) -> {arq.name} ({arq.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

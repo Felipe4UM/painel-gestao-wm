@@ -439,6 +439,18 @@ window.EXPLICATIVOS = {
       <p>Use o botão para ver a variação em <b>12 meses</b> ou <b>no mês</b>. A contribuição (no balão) é o peso vezes a variação.</p>
       <p class="sub">Fonte: IBGE — IPCA, SIDRA tabela 7060 (último mês divulgado).</p>`,
   },
+  ibov_mapa: {
+    titulo: "Mapa do Ibovespa",
+    html: `<p>Cada retângulo grande é um <b>setor</b> e, dentro dele, as <b>ações do Ibovespa</b>. O <b>tamanho</b> é o peso da ação no
+      índice hoje (quantidade teórica da carteira × preço) e a <b>cor</b> é o retorno no período: verde subiu, vermelho caiu, cinza perto de zero.
+      A escala acompanha o período (±3% no dia, ±30% no ano). Clique num setor para abrir; o caminho no topo volta.</p>
+      <p>O retorno é <b>total</b>, como o do próprio Ibovespa: dividendos e JCP entram no pregão ex. Desdobramentos e grupamentos são corrigidos.
+      B3, Itaúsa, BB Seguridade, Caixa Seguridade e Porto ainda ficam só com o preço (sem o arquivo de proventos).</p>
+      <p><b>Contribuição</b> = peso da ação no começo do período × retorno dela: a soma fica perto da variação do índice. Nos períodos longos
+      a diferença cresce, porque a carteira de hoje é aplicada ao passado (o índice troca de ações a cada quatro meses).</p>
+      <p class="sub">Fonte: banco de dados da 4UM — carteira teórica vigente do Boletim Diário (BDI) da B3, fechamentos da B3 (COTAHIST) e proventos da B3.
+      Setores: classificação própria do site.</p>`,
+  },
   cpi_mapa: {
     titulo: "Mapa do CPI",
     html: `<p>Os grandes grupos do índice de preços ao consumidor dos EUA: o <b>tamanho</b> é o peso no índice e a <b>cor</b> é a

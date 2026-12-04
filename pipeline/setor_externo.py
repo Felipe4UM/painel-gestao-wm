@@ -8,8 +8,13 @@ Setor externo do Brasil (Macro → Setor externo):
 - Comex Stat (Ministério do Desenvolvimento, Indústria, Comércio e Serviços, API oficial): exportações e
   importações mensais (FOB, US$), exportações por produto (posições do Sistema Harmonizado) e por destino.
 
+Banco de dados da 4UM (4UM_MERCADO, comex.fluxo_mensal) primeiro para os totais, os destinos e a União Europeia:
+exportar_banco() (com a VPN, via pipeline.comite_4um) grava as séries mensais em data/banco_4um/comex.json; na
+atualização diária essa cópia vale nos meses que cobre e a API do Comex Stat só completa os meses mais novos (ou
+tudo, sem a cópia). Os produtos ficam só na API: o banco guarda o capítulo do SH (2 dígitos), não a posição (4).
+
 Cada parte que falhar fica com a versão anterior. Saída: site/dados/setor_externo.json.
-Uso: py -m pipeline.setor_externo
+Uso: py -m pipeline.setor_externo  ·  exportação do banco: py -c "from pipeline.setor_externo import exportar_banco; print(exportar_banco())"
 """
 
 import json
@@ -20,6 +25,7 @@ import pandas as pd
 import requests
 
 from pipeline import DIR_DADOS_SITE, sem_segredos
+from pipeline.banco_4um import completar, copia, serie_de_json
 from pipeline.macro import _empacotar, _regrediu, baixar_sgs
 
 ARQ = DIR_DADOS_SITE / "setor_externo.json"
@@ -45,6 +51,14 @@ PRODUTOS = {
 }
 DESTINOS = ["China", "Estados Unidos", "Argentina", "Países Baixos (Holanda)", "Espanha", "Singapura", "Índia", "Chile", "México", "Japão"]
 INICIO_COMEX = 2015
+# Bloco "União Europeia - UE" (economicBlock da API): composição atual aplicada a todo o histórico (sem o Reino
+# Unido também antes do Brexit), com territórios que o Comex Stat registra à parte. Conferido na API em dez/2026.
+UE_COMEX = ["Alemanha", "Áustria", "Bélgica", "Bulgária", "Chipre", "Croácia", "Dinamarca", "Eslováquia", "Eslovênia", "Espanha",
+            "Estônia", "Finlândia", "França", "Grécia", "Hungria", "Irlanda", "Itália", "Letônia", "Lituânia", "Luxemburgo", "Malta",
+            "Países Baixos (Holanda)", "Polônia", "Portugal", "Romênia", "Suécia", "Tcheca, República", "Aland, Ilhas", "Andorra",
+            "Canárias, Ilhas", "Guadalupe", "Guiana Francesa", "Martinica", "Mayotte", "Reunião", "San Marino",
+            "São Martinho, Ilha de (parte francesa)"]
+NOMES_COMEX = {"exportacoes": "Exportações (FOB)", "importacoes": "Importações (FOB)"}
 
 
 REVISAO_COMEX_DIAS = 7  # mesmo com o último mês em dia, refaz uma vez por semana para pegar as revisões
@@ -74,13 +88,14 @@ def _mes_esperado(hoje):
 
 
 def _motivo_comex(anterior, hoje):
-    """Por que consultar o Comex Stat nesta execução (None = não precisa). No máximo uma tentativa por dia."""
+    """Por que consultar o Comex Stat nesta execução (None = não precisa). No máximo uma tentativa por dia.
+    Olha os produtos, que só vêm da API (totais e destinos podem estar em dia pela cópia do banco 4UM)."""
     if anterior.get("comex_tentado_em") == hoje.isoformat():
         return None
-    datas = ((anterior.get("comex") or {}).get("exportacoes") or {}).get("datas") or []
-    if not datas:
+    ultimo = _ultimo_produto(anterior.get("comex"))
+    if ultimo == "0000-00":
         return "sem histórico"
-    if datas[-1][:7] < _mes_esperado(hoje):
+    if ultimo < _mes_esperado(hoje):
         return "mês novo"
     ok_em = anterior.get("comex_ok_em")
     if not ok_em or (hoje - date.fromisoformat(ok_em)).days >= REVISAO_COMEX_DIAS:
@@ -96,13 +111,56 @@ def _serie_mensal(lista, campo="metricFOB"):
     return pd.Series(pontos).sort_index()
 
 
-def comex():
+def _comex_banco():
+    """Séries da cópia do banco 4UM (US$ milhões): {'exportacoes', 'importacoes', 'destinos': {país: série}} ou None."""
+    c = copia("comex")
+    if not c:
+        return None
+    d = c["dados"]
+    saida = {k: serie_de_json(d.get(k)) for k in NOMES_COMEX}
+    saida["destinos"] = {p: s for p, s in ((p, serie_de_json(v)) for p, v in (d.get("destinos") or {}).items()) if s is not None}
+    return saida if saida.get("exportacoes") is not None else None
+
+
+def _ultimo_mes(s):
+    return s.index[-1].strftime("%Y-%m") if s is not None and not s.empty else "0000-00"
+
+
+def _ultimo_produto(cx):
+    """Último mês dos produtos (a parte que só vem da API)."""
+    return max([(v.get("datas") or ["0000-00"])[-1][:7] for v in ((cx or {}).get("produtos") or {}).values()] or ["0000-00"])
+
+
+def _com_banco(cx, banco):
+    """Totais e destinos: banco nos meses que ele cobre, a versão da API (cx) completa os mais novos."""
+    if not banco:
+        return cx
+
+    saida = dict(cx)
+    for k, nome in NOMES_COMEX.items():
+        s = completar(banco.get(k), serie_de_json(cx.get(k)))
+        if s is not None and not s.empty:
+            saida[k] = _empacotar(s, nome, "US$ milhões", casas=1)
+    destinos, antes = {}, cx.get("destinos") or {}
+    for pais in DESTINOS + ["União Europeia"]:
+        s = completar(banco["destinos"].get(pais), serie_de_json(antes.get(pais)))
+        if s is not None and not s.empty:
+            destinos[pais] = _empacotar(s, pais, "US$ milhões", casas=1)
+    saida["destinos"] = destinos
+    return saida
+
+
+def comex(anterior=None, so_produtos=False):
+    """so_produtos=True: a cópia do banco já cobre o último mês divulgado e só os produtos (SH4) vêm da API;
+    totais e destinos ficam os da versão anterior (o banco é sobreposto depois, em _com_banco)."""
     hoje = date.today()
     # A API aplica o intervalo de meses a cada ano (de jan/2015 a out/2026 = só janeiro a outubro de todos os anos):
     # por isso o período vai até dezembro do ano corrente (meses ainda não divulgados simplesmente não vêm)
     periodo = {"from": f"{INICIO_COMEX}-01", "to": f"{hoje.year}-12"}
     saida = {}
-    for fluxo in ("export", "import"):
+    if so_produtos:
+        saida = {k: v for k, v in (anterior or {}).items() if k in NOMES_COMEX}
+    for fluxo in () if so_produtos else ("export", "import"):
         s = _serie_mensal(_comex({"flow": fluxo, "monthDetail": True, "period": periodo, "filters": [], "details": [], "metrics": ["metricFOB"]}))
         saida[{"export": "exportacoes", "import": "importacoes"}[fluxo]] = _empacotar(s / 1e6, f"{'Exportações' if fluxo == 'export' else 'Importações'} (FOB)", "US$ milhões", casas=1)
         time.sleep(5)
@@ -114,6 +172,11 @@ def comex():
         if not s.empty:
             produtos[cod] = {**_empacotar(s / 1e6, nome, "US$ milhões", casas=1), "codigo": cod}
     saida["produtos"] = produtos
+    if so_produtos:
+        saida["destinos"] = (anterior or {}).get("destinos") or {}
+        if len(produtos) < 8:
+            raise RuntimeError("Comex Stat: resposta incompleta")
+        return saida
     time.sleep(5)
     lista = _comex({"flow": "export", "monthDetail": True, "period": periodo, "filters": [], "details": ["country"], "metrics": ["metricFOB"]})
     destinos = {}
@@ -172,17 +235,20 @@ def gerar():
     cx = anterior.get("comex", {})
     controle = {k: anterior.get(k) for k in ("comex_tentado_em", "comex_ok_em", "comex_aviso")}
     motivo = _motivo_comex(anterior, hoje)
+    banco = _comex_banco()
+    # cópia do banco com o último mês divulgado: da API só os produtos (e sem sonda, o mês já saiu)
+    banco_em_dia = banco is not None and _ultimo_mes(banco["exportacoes"]) >= _mes_esperado(hoje)
     if motivo:
         controle["comex_tentado_em"] = hoje.isoformat()
         try:
             # sonda de um mês só: se o mês novo ainda não saiu, não faz as consultas grandes
-            sem_mes_novo = motivo == "mês novo" and not any(float(x.get("metricFOB") or 0) > 0 for x in _comex(
+            sem_mes_novo = motivo == "mês novo" and not banco_em_dia and not any(float(x.get("metricFOB") or 0) > 0 for x in _comex(
                 {"flow": "export", "monthDetail": True, "period": {"from": _mes_esperado(hoje), "to": _mes_esperado(hoje)},
                  "filters": [], "details": [], "metrics": ["metricFOB"]}))
             if sem_mes_novo:
                 controle["comex_aviso"] = f"{_mes_esperado(hoje)} ainda não divulgado pelo Comex Stat"
             else:
-                cx = comex()
+                cx = comex(cx, so_produtos=banco_em_dia)
                 controle.update(comex_ok_em=hoje.isoformat(), comex_aviso=None)
         except Exception as e:  # noqa: BLE001
             controle["comex_aviso"] = f"{e}"[:200]
@@ -190,19 +256,52 @@ def gerar():
             if motivo != "revisão semanal":
                 falhas.append(f"Comex Stat ({motivo}): {e}"[:200])
     elif controle.get("comex_aviso") and "não divulgado" not in controle["comex_aviso"] \
-            and (((cx.get("exportacoes") or {}).get("datas") or ["0000-00"])[-1][:7] < _mes_esperado(hoje)):
+            and _ultimo_produto(cx) < _mes_esperado(hoje):
         falhas.append(f"Comex Stat (tentativa de hoje, nova amanhã): {controle['comex_aviso']}"[:200])
+    cx = _com_banco(cx, banco)
     if not bc and not cx:
         raise RuntimeError("nenhuma fonte do setor externo respondeu")
     falhas = [sem_segredos(x) for x in falhas]
     ARQ.write_text(json.dumps({"gerado_em": datetime.now().isoformat(timespec="minutes"), "bc": bc, "comex": cx, "falhas": falhas,
                                **controle}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"   Comex Stat: {'consultado (' + motivo + ')' if motivo else 'não consultado (já em dia ou já tentado hoje)'}")
+    print(f"   Comex Stat: {'consultado (' + motivo + (', só produtos' if banco_em_dia else '') + ')' if motivo else 'não consultado (já em dia ou já tentado hoje)'}"
+          f"; banco 4UM: {'até ' + _ultimo_mes(banco['exportacoes']) + ' (exportado em ' + copia('comex')['gerado_em'] + ')' if banco else 'sem cópia'}")
     ult = (cx.get("exportacoes") or {}).get("datas", ["—"])[-1]
     print(f"✅ setor externo: {len(bc)} séries do BC; Comex até {ult}; {len(falhas)} falhas")
     for x in falhas:
         print("   ⚠️", x)
     return ARQ
+
+
+# ---------------- exportação do banco da 4UM (com a VPN) ----------------
+def exportar_banco():
+    """Cópia do que este módulo usa do banco (4UM_MERCADO, comex.fluxo_mensal) em data/banco_4um/comex.json:
+    exportações e importações totais, exportações por destino (DESTINOS) e para a União Europeia (UE_COMEX), mensais,
+    em US$ milhões, desde INICIO_COMEX. Os países são casados pelo nome do Comex Stat (comex.dim_pais_comexstat),
+    o mesmo que a API devolve em 'country'."""
+    from pipeline.banco_4um import consultar, salvar, serie_json
+
+    def lista(nomes):
+        return ",".join("N'" + n.replace("'", "''") + "'" for n in nomes)
+
+    inicio = f"'{INICIO_COMEX}-01-01'"
+    tot = consultar(f"SELECT mes, fluxo, SUM(vl_fob) / 1e6 AS v FROM comex.fluxo_mensal WHERE mes >= {inicio} GROUP BY mes, fluxo", "4UM_MERCADO")
+    paises = consultar(f"SELECT f.mes, p.nome_pt AS pais, SUM(f.vl_fob) / 1e6 AS v FROM comex.fluxo_mensal f "
+                       f"JOIN comex.dim_pais_comexstat p ON p.co_pais = f.co_pais WHERE f.fluxo = 'E' AND f.mes >= {inicio} "
+                       f"AND p.nome_pt IN ({lista(DESTINOS)}) GROUP BY f.mes, p.nome_pt", "4UM_MERCADO")
+    ue = consultar(f"SELECT f.mes, SUM(f.vl_fob) / 1e6 AS v FROM comex.fluxo_mensal f JOIN comex.dim_pais_comexstat p ON p.co_pais = f.co_pais "
+                   f"WHERE f.fluxo = 'E' AND f.mes >= {inicio} AND p.nome_pt IN ({lista(UE_COMEX)}) GROUP BY f.mes", "4UM_MERCADO")
+    faltam = set(DESTINOS) - set(paises["pais"])
+    if faltam:
+        raise RuntimeError(f"Comex no banco: destinos sem dados {sorted(faltam)}")
+
+    def serie(df):
+        return serie_json(pd.Series(df["v"].astype(float).values, index=pd.to_datetime(df["mes"])), casas=12)
+
+    dados = {"exportacoes": serie(tot[tot["fluxo"] == "E"]), "importacoes": serie(tot[tot["fluxo"] == "I"]),
+             "destinos": {**{p: serie(paises[paises["pais"] == p]) for p in DESTINOS}, "União Europeia": serie(ue)}}
+    arq = salvar("comex", dados)
+    return f"Comex: {len(dados['exportacoes']['datas'])} meses até {dados['exportacoes']['datas'][-1][:7]}, {len(dados['destinos'])} destinos ({arq.stat().st_size // 1024} KB)"
 
 
 if __name__ == "__main__":
