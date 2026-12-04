@@ -4116,15 +4116,19 @@ async function paginaFundoCvm(cnpj, INF = null) {
             <select class="filtro" id="pat-janela" style="width:auto;min-width:0">${opc.map(([k, t]) => `<option value="${k}" ${k === JANELA_FUNDO ? "selected" : ""}>${t}</option>`).join("")}</select></div>
             <div id="g-pat" class="grafico" style="height:360px"></div>
             <div class="nota">Informe diário da CVM: patrimônio no último dia de cada mês.</div></div>
+          <div class="painel" style="margin-top:14px"><h2>Valor patrimonial da cota</h2><div id="g-vp" class="grafico" style="height:320px"></div>
+            <div class="nota">Informe diário da CVM: cota patrimonial no último dia de cada mês.</div></div>
           <div class="painel" style="margin-top:14px"><h2>P/VP</h2><div id="g-pvp" class="grafico" style="height:320px"></div>
             <div class="nota">Fechamento do último pregão do mês na B3 ÷ cota patrimonial do último dia do mês (informe diário da CVM). Linha tracejada: 1,00 (preço igual ao patrimonial).</div></div>
           <div class="painel" style="margin-top:14px"><h2>Volume negociado (média diária)</h2><div id="g-fluxo" class="grafico" style="height:320px"></div>
             <div class="nota">Volume financeiro negociado na B3 (mercado à vista) no mês ÷ pregões do mês; fonte: COTAHIST da B3. O mês corrente aparece quando a B3 publica o arquivo do mês.</div></div>`;
         document.getElementById("pat-janela").addEventListener("change", (ev) => { JANELA_FUNDO = ev.target.value; limparGraficos(); desenhar.patrimonio(); });
         grafico(document.getElementById("g-pat"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio líquido", tipo: "bar", cor: COR.ambar, valores: fat("p") }] });
+        const vv = cotas.filter((v) => v != null), lim = vv.length ? [Math.floor(Math.min(...vv) * 0.98), Math.ceil(Math.max(...vv) * 1.02)] : null;
+        grafico(document.getElementById("g-vp"), { rotulos: rot, eixoEsq: "reais", janela: 1000, limitesEsq: lim, series: [{ nome: "Cota patrimonial", tipo: "line", cor: COR.roxo, valores: cotas }] });
         grafico(document.getElementById("g-pvp"), { rotulos: rot, eixoEsq: "numero", janela: 1000, series: [{ nome: "P/VP", tipo: "line", cor: COR.azul, valores: pvpL },
           { nome: "1,00", tipo: "line", cor: COR.cinza, tracejado: true, valores: rot.map(() => 1) }] });
-        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "line", cor: COR.ambar, valores: volL }] });
+        grafico(document.getElementById("g-fluxo"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Volume médio diário", tipo: "bar", cor: COR.ambar, valores: volL }] });
         return;
       }
       const temAR = s.a && s.r;
