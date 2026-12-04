@@ -31,34 +31,16 @@
    ],
    "atencao": [
     {
-     "t": "Ocupação em queda contínua: de 95,2% (dez/25) para 93,5% (set/26), e inadimplência de 3,1%, a maior desde novembro de 2025 fora de janeiro.",
-     "p": {
-      "m": "2026-10",
-      "p": [
-       18,
-       19
-      ]
-     }
+     "t": "Venda de 7 shoppings ao Tivio Malls FII (R$ 477,4 milhões) e MoU com a Argoplan (R$ 160 milhões).",
+     "p": null
     },
     {
-     "t": "A distribuição de R$ 0,84 está no piso do guidance (R$ 0,84 a R$ 0,90), mesmo com resultado acumulado de R$ 1,78/cota.",
-     "p": {
-      "m": "2026-10",
-      "p": [
-       5,
-       12
-      ]
-     }
+     "t": "Obrigações líquidas caem para R$ 530 milhões (14% dos ativos), com caixa até o 1S29.",
+     "p": null
     },
     {
-     "t": "Parte grande dos recebimentos das vendas é a prazo (até 60 meses) ou em cotas do PMLL11 e subordinadas do Tivio Malls.",
-     "p": {
-      "m": "2026-10",
-      "p": [
-       6,
-       7
-      ]
-     }
+     "t": "Guidance de 2027 elevado para R$ 0,86 a R$ 0,92/cota.",
+     "p": null
     }
    ],
    "secoes": [
@@ -89,7 +71,8 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {}
   },
   {
    "tri": "3T26",
@@ -100,18 +83,16 @@
    ],
    "atencao": [
     {
-     "t": "Programa de vendas: MoU de 9 ativos (jul) e venda de 5 ao PMLL11 (set), ~11% do NOI.",
-     "p": {
-      "m": "2026-07",
-      "p": 6
-     }
+     "t": "Midway Mall: participação sobe para 12,43%.",
+     "p": null
     },
     {
-     "t": "Midway Mall subiu para 12,43%, com R$ 100 mi a pagar até 2029.",
-     "p": {
-      "m": "2026-07",
-      "p": 3
-     }
+     "t": "Venda de 5 shoppings ao PMLL11 (R$ 257,1 milhões, ganho estimado de R$ 1,83/cota).",
+     "p": null
+    },
+    {
+     "t": "Resultado acumulado não distribuído sobe para R$ 0,96/cota em setembro.",
+     "p": null
     }
    ],
    "secoes": [
@@ -139,7 +120,22 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {
+    "Aquisições e vendas": {
+     "t": "O gestor diz que as vendas (9 shoppings em MoU e 5 ao PMLL11) tornam o portfólio mais eficiente e reforçam a liquidez para pagar as parcelas do BH Shopping e do Midway Mall.",
+     "refs": [
+      [
+       "2026-07",
+       6
+      ],
+      [
+       "2026-09",
+       6
+      ]
+     ]
+    }
+   }
   },
   {
    "tri": "2T26",
@@ -150,18 +146,16 @@
    ],
    "atencao": [
     {
-     "t": "Resultado abaixo da distribuição em abril e maio (R$ 0,68 e R$ 0,76) por descasamento de repasses e parcelas do CRI do BH Shopping.",
-     "p": {
-      "m": "2026-04",
-      "p": 5
-     }
+     "t": "MoU para vender 5 shoppings ao PMLL11.",
+     "p": null
     },
     {
-     "t": "MoU para vender 5 shoppings (R$ 257,1 mi).",
-     "p": {
-      "m": "2026-04",
-      "p": 5
-     }
+     "t": "Segundo formador de mercado (Suno).",
+     "p": null
+    },
+    {
+     "t": "Distribuição estável em R$ 0,84/cota com resultado entre R$ 0,68 e R$ 0,88/cota.",
+     "p": null
     }
    ],
    "secoes": [
@@ -177,7 +171,18 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor atribui o resultado menor de abril a descasamentos de repasse (BH Shopping e Shopping Paralela FII), regularizados em maio.",
+     "refs": [
+      [
+       "2026-04",
+       5
+      ]
+     ]
+    }
+   }
   },
   {
    "tri": "1T26",
@@ -188,18 +193,16 @@
    ],
    "atencao": [
     {
-     "t": "Compra de 10% do BH Shopping por R$ 285 mi, com parcelas a prazo e CRI de longo prazo.",
-     "p": {
-      "m": "2026-03",
-      "p": 5
-     }
+     "t": "Compra de 10% do BH Shopping concluída.",
+     "p": null
     },
     {
-     "t": "Distribuição subiu para R$ 0,84/cota.",
-     "p": {
-      "m": "2026-01",
-      "p": 3
-     }
+     "t": "Distribuição sobe para R$ 0,84/cota.",
+     "p": null
+    },
+    {
+     "t": "Inadimplência de 8,5% em janeiro, revertida em fevereiro.",
+     "p": null
     }
    ],
    "secoes": [
@@ -215,22 +218,46 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {
+    "Ocupação e desempenho dos shoppings": {
+     "t": "O gestor explica a inadimplência alta de janeiro pelo aluguel em dobro de dezembro, revertida em fevereiro.",
+     "refs": [
+      [
+       "2026-02",
+       5
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor estima distribuição entre R$ 0,84 e R$ 0,90/cota.",
+     "refs": [
+      [
+       "2026-01",
+       7
+      ]
+     ]
+    }
+   }
   },
   {
    "tri": "4T25",
-   "parcial": true,
    "meses": [
     "2025-11",
     "2025-12"
    ],
    "atencao": [
     {
-     "t": "Compra do Midway Mall via SPE e CRI e novo guidance de R$ 0,84 a R$ 0,90 até dez/26.",
-     "p": {
-      "m": "2025-12",
-      "p": 3
-     }
+     "t": "Compra de participação indireta no Midway Mall.",
+     "p": null
+    },
+    {
+     "t": "Reavaliação dos imóveis 3,87% abaixo do contábil.",
+     "p": null
+    },
+    {
+     "t": "Ocupação de 95,0%, a maior em 5 anos.",
+     "p": null
     }
    ],
    "secoes": [
@@ -246,7 +273,27 @@
       }
      ]
     }
-   ]
+   ],
+   "comentarios": {
+    "Aquisições e vendas": {
+     "t": "O gestor estrutura uma operação para converter os desembolsos à vista em obrigações a prazo.",
+     "refs": [
+      [
+       "2025-12",
+       6
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor estimava R$ 0,80 a R$ 0,85/cota até dez/25.",
+     "refs": [
+      [
+       "2025-11",
+       7
+      ]
+     ]
+    }
+   }
   }
  ],
  "promessas": [
@@ -576,40 +623,37 @@
    "tokens_lidos": 7031,
    "secoes": [
     {
+     "nome": "Ocupação e desempenho dos shoppings",
+     "itens": [
+      {
+       "t": "Ocupação de 93,5% (−1,3 p.p. em 12 meses); NOI caixa/m² +10,2% e vendas/m² +8,0%; vendas e aluguel das mesmas lojas +2,6% e +3,5%; desconto de 1,6% e inadimplência líquida de 3,1% (indicadores de setembro).",
+       "p": 5
+      }
+     ]
+    },
+    {
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "Venda de participações em 7 shoppings ao Tivio Malls FII por R$ 477,4 mi (50% à vista e o resto em 6, 12 e 60 meses), cap rate de 7,6% e ganho estimado de R$ 0,98/cota. O VISC subscreveu R$ 101 mi em cotas subordinadas do comprador.",
-       "p": [
-        6,
-        7
-       ]
+       "t": "Vendeu: participações em 7 shoppings ao Tivio Malls FII por R$ 477,4 milhões, a cap rate de 7,6%, com ganho estimado de R$ 0,98/cota; o fundo subscreveu R$ 101 milhões em cotas subordinadas do comprador.",
+       "p": 7
       },
       {
-       "t": "Tacaruna: coproprietário exerceu a preferência; Crystal: venda ainda depende de condições precedentes.",
+       "t": "Tacaruna: um coproprietário exerceu a preferência sobre os 10% do fundo; Crystal: a venda dos 17,5% ainda depende de condições precedentes.",
        "p": 9
       },
       {
-       "t": "MoU com a Argoplan para vender fatias de Prudenshopping (10%), Campinas (10%) e Praia da Costa (15%) por R$ 160 mi, cap rate de 8,4% e ganho estimado de R$ 1,66/cota.",
+       "t": "MoU com a Argoplan para vender 10% do Prudenshopping, 10% do Campinas Shopping e 15% do Praia da Costa por R$ 160 milhões, a cap rate de 8,4%, com ganho estimado de R$ 1,66/cota.",
        "p": [
         9,
         10
        ]
       },
       {
-       "t": "Ciclo de vendas ao PMLL11 e ao Tivio: MOIC de 1,65x e TIR de 10,5% a.a.; Prudenshopping com MOIC de ~3,7x.",
-       "p": 7
-      }
-     ]
-    },
-    {
-     "nome": "Alavancagem e obrigações",
-     "itens": [
-      {
-       "t": "Obrigações líquidas caíram de ~R$ 1,03 bi para R$ 530 mi (14% dos ativos), com caixa para as obrigações até o 1S29. No balanço de outubro: obrigações de R$ 1.088,7 mi e aplicações de R$ 374,1 mi.",
+       "t": "O gestor diz que o ciclo de vendas ao PMLL11 e à Tivio gerou MOIC de 1,65x e TIR de 10,5% a.a. (no Prudenshopping, MOIC de ~3,7x) e deixa o portfólio mais enxuto, com 26 shoppings.",
        "p": [
-        8,
-        15
+        7,
+        8
        ]
       }
      ]
@@ -618,26 +662,28 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 1,32/cota e distribuição de R$ 0,84; acumulado de R$ 1,78/cota. Guidance de 2027 elevado para R$ 0,86 a R$ 0,92/cota.",
+       "t": "Resultado de R$ 1,32/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 1,43/cota (R$ 1,78/cota com o Shopping Paralela FII).",
+       "p": 5
+      },
+      {
+       "t": "O gestor mantém o guidance de R$ 0,84 a R$ 0,90/cota até dez/26 e eleva para R$ 0,86 a R$ 0,92/cota em 2027.",
        "p": [
-        3,
-        5,
+        10,
         12
        ]
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Alavancagem e obrigações",
      "itens": [
       {
-       "t": "Ocupação caiu para 93,5% (−1,3 p.p. em 12 meses) e inadimplência subiu para 3,1% (+0,5 p.p.); NOI/m² +10,2% (+5,3% nas mesmas participações).",
-       "p": [
-        5,
-        17,
-        18,
-        19
-       ]
+       "t": "Obrigações líquidas caíram de ~R$ 1,03 bilhão para R$ 530 milhões (14% dos ativos), após o pré-pagamento de R$ 64 milhões e o recebimento das vendas.",
+       "p": 8
+      },
+      {
+       "t": "O gestor diz que o caixa cobre as obrigações até o 1S29.",
+       "p": 8
       }
      ]
     },
@@ -645,19 +691,65 @@
      "nome": "Outros",
      "itens": [
       {
-       "t": "Portfólio: 26 shoppings em 15 estados e no DF, 11 administradoras; o Prudenshopping (76%) é o maior em NOI (9,6%).",
-       "p": 21
+       "t": "Portfólio: 26 shoppings após as vendas; o Prudenshopping (76% do fundo) segue como o maior em NOI.",
+       "p": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/10: comunicado dos rendimentos de setembro (R$ 0,84/cota, pagos em 15/10).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1354351&cvm=true"
       },
       {
-       "t": "Cota na B3 caiu 3,7% em outubro (R$ 98,36) e 9,1% no ano; valor patrimonial de R$ 116,8.",
+       "t": "28/10: fato relevante: compromisso de venda de participações em shoppings ao Tivio Malls FII.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360866&cvm=true"
+      },
+      {
+       "t": "30/10: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365874&cvm=true"
+      },
+      {
+       "t": "04/11: comunicado: MoU com a Argoplan para vender participações minoritárias em 3 shoppings.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1368109&cvm=true"
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "BH Shopping (shopping, Belo Horizonte)",
+       "p": 6,
+       "sub": [
+        "Primeiro empreendimento da Multiplan (1979), que administra e tem 90% do ativo; 47,5 mil m² de ABL e ~10,6% da receita de locação da Multiplan em 2025.",
+        "10% comprados por R$ 285 milhões: R$ 138,8 milhões à vista (securitização de longo prazo), duas parcelas de R$ 69,4 milhões (12 e 18 meses) e R$ 7,5 milhões após a Expansão VI (jun/26), corrigidos pelo IPCA; yield médio estimado de 11,3% nos três primeiros anos."
+       ]
+      },
+      {
+       "t": "Argoplan (venda de minoritárias)",
        "p": [
-        13,
-        15
+        9,
+        10
+       ],
+       "sub": [
+        "A Argoplan já administra o Prudenshopping e o Campinas Shopping; o fundo fica com 66,0%, 45,0% e 83,7% dos três shoppings.",
+        "R$ 160 milhões em quatro parcelas de R$ 40 milhões (à vista e em 12, 24 e 36 meses, IPCA); caixa líquido de ~R$ 100 milhões."
        ]
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-09",
@@ -667,15 +759,27 @@
    "tokens_lidos": 4593,
    "secoes": [
     {
+     "nome": "Ocupação e desempenho dos shoppings",
+     "itens": [
+      {
+       "t": "NOI caixa/m² +11,9% e vendas/m² +8,6% em 12 meses; vendas e aluguel das mesmas lojas +2,3% e +4,6%; desconto e inadimplência líquida de 1,8%; ocupação de 93,9% (indicadores de agosto).",
+       "p": 5
+      }
+     ]
+    },
+    {
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "Venda concluída dos 5 shoppings ao PMLL11 por R$ 257,1 mi (R$ 35 mi à vista, R$ 167,1 mi em cotas do PMLL11 e 2 parcelas de R$ 27,5 mi), cap rate de 7,9% e ganho estimado de R$ 1,83/cota.",
+       "t": "Vendeu: frações de 5 shoppings ao Patria Malls (PMLL11) por R$ 257,1 milhões, a cap rate de 7,9%: R$ 35 milhões à vista, R$ 167,1 milhões em cotas da 7ª emissão do PMLL11 (R$ 117,28/cota) e duas parcelas de R$ 27,5 milhões (12 e 18 meses, IPCA). Ganho estimado de R$ 52,7 milhões (R$ 1,83/cota).",
        "p": [
-        3,
         5,
         6
        ]
+      },
+      {
+       "t": "O gestor diz que a venda reforça a liquidez para pagar as parcelas do BH Shopping e do Midway Mall.",
+       "p": 6
       }
      ]
     },
@@ -683,21 +787,37 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 0,99/cota e distribuição de R$ 0,84.",
+       "t": "Resultado de R$ 0,99/cota, com o ganho proporcional à parcela à vista, e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,96/cota (R$ 1,30/cota com o Shopping Paralela FII).",
        "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Alavancagem e obrigações",
      "itens": [
       {
-       "t": "NOI/m² +11,9%; desconto e inadimplência em 1,8%; ocupação de 93,9%.",
-       "p": 5
+       "t": "Obrigações líquidas caem 18%, para R$ 841 milhões, com a recomposição de ~R$ 170,8 milhões de caixa da venda.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/09: comunicado: venda de participações em 5 shoppings ao PMLL11.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1323478&cvm=true"
+      },
+      {
+       "t": "30/09: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335777&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-08",
@@ -707,10 +827,19 @@
    "tokens_lidos": 4114,
    "secoes": [
     {
-     "nome": "Alavancagem e obrigações",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Pagamento da 1ª parcela da compra do FII Paralela: R$ 60,2 mi.",
+       "t": "NOI caixa/m² +8,4% e vendas/m² +8,5% em 12 meses; vendas e aluguel das mesmas lojas +1,9% e +5,9%; desconto de 1,9% e inadimplência líquida de 2,2% (indicadores de julho).",
+       "p": 5
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Pagou a 1ª parcela da compra do FII Paralela, de R$ 60,2 milhões.",
        "p": 5
       }
      ]
@@ -719,21 +848,28 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 0,76/cota e distribuição de R$ 0,84.",
+       "t": "Resultado de R$ 0,76/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,81/cota (R$ 1,15/cota com o Shopping Paralela FII).",
        "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Fatos relevantes, comunicados e assembleias",
      "itens": [
       {
-       "t": "NOI/m² +8,4%, vendas/m² +8,5%; ocupação de 94,1%.",
-       "p": 5
+       "t": "17/08: outros relatórios publicados.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1295356&cvm=true"
+      },
+      {
+       "t": "31/08: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305912&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-07",
@@ -743,15 +879,28 @@
    "tokens_lidos": 5283,
    "secoes": [
     {
+     "nome": "Ocupação e desempenho dos shoppings",
+     "itens": [
+      {
+       "t": "NOI caixa/m² +11,8% e vendas/m² +12,5% em 12 meses; vendas e aluguel das mesmas lojas +2,1% e +3,3%; desconto de 1,8% e inadimplência líquida de 2,2% (indicadores de junho).",
+       "p": 5
+      }
+     ]
+    },
+    {
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "MoU para vender participações em 9 shoppings por ~R$ 573 mi, 10% acima dos laudos: ~R$ 346 mi de caixa líquido e ganho de R$ 1,21/cota; os ativos somam ~11% do NOI.",
+       "t": "Comprou: participação no Midway Mall passou de 0,95% para 12,43%, convertendo o CRI que o fundo tinha contra a SPE compradora; o fundo assumiu R$ 99,8 milhões em quatro parcelas anuais (dez/26 a dez/29), corrigidas pelo IPCA.",
+       "p": 7
+      },
+      {
+       "t": "MoU para vender participações em 9 shoppings por ~R$ 573 milhões, 10% acima dos laudos: ~R$ 346 milhões de caixa líquido e ganho de capital estimado de R$ 1,21/cota; os ativos somam ~11% do NOI.",
        "p": 6
       },
       {
-       "t": "Midway Mall: o CRI virou participação direta, de 0,95% para 12,43%, com R$ 100 mi a pagar em 4 parcelas anuais (dez/26 a dez/29, IPCA).",
-       "p": 3
+       "t": "O gestor diz que a venda torna o portfólio mais eficiente, com NOI/m², vendas/m² e ocupação melhores, ao tirar ativos menos alinhados à estratégia.",
+       "p": 6
       }
      ]
     },
@@ -759,21 +908,58 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado e distribuição de R$ 0,84/cota.",
-       "p": 5
+       "t": "Resultado de R$ 0,84/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,89/cota (R$ 1,23/cota somando o Shopping Paralela FII).",
+       "p": [
+        5,
+        8
+       ]
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Fatos relevantes, comunicados e assembleias",
      "itens": [
       {
-       "t": "NOI/m² +11,8%, vendas/m² +12,5%; ocupação de 94,0%.",
-       "p": 5
+       "t": "31/07: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1271541&cvm=true"
+      },
+      {
+       "t": "31/07: fato relevante: MoU para vender participações em 9 shoppings (~R$ 573 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272392&cvm=true"
+      },
+      {
+       "t": "31/07: comunicado: participação no Midway Mall sobe para 12,43%.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1272424&cvm=true"
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Midway Mall (shopping, Natal)",
+       "p": 7,
+       "sub": [
+        "Participação passou de 0,95% para 12,43% com a conversão do CRI que o fundo detinha contra a SPE compradora e a reorganização societária.",
+        "R$ 99,8 milhões a pagar em quatro parcelas anuais de ~R$ 25 milhões (dez/26 a dez/29), corrigidas pelo IPCA desde 17/12/2025.",
+        "NOI caixa +13,0% no 1S26 sobre o 1S25."
+       ]
+      },
+      {
+       "t": "Venda de participações em 9 shoppings (FII comprador)",
+       "p": 6,
+       "sub": [
+        "O comprador será um FII com 80% de cotas seniores e 20% subordinadas, estas integralmente do VISC11, com retorno-alvo de 17% a.a. e possível excedente a partir do 4º ano.",
+        "A conclusão depende da captação mínima, da constituição do fundo e das condições do MoU."
+       ]
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-06",
@@ -783,24 +969,40 @@
    "tokens_lidos": 4050,
    "secoes": [
     {
-     "nome": "Rendimento e guidance",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Resultado de R$ 0,88/cota e distribuição de R$ 0,84.",
+       "t": "NOI caixa/m² +11,7% e vendas/m² +12,7%; vendas e aluguel das mesmas lojas +6,0% e +3,7%; desconto de 1,8% e inadimplência líquida de 1,2%.",
        "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "NOI/m² +11,7%, vendas/m² +12,7%; ocupação de 94,0%.",
+       "t": "Resultado de R$ 0,88/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,89/cota (R$ 1,24/cota com o Shopping Paralela FII).",
        "p": 5
       }
      ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "25/06: fato relevante: Suno contratada como segundo formador de mercado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1227676&cvm=true"
+      },
+      {
+       "t": "30/06: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235370&cvm=true"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-05",
@@ -810,30 +1012,40 @@
    "tokens_lidos": 4319,
    "secoes": [
     {
-     "nome": "Rendimento e guidance",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Resultado de R$ 0,76/cota e distribuição de R$ 0,84; remessas dos shoppings de R$ 1,03/cota e despesa financeira de R$ 0,19/cota.",
-       "p": [
-        5,
-        6
-       ]
+       "t": "Vendas das mesmas lojas −0,1% e aluguel +3,9%; desconto de 2,0% e inadimplência líquida de 2,1%.",
+       "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "NOI/m² +8,9%, vendas/m² +8,7%; inadimplência de 2,1%; ocupação de 94,3%.",
-       "p": [
-        3,
-        5
-       ]
+       "t": "Resultado de R$ 0,76/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,85/cota (R$ 1,20/cota com o Shopping Paralela FII).",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: AGO aprova as demonstrações de 2025 (3,50% a favor).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207522&cvm=true"
+      },
+      {
+       "t": "29/05: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1208117&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-04",
@@ -843,11 +1055,20 @@
    "tokens_lidos": 5039,
    "secoes": [
     {
+     "nome": "Ocupação e desempenho dos shoppings",
+     "itens": [
+      {
+       "t": "NOI caixa/m² +15,3% e vendas/m² +5,8%; vendas e aluguel das mesmas lojas +6,6% e +3,8%.",
+       "p": 5
+      }
+     ]
+    },
+    {
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "MoU para vender frações de 5 shoppings por R$ 257,1 mi (Prudenshopping, North Maracanaú, Granja Vianna, Natal e Plaza Sul).",
-       "p": 5
+       "t": "MoU para vender participações em 5 shoppings ao PMLL11: R$ 35 milhões à vista, R$ 167,1 milhões em cotas do PMLL11 e duas parcelas de R$ 27,5 milhões (12 e 18 meses, IPCA); ganho estimado de R$ 61,3 milhões (R$ 2,13/cota) e reforço de caixa de ~R$ 169,9 milhões.",
+       "p": 6
       }
      ]
     },
@@ -855,21 +1076,40 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 0,68/cota (distribuição de R$ 0,84): repasse do BH Shopping adiado para maio, enquanto a 1ª parcela do CRI BH já foi paga em abril, e repasse do Shopping Paralela FII também adiado.",
+       "t": "Resultado de R$ 0,68/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 0,93/cota (R$ 1,27/cota com o Shopping Paralela FII).",
+       "p": [
+        5,
+        7
+       ]
+      },
+      {
+       "t": "O gestor atribui o resultado menor ao descasamento entre a remessa do BH Shopping (adiada para maio) e a 1ª parcela do CRI do BH Shopping, e ao repasse do Shopping Paralela FII adiado para maio.",
        "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Fatos relevantes, comunicados e assembleias",
      "itens": [
       {
-       "t": "NOI caixa/m² +15,3%, SSS +6,6%; ocupação de 94,3%.",
-       "p": 5
+       "t": "16/04: comunicado: entendimentos para vender 5 shoppings.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1165166&cvm=true"
+      },
+      {
+       "t": "29/04: edital da AGO das demonstrações de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1173286&cvm=true"
+      },
+      {
+       "t": "30/04: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177705&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-03",
@@ -879,11 +1119,20 @@
    "tokens_lidos": 5513,
    "secoes": [
     {
+     "nome": "Ocupação e desempenho dos shoppings",
+     "itens": [
+      {
+       "t": "NOI caixa/m² +7,2% e vendas/m² estáveis; vendas das mesmas lojas −0,5% e aluguel +4,6%; desconto de 1,8% e inadimplência líquida de −3,3%, com a recuperação do mês anterior.",
+       "p": 5
+      }
+     ]
+    },
+    {
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "Compra de 10% do BH Shopping (Multiplan) por R$ 285 mi: R$ 138,8 mi à vista, duas parcelas de R$ 69,4 mi em 12 e 18 meses e R$ 7,5 mi após a Expansão VI; yield médio estimado de 11,3% em 3 anos.",
-       "p": 5
+       "t": "Comprou: 10% do BH Shopping (comunicado de 23/03).",
+       "p": 6
       }
      ]
     },
@@ -891,24 +1140,48 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 0,71/cota, abaixo da distribuição de R$ 0,84.",
+       "t": "Resultado de R$ 0,71/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 1,09/cota (R$ 1,47/cota com o Shopping Paralela FII).",
        "p": [
-        3,
-        5
+        5,
+        7
        ]
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Fatos relevantes, comunicados e assembleias",
      "itens": [
       {
-       "t": "NOI caixa/m² +7,2%; vendas/m² estáveis; SSS de −0,5%.",
-       "p": 5
+       "t": "06/03: informe de rendimentos de 2025 para o IR.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1129840&cvm=true"
+      },
+      {
+       "t": "23/03: comunicado: concluída a compra de 10% do BH Shopping.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1142623&cvm=true"
+      },
+      {
+       "t": "31/03: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151038&cvm=true"
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "BH Shopping (shopping, Belo Horizonte)",
+       "p": 6,
+       "sub": [
+        "Primeiro shopping da Multiplan (1979), no Belvedere, com 47.474 m² de ABL; ~11,4% da receita de aluguéis da Multiplan em 2024."
+       ]
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-02",
@@ -918,24 +1191,39 @@
    "tokens_lidos": 4171,
    "secoes": [
     {
-     "nome": "Rendimento e guidance",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Resultado de R$ 0,92/cota e distribuição de R$ 0,84; acumulado de R$ 1,56/cota.",
-       "p": 3
+       "t": "NOI caixa/m² +3,3% (+4,0% nas mesmas participações) e vendas/m² +5,9% (+7,5%); desconto de 1,4% e inadimplência líquida de 8,5% em janeiro.",
+       "p": 5
+      },
+      {
+       "t": "O gestor atribui a inadimplência de janeiro ao pagamento em dobro do aluguel de dezembro pelas lojas satélites, comum no setor e igual a jan/25.",
+       "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Inadimplência líquida de 8,5% em janeiro, explicada pelo aluguel em dobro de dezembro (igual a jan/25). Ocupação de 94,7%.",
+       "t": "Resultado de R$ 0,92/cota e distribuição de R$ 0,84/cota; resultado acumulado não distribuído de R$ 1,21/cota (R$ 1,56/cota com o Shopping Paralela FII).",
        "p": 5
       }
      ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: distribuição de rendimentos de R$ 0,84/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124682&cvm=true"
+      }
+     ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2026-01",
@@ -945,27 +1233,35 @@
    "tokens_lidos": 4856,
    "secoes": [
     {
-     "nome": "Rendimento e guidance",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Resultado de R$ 1,17/cota; distribuição sobe para R$ 0,84 (+R$ 0,03), conforme o guidance. Resultado acumulado de R$ 1,48/cota.",
-       "p": 3
+       "t": "Ocupação de 95,2% em dezembro; vendas e aluguel das mesmas lojas +2,0% e +3,6%; desconto de 1,3% e inadimplência líquida de −2,4%.",
+       "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "NOI/m² +8,4%; em 2025, +6,1% nominal (+1,8% real). Ocupação de 95,2% em dezembro.",
-       "p": [
-        3,
-        5
-       ]
+       "t": "O gestor estima distribuição entre R$ 0,84 e R$ 0,90/cota.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/01: aviso de distribuição de rendimentos de janeiro.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1098112&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2025-12",
@@ -978,8 +1274,16 @@
      "nome": "Aquisições e vendas",
      "itens": [
       {
-       "t": "Aquisição do Midway Mall (Natal) concluída com parceiros, por meio de SPE e CRI; incremento estimado de R$ 0,03/cota. MoU para comprar 10% do BH Shopping (yield médio estimado de 11,4%).",
-       "p": 3
+       "t": "Comprou: participação indireta no Midway Mall (Natal), junto com parceiros estratégicos (comunicado de 18/12).",
+       "p": 6
+      },
+      {
+       "t": "MoU para comprar 10% do BH Shopping (Multiplan), sujeito a condições precedentes.",
+       "p": 7
+      },
+      {
+       "t": "O gestor diz que estrutura uma operação para converter os desembolsos à vista em obrigações a prazo e recompor o caixa.",
+       "p": 6
       }
      ]
     },
@@ -987,24 +1291,68 @@
      "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Resultado de R$ 0,89/cota e distribuição de R$ 0,81. Novo guidance: R$ 0,84 a R$ 0,90/cota até dez/26.",
-       "p": [
-        3,
-        5
-       ]
+       "t": "Resultado de R$ 0,89/cota e distribuição de R$ 0,81/cota; resultado acumulado não distribuído de R$ 0,80/cota (R$ 1,15/cota com o Shopping Paralela FII).",
+       "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Outros",
      "itens": [
       {
-       "t": "NOI caixa +4,8% e vendas/m² +5,6%.",
-       "p": 5
+       "t": "Reavaliação dos imóveis (Colliers): valor 3,87% abaixo do contábil.",
+       "p": 7
+      },
+      {
+       "t": "Portfólio com 31 ativos em 15 estados e no DF.",
+       "p": 6
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/12: comunicado: concluída a compra de participação indireta no Midway Mall.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1065620&cvm=true"
+      },
+      {
+       "t": "19/12: comunicado: o VISC11 passa a integrar índice internacional.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1066370&cvm=true"
+      },
+      {
+       "t": "30/12: reavaliação dos ativos (−3,87%).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073607&cvm=true"
+      },
+      {
+       "t": "30/12: distribuição de rendimentos de R$ 0,81/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073703&cvm=true"
+      },
+      {
+       "t": "06/01: comunicado: entendimentos para comprar participação no BH Shopping.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1075559&cvm=true"
+      }
+     ]
+    },
+    {
+     "nome": "Comentários",
+     "itens": [
+      {
+       "t": "Midway Mall (shopping, Natal)",
+       "p": 6,
+       "sub": [
+        "Inaugurado em 2005, do Grupo Guararapes, no bairro do Tirol; um dos maiores shoppings do RN, com ~300 lojas, cinema e praça de alimentação."
+       ]
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   },
   {
    "mes": "2025-11",
@@ -1014,30 +1362,39 @@
    "tokens_lidos": 4830,
    "secoes": [
     {
-     "nome": "Rendimento e guidance",
+     "nome": "Ocupação e desempenho dos shoppings",
      "itens": [
       {
-       "t": "Resultado de R$ 0,78/cota e distribuição de R$ 0,81; resultado acumulado de R$ 1,07/cota (com o Shopping Paralela FII).",
-       "p": [
-        3,
-        5
-       ]
+       "t": "Ocupação de 95,0% em outubro, a maior em 5 anos (+0,9 p.p.); NOI caixa +3,5% e vendas/m² +3,8%; vendas e aluguel das mesmas lojas +2,4% e +5,3%; desconto de 2,1% e inadimplência líquida de 2,9%.",
+       "p": 5
       }
      ]
     },
     {
-     "nome": "Ocupação e desempenho dos shoppings",
+     "nome": "Rendimento e guidance",
      "itens": [
       {
-       "t": "Ocupação de 95,0% em outubro, a maior em 5 anos (+0,9 p.p. em 12 meses). NOI caixa +3,5% e vendas/m² +3,8%; inadimplência líquida de 2,9%.",
-       "p": [
-        3,
-        5
-       ]
+       "t": "Resultado de R$ 0,78/cota e distribuição de R$ 0,81/cota; resultado acumulado não distribuído de R$ 0,72/cota (R$ 1,07/cota com o Shopping Paralela FII).",
+       "p": 5
+      },
+      {
+       "t": "O gestor estima distribuição entre R$ 0,80 e R$ 0,85/cota até dez/25.",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: distribuição de rendimentos de R$ 0,81/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050614&cvm=true"
       }
      ]
     }
-   ]
+   ],
+   "padrao": "comentário do mês (IAgo, padrão novo: fatos antes, comentário do gestor depois)"
   }
  ],
  "dados_trimestre": {

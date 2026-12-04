@@ -1,0 +1,946 @@
+{
+ "cnpj": "50479122000180",
+ "nome": "BTG PACTUAL LOGCP FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "BTLC11",
+ "tipo": "fii",
+ "gestor": "BTG Pactual Gestora",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "nota_fonte": "Cotas negociadas em balcão (Cetip), sem cotação na B3.",
+ "modelo": "FII de galpões logísticos (negociado em balcão, Cetip): vacância e locações, reciclagem de ativos, rendimento e amortizações",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 144,
+  "tokens_brutos": 48433,
+  "tokens_lidos": 29472
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Vacância de 0,5% e rendimento estável em R$ 0,0917/cota.",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Vacância e inquilinos": {
+     "t": "O gestor diz manter agenda ativa de revisionais.",
+     "refs": [
+      [
+       "2026-10",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Vacância zerada em julho e de 0,5% em setembro, após saída no Viana II.",
+     "p": {
+      "m": "2026-09",
+      "p": 2
+     }
+    },
+    {
+     "t": "Novas locações e revisionais de 11% a 29% acima dos valores anteriores (Betim e Jundiaí).",
+     "p": {
+      "m": "2026-08",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Uso de R$ 0,0452/cota da reserva em junho para manter o rendimento.",
+     "p": {
+      "m": "2026-06",
+      "p": 2
+     }
+    },
+    {
+     "t": "Vacância cai de 0,8% para 0,4% com a locação no Betim.",
+     "p": {
+      "m": "2026-06",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Amortização de R$ 0,55/cota (5% do PL) em janeiro.",
+     "p": {
+      "m": "2026-02",
+      "p": 2
+     }
+    },
+    {
+     "t": "Quitação antecipada de R$ 233,7 milhões de obrigações de compra (Betim e Salvador).",
+     "p": {
+      "m": "2026-02",
+      "p": 2
+     }
+    },
+    {
+     "t": "Assembleia aprovou reter rendimentos do 2S25 para linearizar o lucro da venda em dois anos.",
+     "p": {
+      "m": "2026-02",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor diz que o lucro da venda dos ativos do IPO será distribuído de forma linear em dois anos.",
+     "refs": [
+      [
+       "2026-01",
+       2
+      ],
+      [
+       "2026-02",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Reciclagem: venda dos 5 ativos do IPO (R$ 833,9 milhões) e compra de 3 galpões em SP e RN (R$ 366,3 milhões).",
+     "p": {
+      "m": "2025-12",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [
+  {
+   "quando": "2025-11",
+   "o_que": "Concluir a venda dos ativos do IPO e a compra de 3 ativos, e amortizar 5% do PL",
+   "status": "cumprido",
+   "detalhe": "Venda e compra em dez/25; amortização de R$ 0,55/cota em jan/26.",
+   "ref": {
+    "m": "2026-02",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-01",
+   "o_que": "Distribuir o lucro da venda de forma linear em dois anos",
+   "status": "em andamento",
+   "detalhe": "Rendimento mantido em R$ 0,0917/cota desde então.",
+   "ref": {
+    "m": "2026-10",
+    "p": 2
+   }
+  },
+  {
+   "quando": "2026-04",
+   "o_que": "Capturar revisionais em ativos abaixo do mercado",
+   "status": "em andamento",
+   "detalhe": "Revisional com ganho real de ~25% no Betim (set/26).",
+   "ref": {
+    "m": "2026-09",
+    "p": 2
+   }
+  }
+ ],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,5%, sem mudança de locatários.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz manter agenda ativa de revisionais para alinhar aluguéis ao mercado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 12,3%).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Retorno desde o IPO (mai/23) de 54,10%, ou 126,61% do CDI líquido.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "22/10: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1356563&cvm=true"
+      },
+      {
+       "t": "24/11: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1390774&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "04/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1369175&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2009
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Revisional no BTLC Betim (setor farmacêutico) com ganho real de ~25%; saída de um locatário no BTLC Viana II (~2.000 m²) leva a vacância a 0,5%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 12,3%).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "22/09: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1326061&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1336980&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2047
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "BTLC Jundiaí: locatário expandiu em dois módulos a valores 29% acima dos anteriores, junto com a saída de dois ocupantes; vacância segue em 0%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 12,3%).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial subiu com o recebimento da renda mínima garantida dos ativos comprados em dez/25.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "21/08: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1298403&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1307633&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2084
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação no BTLC Betim a multinacional de baterias e sistemas de energia por 4 anos, 11% acima da média do parque; vacância zerada.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,6% sobre a cota da 1ª emissão ajustada pela amortização, R$ 9,45).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Imóveis seguem pelo laudo de dez/25; a queda da cota patrimonial reflete a amortização e as distribuições.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "21/07: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1261370&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "04/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1275513&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2072
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Locação no BTLC Betim a empresa de transporte logístico por 3 anos, 8% acima da média do parque; vacância do portfólio cai para 0,4%.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota, com uso de R$ 0,0452/cota da reserva, acima do usual, pela migração da conta de recebimento dos aluguéis.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "22/06: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1225477&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1238483&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2051
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%; fim da carência em Ribeirão Preto elevou a receita.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,0% a.a. sobre a cota da 1ª emissão).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "14/05: ata da AGO — demonstrações de 2025 aprovadas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1192755&cvm=true"
+      },
+      {
+       "t": "18/05: regulamento atualizado por ato do administrador (divulgação das taxas pela ferramenta da ANBIMA, sem mudança de valores).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1198502&cvm=true"
+      },
+      {
+       "t": "20/05: instrumento particular de emissão de cotas.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1200298&cvm=true"
+      },
+      {
+       "t": "22/05: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1201506&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "01/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1210127&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2164
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%, sem mudança de locatários.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que as revisionais em ativos abaixo do mercado devem evoluir nos próximos meses.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,0% a.a. sobre a cota da 1ª emissão).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Cota patrimonial de R$ 10,40.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "23/04: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1168241&cvm=true"
+      },
+      {
+       "t": "30/04: consulta formal (AGO) para aprovar as demonstrações de 2025, com votos até 06/05.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1178549&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1180706&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 2178
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%, sem novas locações; negociações preliminares de revisionais.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota; rendimento de caixa menor após a quitação antecipada.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "20/03: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1141565&cvm=true"
+      },
+      {
+       "t": "31/03: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151889&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "02/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1153575&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 1970
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%; Ribeirão Preto em carência, coberta por renda mínima garantida do vendedor.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Amortização de 5% do patrimônio (R$ 0,55/cota) concluída em janeiro.",
+       "p": 2
+      },
+      {
+       "t": "Quitação antecipada da última parcela da compra do BTLC Betim e do BTLC Salvador (~R$ 233,7 milhões), a CDI + 1,2% a.a.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,0% a.a. sobre a cota da 1ª emissão).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "20/02: fato relevante — quitação antecipada de R$ 233,7 milhões da compra de Betim e Salvador.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1119103&cvm=true"
+      },
+      {
+       "t": "24/02: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1120374&cvm=true"
+      },
+      {
+       "t": "26/02: ata da AGE — retenção dos rendimentos do 2º semestre de 2025 aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1122546&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "27/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124723&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 3349
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%; área vaga no BTLC Betim em prospecção.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota; lucro da 1ª parcela da venda (~R$ 21,9 milhões, recebida em 03/12/2025) reconhecido no resultado.",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que o lucro da venda será distribuído de forma linear nos próximos dois anos, como no material da assembleia de 26/09/2025.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "09/01: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078334&cvm=true"
+      },
+      {
+       "t": "22/01: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1090203&cvm=true"
+      },
+      {
+       "t": "22/01: consulta formal (AGE) para reter os rendimentos do 2º semestre de 2025 (distribuir menos de 95%) e linearizar o lucro da venda.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1090333&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "30/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1098434&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 3144
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 0,8%; portfólio de 7 imóveis e ~399 mil m² após a reciclagem.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Vendeu: os 5 ativos do IPO por R$ 833,9 milhões (R$ 563,0 milhões à vista e o saldo em 24 meses, corrigido pelo IPCA); lucro estimado de ~R$ 20 milhões (7%) e TIR de ~15% a.a.",
+       "p": 2
+      },
+      {
+       "t": "Comprou: 3 galpões AAA 100% locados (Jundiaí/SP, Ribeirão Preto/SP e Natal/RN, 110.690 m²; Shopee, Mercado Livre e Ambev) por R$ 366,3 milhões, R$ 194,1 milhões à vista e o saldo em até 24 meses, corrigido pelo IPCA.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Amortização de ~5% do patrimônio anunciada em 08/12 (data-base em 20/01/2026).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,0% a.a. sobre a cota da 1ª emissão).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "03/12: fato relevante — conclusão da venda dos ativos do IPO e diligência final da compra de 3 ativos.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1053536&cvm=true"
+      },
+      {
+       "t": "08/12: fato relevante — cronograma da amortização extraordinária de ~5% do patrimônio.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1056608&cvm=true"
+      },
+      {
+       "t": "15/12: fato relevante — compra de LOG Jundiaí, LOG Ribeirão Preto e LOG Natal (110.690 m²) da LOG CP.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1063174&cvm=true"
+      },
+      {
+       "t": "19/12: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1066985&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "31/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073917&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 3242
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Vacância financeira de 1,0% (9 imóveis, 563 mil m²); locação de 9,9 mil m² no LOG Fortaleza III a uma subsidiária da Coca-Cola, por 5 anos, com ganho real de 10% sobre o aluguel de aquisição; ativo 100% ocupado.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Venda dos 5 ativos do IPO e compra de 3 novos, já aprovadas em assembleia, em fase final de diligência; depois, amortização de 5% do patrimônio.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Distribuição de R$ 0,0917/cota (dividend yield de 11,0% a.a. sobre a cota da 1ª emissão).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "24/11: aviso de rendimento de R$ 0,0917/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1045645&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "28/11/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1050893&cvm=true",
+   "paginas": 12,
+   "tokens_lidos": 3162
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 1471550053.66,
+    "vp": 10.855983,
+    "cotistas": 19497.0,
+    "rent": 0.015983,
+    "rent_pat": 0.004677,
+    "dy": 0.011306,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.011306,
+    "rend_cota": 0.122737743798,
+    "rent_mes": 0.015983,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-03",
+    "pl": 1487839095.83,
+    "vp": 10.976151,
+    "cotistas": 19497.0,
+    "rent": 0.013448,
+    "rent_pat": 0.000865,
+    "dy": 0.012583,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.012583,
+    "rend_cota": 0.138112908033,
+    "rent_mes": 0.013448,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-06",
+    "pl": 1483258416.72,
+    "vp": 10.942358,
+    "cotistas": 19668.0,
+    "rent": 0.008469,
+    "rent_pat": -0.000829,
+    "dy": 0.009298,
+    "amort": 0.0,
+    "tri": "2T25",
+    "dy_mes": 0.009298,
+    "rend_cota": 0.10174204468400001,
+    "rent_mes": 0.008469,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-09",
+    "pl": 1489446434.12,
+    "vp": 10.988009,
+    "cotistas": 19774.0,
+    "rent": 0.016323,
+    "rent_pat": 0.000934,
+    "dy": 0.015389,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.015389,
+    "rend_cota": 0.169094470501,
+    "rent_mes": 0.016323,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2025-12",
+    "pl": 1410002298.93,
+    "vp": 10.40193,
+    "cotistas": 1.0,
+    "rent": 0.002199,
+    "rent_pat": -0.004442,
+    "dy": 0.006641,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.006641,
+    "rend_cota": 0.06907921713000001,
+    "rent_mes": 0.002199,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-03",
+    "pl": 1410190609.07,
+    "vp": 10.403319,
+    "cotistas": 20023.0,
+    "rent": 0.005938,
+    "rent_pat": -0.001438,
+    "dy": 0.007376,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.007376,
+    "rend_cota": 0.076734880944,
+    "rent_mes": 0.005938,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-06",
+    "pl": 1400510779.45,
+    "vp": 10.331909,
+    "cotistas": 20085.0,
+    "rent": 0.001973,
+    "rent_pat": -0.004741,
+    "dy": 0.006714,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.006714,
+    "rend_cota": 0.069368437026,
+    "rent_mes": 0.001973,
+    "cotacao": null,
+    "pvp": null
+   },
+   {
+    "mes": "2026-09",
+    "pl": 1405296222.11,
+    "vp": 10.367212,
+    "cotistas": 20186.0,
+    "rent": 0.004932,
+    "rent_pat": -0.002601,
+    "dy": 0.007533,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.007533,
+    "rend_cota": 0.078096207996,
+    "rent_mes": 0.004932,
+    "cotacao": null,
+    "pvp": null
+   }
+  ]
+ }
+}

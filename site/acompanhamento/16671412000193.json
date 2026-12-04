@@ -1,0 +1,640 @@
+{
+ "cnpj": "16671412000193",
+ "nome": "TELLUS RIO BRAVO RENDA LOGÍSTICA FUNDO DE INVESTIMENTO IMOBILIÁRIO",
+ "ticker": "TRBL11",
+ "tipo": "fii",
+ "gestor": "Tellus e Rio Bravo",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (11 relatórios), e comunicados do período",
+ "nota_fonte": "O texto do relatório gerencial vem quase todo em imagem; o comentário do mês usa principalmente os fatos relevantes e comunicados.",
+ "modelo": "FII logístico: vacância e locações, reciclagem do portfólio, contencioso com os Correios",
+ "leitura": {
+  "relatorios": 11,
+  "paginas": 213,
+  "tokens_brutos": 68377,
+  "tokens_lidos": 39673
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Reciclagem: venda de 3 imóveis por R$ 526,7 milhões e compra do Régis e do Amazon Recife.",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    },
+    {
+     "t": "Ação dos Correios de ~R$ 51,6 milhões (risco possível).",
+     "p": {
+      "m": "2026-10",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Braskem, inquilina, em recuperação extrajudicial (só dívidas financeiras).",
+     "p": {
+      "m": "2026-08",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Vacância física zerada com a Lab System no Guarulhos I.",
+     "p": {
+      "m": "2026-06",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02"
+   ],
+   "atencao": [
+    {
+     "t": "Shopee aluga 100% do Contagem; vacância de 3,3%.",
+     "p": {
+      "m": "2026-02",
+      "p": null
+     }
+    },
+    {
+     "t": "Ganho de R$ 3,12/cota com a última parcela de Duque de Caxias.",
+     "p": {
+      "m": "2026-01",
+      "p": null
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Assembleia aprovou a venda parcial do portfólio (9,43% a favor, 2,53% contra, 22,26% de abstenções).",
+       "p": null
+      },
+      {
+       "t": "Compromissos de compra do Régis (Itapecerica da Serra/SP, 3 inquilinos) e do Amazon Recife (Cabo de Santo Agostinho/PE, atípico), em 30/10.",
+       "p": null
+      },
+      {
+       "t": "Vendeu (30/11): One Park, TRBL Contagem e TRBL Guarulhos II por R$ 526,7 milhões, R$ 325,7 milhões à vista; CRI do Contagem quitado; lucro de R$ 17 a 29 milhões (R$ 2,25 a 3,80/cota).",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Ação dos Correios (ex-inquilino do Contagem) pede ~R$ 51,6 milhões; o fundo classifica o risco de perda como possível e diz não haver impacto imediato nos rendimentos.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "09/10: ata da AGE — venda parcial aprovada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345939&cvm=true"
+      },
+      {
+       "t": "09/10: regulamento atualizado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345944&cvm=true"
+      },
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1365395&cvm=true"
+      },
+      {
+       "t": "03/11: fato relevante — compra do Régis e do Amazon Recife.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1367670&cvm=true"
+      },
+      {
+       "t": "10/11: fato relevante — citação em ação indenizatória dos Correios (~R$ 51,6 milhões).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1375221&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397374&cvm=true"
+      },
+      {
+       "t": "01/12: fato relevante — venda de One Park, Contagem e Guarulhos II por R$ 526,7 milhões.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1398976&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "16/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1387150&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 4217
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Proposta de reciclagem em consulta formal: venda de 3 imóveis, cessão dos direitos das ações contra os Correios e novo regulamento.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "18/09: consulta formal (AGE) — venda de 3 imóveis, cessão das ações contra os Correios e novo regulamento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324005&cvm=true"
+      },
+      {
+       "t": "18/09: proposta da renovação do portfólio.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1324052&cvm=true"
+      },
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1335705&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "26/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1358985&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 3722
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Braskem, inquilina do fundo, pediu recuperação extrajudicial (24/08); o fundo informa que o pedido cobre só dívidas financeiras, não aluguéis.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/08: comunicado — recuperação extrajudicial da Braskem.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1302761&cvm=true"
+      },
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1305431&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "24/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1328003&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3193
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1271889&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "24/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1299200&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 3259
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Lab System (Bureau Veritas) alugou a única área vaga do TRBL Guarulhos I (6.427 m², 10 anos, típico); vacância física zerada; impacto de +R$ 0,034/cota.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "10/06: fato relevante — locação do Guarulhos I à Lab System; vacância zerada.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1215762&cvm=true"
+      },
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235259&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "12/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1287380&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 3684
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "08/05: nova AGO — demonstrações de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1183708&cvm=true"
+      },
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207755&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "19/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1224992&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 2933
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/03: consulta formal (AGO) — demonstrações de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151710&cvm=true"
+      },
+      {
+       "t": "31/03: demonstrações financeiras de 2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1151682&cvm=true"
+      },
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1150395&cvm=true"
+      },
+      {
+       "t": "30/04: resultado da consulta formal (AGO).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1178439&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1176746&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "15/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1195801&cvm=true",
+   "paginas": 20,
+   "tokens_lidos": 2874
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Vacância e inquilinos",
+     "itens": [
+      {
+       "t": "Shopee alugou 100% do TRBL Contagem por 5 anos; vacância física do portfólio cai para 3,3%; Shopee passa a 34,4% da receita.",
+       "p": null
+      },
+      {
+       "t": "Impacto estimado de +R$ 0,26/cota por mês a partir de maio de 2026, segundo o fato relevante.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/02: fato relevante — locação integral do TRBL Contagem à Shopee.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117787&cvm=true"
+      },
+      {
+       "t": "27/02: informe de rendimentos de 2025 disponível.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124560&cvm=true"
+      },
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1124081&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "20/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1141642&cvm=true",
+   "paginas": 22,
+   "tokens_lidos": 4872
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "Recebida antecipadamente a última parcela da venda dos ativos de Duque de Caxias: R$ 54,8 milhões, com ganho de capital de R$ 24,1 milhões (R$ 3,12/cota) no semestre.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/01: fato relevante — recebimento antecipado de R$ 54,8 milhões da venda de Duque de Caxias.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1093404&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1097745&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "19/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1117944&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 3496
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1073237&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "13/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1081188&cvm=true",
+   "paginas": 19,
+   "tokens_lidos": 3721
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1049918&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "17/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1065294&cvm=true",
+   "paginas": 18,
+   "tokens_lidos": 3702
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 745438800.1,
+    "vp": 96.321222,
+    "cotistas": 53690.0,
+    "rent": -0.022623,
+    "rent_pat": -0.028874,
+    "dy": 0.006251,
+    "amort": 0.0,
+    "tri": "4T24",
+    "dy_mes": 0.006251,
+    "rend_cota": 0.602103958722,
+    "rent_mes": -0.022623,
+    "cotacao": 69.44,
+    "pvp": 0.7209210863209355
+   },
+   {
+    "mes": "2025-03",
+    "pl": 738556983.79,
+    "vp": 95.431994,
+    "cotistas": 51988.0,
+    "rent": 0.003537,
+    "rent_pat": -0.002525,
+    "dy": 0.006062,
+    "amort": 0.0,
+    "tri": "1T25",
+    "dy_mes": 0.006062,
+    "rend_cota": 0.578508747628,
+    "rent_mes": 0.003537,
+    "cotacao": 63.6,
+    "pvp": 0.6664431637046168
+   },
+   {
+    "mes": "2025-06",
+    "pl": 671959446.55,
+    "vp": 86.826652,
+    "cotistas": 50230.0,
+    "rent": 0.003539,
+    "rent_pat": -0.002892,
+    "dy": 0.006431,
+    "amort": null,
+    "tri": "2T25",
+    "dy_mes": 0.006431,
+    "rend_cota": 0.5583821990119999,
+    "rent_mes": 0.003539,
+    "cotacao": 60.14,
+    "pvp": 0.6926444658951033
+   },
+   {
+    "mes": "2025-09",
+    "pl": 662998239.01,
+    "vp": 85.668737,
+    "cotistas": 48269.0,
+    "rent": 0.001297,
+    "rent_pat": -0.005637,
+    "dy": 0.006934,
+    "amort": 0.0,
+    "tri": "3T25",
+    "dy_mes": 0.006934,
+    "rend_cota": 0.594027022358,
+    "rent_mes": 0.001297,
+    "cotacao": 66.27,
+    "pvp": 0.7735610716427395
+   },
+   {
+    "mes": "2025-12",
+    "pl": 640957237.62,
+    "vp": 82.820729,
+    "cotistas": 46256.0,
+    "rent": 0.003676,
+    "rent_pat": -0.002706,
+    "dy": 0.006382,
+    "amort": 0.0,
+    "tri": "4T25",
+    "dy_mes": 0.006382,
+    "rend_cota": 0.528561892478,
+    "rent_mes": 0.003676,
+    "cotacao": 69.1,
+    "pvp": 0.8343321875372528
+   },
+   {
+    "mes": "2026-03",
+    "pl": 625325727.6,
+    "vp": 80.800917,
+    "cotistas": 44361.0,
+    "rent": 0.001466,
+    "rent_pat": -0.008959,
+    "dy": 0.010425,
+    "amort": 0.0,
+    "tri": "1T26",
+    "dy_mes": 0.010425,
+    "rend_cota": 0.842349559725,
+    "rent_mes": 0.001466,
+    "cotacao": 77.9,
+    "pvp": 0.9640979693336897
+   },
+   {
+    "mes": "2026-06",
+    "pl": 593558338.91,
+    "vp": 76.696121,
+    "cotistas": 41762.0,
+    "rent": -0.002091,
+    "rent_pat": -0.035784,
+    "dy": 0.033693,
+    "amort": 0.0,
+    "tri": "2T26",
+    "dy_mes": 0.033693,
+    "rend_cota": 2.5841224048530003,
+    "rent_mes": -0.002091,
+    "cotacao": 62.58,
+    "pvp": 0.8159473932195345
+   },
+   {
+    "mes": "2026-09",
+    "pl": 593213367.4,
+    "vp": 76.651546,
+    "cotistas": 39748.0,
+    "rent": 0.005795,
+    "rent_pat": 5.4e-05,
+    "dy": 0.005741,
+    "amort": 0.0,
+    "tri": "3T26",
+    "dy_mes": 0.005741,
+    "rend_cota": 0.44005652558599995,
+    "rent_mes": 0.005795,
+    "cotacao": 50.83,
+    "pvp": 0.6631307866901993
+   }
+  ]
+ }
+}

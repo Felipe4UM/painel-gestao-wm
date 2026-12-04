@@ -1127,15 +1127,43 @@ async function paginaEtfs() {
   document.getElementById("filtros-etf").addEventListener("input", (ev) => { FILTRO_ETF[ev.target.id] = ev.target.value; desenhar(); });
 }
 
+// ETF › Carteira: o que mudou em relação à carteira do mês anterior (CDA), só o relevante:
+// entradas e saídas com peso de 0,5% do PL ou mais e variações de peso de 0,5 ponto ou mais (até 8 de cada)
+const LIM_MUD_ETF = 0.005;
+function mudancasCarteiraEtf(CT, meses, mes, seletor = "") {
+  const i = meses.indexOf(mes), ant = meses[i + 1];
+  if (!ant) return "";
+  const pesos = (c) => { const tot = c.pl || c.ativos.reduce((a, x) => a + x[2], 0), m = {};
+    c.ativos.forEach((x) => { m[x[0]] = (m[x[0]] || 0) + x[2] / tot; }); return m; };
+  const A = pesos(CT[mes]), B = pesos(CT[ant]);
+  // contas operacionais (valores a receber/pagar, caixa) não são posição da carteira
+  const opera = /^(valores? a (receber|pagar)|disponibilidades?|caixa|outros valores|provis)/i;
+  const nomes = [...new Set([...Object.keys(A), ...Object.keys(B)])].filter((n) => !opera.test(n));
+  const ent = nomes.filter((n) => !(n in B) && A[n] >= LIM_MUD_ETF).sort((x, y) => A[y] - A[x]).slice(0, 8);
+  const sai = nomes.filter((n) => !(n in A) && B[n] >= LIM_MUD_ETF).sort((x, y) => B[y] - B[x]).slice(0, 8);
+  const varia = nomes.filter((n) => n in A && n in B).map((n) => [n, A[n] - B[n]]).filter(([, d]) => Math.abs(d) >= LIM_MUD_ETF);
+  const sobe = varia.filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 8), desce = varia.filter(([, d]) => d < 0).sort((x, y) => x[1] - y[1]).slice(0, 8);
+  const lista = (t, l) => (l.length ? `<div style="margin-top:8px"><b>${t}</b><ul style="margin:4px 0 0 18px;padding:0">${l.join("")}</ul></div>` : "");
+  const li = (n, txt) => `<li style="margin-bottom:2px">${esc(n)}: ${txt}</li>`;
+  const corpo = lista("Entrou", ent.map((n) => li(n, `${pct(A[n], 2)} do PL`))) + lista("Saiu", sai.map((n) => li(n, `tinha ${pct(B[n], 2)} do PL`)))
+    + lista("Aumentou", sobe.map(([n, d]) => li(n, `${pct(B[n], 2)} → ${pct(A[n], 2)} do PL (+${num(d * 100, 2)} p.p.)`)))
+    + lista("Diminuiu", desce.map(([n, d]) => li(n, `${pct(B[n], 2)} → ${pct(A[n], 2)} do PL (${num(d * 100, 2)} p.p.)`)));
+  return `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">O que mudou de ${mesAno(ant + "-01")} para ${mesAno(mes + "-01")}</h2>${seletor}</div>
+    ${corpo || '<p class="sub">Sem mudança relevante na carteira.</p>'}
+    <div class="nota">Só o relevante: ativos que entraram ou saíram com 0,5% do PL ou mais e mudanças de peso de 0,5 ponto percentual ou mais (até 8 de cada). Comparação das carteiras (CDA) dos dois meses, pelo % do patrimônio; a mudança de peso inclui o efeito da variação de preço, não só compras e vendas. Contas a receber, a pagar e caixa ficam de fora.</div></div>`;
+}
+
 /* ---------- Página de um ETF: cadastro (B3) e, se monitorado, rentabilidade × índice, tracking error e documentos (Fundos.NET) ---------- */
-const ABAS_ETF = [["resumo", "Informações"], ["rentabilidade", "Rentabilidade"], ["carteira", "Carteira"], ["documentos", "Documentos"]];
+const ABAS_ETF = [["resumo", "Informações"], ["patrimonio", "Patrimônio"], ["liquidez", "Liquidez"], ["rentabilidade", "Rentabilidade"], ["carteira", "Carteira"], ["documentos", "Documentos"]];
 let MODO_RENT_ETF = "mensal", JANELA_ETF = "36";
 let ABA_ETF = "resumo";
 let MES_ETF = null;
+let SUB_CART_ETF = "carteira";   // página do ETF: subseção da aba Carteira (carteira ou tracking error)
 async function paginaEtf(cnpj) {
   const [E, D, FN0, lista, FI] = await Promise.all([dadosGz("dados/etfs/indice.json.gz").catch(() => null), dados("dados/monitoramento/etfs.json").catch(() => null),
     dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null), listaMonitorados().catch(() => []),
     dadosGz(`dados/etfs/f/${cnpj}.json.gz`).catch(() => null)]);
+  const CT = await cotacoesFundos(), LQ = CT.fundos[cnpj] || null;   // liquidez na B3 (COTAHIST)
   const C = E ? Object.fromEntries(E.meta.colunas.map((c, i) => [c, i])) : {};
   const f = E && E.fundos.find((x) => x[C.cnpj] === cnpj);
   if (!f) { app.innerHTML = `<p class="erro">ETF ${esc(cnpjBR(cnpj))} não está na lista da B3.</p>`; return; }
@@ -1168,11 +1196,14 @@ async function paginaEtf(cnpj) {
       ...(XM ? [["Tracking difference em 12 meses", { html: m.dif != null ? pp(m.dif) : "—" }],
         ["Tracking error em 12 meses (anualizado)", X.te12 != null ? `${num(X.te12 * 100, 2)}%` : X.pendente_indice ? "sem série aberta do índice" : "—"]] : [])];
   };
+  const liqEtf = () => !LQ ? [["Liquidez", "sem negociação no arquivo COTAHIST da B3"]]
+    : [["Liquidez (média diária, 21 pregões)", `${reais(LQ.vol21)} · negociado em ${LQ.neg21} dos últimos 21 pregões`],
+      ...(LQ.ult && LQ.ult.preco != null ? [["Cotação na B3", `R$ ${num(LQ.ult.preco, 2)} (fechamento de ${dataBR(LQ.ult.data)})`]] : [])];
   const cadastro = () => `<div class="painel"><table class="tabela tabela-info" style="border-collapse:separate;border-spacing:0">
       <thead><tr><th colspan="2" style="text-align:center;background:${COR.ambar};color:#fff;font-size:14px;padding:10px 12px;border-radius:10px 10px 0 0">Informações</th></tr></thead><tbody>
       ${[["Código de negociação", f[C.codigo]], ["Nome", f[C.nome]], ["CNPJ", cnpjBR(cnpj)], ["Tipo", tipoNome], ["Administrador", f[C.administrador]],
         ["Cotas emitidas", num(f[C.cotas], 0)], ["Índice de referência", X ? X.indice || "ainda não mapeado no painel" : "—"],
-        ["No monitoramento", monit ? "Sim" : "Não"], ...dadosFundo(), ...taxasEtf()].map(([k, v]) => `<tr><td style="text-align:left" class="sub">${k}</td>
+        ["No monitoramento", monit ? "Sim" : "Não"], ...dadosFundo(), ...liqEtf(), ...taxasEtf()].map(([k, v]) => `<tr><td style="text-align:left" class="sub">${k}</td>
         <td style="text-align:left">${v && v.html !== undefined ? v.html : esc(v ?? "—")}</td></tr>`).join("")}
       </tbody></table><div class="nota">Fonte: ${esc(E.meta.fonte || "B3")}, atualizado em ${dataBR(String(E.meta.gerado_em || "").slice(0, 10))}.
         ${RG ? `Taxas: lidas do regulamento vigente no Fundos.NET, entregue em ${esc(String(RG.entrega || "").slice(0, 10))} (<a href="${esc(RG.documento)}" target="_blank" rel="noopener">abrir o regulamento</a>).` : ""}</div></div>`;
@@ -1197,6 +1228,9 @@ async function paginaEtf(cnpj) {
   };
   const rot = () => X.meses.map((m) => mesAno(m + "-01"));
   const temIdx = () => X.indice_mensal && X.indice_mensal.length;
+  const subCartEtf = () => `<div class="seletor" id="sub-cart-etf" style="margin-bottom:12px">${[["carteira", "Carteira"], ["atualizacao", "Atualização"], ["tracking", "Tracking error"]].map(([k, t]) =>
+    `<button data-k="${k}" class="${k === SUB_CART_ETF ? "ativo" : ""}">${t}</button>`).join("")}</div>`;
+  const ligarSubCartEtf = () => { const n = document.getElementById("sub-cart-etf"); if (n) n.addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return; SUB_CART_ETF = b.dataset.k; desenhar(); }); };
   const desenhar = () => {
     limparGraficos();
     app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos/etf">ETFs</a></div><h1>${esc(f[C.codigo])}</h1>
@@ -1204,12 +1238,40 @@ async function paginaEtf(cnpj) {
       <div class="abas" id="abas-etf">${ABAS_ETF.map(([k, n]) => `<a href="javascript:void 0" data-k="${k}" class="${k === ABA_ETF ? "ativo" : ""}">${n}</a>`).join("")}</div>
       <div id="corpo-etf"></div>`;
     const el = document.getElementById("corpo-etf"), aba = ABA_ETF;
-    if (!X && aba !== "documentos") el.innerHTML = (aviso || semDados) + (aba === "resumo" ? cadastro() : "");
+    if (aba === "liquidez") {
+      // volume médio diário de cada mês (volume do mês ÷ pregões da B3 no mês), desde o primeiro mês com negócio
+      if (!LQ) el.innerHTML = '<div class="painel"><p class="sub">Sem negociação deste ETF no arquivo COTAHIST da B3 (os ETFs de renda fixa não aparecem nesse arquivo).</p></div>';
+      else {
+        const M = CT.meses, med = M.map((m, k) => (LQ.vol[k] != null && CT.pregoes[k] ? LQ.vol[k] / CT.pregoes[k] : null));
+        const i0 = med.findIndex((v) => v), nTot = M.length, ano = M[nTot - 1].slice(0, 4);
+        const ini = Math.max(i0, JANELA_ETF === "ytd" ? M.findIndex((m) => m.startsWith(ano)) : JANELA_ETF === "tudo" ? 0 : nTot - +JANELA_ETF);
+        const sel = `<select class="filtro" id="etf-janela-liq" style="width:auto;min-width:0">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(M[i0] + "-01")})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+        el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">Volume médio diário negociado</h2>${sel}</div>
+            <div class="grade-cartoes" style="margin-bottom:12px"><div class="cartao"><div class="rotulo">Média diária, últimos 21 pregões</div><div class="valor">${reais(LQ.vol21)}</div><div class="det">negociado em ${LQ.neg21} de 21 pregões</div></div></div>
+            <div id="g-etf-liq" class="grafico" style="height:380px"></div>
+            <div class="nota">Volume negociado no mercado à vista em cada mês dividido pelos pregões da B3 no mês${M[nTot - 1] === new Date().toISOString().slice(0, 7) ? " (mês corrente parcial)" : ""}. Fonte: ${esc(CT.fonte || "B3, COTAHIST")}, atualizado em ${dataBR(String(CT.gerado_em || "").slice(0, 10))}.</div></div>`;
+        document.getElementById("etf-janela-liq").addEventListener("change", (ev) => { JANELA_ETF = ev.target.value; desenhar(); });
+        grafico(document.getElementById("g-etf-liq"), { rotulos: M.slice(ini).map((m) => mesAno(m + "-01")), eixoEsq: "reais", janela: 1000,
+          series: [{ nome: "Volume médio diário", tipo: "bar", cor: COR.ambar, valores: med.slice(ini) }] });
+      }
+    } else if (!X && aba !== "documentos") el.innerHTML = (aviso || semDados) + (aba === "resumo" ? cadastro() : "");
     else if (aba === "resumo") {
-      el.innerHTML = `${notaTE}${cadastro()}
-        ${X.serie ? '<div class="painel"><h2>Patrimônio e cotistas</h2><div id="g-etf-pl" class="grafico"></div></div>' : ""}`;
-      if (X.serie) grafico(document.getElementById("g-etf-pl"), { rotulos: X.serie.datas.map((d) => mesAno(d)), eixoEsq: "reais", eixoDir: "qtd", janela: 1000,
-        series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.ambar, valores: X.serie.pl }, { nome: "Cotistas", tipo: "line", cor: COR.azul, valores: X.serie.cotistas, eixo: "dir" }] });
+      el.innerHTML = `${notaTE}${cadastro()}`;
+    } else if (aba === "patrimonio") {
+      // Patrimônio no fim de cada mês, em barras, com o seletor de período
+      const S = (FI && FI.serie) || X.serie;
+      if (!S || !S.datas.length) el.innerHTML = '<div class="painel"><p class="sub">Sem série de patrimônio para este ETF.</p></div>';
+      else {
+        const mesesS = S.datas.map((d) => d.slice(0, 7));
+        const nTot = mesesS.length, ano = mesesS[nTot - 1].slice(0, 4);
+        const ini = JANELA_ETF === "ytd" ? Math.max(0, mesesS.findIndex((m) => m.startsWith(ano))) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
+        const rot = S.datas.slice(ini).map((d) => mesAno(d)), sel = `<select class="filtro" id="etf-janela-pl" style="width:auto;min-width:0">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(S.datas[0])})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+        el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px;align-items:center"><h2 style="margin:0">Patrimônio líquido</h2>${sel}</div>
+            <div id="g-etf-pl" class="grafico" style="height:380px"></div>
+            <div class="nota">Patrimônio no último dia útil de cada mês (último ponto: ${dataBR(S.datas[nTot - 1])}); fonte: informes diários no Fundos.NET.</div></div>`;
+        document.getElementById("etf-janela-pl").addEventListener("change", (ev) => { JANELA_ETF = ev.target.value; desenhar(); });
+        grafico(document.getElementById("g-etf-pl"), { rotulos: rot, eixoEsq: "reais", janela: 1000, series: [{ nome: "Patrimônio", tipo: "bar", cor: COR.ambar, valores: S.pl.slice(ini) }] });
+      }
     } else if (aba === "rentabilidade") {
       const nTot = X.meses.length, ano = X.meses[nTot - 1].slice(0, 4);
       const ini = JANELA_ETF === "ytd" ? X.meses.findIndex((m) => m.startsWith(ano)) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
@@ -1237,7 +1299,7 @@ async function paginaEtf(cnpj) {
           .map(([t, v]) => `<div class="cartao"><div class="rotulo">${t}</div><div class="valor">${v}</div></div>`).join("")}</div>
           <div class="nota">Tracking difference: retorno do ETF menos o do índice no período (mostra o custo da taxa e da replicação). Tracking error: desvio-padrão das diferenças mensais de retorno entre o ETF e o índice, anualizado (× √12); mede quanto o ETF oscila em torno do índice.</div>`;
       };
-      const dif = temIdx() ? Xj.etf_mensal.map((e, i) => (e != null && Xj.indice_mensal[i] != null ? +((e - Xj.indice_mensal[i]) * 100).toFixed(3) : null)) : null;
+      const dif = null;   // diferença mensal e tracking error ficam em Carteira › Tracking error
       const acumulada = MODO_RENT_ETF === "acumulada";
       el.innerHTML = `${notaTE}<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">${acumulada ? `Rentabilidade acumulada${temIdx() ? ": ETF × índice" : " da cota"}` : `Retorno mensal${dif ? " e diferença para o índice" : ""}`}</h2>
           <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center"><select class="filtro" id="etf-janela" title="Período" style="width:auto;min-width:0;flex:0 0 auto">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(X.meses[0] + "-01")})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select><div class="seletor" id="etf-modo">${[["mensal", "Mensal"], ["acumulada", "Acumulada"]].map(([k, n]) => `<button data-k="${k}" class="${k === MODO_RENT_ETF ? "ativo" : ""}">${n}</button>`).join("")}</div></div></div><div id="g-etf-mes" class="grafico" style="height:max(480px, calc(100vh - 290px))"></div>
@@ -1252,18 +1314,53 @@ async function paginaEtf(cnpj) {
         // eixo da esquerda simétrico, com 4 intervalos como o da direita: o zero dos dois fica na mesma altura
         limitesEsq: dif ? (() => { const m = Math.ceil(Math.max(...[...Xj.etf_mensal, ...Xj.indice_mensal].filter((v) => v != null).map(Math.abs)) * 50) / 50; return [-m, m, m / 2]; })() : null,
         series: [{ nome: f[C.codigo], tipo: "bar", cor: COR.ambar, valores: Xj.etf_mensal },
-          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: Xj.indice_mensal },
-            { nome: "Tracking difference mensal", tipo: "line", cor: COR.roxo, eixo: "dir", valores: dif },
-            { nome: "Tracking error 12m (anualizado)", tipo: "line", cor: COR.verde, eixo: "dir", valores: teMovel() }] : [])] });
+          ...(temIdx() ? [{ nome: X.indice || "Índice", tipo: "bar", cor: COR.azul, valores: Xj.indice_mensal }] : [])] });
+    } else if (aba === "carteira" && SUB_CART_ETF === "tracking") {
+      // Carteira › Tracking error: diferença mensal (ETF − índice) e tracking error de 12 meses em janela móvel
+      const navC = subCartEtf();
+      if (!temIdx()) { el.innerHTML = navC + '<div class="painel"><p class="sub">Sem série do índice de referência para este ETF: não há como medir o tracking error.</p></div>'; }
+      else {
+        const nTot = X.meses.length, ano = X.meses[nTot - 1].slice(0, 4);
+        const ini = JANELA_ETF === "ytd" ? X.meses.findIndex((m) => m.startsWith(ano)) : JANELA_ETF === "tudo" ? 0 : Math.max(0, nTot - +JANELA_ETF);
+        const d = X.etf_mensal.map((v, k) => (v != null && X.indice_mensal[k] != null ? v - X.indice_mensal[k] : null));
+        const te = d.map((_, k) => { if (k < 11) return null; const w = d.slice(k - 11, k + 1); if (w.some((v) => v == null)) return null;
+          const m = w.reduce((a, v) => a + v, 0) / 12; return +(Math.sqrt(w.reduce((a, v) => a + (v - m) ** 2, 0) / 11) * Math.sqrt(12) * 100).toFixed(3); });
+        const ms = X.meses.slice(ini), dj = d.slice(ini).map((v) => (v == null ? null : +(v * 100).toFixed(3))), tj = te.slice(ini);
+        const prod = (xs) => xs.reduce((a, v) => a * (1 + (v ?? 0)), 1) - 1;
+        const e = prod(X.etf_mensal.slice(ini)), i = prod(X.indice_mensal.slice(ini));
+        const nomeJ = { ytd: "no ano", 12: "em 12 meses", 24: "em 24 meses", 36: "em 36 meses", tudo: "desde o início" }[JANELA_ETF];
+        el.innerHTML = `${navC}<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Tracking difference e tracking error: ${esc(f[C.codigo])} × ${esc(X.indice || "índice")}</h2>
+            <select class="filtro" id="etf-janela-te" style="width:auto;min-width:0">${[["ytd", "YTD (no ano)"], ["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["tudo", `Desde o início (${mesAno(X.meses[0] + "-01")})`]].map(([k, n]) => `<option value="${k}" ${k === JANELA_ETF ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+          <div id="g-etf-te" class="grafico" style="height:420px"></div>
+          <div class="nota">Barras: tracking difference de cada mês (retorno do ETF − retorno do índice, em pontos percentuais; mostra o custo da taxa e da replicação). Linha: tracking error de 12 meses em janela móvel, desvio-padrão anualizado (× √12) das diferenças mensais; mede quanto o ETF oscila em torno do índice.</div></div>`;
+        document.getElementById("etf-janela-te").addEventListener("change", (ev) => { JANELA_ETF = ev.target.value; desenhar(); });
+        grafico(document.getElementById("g-etf-te"), { rotulos: ms.map((m) => mesAno(m + "-01")), eixoEsq: "pp", eixoDir: "pp", janela: 1000,
+          limitesEsq: [-0.5, 0.5, 0.25], limitesDir: [-0.5, 0.5, 0.25],   // os dois eixos de −0,5% a 0,5%: zero na mesma altura
+          series: [{ nome: "Tracking difference mensal (ETF − índice)", tipo: "bar", cor: COR.roxo, valores: dj },
+            { nome: "Tracking error 12m (anualizado)", tipo: "line", cor: COR.verde, eixo: "dir", valores: tj }] });
+      }
+      ligarSubCartEtf();
+    } else if (aba === "carteira" && SUB_CART_ETF === "atualizacao") {
+      // Carteira › Atualização: o que mudou na carteira do mês escolhido em relação à do mês anterior
+      const CT = (FI && FI.carteiras) || {}, meses = Object.keys(CT).sort().reverse();
+      if (meses.length < 2) el.innerHTML = subCartEtf() + '<div class="painel"><p class="sub">É preciso ter ao menos duas carteiras lidas para comparar.</p></div>';
+      else {
+        if (!CT[MES_ETF] || meses.indexOf(MES_ETF) === meses.length - 1) MES_ETF = meses[0];
+        const selM = `<select class="filtro" id="etf-mes-at" style="width:auto">${meses.slice(0, -1).map((m) =>
+          `<option value="${m}" ${m === MES_ETF ? "selected" : ""}>${mesAno(m + "-01")}</option>`).join("")}</select>`;
+        el.innerHTML = `${subCartEtf()}${mudancasCarteiraEtf(CT, meses, MES_ETF, selM)}`;
+        document.getElementById("etf-mes-at").addEventListener("change", (ev) => { MES_ETF = ev.target.value; desenhar(); });
+      }
+      ligarSubCartEtf();
     } else if (aba === "carteira") {
       const CT = (FI && FI.carteiras) || {}, meses = Object.keys(CT).sort().reverse();
-      if (!meses.length) { el.innerHTML = '<div class="painel"><p class="sub">Carteira ainda não lida para este ETF (entra quando o ETF tiver a ficha gerada).</p></div>'; }
+      if (!meses.length) { el.innerHTML = subCartEtf() + '<div class="painel"><p class="sub">Carteira ainda não lida para este ETF (entra quando o ETF tiver a ficha gerada).</p></div>'; ligarSubCartEtf(); }
       else {
         if (!CT[MES_ETF]) MES_ETF = meses[0];
         const c = CT[MES_ETF], tot = c.pl || c.ativos.reduce((a, x) => a + x[2], 0), N = 12, pos = c.ativos.filter((x) => x[2] > 0);
         const fatias = pos.slice(0, N).map((x) => ({ name: x[0], value: x[2] }));
         if (pos.length > N) fatias.push({ name: `Outros (${pos.length - N})`, value: pos.slice(N).reduce((a, x) => a + x[2], 0) });
-        el.innerHTML = `<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Carteira de ${mesAno(MES_ETF + "-01")}</h2>
+        el.innerHTML = `${subCartEtf()}<div class="painel"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Carteira de ${mesAno(MES_ETF + "-01")}</h2>
             <select class="filtro" id="etf-mes">${meses.map((m) => `<option value="${m}" ${m === MES_ETF ? "selected" : ""}>${mesAno(m + "-01")}</option>`).join("")}</select></div>
           <div id="g-etf-pizza" class="grafico" style="height:460px"></div>
           <div class="nota">Patrimônio ${reais(c.pl)} · ${c.ativos.length} ativos · ${meses.length} carteiras desde ${mesAno(meses[meses.length - 1] + "-01")} ·
@@ -1277,6 +1374,7 @@ async function paginaEtf(cnpj) {
           tooltip: { trigger: "item", formatter: (p) => `${esc(p.name)}<br><b>${reais(p.value)}</b> · ${num(p.percent, 2)}%` },
           series: [{ type: "pie", radius: ["35%", "70%"], center: ["50%", "52%"], data: fatias, label: { formatter: (p) => `${p.name}\n${num(p.percent, 1)}%`, color: COR.texto, fontSize: 11 } }] });
         document.getElementById("etf-mes").addEventListener("change", (ev) => { MES_ETF = ev.target.value; desenhar(); });
+        ligarSubCartEtf();
       }
     } else if (aba === "documentos") {
       el.innerHTML = docs.length ? `<div class="painel"><h2>Documentos (${docs.length})</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Tipo</th><th>Referência</th><th>Entrega</th><th>Documento</th></tr>
@@ -1302,6 +1400,7 @@ const COLUNAS_EST = {
 };
 const FILTRO_EST = { q: "", categoria: "", publico: "", exclusivos: false, todas: false, ordem: "pl", limite: 100 };
 const abasEstruturados = () => "";
+let SUB_RENT_FII = "rentabilidade";   // página do FII: subseção da aba Rentabilidade (rentabilidade ou rendimentos)
 
 /* ---------- Produtos › Monitoramento: fundos monitorados pelo time ----------
    A lista fica no navegador de quem usa (localStorage); Exportar/Importar levam a lista para outra pessoa ou computador. */
@@ -3014,7 +3113,7 @@ async function paginaEstruturado(cnpj) {
   const FN = await dadosGz(`dados/monitoramento/fnet/${cnpj}.json.gz`).catch(() => null);
   let abasEst = FN ? [...ABAS_EST.slice(0, 1), ["fnet", FN.fonte === "CVM" ? "Relatórios (CVM)" : FN.fonte === "B3" ? "Relatórios (B3)" : "Relatórios (Fundos.NET)"], ...ABAS_EST.slice(1)] : ABAS_EST;
   if (H) abasEst = [...abasEst.slice(0, -1), ["informes", "Informes (histórico)"], ["documentos", `Documentos (${H.documentos.length})`]];
-  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"], ["carteiraFii", "Carteira"],
+  if (tipo === "fii") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraFii", "Carteira"],
     ...(FN ? [["fnet", "Relatórios"]] : []), ...(H ? [["informes", "Informes (histórico)"]] : []),
     ["documentos", H ? `Documentos (${H.documentos.length})` : "Documentos"]];
   if (tipo === "fiagro") abasEst = [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["rentabilidade", "Rentabilidade"], ["carteiraAgro", "Carteira"],
@@ -3039,7 +3138,8 @@ async function paginaEstruturado(cnpj) {
         <a class="botao" href="${URL_SGF}" target="_blank" rel="noopener">SGF (regulamento)</a></div></div>
     <div class="abas" id="abas-est">${abasEst.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_EST ? "ativo" : ""}">${n}</button>`).join("")}</div>
     <div id="aba-est"></div>`;
-  const area = () => document.getElementById("aba-est");
+  // FII: Rentabilidade e Rendimentos ficam como subseções da aba Rentabilidade (desenham no quadro da subseção)
+  const area = () => (tipo === "fii" && ABA_EST === "rentabilidade" && document.getElementById("rent-fii")) || document.getElementById("aba-est");
   const g = (id, titulo) => `<div class="painel"><h2>${titulo}</h2><div class="grafico" id="${id}"></div></div>`;
   // ---------- FII: padrão aprovado (Informações, Rentabilidade × IFIX, Carteira, Documentos), sem cartões ----------
   const CTF = (await cotacoesFundos()), CT = CTF.fundos[cnpj] || null;
@@ -3599,7 +3699,14 @@ async function paginaEstruturado(cnpj) {
     area().innerHTML = `<div class="grade">${blocos[tipo]}</div>`;
   };
   const desenhar = {
-    ...(tipo === "fii" ? fii : tipo === "fidc" ? fidc : tipo === "fip" ? fipPag : tipo === "fiagro" ? fiagroPag : {}),
+    ...(tipo === "fii" ? { ...fii, rentabilidade: () => {
+      const SUBS = [["rentabilidade", "Rentabilidade"], ["rendimentos", "Rendimentos"]];
+      document.getElementById("aba-est").innerHTML = `<div class="seletor" id="sub-rent-fii" style="margin-bottom:12px">${SUBS.map(([k, t]) =>
+        `<button data-k="${k}" class="${k === SUB_RENT_FII ? "ativo" : ""}">${t}</button>`).join("")}</div><div id="rent-fii"></div>`;
+      document.getElementById("sub-rent-fii").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (!b) return;
+        SUB_RENT_FII = b.dataset.k; limparGraficos(); desenhar.rentabilidade(); decorarPaineis(); });
+      fii[SUB_RENT_FII]();
+    } } : tipo === "fidc" ? fidc : tipo === "fip" ? fipPag : tipo === "fiagro" ? fiagroPag : {}),
     resumo: () => resumo[tipo](),
     fnet: () => desenharFnet(area(), FN, tipo, f, { soDocs: ["fii", "fidc", "fip", "fiagro"].includes(tipo) }),
     carteira,

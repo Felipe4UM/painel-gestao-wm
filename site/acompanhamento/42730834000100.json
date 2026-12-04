@@ -1,67 +1,102 @@
 {
  "cnpj": "42730834000100",
- "atualizado_em": "2026-11-27",
+ "atualizado_em": "2026-12-04",
  "nome": "SPARTA INFRA FIC FI-INFRA RF CP",
  "ticker": "JURO11",
  "tipo": "fiinfra",
  "gestor": "Sparta",
  "foco": null,
- "fonte": "Relatórios gerenciais publicados na B3, de jun/26 a out/26 (5 relatórios), e comunicados do período",
+ "fonte": "Relatórios gerenciais publicados na B3, de jun/26 a nov/26 (6 relatórios), e comunicados do período",
  "nota_fonte": "O JURO11 não entrega no Fundos.NET; os relatórios mensais estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
  "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
  "leitura": {
-  "relatorios": 20,
-  "paginas": 124,
-  "tokens_brutos": 46227,
-  "tokens_lidos": 38616
+  "relatorios": 21,
+  "paginas": 149,
+  "tokens_brutos": 58015,
+  "tokens_lidos": 47200
  },
  "trimestres": [
   {
    "tri": "4T26",
    "parcial": true,
    "meses": [
-    "2026-10"
+    "2026-10",
+    "2026-11"
    ],
    "atencao": [
     {
-     "t": "Em 12 meses, +8,40% contra +14,24% do IMA-B 5 (referência do fundo).",
+     "t": "Em novembro, sem distribuição (R$ 0,75 em outubro): faltou reserva para manter a cota perto de R$ 100.",
      "p": {
-      "m": "2026-10",
+      "m": "2026-11",
+      "p": 4
+     }
+    },
+    {
+     "t": "Em 12 meses, +7,07% contra +15,15% do IMA-B 5; em novembro, −1,78 p.p. contra o índice com a abertura dos spreads.",
+     "p": {
+      "m": "2026-11",
       "p": 5
      }
     },
     {
-     "t": "Deságio da cota subiu de ~4% (ago) para ~8% (out).",
+     "t": "Deságio da cota de cerca de 7 a 8% sobre a patrimonial em outubro e novembro.",
      "p": {
-      "m": "2026-10",
+      "m": "2026-11",
       "p": 3
-     }
-    },
-    {
-     "t": "Braskem (rating C) e CEEE Geração (CCC+) somam 2,3% do PL.",
-     "p": {
-      "m": "2026-10",
-      "p": [
-       7,
-       10
-      ]
      }
     }
    ],
-   "secoes": [
-    {
-     "nome": "Taxa e duration",
-     "itens": [
-      {
-       "t": "Duration de mercado reduzida em 0,5 ano após o 1º turno.",
-       "p": {
-        "m": "2026-10",
-        "p": 3
-       }
-      }
+   "secoes": [],
+   "comentarios": {
+    "Posicionamento": {
+     "t": "O gestor reduziu a duration de risco de mercado em 0,5 ano após o 1º turno das eleições (outubro) e, com a abertura dos spreads, passou a alongar a duration de crédito (novembro), aproveitando que a estrutura listada não sofre resgates.",
+     "refs": [
+      [
+       "2026-10",
+       3
+      ],
+      [
+       "2026-11",
+       3
+      ]
+     ]
+    },
+    "Carteira de crédito": {
+     "t": "O gestor diz seguir confortável com a qualidade de crédito e vê melhor relação retorno/risco com os spreads mais altos.",
+     "refs": [
+      [
+       "2026-11",
+       3
+      ]
+     ]
+    },
+    "Rendimento e guidance": {
+     "t": "O gestor mantém a política de distribuir em linha com o carrego (em torno de R$ 1,00/cota) só quando a cota patrimonial estiver preservada perto de R$ 100.",
+     "refs": [
+      [
+       "2026-10",
+       4
+      ],
+      [
+       "2026-11",
+       4
+      ]
+     ]
+    },
+    "Desempenho do mês": {
+     "t": "O gestor atribui o resultado de outubro à marcação do IMA-B 5 e o de novembro à abertura dos spreads de crédito, ligada aos resgates da indústria, que ele espera seguirem elevados em dezembro.",
+     "refs": [
+      [
+       "2026-10",
+       6
+      ],
+      [
+       "2026-11",
+       3
+      ]
      ]
     }
-   ]
+   }
   },
   {
    "tri": "3T26",
@@ -311,10 +346,10 @@
   {
    "quando": "2026-06",
    "o_que": "Retomar distribuições alinhadas ao carrego, mantendo a cota perto de R$ 100",
-   "status": "cumprido",
-   "detalhe": "R$ 1,00 em ago e R$ 0,75 em set e out.",
+   "status": "em andamento",
+   "detalhe": "R$ 1,00 em ago, R$ 0,75 em set e out; sem distribuição em nov/26 por falta de reserva.",
    "ref": {
-    "m": "2026-10",
+    "m": "2026-11",
     "p": 4
    }
   },
@@ -353,6 +388,135 @@
   }
  ],
  "relatorios": [
+  {
+   "mes": "2026-11",
+   "entrega": "03/12/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-12-03T19-24-57-pdf",
+   "paginas": 25,
+   "tokens_lidos": 8584,
+   "titulo": "Relatório gerencial",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Alongou a duration de crédito da carteira: de 4,5 anos em dez/25 para 5,7 anos em nov/26.",
+       "p": 3
+      },
+      {
+       "t": "O gestor diz que aproveita a abertura dos spreads, que associa ao fluxo de resgates da indústria, para alongar o crédito; a estrutura listada permite fazer isso sem pressão de resgates.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Spread de crédito de 2,0% a.a. (1,5% em outubro), duration de crédito de 5,7 anos (5,2) e caixa de 8% (cerca de 10%).",
+       "p": 3
+      },
+      {
+       "t": "O gestor diz seguir confortável com a qualidade de crédito da carteira e vê relação retorno/risco mais favorável com os spreads em patamares mais saudáveis, ainda que possa haver novas oscilações.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Sem distribuição em novembro (R$ 0,75/cota em outubro): na data de definição, o fundo não tinha reserva acumulada suficiente.",
+       "p": 4
+      },
+      {
+       "t": "O gestor reafirma que a distribuição depende de preservar a cota patrimonial perto da referência de R$ 100/cota.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +0,07% no mês; IMA-B 5 +1,88% (diferença de −1,78 p.p.). Em 12 meses, +7,07% contra +15,15% do IMA-B 5.",
+       "p": 5
+      },
+      {
+       "t": "Atribuição do mês: crédito −2,1% (marcação de crédito −2,3%; carrego de crédito +0,1%) e alocação dinâmica +0,5%.",
+       "p": 6
+      },
+      {
+       "t": "Cota negociada na B3 com deságio de cerca de 7% sobre a cota patrimonial.",
+       "p": 3
+      },
+      {
+       "t": "O gestor atribui a queda à abertura de cerca de 0,40 p.p. nos spreads das debêntures incentivadas, ligada aos resgates de cerca de R$ 14 bilhões nos fundos abertos da classe, e espera resgates elevados em dezembro.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "06/11: demonstrações financeiras do exercício encerrado em 30/06/2026.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-11-06T17-48-37-pdf"
+      },
+      {
+       "t": "30/11: comunicado de não distribuição de rendimentos em novembro.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/juro-2026-11-30T14-59-14-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO-2026-12-03T19-24-57-pdf",
+     "itens": [
+      {
+       "t": "Orizon - SR / 1,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Pedra Agroindustrial - SR / 1,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Helexia - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "UTE Bromélia - SR / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "Eneva - SR / 0,60% do PL.",
+       "p": null
+      },
+      {
+       "t": "Aegea - SR / 0,50% do PL.",
+       "p": null
+      },
+      {
+       "t": "Braskem - C / 0,70% do PL.",
+       "p": null
+      },
+      {
+       "t": "CSN - CCC+ / 2,00% do PL.",
+       "p": null
+      },
+      {
+       "t": "Coruripe - BBB / 0,50% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)"
+  },
   {
    "mes": "2026-10",
    "entrega": "05/11/2026",

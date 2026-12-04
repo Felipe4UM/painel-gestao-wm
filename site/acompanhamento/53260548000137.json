@@ -1,0 +1,818 @@
+{
+ "cnpj": "53260548000137",
+ "nome": "REC FUNDO DE INVESTIMENTO IMOBILIÁRIO DE CRI",
+ "ticker": "RECD11",
+ "tipo": "fii",
+ "gestor": "REC Gestão de Recursos",
+ "foco": null,
+ "atualizado_em": "2026-12-04",
+ "fonte": "Relatórios gerenciais do Fundos.NET, de nov/25 a out/26 (12 relatórios), e comunicados do período",
+ "modelo": "FII de CRI (77% IPCA): alocação, dividendo em % do CDI e amortizações de capital",
+ "leitura": {
+  "relatorios": 12,
+  "paginas": 132,
+  "tokens_brutos": 52703,
+  "tokens_lidos": 12709
+ },
+ "trimestres": [
+  {
+   "tri": "4T26",
+   "parcial": true,
+   "meses": [
+    "2026-10"
+   ],
+   "atencao": [
+    {
+     "t": "Dividendo de R$ 0,0675/cota, recuperando de setembro.",
+     "p": {
+      "m": "2026-10",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "3T26",
+   "meses": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+   ],
+   "atencao": [
+    {
+     "t": "Dividendo cai de R$ 0,0745 para R$ 0,0495/cota (84% do CDI) em setembro.",
+     "p": {
+      "m": "2026-09",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {
+    "Rendimento e guidance": {
+     "t": "O gestor atribui a oscilação à inflação de meses anteriores (77% da carteira em IPCA).",
+     "refs": [
+      [
+       "2026-09",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tri": "2T26",
+   "meses": [
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "atencao": [
+    {
+     "t": "Amortização de R$ 0,49/cota em julho.",
+     "p": {
+      "m": "2026-06",
+      "p": null
+     }
+    },
+    {
+     "t": "Dividendo acima de 135% do CDI no trimestre.",
+     "p": {
+      "m": "2026-05",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "1T26",
+   "meses": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "atencao": [
+    {
+     "t": "Amortização de R$ 1,31/cota em janeiro.",
+     "p": {
+      "m": "2025-12",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  },
+  {
+   "tri": "4T25",
+   "meses": [
+    "2025-11",
+    "2025-12"
+   ],
+   "atencao": [
+    {
+     "t": "Dividendo de 107% a 117% do CDI líquido.",
+     "p": {
+      "m": "2025-12",
+      "p": 2
+     }
+    }
+   ],
+   "secoes": [],
+   "comentarios": {}
+  }
+ ],
+ "promessas": [],
+ "relatorios": [
+  {
+   "mes": "2026-10",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "89% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0675/cota (124% do CDI em aplicação tributável).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/10: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1364870&cvm=true"
+      },
+      {
+       "t": "30/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1396717&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "09/11/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1373265&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1216
+  },
+  {
+   "mes": "2026-09",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "90% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0495/cota (84% do CDI líquido).",
+       "p": 2
+      },
+      {
+       "t": "O gestor diz que 77% da carteira é indexada ao IPCA e o resultado reflete a inflação com defasagem.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "28/09: demonstrações financeiras do exercício encerrado em 30/06/2026.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1330295&cvm=true"
+      },
+      {
+       "t": "30/09: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1333917&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/10/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342529&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1065
+  },
+  {
+   "mes": "2026-08",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "91% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0537/cota (115% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Ativo total de R$ 35,2 milhões.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/08: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1304959&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/09/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1312401&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1058
+  },
+  {
+   "mes": "2026-07",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "92% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0745/cota (111% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "22/07: resposta a ofício da B3.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1262073&cvm=true"
+      },
+      {
+       "t": "31/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1271172&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/08/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1280630&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1028
+  },
+  {
+   "mes": "2026-06",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "88% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0849/cota (137% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Amortização de R$ 2,67 milhões (R$ 0,49/cota) anunciada em 01/07; acumulado de R$ 18,8 milhões.",
+       "p": null
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/06: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1235897&cvm=true"
+      },
+      {
+       "t": "01/07: fato relevante — amortização de R$ 0,49/cota.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1237701&cvm=true"
+      },
+      {
+       "t": "01/07: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1237479&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "07/07/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1241535&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1028
+  },
+  {
+   "mes": "2026-05",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "88% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0815/cota (139% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "29/05: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1207664&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/06/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1214347&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 990
+  },
+  {
+   "mes": "2026-04",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "88% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0938/cota (157% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "13/04: demonstrações financeiras.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1159929&cvm=true"
+      },
+      {
+       "t": "30/04: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1177616&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/05/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1184127&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 996
+  },
+  {
+   "mes": "2026-03",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "89% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0923/cota (141% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Consolidação e outros",
+     "itens": [
+      {
+       "t": "Ativo total de R$ 38,0 milhões.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "31/03: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1149883&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/04/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157150&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 993
+  },
+  {
+   "mes": "2026-02",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "93% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0616/cota (111% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "27/02: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1123180&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/03/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1130560&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1264
+  },
+  {
+   "mes": "2026-01",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "93% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0756/cota (105% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "19/01: ata da AGO — demonstrações aprovadas (votos de 1,93%).",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1087700&cvm=true"
+      },
+      {
+       "t": "30/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1096739&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "06/02/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1104420&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1011
+  },
+  {
+   "mes": "2025-12",
+   "secoes": [
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0795/cota (117% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Alavancagem e emissões",
+     "itens": [
+      {
+       "t": "Amortização de R$ 7,14 milhões (R$ 1,31/cota) paga em 16/01/2026; amortização acumulada passa a R$ 16,1 milhões.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "17/12: consulta formal (AGO) — demonstrações do exercício encerrado em 30/06/2025.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1065418&cvm=true"
+      },
+      {
+       "t": "30/12: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1072524&cvm=true"
+      },
+      {
+       "t": "02/01: comunicado — amortização de R$ 7,14 milhões em 16/01.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1074672&cvm=true"
+      },
+      {
+       "t": "02/01: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1074418&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "08/01/2026",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1077772&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 1063
+  },
+  {
+   "mes": "2025-11",
+   "secoes": [
+    {
+     "nome": "Aquisições e vendas",
+     "itens": [
+      {
+       "t": "80% dos ativos em CRI.",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "Dividendo de R$ 0,0733/cota (107% do CDI líquido).",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "04/11: resposta à B3.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1027740&cvm=true"
+      },
+      {
+       "t": "07/11: comunicado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1031297&cvm=true"
+      },
+      {
+       "t": "25/11: comunicado.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1046434&cvm=true"
+      },
+      {
+       "t": "28/11: aviso de rendimento.",
+       "p": null,
+       "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1049214&cvm=true"
+      }
+     ]
+    }
+   ],
+   "padrao": "comentário do mês (IAgo, padrão HGLG11/VISC11)",
+   "entrega": "05/12/2025",
+   "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1055589&cvm=true",
+   "paginas": 11,
+   "tokens_lidos": 997
+  }
+ ],
+ "dados_trimestre": {
+  "tipo": "fii",
+  "fonte": "CVM (informe mensal) e B3 (fechamento do último pregão do mês)",
+  "linhas": [
+   {
+    "mes": "2024-12",
+    "pl": 53501004.51,
+    "vp": 9.809903,
+    "cotistas": 164.0,
+    "rent": -0.008415,
+    "rent_pat": -0.020122,
+    "dy": 0.011707,
+    "amort": null,
+    "tri": "4T24",
+    "dy_mes": 0.011707,
+    "rend_cota": 0.11484453442100001,
+    "rent_mes": -0.008415,
+    "cotacao": 10.0,
+    "pvp": 1.0193780713224176
+   },
+   {
+    "mes": "2025-03",
+    "pl": 53462571.16,
+    "vp": 9.802856,
+    "cotistas": 185.0,
+    "rent": 0.013145,
+    "rent_pat": 0.001508,
+    "dy": 0.011637,
+    "amort": null,
+    "tri": "1T25",
+    "dy_mes": 0.011637,
+    "rend_cota": 0.114075835272,
+    "rent_mes": 0.013145,
+    "cotacao": 10.4,
+    "pvp": 1.060915308763079
+   },
+   {
+    "mes": "2025-06",
+    "pl": 53677077.95,
+    "vp": 9.842188,
+    "cotistas": 223.0,
+    "rent": 0.005577,
+    "rent_pat": -0.004537,
+    "dy": 0.010114,
+    "amort": null,
+    "tri": "2T25",
+    "dy_mes": 0.010114,
+    "rend_cota": 0.099543889432,
+    "rent_mes": 0.005577,
+    "cotacao": 9.88,
+    "pvp": 1.0038418286665527
+   },
+   {
+    "mes": "2025-09",
+    "pl": 44459472.22,
+    "vp": 8.152055,
+    "cotistas": 324.0,
+    "rent": 0.009476,
+    "rent_pat": 0.000407,
+    "dy": 0.009069,
+    "amort": null,
+    "tri": "3T25",
+    "dy_mes": 0.009069,
+    "rend_cota": 0.07393098679500001,
+    "rent_mes": 0.009476,
+    "cotacao": 8.42,
+    "pvp": 1.0328683994403864
+   },
+   {
+    "mes": "2025-12",
+    "pl": 44576700.04,
+    "vp": 8.17355,
+    "cotistas": 347.0,
+    "rent": 0.002898,
+    "rent_pat": -0.006763,
+    "dy": 0.009661,
+    "amort": null,
+    "tri": "4T25",
+    "dy_mes": 0.009661,
+    "rend_cota": 0.07896466655,
+    "rent_mes": 0.002898,
+    "cotacao": 8.35,
+    "pvp": 1.0215879269105834
+   },
+   {
+    "mes": "2026-03",
+    "pl": 37440524.09,
+    "vp": 6.865066,
+    "cotistas": 483.0,
+    "rent": 0.006444,
+    "rent_pat": -0.006908,
+    "dy": 0.013352,
+    "amort": null,
+    "tri": "1T26",
+    "dy_mes": 0.013352,
+    "rend_cota": 0.09166236123199999,
+    "rent_mes": 0.006444,
+    "cotacao": 6.98,
+    "pvp": 1.0167418638072818
+   },
+   {
+    "mes": "2026-06",
+    "pl": 36475189.13,
+    "vp": 6.688063,
+    "cotistas": 513.0,
+    "rent": -0.008466,
+    "rent_pat": -0.020895,
+    "dy": 0.012429,
+    "amort": null,
+    "tri": "2T26",
+    "dy_mes": 0.012429,
+    "rend_cota": 0.083125935027,
+    "rent_mes": -0.008466,
+    "cotacao": 7.14,
+    "pvp": 1.0675736756666316
+   },
+   {
+    "mes": "2026-09",
+    "pl": 35279144.47,
+    "vp": 6.468757,
+    "cotistas": 667.0,
+    "rent": 0.020652,
+    "rent_pat": 0.012901,
+    "dy": 0.007751,
+    "amort": null,
+    "tri": "3T26",
+    "dy_mes": 0.007751,
+    "rend_cota": 0.050139335507000005,
+    "rent_mes": 0.020652,
+    "cotacao": 7.0,
+    "pvp": 1.082124432870179
+   }
+  ]
+ }
+}
