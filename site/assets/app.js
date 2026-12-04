@@ -3,10 +3,27 @@
 /* ============ utilidades ============ */
 const COR = {
   // Design by 4UM: verde #8CC63F, preto #1A1A1A, cinza #9D9D9D e a escala verde; vermelho só para valor negativo
-  ambar: "#8CC63F", verde: "#5E9021", vermelho: "#C0392B", azul: "#1A1A1A", ciano: "#4D4D4D",
-  roxo: "#9D9D9D", cinza: "#BDBDBD", eixo: "#6E6E6E", texto: "#333333", borda: "#D8D8D8", grade: "#EEEEEE",
+  // tema escuro do 4UM Intelligence: a série "preta" virou o tom claro (#EDEFE9) e eixos/grades os cinzas do Intel
+  ambar: "#8CC63F", verde: "#5E9021", vermelho: "#F0876A", azul: "#EDEFE9", ciano: "#7A8177",
+  roxo: "#9D9D9D", cinza: "#6E7268", eixo: "#8B8F84", texto: "#D5D8CF", borda: "#2E3229", grade: "#24271F",
 };
-const PALETA_DATAS = ["#8CC63F", "#1A1A1A", "#9D9D9D", "#5E9021", "#4D4D4D", "#C3E29B"];
+const PALETA_DATAS = ["#8CC63F", "#EDEFE9", "#9D9D9D", "#5E9021", "#7A8177", "#C3E29B"];
+// tema escuro do 4UM Intelligence aplicado a todos os gráficos (vale onde o gráfico não define a própria cor)
+if (window.echarts) {
+  const eixoIntel = { axisLabel: { color: "#8B8F84" }, axisLine: { lineStyle: { color: "#2E3229" } }, axisTick: { lineStyle: { color: "#2E3229" } },
+    splitLine: { lineStyle: { color: "#24271F" } }, nameTextStyle: { color: "#8B8F84" } };
+  echarts.registerTheme("intel", {
+    backgroundColor: "transparent", textStyle: { color: "#D5D8CF" },
+    title: { textStyle: { color: "#EDEFE9" }, subtextStyle: { color: "#8B8F84" } },
+    legend: { textStyle: { color: "#D5D8CF" }, pageTextStyle: { color: "#8B8F84" }, pageIconColor: "#A6D468", pageIconInactiveColor: "#2E3229" },
+    tooltip: { backgroundColor: "#1E211B", borderColor: "#2E3229", textStyle: { color: "#EDEFE9" }, extraCssText: "box-shadow: 0 8px 24px rgba(0,0,0,.6); border-radius: 8px;" },
+    categoryAxis: eixoIntel, valueAxis: eixoIntel, timeAxis: eixoIntel, logAxis: eixoIntel,
+    dataZoom: { borderColor: "#2E3229", textStyle: { color: "#8B8F84" }, fillerColor: "rgba(140,198,63,.18)", handleStyle: { color: "#8B8F84" } },
+    visualMap: { textStyle: { color: "#8B8F84" } },
+  });
+  const initOriginal = echarts.init;
+  echarts.init = (el, tema, opcoes) => initOriginal(el, tema || "intel", opcoes);
+}
 const cache = {};
 const graficos = [];
 let app = document.getElementById("app");  // let: abas que juntam duas páginas desenham a segunda dentro da primeira (juntarPaginas)
@@ -81,16 +98,32 @@ function limparGraficos() {
 window.addEventListener("resize", () => graficos.forEach((g) => g.resize()));
 
 /* ============ gráficos ============ */
-function eixoValor(tipo, posicao) {
+// Escala compacta dos eixos: 250 mil, 1,5 mi, 2 bi, 1,2 tri; abaixo de mil, até 2 casas sem zeros à direita (0,5; 10; 12,25)
+function compacto(v, apartir = 1e3) {
+  if (v == null || !isFinite(v)) return "—";
+  const f = (x) => x.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const a = Math.abs(v);
+  if (a >= 1e12) return `${f(v / 1e12)} tri`;
+  if (a >= 1e9) return `${f(v / 1e9)} bi`;
+  if (a >= 1e6) return `${f(v / 1e6)} mi`;
+  if (a >= apartir) return `${f(v / 1e3)} mil`;
+  return f(v);
+}
+// unidade em que a série já vem, lida do parêntese do título: "(mil)", "(US$ bi constantes)", "(R$ milhões)" → multiplica antes de abreviar
+const escalaDoTitulo = (t) => {
+  const u = ((String(t || "").match(/\(([^)]*)\)/) || [])[1] || "").toLowerCase();
+  return /\b(tri|trilhões)\b/.test(u) ? 1e12 : /\b(bi|bilhões)\b/.test(u) ? 1e9 : /\b(mi|milhões)\b/.test(u) ? 1e6 : /\bmil\b/.test(u) ? 1e3 : 1;
+};
+function eixoValor(tipo, posicao, escala = 1) {
   const fmt = {
-    reais: (v) => (v === 0 ? "0" : reais(v, 0).replace(`${MOEDA} `, "")),
+    reais: (v) => compacto(v * escala),
     pct: (v) => `${num(v * 100, 0)}%`,
     pctPronto: (v) => `${num(v, 1)}%`,
     pp: (v) => `${num(v, 1)} p.p.`,
     vezes: (v) => `${num(v, 1)}x`,
-    preco: (v) => num(v, 2),
-    numero: (v) => num(v, 2),
-    qtd: (v) => qtd(v, 0),
+    preco: (v) => compacto(v * escala, 1e4),  // preços e índices: até 9.999 sem abreviar
+    numero: (v) => compacto(v * escala),
+    qtd: (v) => compacto(v * escala),
   }[tipo];
   return {
     type: "value", position: posicao,
@@ -100,9 +133,10 @@ function eixoValor(tipo, posicao) {
   };
 }
 
-function formatar(tipo, v) {
+function formatar(tipo, v, escala = 1) {
+  if (escala !== 1 && (tipo === "numero" || tipo === "qtd") && v != null && isFinite(v)) return compacto(v * escala);
   return { reais: reais, pct: pct, pctPronto: pctPronto, pp: (x) => (x == null || !isFinite(x) ? "—" : `${num(x, 2)} p.p.`), vezes: vezes,
-    preco: (x) => num(x, 2), numero: (x) => num(x, 2), qtd: (x) => qtd(x) }[tipo](v);
+    preco: (x) => num(x, 2), numero: (x) => (x != null && Math.abs(x) >= 1e6 ? compacto(x) : num(x, x != null && Math.abs(x) >= 1e3 ? 0 : 2)), qtd: (x) => qtd(x) }[tipo](v);
 }
 
 /**
@@ -165,10 +199,12 @@ function grafico(el, opcoes) {
   return graficoBase(el, opcoes);
 }
 function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTempo = false, xNome = null, degrau = false,
-  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null }) {
+  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, escala = null }) {
   const g = echarts.init(el, null, { renderer: "canvas" });
   graficos.push(g);
-  const eixosY = [{ ...eixoValor(eixoEsq, "left"), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false } : {}) }];
+  // unidade da série pelo título do painel ("(mil)", "(US$ bi)"): o eixo esquerdo abrevia o valor já na unidade certa
+  if (escala == null) { const h = el.closest(".painel")?.querySelector("h2"); escala = escalaDoTitulo(h ? h.firstChild?.textContent : ""); }
+  const eixosY = [{ ...eixoValor(eixoEsq, "left", escala), ...(limitesEsq ? { min: limitesEsq[0], max: limitesEsq[1], scale: false } : {}) }];
   if (eixoDir) eixosY.push(eixoValor(eixoDir, "right"));
   // só barras num eixo de datas: as datas viram categorias, sem os vãos entre uma data e a seguinte
   let datasBarra = null;
@@ -191,7 +227,7 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
     grid: { left: 64, right: eixoDir ? 64 : 24, top: 36, bottom: deslizante ? 70 : 48 },
     legend: { top: 0, type: "scroll", textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8, itemGap: 14, pageTextStyle: { color: COR.eixo } },
     tooltip: {
-      trigger: "axis", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 }, extraCssText: "box-shadow: 0 6px 18px rgba(26,26,26,.12); border-radius: 6px;",
+      trigger: "axis", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 }, extraCssText: "box-shadow: 0 8px 24px rgba(0,0,0,.6); border-radius: 6px;",
       valueFormatter: undefined,
       formatter: (itens) => {
         const cab = datasBarra ? dataBR(itens[0].axisValue) : xTempo ? dataBR(new Date(itens[0].axisValue).toISOString().slice(0, 10)) : itens[0].axisValueLabel;
@@ -201,7 +237,7 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
         return [cab, ...itens.map((i) => {
           const s = series[i.seriesIndex];
           const v = Array.isArray(i.value) ? i.value[1] : i.value;
-          return `${i.marker} ${s.nome}: <b>${formatar(s.eixo === "dir" ? eixoDir : eixoEsq, v)}</b>`;
+          return `${i.marker} ${s.nome}: <b>${formatar(s.eixo === "dir" ? eixoDir : eixoEsq, v, s.eixo === "dir" ? 1 : escala)}</b>`;
         })].join("<br>");
       },
     },
@@ -217,7 +253,7 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
     dataZoom: xTempo
       ? (inicioTempo ? [{ type: "inside", ...zoom(zoomPeriodo(inicioTempo)) },
         ...(deslizante ? [{ type: "slider", ...zoom(zoomPeriodo(inicioTempo)), height: 16, bottom: 30, borderColor: COR.borda, textStyle: { color: COR.eixo },
-          fillerColor: "rgba(140,198,63,.20)", dataBackground: { lineStyle: { color: COR.eixo }, areaStyle: { color: "#F4F4F4" } } }] : [])] : [])
+          fillerColor: "rgba(140,198,63,.20)", dataBackground: { lineStyle: { color: COR.eixo }, areaStyle: { color: "#24271F" } } }] : [])] : [])
       : rotulos && rotulos.length > janela && !xNome ? [{ type: "inside", start: Math.max(0, 100 - (janela / rotulos.length) * 100), end: 100 }] : [],
     series: series.map((s) => ({
       name: s.nome, type: s.tipo || "bar", data: s.valores, yAxisIndex: s.eixo === "dir" ? 1 : 0,
@@ -309,7 +345,7 @@ function subtopico(regiao, tema, t) {
   switch (tema) {
     case "Crescimento":
       if (T(/desemprego|caged|força de trabalho|informal|ocupad|empregad|rendimento|custo unitário do trabalho|payroll|vagas|sahm|mercado de trabalho/i)) return "Mercado de trabalho";
-      if (T(/confian|sentimento|pesquisas industriais|ISM|antecedente/i)) return "Confiança e sondagens";
+      if (T(/confian|sentimento|pesquisas industriais|ISM|PMI|antecedente/i)) return "Confiança e sondagens";
       if (T(/casas|imob|licenças de construção/i)) return "Setor imobiliário";
       if (T(/esperad|Focus|FOMC|expectativa/i)) return "Projeções";
       if (T(/IBC-Br|produção|veículos|motocicletas|tráfego|varejo|industrial|comércio exterior/i)) return "Indicadores mensais de atividade";
@@ -335,10 +371,10 @@ function subtopico(regiao, tema, t) {
       return "Curva nominal";
     case "Política fiscal":
       if (T(/esperad|Focus|questionário/i)) return "Expectativas";
-      if (T(/dívida|endividamento|indexador|prazo médio|duration/i)) return "Dívida";
-      if (T(/receita e despesa|resultado|déficit|juros nominais/i)) return "Resultado (primário e nominal)";
+      if (T(/dívida|endividamento|indexador|prazo médio|duration|tesouro direto/i)) return "Dívida";
+      if (T(/receita e despesa|resultado|déficit|juros nominais|caminho do dinheiro/i)) return "Resultado (primário e nominal)";
       if (T(/receit|arrecada|imposto|dividendos|tributo/i)) return "Receitas";
-      if (T(/despesa|subsíd|juros a/i)) return "Despesas";
+      if (T(/despesa|subsíd|juros a|obrigatórias|investimento do governo/i)) return "Despesas";
       break;
     case "Crédito":
       if (T(/inadimpl|atraso/i)) return "Inadimplência";
@@ -395,6 +431,8 @@ function organizarPainel() {
   const vistos = new Set(antigos.map(chave));
   const novos = candidatos.filter((p) => { const k = chave(p); if (!vistos.has(k)) { vistos.add(k); return true; } p.remove(); return false; });
   const ordem = [...(regiao === "Mundo" ? [SUB_PAISES] : []), ...(SUBTOPICOS[tema] || [])];
+  // blocos começam fechados; os que a pessoa abriu continuam abertos quando a página se reorganiza (troca de período)
+  const abertos = new Set([...caixa.querySelectorAll("details.subtopico[open]")].map((d) => d.dataset.nome));
   const grupos = new Map();
   [...antigos, ...novos].forEach((p) => {
     const s = subtopico(regiao, tema, tituloPainel(p));
@@ -406,12 +444,13 @@ function organizarPainel() {
   // grade velha (painéis antigos substituídos ficam fora e são descartados)
   const blocos = nomes.map((s) => {
     const itens = grupos.get(s);
-    const dec = itens.filter((p) => DECOMPOSICAO.test(tituloPainel(p)));
     const det = document.createElement("details");
-    det.className = "subtopico"; det.open = true;
+    det.className = "subtopico"; det.dataset.nome = s; det.open = abertos.has(s);
     det.innerHTML = `<summary>${esc(s)} <span class="sub">· ${itens.length} gráfico${itens.length > 1 ? "s" : ""}</span></summary><div class="grade"></div>`;
     const grade = det.querySelector(".grade");
-    [...dec, ...itens.filter((p) => !dec.includes(p))].forEach((p) => grade.appendChild(p));
+    // painel marcado como "topo" (o caminho do dinheiro, na Política fiscal) abre o bloco; depois as decomposições
+    const topo = itens.filter((p) => p.dataset.topo), resto = itens.filter((p) => !p.dataset.topo), dec = resto.filter((p) => DECOMPOSICAO.test(tituloPainel(p)));
+    [...topo, ...dec, ...resto.filter((p) => !dec.includes(p))].forEach((p) => grade.appendChild(p));
     // gráfico que estava num bloco fechado ganha o tamanho certo ao abrir
     det.addEventListener("toggle", () => { if (det.open) det.querySelectorAll(".grafico").forEach((el) => { const g = echarts.getInstanceByDom(el); if (g) g.resize(); }); });
     return det;
@@ -713,7 +752,7 @@ async function juntarPaginas(principal, juros, levarCartoes = true) {
     g.remove();
   });
 }
-ROTAS.on.macro = (p) => (p === "monetaria" ? juntarPaginas(() => paginaMacro("monetaria"), () => paginaJuros()) : paginaMacro(p));
+ROTAS.on.macro = (p) => (p === "expectativas" ? irPara("#/on/macro/monetaria") : p === "monetaria" ? juntarPaginas(() => paginaMacro("monetaria"), () => paginaJuros()) : paginaMacro(p));
 ROTAS.on.juros = () => irPara("#/on/macro/monetaria");
 // Mundo · Política monetária: juros básicos dos bancos centrais (BIS) + comparação de juros entre os países
 ROTAS.off.juros = (p) => {
@@ -752,7 +791,7 @@ const emOrdem = (abas) => [...abas].sort(([a], [b]) => ORDEM_TEMAS.indexOf(a) - 
 const ABAS_REGIAO_OFF = (r) => [["Crescimento", `#/off/macro/${r}/atividade`], ["Inflação", `#/off/macro/${r}/inflacao`],
   ["Política monetária", `#/off/macro/${r}/monetaria`]];
 const PAINEL = () => [  // função: usa SUBS_MACRO, definido mais abaixo
-  ["on", "Brasil", emOrdem(["atividade", "inflacao", "monetaria", "fiscal", "credito", "cambio", "externo", "expectativas"].map((k) =>
+  ["on", "Brasil", emOrdem(["atividade", "inflacao", "monetaria", "fiscal", "credito", "cambio", "externo"].map((k) =>
     [SUBS_MACRO.find(([s]) => s === k)[1], `#/on/macro/${k}`]))],
   ["eua", "EUA", emOrdem([...ABAS_REGIAO_OFF("eua"), ["Política fiscal", "#/off/macro/eua/fiscal"], ["Crédito", "#/off/macro/eua/credito"], ["Renda variável", "#/off/macro/eua/rv"]])],
   ["euro", "Europa", emOrdem(ABAS_REGIAO_OFF("euro"))],
@@ -801,12 +840,21 @@ function desenharMenuLateral(lado, secao) {
   // Gestão: Notícias e agenda e o Painel (Brasil | Mundo, Macro, Juros, Gráficos e Downloads escolhidos na barra do próprio Painel)
   const noPainel = emPainel(lado, atual);
   const grupos = `<div class="lateral-grupo"><a href="#/cons" class="lateral-lado ${lado === "cons" && !noPainel ? "ativo" : ""}">Notícias e agenda</a></div>
-    <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>`;
+    <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
+    <div class="lateral-grupo"><a href="#/modelos" class="lateral-lado ${lado === "modelos" ? "ativo" : ""}">Modelos WM</a></div>
+    <div class="lateral-grupo"><a href="#/addepar/carteiras" class="lateral-lado ${lado === "addepar" ? "ativo" : ""}">Addepar</a>
+      <a href="#/addepar/carteiras" class="lateral-item ${lado === "addepar" && secao === "carteiras" ? "ativo" : ""}">Carteiras</a></div>`;
+  // como no Intel: as abas do topo escolhem a área (Gestão ou Produtos) e a navegação à esquerda mostra só as páginas dela
+  const emProdutos = lado === "produtos" || emEmpresas || secao === "empresa";
+  const abasTopo = document.getElementById("abas-topo");
+  if (abasTopo) abasTopo.innerHTML = `<a href="#/cons" class="${emProdutos ? "" : "ativo"}">Gestão</a>`
+    + `<a href="#/produtos" class="${emProdutos ? "ativo" : ""}">Produtos</a>`;
+  const navGestao = `<nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>`;
   document.getElementById("menu-lateral").innerHTML = `
-    <div class="lateral-topo"><span class="marca-nome">Painel de <b>Gestão</b></span>
+    <div class="lateral-topo"><span class="marca-texto"><b>4UM</b> INTELLIGENCE</span>
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
-    <nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>
-    <nav class="lateral-secao"><h3>Produtos</h3>
+    ${emProdutos ? "" : navGestao}
+    <nav class="lateral-secao" ${emProdutos ? "" : "hidden"}><h3>Produtos</h3>
       <div class="lateral-grupo"><a href="#/produtos/monitoramento" class="lateral-lado ${lado === "produtos" && secao === "monitoramento" ? "ativo" : ""}">Monitoramento</a></div>
       <div class="lateral-grupo"><a href="#/produtos/indices" class="lateral-lado ${lado === "produtos" && secao === "indices" ? "ativo" : ""}">Índices</a></div>
       <div class="lateral-grupo"><a href="#/produtos" class="lateral-lado ${lado === "produtos" && (!secao || secao === "fundo") ? "ativo" : ""}">Fundos líquidos</a>
@@ -863,7 +911,25 @@ function abrirMenu(abrir = true) {
   document.getElementById("abrir-menu").setAttribute("aria-expanded", String(abrir));
   if (abrir) document.querySelector("#menu-lateral a.ativo, #menu-lateral a")?.focus();
 }
-document.getElementById("abrir-menu").addEventListener("click", () => abrirMenu(document.getElementById("menu-lateral").hidden));
+// tela larga: a navegação já fica fixa à esquerda e a seta da marca só a recolhe; tela estreita: abre como gaveta
+const NAV_FIXA = window.matchMedia("(min-width: 1100px)");
+document.getElementById("abrir-menu").addEventListener("click", () => {
+  if (NAV_FIXA.matches) {
+    const recolhida = document.body.classList.toggle("lateral-recolhida");
+    lembrar("menu:recolhido", recolhida ? "1" : "");
+    graficos.forEach((g) => g && !g.isDisposed?.() && g.resize());
+    return;
+  }
+  abrirMenu(document.getElementById("menu-lateral").hidden);
+});
+if (lembrado("menu:recolhido")) document.body.classList.add("lateral-recolhida");
+// Ctrl K (ou /) leva à busca, como no Intel
+document.addEventListener("keydown", (ev) => {
+  const campo = document.getElementById("comando");
+  if (!campo) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); campo.focus(); campo.select(); }
+  else if (ev.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) { ev.preventDefault(); campo.focus(); }
+});
 document.getElementById("menu-fundo").addEventListener("click", () => abrirMenu(false));
 document.getElementById("menu-lateral").addEventListener("click", (ev) => {
   const topo = ev.target.closest("a.tem-filhos");
@@ -3051,6 +3117,8 @@ async function rotear() {
   abrirMenu(false);
   const partes = location.hash.replace(/^#\/?/, "").split("/");
   if (partes[0] === "status") { desenharNav(null, null); return executar(paginaStatus); }
+  if (partes[0] === "modelos") { desenharNav("modelos", null); return executar(paginaModelos, partes[1] || "onshore"); }
+  if (partes[0] === "addepar") { desenharNav("addepar", partes[1] || "carteiras"); return executar(paginaCarteiras, partes[1] || "carteiras"); }
   if (partes[0] === "produtos") {
     const [, secao = "", parametro] = partes;
     desenharNav("produtos", secao);
@@ -3093,7 +3161,7 @@ window.addEventListener("hashchange", rotear);
 // /atualizacao.json diz o andamento; a cada etapa concluída os dados saem do cache e a tela aberta é redesenhada
 // (Notícias na hora; as outras telas quando a atualização toda termina). No site publicado o endereço não existe e nada acontece.
 async function acompanharAtualizacao() {
-  let versao = null, noticias = null, etapasVistas = 0;
+  let versao = null, noticias = null, etapasVistas = 0, modelos = null;
   const aviso = document.createElement("div");
   aviso.id = "atualizando"; aviso.hidden = true; document.body.appendChild(aviso);
   const redesenhar = async () => {
@@ -3117,8 +3185,13 @@ async function acompanharAtualizacao() {
       // fim da atualização completa (teve etapas) -> qualquer tela; notícias refeitas -> só a tela de Notícias
       if ((!e.rodando && etapasVistas > 0) || (naNoticias && e.noticias !== noticias)) await redesenhar();
     }
-    versao = e.versao; noticias = e.noticias; etapasVistas = e.concluidas.length;
-    await new Promise((ok) => setTimeout(ok, e.rodando ? 4000 : 30000));
+    // Modelos WM alterados no banco (o servidor confere a cada minuto): redesenha a aba se estiver aberta
+    if (modelos !== null && e.modelos !== modelos) {
+      Object.keys(cache).filter((k) => k.includes("modelos.json")).forEach((k) => delete cache[k]);
+      if (/^#\/modelos/.test(location.hash || "")) await redesenhar();
+    }
+    versao = e.versao; noticias = e.noticias; etapasVistas = e.concluidas.length; modelos = e.modelos ?? 0;
+    await new Promise((ok) => setTimeout(ok, e.rodando ? 4000 : 15000));
   }
 }
 acompanharAtualizacao();
@@ -3856,8 +3929,6 @@ const JANELA_MACRO = 10;  // anos de referência dos gráficos mensais longos (b
 const SUBS_MACRO = [["atividade", "Crescimento"], ["inflacao", "Inflação"], ["expectativas", "Expectativas (Focus)"], ["monetaria", "Política monetária"], ["fiscal", "Política fiscal"], ["credito", "Crédito"], ["cambio", "Câmbio"], ["externo", "Setor externo"]];
 const SUBS_CREDITO = [["total", "Total"], ["pj", "Pessoa jurídica"], ["pf", "Pessoa física"]];
 let ABA_CREDITO = "total";
-const SUBS_FISCAL = [["arrecadacao", "Arrecadação"], ["despesas", "Despesas"], ["endividamento", "Endividamento"]];
-let ABA_FISCAL = "arrecadacao";
 const SUBS_JUROS_OFF = [["mundo", "Mundo"], ["eua", "EUA"], ["euro", "Zona do Euro"], ["china", "China"]];
 let ABA_JUROS_OFF = "mundo";
 const GRUPOS_ATIVOS = { desenvolvidos: true, emergentes: true, mundo: true };  // Macro > Global
@@ -3885,7 +3956,7 @@ function mapaCalorFocus(F) {
   const rev = (k, a) => { const f = F[k] && F[k][a]; if (!f) return null; const x = focusEm(f, ult), y = focusEm(f, antes); return x == null || y == null ? null : x - y; };
   const linhas = FOCUS_CALOR.map(([k, n]) => [k, n, anos.map((a) => rev(k, a))]);
   const maior = Math.max(0.05, ...linhas.flatMap(([, , v]) => v.filter((x) => x != null).map(Math.abs)));
-  const cor = (v) => { if (v == null || Math.abs(v) < 0.005) return "#EFEDEA"; const a = (0.15 + 0.85 * Math.min(Math.abs(v) / maior, 1)).toFixed(2);
+  const cor = (v) => { if (v == null || Math.abs(v) < 0.005) return "#1B1E19"; const a = (0.15 + 0.85 * Math.min(Math.abs(v) / maior, 1)).toFixed(2);
     return v > 0 ? `rgba(232,93,30,${a})` : `rgba(70,120,190,${a})`; };
   const fmt = (v) => (v == null ? "—" : Math.abs(v) < 0.005 ? "0,00" : `${v > 0 ? "+" : "−"}${num(Math.abs(v), 2)}`);
   return `<div class="rolagem"><table class="tabela calor"><tr><th></th>${anos.map((a) => `<th>${a}</th>`).join("")}</tr>
@@ -3894,13 +3965,30 @@ function mapaCalorFocus(F) {
     Fonte: banco de dados da 4UM (Focus), completado pela API do Banco Central nos dias depois da última exportação.</div>`;
 }
 const ESCOLHA_GRAFICO = {};  // opção escolhida em cada gráfico com botões (fica ao trocar de janela)
-const NUCLEOS = [["nucleo_ex0", "EX0", COR.azul], ["nucleo_ex2", "EX2", COR.cinza], ["nucleo_ex3", "EX3", COR.roxo],
-  ["nucleo_ms", "MS", COR.ciano], ["nucleo_dp", "DP", COR.verde], ["nucleo_p55", "P55", "#C3E29B"]];
+const NUCLEOS = [["nucleo_ex0", "EX0 – sem alimentos e monitorados", COR.azul], ["nucleo_ex2", "EX2 – subjacente ampla", COR.cinza],
+  ["nucleo_ex3", "EX3 – serviços e industriais", COR.roxo], ["nucleo_ms", "MS – médias aparadas", COR.ciano],
+  ["nucleo_dp", "DP – dupla ponderação", COR.verde], ["nucleo_p55", "P55 – percentil 55", "#C3E29B"]];
 
 // gráficos do Focus (expectativas por ano, com o 1º e o 2º turno) no fim de cada aba de Macro
 const FOCUS_DA_ABA = { atividade: ["pib"], inflacao: ["ipca", "administrados", "igpm"], monetaria: ["selic"], cambio: ["cambio"], fiscal: ["divida", "primario"] };
 // aba de Macro -> tema dos gráficos do Comitê (Brasil · Panorama Local) mostrados no fim da aba
 const TEMA_COMITE_MACRO = { atividade: "crescimento", inflacao: "inflacao", monetaria: "juros", fiscal: "fiscal", credito: "credito" };
+// Crédito: cada gráfico do Comitê aparece só na aba dele, sem repetir entre Total, PJ e PF. Nas abas PJ e PF o
+// gráfico mostra só a série daquele tomador. Ficam de fora os que a própria aba já tem (spread, concessões com
+// recursos livres, comprometimento de renda das famílias, que é da aba PF).
+const COMITE_CREDITO_ABA = [
+  [/^Indicador de custo do crédito|^Inadimplência da carteira com recursos livres|^Financiamento do governo/, ["total"]],
+  [/^IDEX|debêntures|^Financiamento das empresas/, ["pj"]],
+  [/^Prazo médio das concessões/, ["pj", "pf"]],
+];
+const comiteNaAbaCredito = (g, aba) => {
+  const regra = COMITE_CREDITO_ABA.find(([re]) => re.test(g.t));
+  if (!regra || !regra[1].includes(aba)) return null;
+  if (aba === "total" || !g.series) return g;
+  const doTomador = new RegExp(`\\b${aba.toUpperCase()}\\b`);
+  return { ...g, series: g.series.filter((s) => !/\b(PF|PJ)\b/.test(s.nome || "") || doTomador.test(s.nome || "")) };
+};
+let EXTRA_MACRO = {};  // dados extras de algumas abas de Macro (mapa do IPCA, componentes do PIB, modalidades de crédito)
 async function paginaMacro(sub) {
   if (!SUBS_MACRO.some(([k]) => k === sub)) sub = SUBS_MACRO[0][0];
   if (sub === "expectativas" || FOCUS_DA_ABA[sub]) ELEICOES_FOCUS = await dados("dados/eleicoes.json").catch(() => null);
@@ -3911,6 +3999,8 @@ async function paginaMacro(sub) {
   const S = { ...macro.series, ...((cred && cred.series) || {}), ...((fis && fis.series) || {}), ...((ext && ext.bc) || {}),
     ...(ext && ext.comex ? { cx_exportacoes: ext.comex.exportacoes, cx_importacoes: ext.comex.importacoes } : {}) }, F = macro.focus;
   if (sub === "externo") MOEDA = "US$";
+  // mapa do IPCA (itens do IBGE)
+  EXTRA_MACRO = { ipca: sub === "inflacao" ? await dados("dados/ipca_itens.json").catch(() => null) : null, mods: cred ? cred.modalidades : null };
   const u = (k) => ultimo(S[k]);
   const mes = (k) => (u(k).data ? `${MESES[Number(u(k).data.slice(5, 7)) - 1]}/${u(k).data.slice(2, 4)}` : "");
   const focusAno = (k) => { const a = String(new Date().getFullYear()); const f = F[k] && F[k][a]; return f ? f.valores[f.valores.length - 1] : null; };
@@ -3926,15 +4016,8 @@ async function paginaMacro(sub) {
     monetaria: [cartao("Selic meta", pctPronto(u("selic_meta").valor), dataBR(u("selic_meta").data)), cartao("CDI", pctPronto(u("cdi").valor), dataBR(u("cdi").data)),
       cartao("Juro real ex-post", pctPronto(u("juro_real").valor), "Selic ÷ IPCA 12m")],
     cambio: [cartao("Dólar PTAX", `R$ ${num(u("usd").valor, 4)}`, dataBR(u("usd").data)), cartao("Euro PTAX", `R$ ${num(u("eur").valor, 4)}`, dataBR(u("eur").data))],
-    // Política fiscal: cartões da aba interna; no Endividamento, NFSP com sinal invertido (resultado: superávit positivo)
-    fiscal: ABA_FISCAL !== "endividamento" ? cartoesFiscal(S, u, mes) : [cartao("Dívida bruta (DBGG)", pctPronto(u("dbgg").valor, 1), `% do PIB · ${mes("dbgg")}`),
-      cartao("Dívida líquida (DLSP)", pctPronto(u("dlsp").valor, 1), `% do PIB · ${mes("dlsp")}`),
-      cartao("Resultado primário 12m", pctPronto(u("nfsp_primario").valor == null ? null : -u("nfsp_primario").valor, 2), `% do PIB · setor público consolidado`),
-      cartao("Juros nominais 12m", pctPronto(u("nfsp_juros").valor, 2), "% do PIB"),
-      cartao("Resultado nominal 12m", pctPronto(u("nfsp_nominal").valor == null ? null : -u("nfsp_nominal").valor, 2), "% do PIB"),
-      cartao("Dívida federal pós-fixada (Selic)", pctPronto(u("dmf_selic").valor, 1), `do estoque · ${mes("dmf_selic")}`),
-      cartao("Dívida Pública Federal em mercado", u("dpf_total").valor != null ? reais(u("dpf_total").valor * 1e6) : "—", `Tesouro · ${mes("dpf_total")}`),
-      cartao("DPF que vence em 12 meses", pctPronto(u("dpf_vence_12m").valor, 1), `do estoque · ${mes("dpf_vence_12m")}`)],
+    // Política fiscal: receitas, despesas e endividamento numa página só (8 cartões-resumo)
+    fiscal: cartoesFiscal(S, u, mes),
     credito: cred ? cartoesCredito(S, u, mes) : [],
     externo: ext ? cartoesExterno(S, u, mes) : [],
     expectativas: [cartao(`IPCA ${new Date().getFullYear()}`, pctPronto(focusAno("ipca")), "mediana Focus"), cartao(`Selic fim de ${new Date().getFullYear()}`, pctPronto(focusAno("selic")), "mediana Focus"),
@@ -3946,8 +4029,7 @@ async function paginaMacro(sub) {
         <a class="botao" href="downloads/macro.xlsx" download>Baixar planilha de Macro</a></div></div>
     ${sub === "credito" ? `<div class="seletor seletor-editoria" id="sub-credito" style="margin:-4px 0 12px">${SUBS_CREDITO.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_CREDITO ? "ativo" : ""}">${n}</button>`).join("")}</div>
       ${cred ? "" : `<p class="sub">Estatísticas de crédito indisponíveis no momento.</p>`}` : ""}
-    ${sub === "fiscal" ? `<div class="seletor seletor-editoria" id="sub-fiscal" style="margin:-4px 0 12px">${SUBS_FISCAL.map(([k, n]) => `<button data-k="${k}" class="${k === ABA_FISCAL ? "ativo" : ""}">${n}</button>`).join("")}</div>
-      ${fis || ABA_FISCAL === "endividamento" ? "" : `<p class="sub">Dados de arrecadação e despesas indisponíveis no momento.</p>`}` : ""}
+    ${sub === "fiscal" && !fis ? `<p class="sub">Dados de arrecadação e despesas indisponíveis no momento.</p>` : ""}
     <div class="grade-cartoes">${cartoes.join("")}</div>
     <div class="grade" id="graficos-macro"></div>
     ${TEMA_COMITE_MACRO[sub] ? `<div class="grade" id="grade-comite-macro"><p class="carregando">Carregando…</p></div>` : ""}`;
@@ -3956,12 +4038,6 @@ async function paginaMacro(sub) {
     const b = ev.target.closest("button"); if (!b) return;
     ABA_CREDITO = b.dataset.k;
     paginaMacro("credito");
-  });
-  const subFiscal = document.getElementById("sub-fiscal");
-  if (subFiscal) subFiscal.addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    ABA_FISCAL = b.dataset.k;
-    paginaMacro("fiscal");
   });
   desenharMacro(S, F, sub, cred, ext, fis);
 }
@@ -4037,6 +4113,10 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
     const quem = { total: "", pj: " · pessoa jurídica", pf: " · pessoa física" }[g];
     const refConc = S[`${k("conc")}_sa`];
     const lista = [
+      ...(g === "total" ? [{ t: "Para onde vai o crédito: saldo por cliente, tipo de recurso e modalidade", info: "credito_fluxo", largo: true, topo: true,
+        altura: 680, fluxo: (el, modo) => fluxoCredito(el, S, modo), alt: { "R$ bilhões": "bi", "% do total": "pct" } }] : []),
+      ...(EXTRA_MACRO.mods ? [{ t: `Juros × inadimplência por modalidade${quem}`, info: "credito_bolhas", largo: true, altura: 540,
+        fluxo: (el) => bolhasCredito(el, S, EXTRA_MACRO.mods, g) }] : []),
       { t: `Saldo da carteira de crédito${quem}`, info: "credito_saldo", op: { eixoEsq: "reais", eixoDir: "pctPronto", series: [
         { nome: "Recursos livres", valores: M(S[g === "total" ? "saldo_livres" : `saldo${x}_livres`]), cor: COR.azul, pilha: "saldo" },
         { nome: "Recursos direcionados", valores: M(S[g === "total" ? "saldo_dir" : `saldo${x}_dir`]), cor: COR.roxo, pilha: "saldo" },
@@ -4074,10 +4154,12 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       { nome: "Recursos livres", valores: P(S[`prazo${x}_livres`]), tipo: "line", cor: COR.azul },
       { nome: "Recursos direcionados", valores: P(S[`prazo${x}_dir`]), tipo: "line", cor: COR.roxo }] } });
     if (g === "pf") {
-      lista.push({ t: "Endividamento das famílias (% da renda de 12 meses)", info: "credito_familias", op: { eixoEsq: "pctPronto", series: [
+      lista.push({ t: "Endividamento das famílias (% da renda de 12 meses)", info: "credito_familias",
+        subt: "Quanto as famílias devem no total (saldo da dívida ÷ renda dos últimos 12 meses)", op: { eixoEsq: "pctPronto", series: [
         { nome: "Endividamento total", valores: P(S.endiv), tipo: "line", cor: COR.ambar },
         { nome: "Sem crédito habitacional", valores: P(S.endiv_sem_hab), tipo: "line", cor: COR.azul }] } });
-      lista.push({ t: "Comprometimento de renda com dívidas (% da renda mensal, dessaz.)", info: "credito_familias", op: { eixoEsq: "pctPronto", series: [
+      lista.push({ t: "Comprometimento de renda com dívidas (% da renda mensal, dessaz.)", info: "credito_familias",
+        subt: "Quanto da renda vai todo mês para pagar dívidas (juros + amortização ÷ renda do mês)", op: { eixoEsq: "pctPronto", series: [
         { nome: "Serviço da dívida (juros + amortização)", valores: P(S.compr), tipo: "line", cor: COR.ambar },
         { nome: "Juros", valores: P(S.compr_juros), cor: COR.vermelho, pilha: "c" },
         { nome: "Amortização", valores: P(S.compr_amort), cor: COR.azul, pilha: "c" }] } });
@@ -4120,38 +4202,45 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
   const TRIBUTOS_GR = [["arr_ir", "Imposto de Renda"], ["arr_previdencia", "Previdência (RGPS)"], ["arr_cofins", "Cofins"],
     ["arr_pis", "PIS/Pasep"], ["arr_csll", "CSLL"], ["arr_ipi", "IPI"], ["arr_comercio", "Importação e exportação"], ["arr_iof", "IOF"],
     ["arr_outros_orgaos", "Administradas por outros órgãos"], ["arr_outros", "Demais"]];
+  const NAO_ADM = [["rtn_concessoes", "Concessões e permissões"], ["rtn_dividendos", "Dividendos de estatais"],
+    ["rtn_recursos_naturais", "Royalties e participações (recursos naturais)"], ["rtn_nao_adm_demais", "Demais"]];
+  const DIVIDENDOS = [["rtn_div_petrobras", "Petrobras"], ["rtn_div_bndes", "BNDES"], ["rtn_div_bb", "Banco do Brasil"],
+    ["rtn_div_caixa", "Caixa"], ["rtn_div_eletrobras", "Eletrobras"], ["rtn_div_demais", "Demais empresas"]];
   const GRUPOS_DESPESA = [["rtn_previdencia", "Benefícios previdenciários"], ["rtn_pessoal", "Pessoal e encargos"],
     ["rtn_outras_obrig", "Outras obrigatórias"], ["rtn_controle_fluxo", "Obrigatórias com controle de fluxo"],
     ["rtn_discricionarias", "Discricionárias do Executivo"]];
-  const defsFiscal = (aba) => {
-    if (aba === "arrecadacao") return [
+  // Receitas e despesas na mesma aba: os gráficos se separam nos subtópicos "Receitas", "Despesas" e "Resultado"
+  const defsFiscal = () => [
+    ...[
+      // abre a página: o caminho do dinheiro (arrecadação → repasses → receita líquida → despesa), sem juros da dívida
+      ...(S.rtn_receita_total_12m && S.rtn_despesa_total_12m ? [{ t: "Caminho do dinheiro do Governo Central — 12 meses", info: "fiscal_fluxo",
+        largo: true, topo: true, altura: 600, fluxo: (el, modo) => fluxoFiscal(el, S, modo), alt: { "R$ bilhões": "bi", "% do PIB": "pib" } }] : []),
       // linha 1: arrecadação por tributo (um seletor: 12 meses, 12 meses a preços de hoje, mensal) | receita do Governo Central
       { t: "Arrecadação federal por tributo", info: "fiscal_arrecadacao", alt: {
+        "12 meses — % do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("arr_total_12m_pib", TRIBUTOS_GR, "arrp", "_12m_pib") },
         "12 meses": { eixoEsq: "reais", series: pilhaR("arr_total_12m", TRIBUTOS_GR, "arr", "_12m") },
         "12 meses a preços de hoje": { eixoEsq: "reais", series: pilhaR("arr_total_12m_real", TRIBUTOS_GR, "arr", "_12m_real") },
         "Mensal": { eixoEsq: "reais", inicio: inicio(Math.min(JANELA_MACRO, 3)), series: pilhaR("arr_total", TRIBUTOS_GR, "arrm") } } },
       { t: "Receita do Governo Central e transferências — 12 meses", info: "fiscal_receitas_rtn", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_receita_total_12m_pib", [["rtn_receita_liquida", "Receita líquida do Governo Central"],
+          ["rtn_transferencias", "Transferências a estados e municípios"]], "recp", "_12m_pib") },
         "R$": { eixoEsq: "reais", series: pilhaR("rtn_receita_total_12m", [["rtn_receita_liquida", "Receita líquida do Governo Central"],
-          ["rtn_transferencias", "Transferências a estados e municípios"]], "rec", "_12m") },
-        "% do PIB": { eixoEsq: "pctPronto", series: [
-          { nome: "Receita total", valores: P(S.rtn_receita_total_12m_pib), tipo: "line", cor: COR.ambar },
-          { nome: "Receita líquida", valores: P(S.rtn_receita_liquida_12m_pib), tipo: "line", cor: COR.azul },
-          { nome: "Transferências a estados e municípios", valores: P(S.rtn_transferencias_12m_pib), tipo: "line", cor: COR.roxo }] } } },
+          ["rtn_transferencias", "Transferências a estados e municípios"]], "rec", "_12m") } } },
       // linha 2: receitas não administradas | dividendos de estatais
-      { t: "Receitas não administradas — 12 meses", info: "fiscal_nao_administradas", op: { eixoEsq: "reais",
-        series: pilhaR("rtn_receita_nao_adm_12m", [["rtn_concessoes", "Concessões e permissões"], ["rtn_dividendos", "Dividendos de estatais"],
-          ["rtn_recursos_naturais", "Royalties e participações (recursos naturais)"], ["rtn_nao_adm_demais", "Demais"]], "na", "_12m") } },
-      { t: "Dividendos de estatais pagos à União — 12 meses", info: "fiscal_dividendos", op: { eixoEsq: "reais",
-        series: pilhaR("rtn_dividendos_12m", [["rtn_div_petrobras", "Petrobras"], ["rtn_div_bndes", "BNDES"], ["rtn_div_bb", "Banco do Brasil"],
-          ["rtn_div_caixa", "Caixa"], ["rtn_div_eletrobras", "Eletrobras"], ["rtn_div_demais", "Demais empresas"]], "div", "_12m") } },
+      { t: "Receitas não administradas — 12 meses", info: "fiscal_nao_administradas", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_receita_nao_adm_12m_pib", NAO_ADM, "nap", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_receita_nao_adm_12m", NAO_ADM, "na", "_12m") } } },
+      { t: "Dividendos de estatais pagos à União — 12 meses", info: "fiscal_dividendos", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_dividendos_12m_pib", DIVIDENDOS, "divp", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_dividendos_12m", DIVIDENDOS, "div", "_12m") } } },
       { t: "Arrecadação federal: % do PIB e crescimento real (12 meses)", info: "fiscal_arrecadacao_pib", largo: true, op: { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
         { nome: "% do PIB", valores: P(S.arr_total_12m_pib), tipo: "line", cor: COR.ambar },
         { nome: "Crescimento real em 12 meses (eixo direito)", valores: P(S.arr_total_cresc_real), tipo: "line", eixo: "dir", cor: COR.verde }] } },
-    ];
-    return [  // despesas
+    ],
+    ...[  // despesas
       { t: "Despesa total do Governo Central por grupo — 12 meses", info: "fiscal_despesa_grupos", largo: true, alt: {
-        "R$": { eixoEsq: "reais", series: pilhaR("rtn_despesa_total_12m", GRUPOS_DESPESA, "desp", "_12m") },
-        "% do PIB": { eixoEsq: "pctPronto", series: pilhaPct("rtn_despesa_total_12m_pib", GRUPOS_DESPESA, "desp", "_12m_pib") } } },
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_despesa_total_12m_pib", GRUPOS_DESPESA, "desp", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_despesa_total_12m", GRUPOS_DESPESA, "desp", "_12m") } } },
       { t: "Receita líquida, despesa e resultado primário do Governo Central — 12 meses (% do PIB)", info: "fiscal_resultado_central", op: {
         eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
           { nome: "Receita líquida", valores: P(S.rtn_receita_liquida_12m_pib), tipo: "line", cor: COR.azul },
@@ -4161,23 +4250,31 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
         ...pilhaR("rtn_resultado_central_12m", [["rtn_resultado_tesouro", "Tesouro Nacional"], ["rtn_resultado_previdencia", "Previdência Social"],
           ["rtn_resultado_bcb", "Banco Central"]], "res", "_12m"),
         { nome: "Total do Governo Central", valores: M(S.rtn_resultado_central_12m), tipo: "line", cor: COR.ambar }] } },
-      { t: "Despesas discricionárias do Poder Executivo por área — 12 meses", info: "fiscal_discricionarias", op: { eixoEsq: "reais",
-        series: pilhaR("rtn_discricionarias_12m", [["rtn_disc_saude", "Saúde"], ["rtn_disc_educacao", "Educação"], ["rtn_disc_defesa", "Defesa"],
+      { t: "Despesas discricionárias do Poder Executivo por área — 12 meses", info: "fiscal_discricionarias", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_discricionarias_12m_pib", [["rtn_disc_saude", "Saúde"], ["rtn_disc_educacao", "Educação"], ["rtn_disc_defesa", "Defesa"],
           ["rtn_disc_transporte", "Transporte"], ["rtn_disc_administracao", "Administração"], ["rtn_disc_ciencia", "Ciência e tecnologia"],
-          ["rtn_disc_seguranca", "Segurança pública"], ["rtn_disc_assistencia", "Assistência social"], ["rtn_disc_demais", "Demais"]], "disc", "_12m") } },
-      { t: "Outras despesas obrigatórias — 12 meses", info: "fiscal_obrigatorias", op: { eixoEsq: "reais",
-        series: pilhaR("rtn_outras_obrig_12m", [["rtn_obr_bpc", "BPC (LOAS/RMV)"], ["rtn_obr_abono", "Abono e seguro-desemprego"],
+          ["rtn_disc_seguranca", "Segurança pública"], ["rtn_disc_assistencia", "Assistência social"], ["rtn_disc_demais", "Demais"]], "discp", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_discricionarias_12m", [["rtn_disc_saude", "Saúde"], ["rtn_disc_educacao", "Educação"], ["rtn_disc_defesa", "Defesa"],
+          ["rtn_disc_transporte", "Transporte"], ["rtn_disc_administracao", "Administração"], ["rtn_disc_ciencia", "Ciência e tecnologia"],
+          ["rtn_disc_seguranca", "Segurança pública"], ["rtn_disc_assistencia", "Assistência social"], ["rtn_disc_demais", "Demais"]], "disc", "_12m") } } },
+      { t: "Outras despesas obrigatórias — 12 meses", info: "fiscal_obrigatorias", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", series: pilhaPct("rtn_outras_obrig_12m_pib", [["rtn_obr_bpc", "BPC (LOAS/RMV)"], ["rtn_obr_abono", "Abono e seguro-desemprego"],
           ["rtn_obr_sentencas", "Sentenças judiciais e precatórios"], ["rtn_obr_fundeb", "Fundeb"], ["rtn_obr_subsidios", "Subsídios e subvenções"],
           ["rtn_obr_creditos", "Créditos extraordinários"], ["rtn_obr_compensacao", "Compensação da desoneração da folha"],
-          ["rtn_obr_demais", "Demais"]], "obr", "_12m") } },
-      { t: "Obrigatórias com controle de fluxo — 12 meses", info: "fiscal_controle_fluxo", op: { eixoEsq: "reais",
-        series: pilhaR("rtn_controle_fluxo_12m", [["rtn_cf_bolsa", "Bolsa Família"], ["rtn_cf_saude", "Saúde"], ["rtn_cf_educacao", "Educação"],
-          ["rtn_cf_demais", "Demais"]], "cf", "_12m") } },
-      { t: "Investimento do governo federal — 12 meses", info: "fiscal_investimento", op: { eixoEsq: "reais", eixoDir: "pctPronto", series: [
-        { nome: "Investimento (12 meses)", valores: M(S.rtn_investimento_12m), cor: COR.azul },
-        { nome: "% do PIB (eixo direito)", valores: P(S.rtn_investimento_12m_pib), tipo: "line", eixo: "dir", cor: COR.ambar }] } },
-    ];
-  };
+          ["rtn_obr_demais", "Demais"]], "obrp", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_outras_obrig_12m", [["rtn_obr_bpc", "BPC (LOAS/RMV)"], ["rtn_obr_abono", "Abono e seguro-desemprego"],
+          ["rtn_obr_sentencas", "Sentenças judiciais e precatórios"], ["rtn_obr_fundeb", "Fundeb"], ["rtn_obr_subsidios", "Subsídios e subvenções"],
+          ["rtn_obr_creditos", "Créditos extraordinários"], ["rtn_obr_compensacao", "Compensação da desoneração da folha"],
+          ["rtn_obr_demais", "Demais"]], "obr", "_12m") } } },
+      { t: "Obrigatórias com controle de fluxo — 12 meses", info: "fiscal_controle_fluxo", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: pilhaPct("rtn_controle_fluxo_12m_pib", [["rtn_cf_bolsa", "Bolsa Família"], ["rtn_cf_saude", "Saúde"], ["rtn_cf_educacao", "Educação"],
+          ["rtn_cf_demais", "Demais"]], "cfp", "_12m_pib") },
+        "R$": { eixoEsq: "reais", series: pilhaR("rtn_controle_fluxo_12m", [["rtn_cf_bolsa", "Bolsa Família"], ["rtn_cf_saude", "Saúde"], ["rtn_cf_educacao", "Educação"],
+          ["rtn_cf_demais", "Demais"]], "cf", "_12m") } } },
+      { t: "Investimento do governo federal — 12 meses", info: "fiscal_investimento", alt: {
+        "% do PIB": { eixoEsq: "pctPronto", limitesEsq: [0], series: [{ nome: "Investimento (12 meses)", valores: P(S.rtn_investimento_12m_pib), cor: COR.azul }] },
+        "R$": { eixoEsq: "reais", series: [{ nome: "Investimento (12 meses)", valores: M(S.rtn_investimento_12m), cor: COR.azul }] } } },
+    ]];
   // Endividamento: gráficos do Banco Central que já existiam + dívida por esfera, Dívida Pública Federal e Tesouro Direto
   const defsEndividamento = (bc) => {
     const [divida, resultado, esferas, prazo, dmf] = bc;
@@ -4214,6 +4311,8 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
   // cada item: { t: título, info, op: opções do gráfico | alt: { rótulo do botão: opções }, largo, focus }
   const defs = {
     inflacao: [
+      ...(EXTRA_MACRO.ipca && EXTRA_MACRO.ipca.grupos ? [{ t: "Mapa do IPCA: peso e variação de cada item", info: "ipca_mapa", largo: true, topo: true,
+        altura: 600, fluxo: (el, modo) => mapaIpca(el, EXTRA_MACRO.ipca, modo), alt: { "12 meses": "m12", "No mês": "mes" } }] : []),
       { t: "Inflação: IPCA, IGP-M e INCC", info: "ipca", alt: comparativo, largo: true },
       { t: "IPCA", info: "ipca", alt: indice("ipca") },
       { t: "Núcleos do IPCA", info: "nucleos", alt: nucleos },
@@ -4236,7 +4335,7 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
     ],
     credito: cred ? defsCredito(ABA_CREDITO) : [],
     externo: ext ? defsExterno() : [],
-    fiscal: ABA_FISCAL === "endividamento" ? defsEndividamento([
+    fiscal: [...defsFiscal(), ...defsEndividamento([
       { t: "Dívida pública (% do PIB): bruta e líquida", info: "fiscal_divida", op: { eixoEsq: "pctPronto", series: [
         { nome: "Dívida bruta do governo geral (DBGG)", valores: P(S.dbgg), tipo: "line", cor: COR.vermelho },
         { nome: "Dívida líquida do setor público (DLSP)", valores: P(S.dlsp), tipo: "line", cor: COR.azul }] } },
@@ -4258,7 +4357,7 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
         { nome: "Prefixado (LTN, NTN-F)", valores: alinhar(S.dmf_ipca, ["dmf_pre"]), tipo: "line", area: true, cor: COR.verde, pilha: "dmf" },
         { nome: "IPCA (NTN-B)", valores: alinhar(S.dmf_ipca, ["dmf_ipca"]), tipo: "line", area: true, cor: COR.vermelho, pilha: "dmf" },
         { nome: "Câmbio, IGP-M, TR e outros", valores: alinhar(S.dmf_ipca, ["dmf_cambio", "dmf_igpm", "dmf_igpdi", "dmf_tr", "dmf_tjlp", "dmf_outros"]), tipo: "line", area: true, cor: COR.cinza, pilha: "dmf" }] } },
-    ]) : defsFiscal(ABA_FISCAL),
+    ])],
     cambio: [
       { t: "Câmbio PTAX", info: "cambio", largo: true, op: { series: [{ nome: "Dólar", valores: P(S.usd), tipo: "line", cor: COR.verde }, { nome: "Euro", valores: P(S.eur), tipo: "line", cor: COR.roxo }], eixoEsq: "preco" } },
     ],
@@ -4266,7 +4365,8 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       ...Object.keys(NOMES_FOCUS).map((k) => ({ t: NOMES_FOCUS[k], info: "focus", focus: k })),
       { t: "Dívida líquida do setor público esperada (% do PIB)", info: "focus", focusAnos: "divida" },
       { t: "Resultado primário esperado (% do PIB)", info: "focus", focusAnos: "primario" }],
-  }[sub].concat(sub === "expectativas" ? [] : (FOCUS_DA_ABA[sub] || []).map((k) => (k === "divida" || k === "primario"
+  }[sub].concat(sub === "monetaria" ? [{ t: "Mapa de calor das revisões da semana (Focus)", info: "focus", largo: true, html: mapaCalorFocus(F) }] : [],
+    sub === "expectativas" ? [] : (FOCUS_DA_ABA[sub] || []).map((k) => (k === "divida" || k === "primario"
     ? { t: { divida: "Dívida líquida do setor público esperada (% do PIB) — Focus", primario: "Resultado primário esperado (% do PIB) — Focus" }[k], info: "focus", focusAnos: k }
     : { t: `${NOMES_FOCUS[k]} — Focus`, info: "focus", focus: k })));
   const area = document.getElementById("graficos-macro");
@@ -4275,7 +4375,9 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       ? `<div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${d.t}</h2><div class="seletor" data-alt="${i}">
           ${Object.keys(d.alt).map((k) => `<button data-k="${k}" class="${k === (ESCOLHA_GRAFICO[d.t] || Object.keys(d.alt)[0]) ? "ativo" : ""}">${k}</button>`).join("")}</div></div>`
       : `<h2>${d.t}</h2>`;
-    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}">${titulo}${d.html != null ? d.html : `<div class="grafico" id="gm-${i}"></div>`}</div>`;
+    const subt = d.subt ? `<p class="sub subtitulo-graf">${esc(d.subt)}</p>` : "";  // frase curta que lembra o que o gráfico mede
+    return `<div class="painel${d.largo ? " largo" : ""}" data-info="${d.info}"${d.topo ? " data-topo=\"1\"" : ""}>${titulo}${subt}${d.html != null ? d.html
+      : `<div class="grafico" id="gm-${i}"${d.altura ? ` style="height:${d.altura}px"` : ""}></div>`}</div>`;
   }).join("");
   const desenhar = (i) => {
     const d = defs[i], el = document.getElementById(`gm-${i}`);
@@ -4306,6 +4408,7 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
       return;
     }
     const opcoes = d.alt ? d.alt[ESCOLHA_GRAFICO[d.t] || Object.keys(d.alt)[0]] : d.op;
+    if (d.fluxo) { d.fluxo(el, opcoes); return; }  // gráfico de fluxo (Sankey): o botão só troca a unidade
     const { inicio: ini, xTempo = true, ...resto } = opcoes;
     grafico(el, xTempo ? { xTempo: true, inicioTempo: (ini !== undefined ? ini : corte) || "1990-01-01", deslizante: true, ...resto } : resto);
   };
@@ -4321,12 +4424,12 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
         // o PIB esperado já está no gráfico do Focus da aba (com o 1º e o 2º turno)
         // as curvas (nominal, real, inclinação, implícita) ficam na aba Juros
         (ini, fim) => listaComite(cm.series, cm, off, di, "local", TEMA_COMITE_MACRO[sub], ini, fim)
-          .filter((g) => !/^Expectativa de PIB — mediana do Focus/.test(g.t) && !(sub === "monetaria" && CURVAS_PARA_JUROS.test(g.t))), "comite");
+          .filter((g) => !/^Expectativa de PIB — mediana do Focus/.test(g.t) && !(sub === "monetaria" && CURVAS_PARA_JUROS.test(g.t)))
+          .map((g) => (sub === "credito" ? comiteNaAbaCredito(g, ABA_CREDITO) : g)).filter(Boolean), "comite");
     });
   }
   if (sub === "fiscal" && fis) {  // tabelas da Política fiscal no fim da aba
-    if (ABA_FISCAL === "arrecadacao") area.insertAdjacentHTML("beforeend", tabelaTributos(S));
-    if (ABA_FISCAL === "endividamento") area.insertAdjacentHTML("beforeend",
+    area.insertAdjacentHTML("beforeend", tabelaTributos(S) +
       tabelaEntes(fis.estados, "Estados", "fiscal_estados", 200, 49) + tabelaEntes(fis.capitais, "Capitais", "fiscal_capitais", 120, 54));
   }
   if (sub === "externo" && ext && ext.comex && ext.comex.produtos) {  // tabela logo abaixo do gráfico de produtos
@@ -4342,24 +4445,322 @@ function desenharMacro(S, F, sub, cred = null, ext = null, fis = null) {
   }));
 }
 
-// Política fiscal: cartões de Arrecadação e Despesas (valores do RTN e da Receita em R$ milhões)
+// ---------- gráficos "diferenciados" das abas de Macro (mapa do IPCA, fluxo e bolhas do crédito) ----------
+const novoGrafico = (el) => {
+  const antigo = echarts.getInstanceByDom(el);
+  if (antigo) { graficos.splice(graficos.indexOf(antigo), 1); antigo.dispose(); }
+  const g = echarts.init(el, null, { renderer: "canvas" });
+  graficos.push(g);
+  return g;
+};
+const mesAnoCurto = (iso) => `${MESES[Number(iso.slice(5, 7)) - 1]}/${iso.slice(2, 4)}`;
+const notaRodape = (texto) => ({ text: texto, left: 0, bottom: 0, textStyle: { fontSize: 11, fontWeight: "normal", color: COR.eixo } });
+
+// Mapa do IPCA (treemap, pipeline.ipca_itens): cada retângulo é um grupo e, dentro dele, os itens; tamanho = peso no índice,
+// cor = variação (12 meses ou no mês) em degradê: quase branco na meta, verde cada vez mais forte abaixo dela e vermelho
+// cada vez mais forte acima. Clique num item para abrir os subitens.
+// cfg (CPI dos EUA): nome do índice, escala de cor { modo: [centro (meta), amplitude até a cor mais forte] } e nota extra no rodapé
+const DEGRADE = { verde: [47, 94, 14], neutro: [242, 242, 242], vermelho: [176, 42, 32] };
+function corDegrade(v, centro, amplitude) {
+  if (v == null) return { cor: "#BDBDBD", forte: 0 };
+  const x = Math.max(-1, Math.min(1, (v - centro) / amplitude));
+  const fim = x < 0 ? DEGRADE.verde : DEGRADE.vermelho, f = Math.pow(Math.abs(x), 0.8);  // realça diferenças pequenas perto da meta
+  const c = DEGRADE.neutro.map((n, i) => Math.round(n + (fim[i] - n) * f));
+  return { cor: `rgb(${c.join(",")})`, forte: f };
+}
+function mapaIpca(el, I, modo, cfg = {}) {
+  const g = novoGrafico(el);
+  const [centro, amplitude] = (cfg.escala || { mes: [0.25, 0.6], m12: [3, 4] })[modo];
+  const no = (n) => { const { cor, forte } = corDegrade(n[modo], centro, amplitude);
+    return { name: n.nome, value: n.peso || 0, info: n, itemStyle: { color: cor }, label: { color: forte > 0.55 ? "#FFFFFF" : "#1A1A1A" } }; };
+  const itens = (gr) => (gr.filhos || []).flatMap((s) => s.filhos || [s]);  // pula o subgrupo (os itens já dizem o que são)
+  const data = I.grupos.map((gr) => ({ ...no(gr), children: itens(gr).map((it) => ({ ...no(it), children: (it.filhos || []).map(no) })) }));
+  const pct = (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${num(v, 2)}%`);
+  const rot = modo === "mes" ? "no mês" : "em 12 meses";
+  g.setOption({
+    textStyle: { fontFamily: "Montserrat" },
+    title: notaRodape(`${cfg.nome || "IPCA"} de ${mesAnoCurto(I.mes)}: ${pct(I.geral[modo])} ${rot} · tamanho = peso no índice · cor = variação ${rot} `
+      + `(meta ${num(centro, 2)}%: quanto mais verde, mais abaixo; quanto mais vermelho, mais acima)${cfg.nota != null ? cfg.nota : " · clique num item para ver os subitens"}`),
+    // legenda do degradê, no canto de cima à direita
+    graphic: [{ type: "group", right: 8, top: 4, children: [
+      { type: "text", left: 0, top: 1, style: { text: `${pct(centro - amplitude)} ou menos`, fontSize: 10, fill: COR.eixo, fontFamily: "Montserrat" } },
+      { type: "rect", left: 84, top: 0, shape: { width: 160, height: 12, r: 2 }, style: { fill: { type: "linear", x: 0, y: 0, x2: 1, y2: 0, colorStops: [
+        { offset: 0, color: `rgb(${DEGRADE.verde.join(",")})` }, { offset: 0.5, color: `rgb(${DEGRADE.neutro.join(",")})` },
+        { offset: 1, color: `rgb(${DEGRADE.vermelho.join(",")})` }] }, stroke: COR.borda } },
+      { type: "text", left: 250, top: 1, style: { text: `${pct(centro + amplitude)} ou mais`, fontSize: 10, fill: COR.eixo, fontFamily: "Montserrat" } }] }],
+    tooltip: { confine: true, formatter: (p) => { const n = p.data.info; if (!n) return esc(p.name);
+      return `<b>${esc(n.nome)}</b><br>Peso: ${num(n.peso, 2)}%<br>No mês: ${pct(n.mes)} · 12 meses: ${pct(n.m12)}`
+        + `<br>Contribuição ${rot}: ${num((n.peso || 0) * (n[modo] || 0) / 100, 2)} p.p.`; } },
+    series: [{
+      type: "treemap", data, top: 30, left: 0, right: 0, bottom: 26, roam: false, nodeClick: "zoomToNode", leafDepth: 2,
+      breadcrumb: { top: 0, left: 0, itemStyle: { color: "#2E3229" }, emptyItemWidth: 20 },
+      label: { fontSize: 11, formatter: (p) => `${p.name}\n${pct(p.data.info && p.data.info[modo])}`, overflow: "truncate" },
+      upperLabel: { show: false, height: 22, fontSize: 12, fontWeight: "bold", color: "#FFFFFF",
+        formatter: (p) => `${p.name}  ${pct(p.data.info && p.data.info[modo])}` },
+      // nível 0 = raiz (invisível); 1 = grupos (com faixa do nome em cima); 2 = itens; 3 = subitens
+      levels: [{ itemStyle: { borderWidth: 0, gapWidth: 4 }, upperLabel: { show: false } },
+        { itemStyle: { borderColor: "#4D4D4D", borderWidth: 2, gapWidth: 2 }, upperLabel: { show: true, backgroundColor: "#4D4D4D" } },
+        { itemStyle: { borderColor: "#111310", borderWidth: 1, gapWidth: 1 } },
+        { itemStyle: { borderColor: "#111310", borderWidth: 1, gapWidth: 1 } }],
+    }],
+  });
+  return g;
+}
+
+// Contribuição de cada componente para a inflação (barras horizontais, do que mais puxa para o que menos puxa):
+// contribuição = peso × variação ÷ 100, em p.p. itens = [{ nome, peso, mes, m12 }]
+function contribuicoesInflacao(el, itens, modo, total, nome) {
+  const g = novoGrafico(el);
+  const lista = itens.filter((x) => x.peso != null && x[modo] != null).map((x) => ({ ...x, c: x.peso * x[modo] / 100 })).sort((a, b) => a.c - b.c);
+  const rot = modo === "mes" ? "no mês" : "em 12 meses";
+  g.setOption({
+    textStyle: { fontFamily: "Montserrat" },
+    title: notaRodape(`${nome} ${rot}: ${num(total, 2)}% · contribuição = peso × variação (p.p.); a soma fica perto do índice cheio`),
+    grid: { left: 260, right: 70, top: 10, bottom: 34 },
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => { const x = lista[ps[0].dataIndex];
+      return `<b>${esc(x.nome)}</b><br>Contribuição: ${num(x.c, 2)} p.p.<br>Variação ${rot}: ${num(x[modo], 2)}% · peso ${num(x.peso, 1)}%`; } },
+    xAxis: { type: "value", axisLabel: { color: COR.eixo, formatter: (v) => num(v, 2) }, splitLine: { lineStyle: { color: COR.grade } } },
+    yAxis: { type: "category", data: lista.map((x) => x.nome), axisLabel: { color: COR.texto, fontSize: 12 }, axisLine: { lineStyle: { color: COR.borda } } },
+    series: [{ type: "bar", barWidth: "60%", data: lista.map((x) => ({ value: x.c, itemStyle: { color: x.c >= 0 ? COR.vermelho : "#5E9021" } })),
+      label: { show: true, position: "right", fontSize: 11, fontWeight: "bold", formatter: (p) => `${p.value > 0 ? "+" : ""}${num(p.value, 2)}` } }],
+  });
+  return g;
+}
+
+// Painel com botões desenhado depois que o arquivo de dados chega (páginas do Mundo, fora das listas do Macro)
+function painelComBotoes(area, { t, info, modos, altura = 480, topo = false, desenhar }) {
+  const escolhido = () => ESCOLHA_GRAFICO[t] || Object.keys(modos)[0];
+  const div = document.createElement("div");
+  div.className = "painel largo"; div.dataset.info = info; if (topo) div.dataset.topo = "1";
+  div.innerHTML = `<div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${t}</h2>
+    <div class="seletor">${Object.keys(modos).map((k) => `<button data-k="${k}" class="${k === escolhido() ? "ativo" : ""}">${k}</button>`).join("")}</div></div>
+    <div class="grafico" style="height:${altura}px"></div>`;
+  area.appendChild(div);
+  const vai = () => desenhar(div.querySelector(".grafico"), modos[escolhido()]);
+  div.querySelector(".seletor").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    ESCOLHA_GRAFICO[t] = b.dataset.k;
+    div.querySelectorAll(".seletor button").forEach((x) => x.classList.toggle("ativo", x === b));
+    vai();
+  });
+  vai();
+}
+
+// Sankey genérico (crédito): nos = [{ name, depth, cor }], links = [{ source, target, value }]; rótulos à esquerda na
+// primeira coluna, à direita na última e com fundo branco nas do meio
+function sankeySimples(el, { nos, links, fmt, nota, left = 200, right = 260 }) {
+  const g = novoGrafico(el);
+  const fim = Math.max(...nos.map((n) => n.depth));
+  const dados = nos.map((n) => ({ name: n.name, depth: n.depth, itemStyle: { color: n.cor, borderColor: n.cor },
+    label: n.depth === 0 ? { position: "left" } : n.depth === fim ? { position: "right" }
+      : { position: "right", backgroundColor: "rgba(255,255,255,0.88)", padding: [3, 6], borderRadius: 3 } }));
+  const valor = Object.fromEntries(nos.map((n) => [n.name, Math.max(links.filter((l) => l.target === n.name).reduce((a, l) => a + l.value, 0),
+    links.filter((l) => l.source === n.name).reduce((a, l) => a + l.value, 0))]));
+  g.setOption({
+    textStyle: { fontFamily: "Montserrat" }, title: notaRodape(nota),
+    tooltip: { trigger: "item", confine: true, formatter: (p) => (p.dataType === "edge"
+      ? `${esc(p.data.source)} → ${esc(p.data.target)}<br><b>${fmt(p.data.value)}</b>` : `${esc(p.name)}<br><b>${fmt(valor[p.name])}</b>`) },
+    series: [{ type: "sankey", left, right, top: 10, bottom: 30, nodeWidth: 16, nodeGap: 9, draggable: false, layoutIterations: 0,
+      emphasis: { focus: "adjacency" }, lineStyle: { color: "gradient", opacity: 0.45, curveness: 0.5 },
+      label: { fontSize: 12, color: COR.texto, formatter: (p) => `{n|${p.name}}  {v|${fmt(valor[p.name])}}`,
+        rich: { n: { fontSize: 12, color: COR.texto }, v: { fontSize: 12, fontWeight: "bold", color: COR.texto } } },
+      data: dados, links: links.filter((l) => l.value > 0) }],
+  });
+  return g;
+}
+
+// Para onde vai o crédito (credito.json, Banco Central): saldo total → pessoa física / jurídica → recursos livres /
+// direcionados → modalidades. "Outros" = o que as modalidades acompanhadas não cobrem dentro de cada grupo.
+function fluxoCredito(el, S, modo) {
+  const ult = (k) => { const s = S[k]; return s && s.valores.length ? s.valores[s.valores.length - 1] || 0 : 0; };
+  const total = ult("saldo_total"), conv = (x) => Math.max(0, modo === "pct" ? x / total * 100 : x / 1e3);
+  const fmt = (x) => (modo === "pct" ? `${num(x, 1)}%` : `R$ ${num(x, 0)} bi`);
+  const GRUPOS = [
+    ["pf", "livres", "Pessoa física", [["cartao", "Cartão de crédito"], ["consignado", "Consignado"], ["veiculos", "Veículos (PF)"],
+      ["pessoal", "Crédito pessoal"], ["cheque", "Cheque especial"]]],
+    ["pf", "dir", "Pessoa física", [["imobiliario", "Imobiliário (PF)"], ["rural", "Rural (PF)"]]],
+    ["pj", "livres", "Pessoa jurídica", [["giro", "Capital de giro"], ["duplicatas", "Duplicatas e recebíveis"], ["veiculos", "Veículos (PJ)"],
+      ["cartao", "Cartão (PJ)"], ["conta_garantida", "Conta garantida"]]],
+    ["pj", "dir", "Pessoa jurídica", [["bndes_invest", "BNDES — investimento"], ["bndes_giro", "BNDES — capital de giro"],
+      ["rural", "Rural (PJ)"], ["imobiliario", "Imobiliário (PJ)"]]]];
+  const nos = [{ name: "Saldo total", depth: 0, cor: "#EDEFE9" }, { name: "Pessoa física", depth: 1, cor: "#5E9021" },
+    { name: "Pessoa jurídica", depth: 1, cor: "#9D9D9D" }];
+  const links = [{ source: "Saldo total", target: "Pessoa física", value: conv(ult("saldo_pf")) },
+    { source: "Saldo total", target: "Pessoa jurídica", value: conv(ult("saldo_pj")) }];
+  const CORES = { pf: { livres: ["#5E9021", "#74AF2D", "#8CC63F", "#A6D468", "#C3E29B", "#D6EBBC"], dir: ["#3F6B12", "#5E9021", "#8CC63F"] },
+    pj: { livres: ["#EDEFE9", "#BDBDBD", "#9D9D9D", "#7A8177", "#5C6158", "#464A42"], dir: ["#D5D8CF", "#9D9D9D", "#7A8177", "#5C6158", "#464A42"] } };
+  GRUPOS.forEach(([p, r, pai, mods]) => {
+    const sigla = p.toUpperCase(), meio = `${sigla} · ${r === "livres" ? "recursos livres" : "direcionados"}`;
+    const saldo = ult(`saldo_${p}_${r}`), cores = CORES[p][r];
+    nos.push({ name: meio, depth: 2, cor: cores[0] });
+    links.push({ source: pai, target: meio, value: conv(saldo) });
+    let soma = 0;
+    mods.forEach(([k, nome], j) => { const v = ult(`mod_${p}_${k}_saldo`); soma += v; nos.push({ name: nome, depth: 3, cor: cores[j % cores.length] });
+      links.push({ source: meio, target: nome, value: conv(v) }); });
+    const outros = `Outros ${r === "livres" ? "livres" : "direcionados"} (${sigla})`;
+    nos.push({ name: outros, depth: 3, cor: cores[cores.length - 1] });
+    links.push({ source: meio, target: outros, value: conv(saldo - soma) });
+  });
+  const data = S.saldo_total.datas[S.saldo_total.datas.length - 1];
+  return sankeySimples(el, { nos, links, fmt, left: 190, right: 270,
+    nota: `Saldo em ${mesAnoCurto(data)} · ${modo === "pct" ? "% do saldo total" : "R$ correntes"} · cartão total inclui o rotativo · Banco Central (estatísticas de crédito)` });
+}
+
+// Juros × inadimplência por modalidade (bolhas): eixo x = taxa de juros do crédito novo (escala logarítmica: o rotativo do
+// cartão passa de 400% a.a.), eixo y = inadimplência acima de 90 dias, tamanho = saldo.
+function bolhasCredito(el, S, mods, quem) {
+  const g = novoGrafico(el);
+  const ult = (k) => { const s = S[k]; return s && s.valores.length ? s.valores[s.valores.length - 1] : null; };
+  const lados = quem === "total" ? ["pf", "pj"] : [quem];
+  const pontos = lados.flatMap((p) => (mods[p] || []).map((m) => ({ p, nome: m.nome, taxa: ult(`mod_${p}_${m.k}_taxa`),
+    inad: ult(`mod_${p}_${m.k}_inad`), saldo: ult(`mod_${p}_${m.k}_saldo`) })).filter((x) => x.taxa > 0 && x.inad != null && x.saldo > 0));
+  const max = Math.max(...pontos.map((x) => x.saldo));
+  const NOME = { pf: "Pessoa física", pj: "Pessoa jurídica" }, CORL = { pf: "#8CC63F", pj: "#BDBDBD" };
+  const data = (S.mod_pf_consignado_saldo || S.saldo_total).datas.slice(-1)[0];
+  g.setOption({
+    textStyle: { fontFamily: "Montserrat" },
+    title: notaRodape(`${mesAnoCurto(data)} · tamanho da bolha = saldo da modalidade · juros em escala logarítmica · Banco Central`),
+    legend: lados.length > 1 ? { top: 0, data: lados.map((p) => NOME[p]) } : { show: false },
+    grid: { left: 56, right: 130, top: lados.length > 1 ? 34 : 14, bottom: 58 },
+    tooltip: { confine: true, formatter: (p) => { const x = p.data.x; return `<b>${esc(x.nome)}</b> · ${NOME[x.p]}<br>Juros: ${num(x.taxa, 1)}% a.a.`
+      + `<br>Inadimplência: ${num(x.inad, 2)}%<br>Saldo: R$ ${num(x.saldo / 1e3, 0)} bi`; } },
+    xAxis: { type: "log", logBase: 10, min: 5, max: 700, name: "Juros do crédito novo (% a.a., escala log)", nameLocation: "middle", nameGap: 28,
+      axisLabel: { color: COR.eixo, formatter: (v) => `${num(v, 0)}%` }, splitLine: { lineStyle: { color: COR.grade } }, axisLine: { lineStyle: { color: COR.borda } } },
+    yAxis: { type: "value", name: "Inadimplência > 90 dias (%)", nameLocation: "middle", nameGap: 40,
+      axisLabel: { color: COR.eixo, formatter: (v) => `${num(v, 0)}%` }, splitLine: { lineStyle: { color: COR.grade } } },
+    series: lados.map((p) => ({ name: NOME[p], type: "scatter", itemStyle: { color: CORL[p], opacity: 0.75, borderColor: "#111310", borderWidth: 1 },
+      data: pontos.filter((x) => x.p === p).map((x) => ({ value: [x.taxa, x.inad], x, symbolSize: 10 + 50 * Math.sqrt(x.saldo / max) })),
+      label: { show: true, position: "right", fontSize: 10, color: COR.texto, formatter: (q) => q.data.x.nome },
+      labelLayout: { hideOverlap: true } })),
+  });
+  return g;
+}
+
+// Caminho do dinheiro do Governo Central (Sankey), soma de 12 meses até o último mês do RTN: tributos e demais receitas →
+// receita total → repasses a estados e municípios e receita líquida → despesa total (+ déficit, ou − superávit) → grupos de despesa.
+// Sem juros da dívida (conceito primário). RTN em R$ milhões; modo "bi" = R$ bilhões correntes, "pib" = % do PIB em 12 meses.
+// O RTN não abre os tributos da Receita Federal: a receita administrada pela Receita é repartida pela participação de cada
+// tributo na arrecadação da própria Receita Federal no mesmo período.
+function fluxoFiscal(el, S, modo) {
+  const ref = S.rtn_receita_total_12m, data = ref.datas[ref.datas.length - 1];
+  const naData = (k) => {  // valor da série na data de referência (ou o último anterior a ela)
+    const s = S[k]; if (!s || !s.datas) return null;
+    for (let i = s.datas.length - 1; i >= 0; i--) if (s.datas[i] <= data && s.valores[i] != null) return s.valores[i];
+    return null;
+  };
+  const suf = modo === "pib" ? "_12m_pib" : "_12m", div = modo === "pib" ? 1 : 1e3;
+  const v = (...ks) => Math.max(0, ks.reduce((a, k) => a + (naData(`${k}${suf}`) || 0), 0) / div);
+  // tributos da Receita Federal (pesos em R$ na mesma data)
+  const TRIB = [["Imposto de Renda", ["arr_ir"]], ["Cofins e PIS", ["arr_cofins", "arr_pis"]], ["CSLL", ["arr_csll"]],
+    ["IOF, IPI e importação", ["arr_iof", "arr_ipi", "arr_comercio"]], ["Demais tributos", ["arr_outros"]]];
+  const peso = TRIB.map(([, ks]) => ks.reduce((a, k) => a + (naData(`${k}_12m`) || 0), 0)), somaPeso = peso.reduce((a, b) => a + b, 0);
+  const rfb = v("rtn_receita_rfb");
+  const fontes = [
+    ...(somaPeso > 0 ? TRIB.map(([nome], j) => [nome, rfb * peso[j] / somaPeso]) : [["Tributos da Receita Federal", rfb]]),
+    ["Contribuição ao INSS", v("rtn_receita_rgps")], ["Royalties (petróleo e minérios)", v("rtn_recursos_naturais")],
+    ["Dividendos de estatais", v("rtn_dividendos")], ["Concessões e demais receitas", v("rtn_concessoes", "rtn_nao_adm_demais")]];
+  const gastos = [
+    ["Aposentadorias e pensões (INSS)", v("rtn_previdencia")], ["Servidores ativos e inativos", v("rtn_pessoal")],
+    ["Bolsa Família", v("rtn_cf_bolsa")], ["Saúde, educação e outras", v("rtn_cf_saude", "rtn_cf_educacao", "rtn_cf_demais")],
+    ["BPC (idosos e PcD)", v("rtn_obr_bpc")], ["Fundeb", v("rtn_obr_fundeb")], ["Abono e seguro-desemprego", v("rtn_obr_abono")],
+    ["Precatórios e sentenças", v("rtn_obr_sentencas")],
+    ["Subsídios e demais obrigatórias", v("rtn_obr_subsidios", "rtn_obr_creditos", "rtn_obr_compensacao", "rtn_obr_demais")],
+    ["Discricionárias (custeio e investimento)", v("rtn_discricionarias")]];
+  return desenharFluxo(el, { data, modo, moeda: "R$", fontes, gastos, transf: v("rtn_transferencias"),
+    resultadoNome: ["Déficit primário", "Superávit primário"], nota: "sem juros da dívida" });
+}
+
+// Caminho do dinheiro do governo federal dos EUA (Monthly Treasury Statement, pipeline.fiscal_eua), soma de 12 meses:
+// receitas por fonte → receita total → despesa total (+ déficit) → despesa por função. Inclui os juros da dívida
+// (passam de US$ 1 tri por ano e são parte central da discussão fiscal americana). US$ milhões; "bi" = US$ bilhões.
+function fluxoFiscalEua(el, S, modo) {
+  const ref = S.receita_total_12m, data = ref.datas[ref.datas.length - 1];
+  const suf = modo === "pib" ? "_12m_pib" : "_12m", div = modo === "pib" ? 1 : 1e3;
+  const naData = (k) => { const s = S[k]; if (!s) return 0; const i = s.datas.lastIndexOf(data); return i < 0 ? 0 : s.valores[i] || 0; };
+  const v = (...ks) => Math.max(0, ks.reduce((a, k) => a + naData(`${k}${suf}`), 0) / div);
+  const fontes = [["IR de pessoas físicas", v("rec_ir_pf")], ["Contribuições sobre a folha", v("rec_previdencia")],
+    ["IR de empresas", v("rec_ir_pj")], ["Tarifas de importação", v("rec_tarifas")], ["Impostos sobre consumo", v("rec_consumo")],
+    ["Heranças e demais receitas", v("rec_demais")]];
+  const gastos = [["Previdência (Social Security)", v("desp_social_security")], ["Medicare", v("desp_medicare")],
+    ["Juros líquidos da dívida", v("desp_juros")], ["Saúde (Medicaid e outros)", v("desp_saude")], ["Defesa", v("desp_defesa")],
+    ["Assistência social (renda)", v("desp_assistencia")], ["Veteranos", v("desp_veteranos")], ["Transporte", v("desp_transporte")],
+    ["Educação e emprego", v("desp_educacao")], ["Demais funções", v("desp_demais")]];
+  return desenharFluxo(el, { data, modo, moeda: "US$", fontes, gastos, transf: null,
+    resultadoNome: ["Déficit (dívida nova)", "Superávit"], nota: "inclui juros da dívida" });
+}
+
+// Desenho do caminho do dinheiro (Sankey). fontes/gastos: [[nome, valor]] já na unidade do modo ("bi" ou "pib");
+// transf: repasse a estados e municípios (Brasil) ou null (sem a etapa de receita líquida).
+function desenharFluxo(el, { data, modo, moeda, fontes, gastos, transf, resultadoNome, nota }) {
+  const antigo = echarts.getInstanceByDom(el);
+  if (antigo) { graficos.splice(graficos.indexOf(antigo), 1); antigo.dispose(); }
+  const fmt = (x) => (modo === "pib" ? `${num(x, 2)}%` : `${moeda} ${num(x, 0)} bi`);
+  const total = fontes.reduce((a, [, x]) => a + x, 0), comRepasse = transf != null, liquida = total - (transf || 0);
+  const despesa = gastos.reduce((a, [, x]) => a + x, 0), resultado = liquida - despesa;
+  const caixa = comRepasse ? "Receita líquida" : "Receita total";  // etapa que paga a despesa
+  const dDesp = comRepasse ? 3 : 2, dGasto = dDesp + 1;
+  const nos = [], links = [];
+  const no = (name, depth, cor) => nos.push({ name, depth, itemStyle: { color: cor, borderColor: cor } });
+  const liga = (source, target, value) => { if (value > 0) links.push({ source, target, value }); };
+  // receitas em verde, despesas em vermelho; repasse a estados e municípios em cinza (sai do caixa da União);
+  // déficit em vermelho-escuro (dívida nova), superávit em verde-escuro
+  const VERDES = ["#3F6B12", "#5E9021", "#74AF2D", "#8CC63F", "#A6D468"];
+  fontes.forEach(([nome, x], j) => { no(nome, 0, VERDES[j % VERDES.length]); liga(nome, "Receita total", x); });
+  no("Receita total", 1, "#3F6B12");
+  if (comRepasse) {
+    no("Repasse a estados e municípios", 2, "#9D9D9D"); liga("Receita total", "Repasse a estados e municípios", transf);
+    no("Receita líquida", 2, "#5E9021"); liga("Receita total", "Receita líquida", liquida);
+  }
+  no("Despesa total", dDesp, "#A93226");
+  if (resultado < 0) {
+    no(resultadoNome[0], dDesp - 1, "#641E16");
+    liga(caixa, "Despesa total", liquida); liga(resultadoNome[0], "Despesa total", -resultado);
+  } else {
+    no(resultadoNome[1], dDesp, "#3F6B12");
+    liga(caixa, "Despesa total", despesa); liga(caixa, resultadoNome[1], resultado);
+  }
+  const VERMELHOS = ["#922B21", "#A93226", "#C0392B", "#CD6155", "#D98880"];
+  gastos.forEach(([nome, x], j) => { no(nome, dGasto, VERMELHOS[j % VERMELHOS.length]); liga("Despesa total", nome, x); });
+  // rótulos: fontes à esquerda do nó, despesas à direita, etapas do meio com fundo branco por cima dos fluxos
+  nos.forEach((n) => { n.label = n.depth === 0 ? { position: "left" } : n.depth === dGasto ? { position: "right" }
+    : { position: "right", backgroundColor: "rgba(255,255,255,0.88)", padding: [3, 6], borderRadius: 3 }; });
+  const valorNo = Object.fromEntries(nos.map((n) => [n.name, Math.max(
+    links.filter((l) => l.target === n.name).reduce((a, l) => a + l.value, 0), links.filter((l) => l.source === n.name).reduce((a, l) => a + l.value, 0))]));
+  const g = echarts.init(el, null, { renderer: "canvas" });
+  graficos.push(g);
+  const [ano, mes] = data.split("-");
+  g.setOption({
+    textStyle: { fontFamily: "Montserrat" },
+    title: { text: `Soma de 12 meses até ${MESES[Number(mes) - 1]}/${ano.slice(2)} · ${modo === "pib" ? "% do PIB" : `${moeda} correntes`} · ${nota}`,
+      left: 0, bottom: 0, textStyle: { fontSize: 11, fontWeight: "normal", color: COR.eixo } },
+    tooltip: { trigger: "item", confine: true, formatter: (p) => (p.dataType === "edge"
+      ? `${esc(p.data.source)} → ${esc(p.data.target)}<br><b>${fmt(p.data.value)}</b>${modo === "bi" ? ` · ${num(p.data.value / total * 100, 1)}% da receita total` : ""}`
+      : `${esc(p.name)}<br><b>${fmt(valorNo[p.name])}</b>`) },
+    series: [{
+      type: "sankey", left: 250, right: 320, top: 10, bottom: 30, nodeWidth: 16, nodeGap: 11, draggable: false, layoutIterations: 0,
+      emphasis: { focus: "adjacency" }, lineStyle: { color: "gradient", opacity: 0.45, curveness: 0.5 },
+      label: { fontSize: 12, color: COR.texto, formatter: (p) => `{n|${p.name}}  {v|${fmt(valorNo[p.name])}}`,
+        rich: { n: { fontSize: 12, color: COR.texto }, v: { fontSize: 12, fontWeight: "bold", color: COR.texto } } },
+      data: nos, links,
+    }],
+  });
+  return g;
+}
+
+// Política fiscal: 8 cartões-resumo (receita, despesa, resultado e dívida). RTN e Receita em R$ milhões;
+// NFSP com o sinal invertido (resultado: superávit positivo)
 function cartoesFiscal(S, u, mes) {
   const r = (k) => (u(k).valor != null ? reais(u(k).valor * 1e6) : "—");
-  const parte = (a, b) => (u(a).valor != null && u(b).valor ? pct(u(a).valor / u(b).valor) : "—");
-  if (ABA_FISCAL === "arrecadacao") return [
-    cartao("Arrecadação federal 12m", r("arr_total_12m"), `Receita Federal · até ${mes("arr_total_12m")}`),
-    cartao("Arrecadação em % do PIB", pctPronto(u("arr_total_12m_pib").valor, 1), `12 meses · ${mes("arr_total_12m_pib")}`),
-    cartao("Crescimento real 12m", pctPronto(u("arr_total_cresc_real").valor, 1), "acima do IPCA, contra 12 meses antes"),
-    cartao("Arrecadação no mês", r("arr_total"), mes("arr_total")),
-    cartao("Imposto de Renda", parte("arr_ir_12m", "arr_total_12m"), "da arrecadação de 12 meses"),
-    cartao("Dividendos de estatais 12m", r("rtn_dividendos_12m"), `pagos à União · ${mes("rtn_dividendos_12m")}`)];
+  const inv = (k) => (u(k).valor == null ? null : -u(k).valor);
   return [
-    cartao("Despesa do Governo Central 12m", r("rtn_despesa_total_12m"), `Tesouro (RTN) · até ${mes("rtn_despesa_total_12m")}`),
-    cartao("Despesa em % do PIB", pctPronto(u("rtn_despesa_total_12m_pib").valor, 1), `12 meses · ${mes("rtn_despesa_total_12m_pib")}`),
-    cartao("Previdência", parte("rtn_previdencia_12m", "rtn_despesa_total_12m"), "da despesa de 12 meses"),
-    cartao("Discricionárias 12m", r("rtn_discricionarias_12m"), "do Poder Executivo"),
-    cartao("Resultado primário 12m", pctPronto(u("rtn_resultado_central_12m_pib").valor, 2), "% do PIB · Governo Central"),
-    cartao("Investimento federal 12m", r("rtn_investimento_12m"), `${pctPronto(u("rtn_investimento_12m_pib").valor, 2)} do PIB`)];
+    cartao("Arrecadação federal 12m", r("arr_total_12m"), `${pctPronto(u("arr_total_12m_pib").valor, 1)} do PIB · até ${mes("arr_total_12m")}`),
+    cartao("Arrecadação: crescimento real 12m", pctPronto(u("arr_total_cresc_real").valor, 1), "acima do IPCA, contra 12 meses antes"),
+    cartao("Despesa do Governo Central 12m", r("rtn_despesa_total_12m"), `${pctPronto(u("rtn_despesa_total_12m_pib").valor, 1)} do PIB · até ${mes("rtn_despesa_total_12m")}`),
+    cartao("Resultado primário 12m", pctPronto(inv("nfsp_primario"), 2), `% do PIB · setor público consolidado · ${mes("nfsp_primario")}`),
+    cartao("Juros nominais 12m", pctPronto(u("nfsp_juros").valor, 2), "% do PIB"),
+    cartao("Resultado nominal 12m", pctPronto(inv("nfsp_nominal"), 2), "% do PIB"),
+    cartao("Dívida bruta (DBGG)", pctPronto(u("dbgg").valor, 1), `% do PIB · ${mes("dbgg")}`),
+    cartao("Dívida líquida (DLSP)", pctPronto(u("dlsp").valor, 1), `% do PIB · ${mes("dlsp")}`)];
 }
 
 function tabelaTributos(S) {
@@ -4780,13 +5181,15 @@ function calendarioAgenda(agenda, mesAbs, filtro = "todos") {
 
 const dataHoraBR = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}` : "—");
 
-function listaNoticias(itens, maximo = 300) {
+function listaNoticias(itens, maximo = 300, botaoMais = false) {
   if (!itens.length) return `<p class="sub">Nenhuma manchete no período.</p>`;
+  const resto = itens.length - maximo;
+  const mais = botaoMais && resto > 0 ? `<div style="text-align:center;margin-top:8px"><button class="botao" data-mais-noticias>Mostrar mais ${num(Math.min(resto, 300), 0)} (faltam ${num(resto, 0)})</button></div>` : "";
   return `<div class="rolagem rolagem-y"><table class="tabela">
     ${itens.slice(0, maximo).map((n) => `<tr><td class="sub">${dataHoraBR(n.data)}</td>
       <td style="text-align:left;white-space:normal"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>
         ${(n.empresas || []).map((id) => `<a class="etiqueta" href="#/on/empresa/${esc(id)}">${esc(id)}</a>`).join("")}</td>
-      <td class="sub">${esc(n.fonte)}${n.tipo === "mercado" ? "" : ' <span class="etiqueta">oficial</span>'}</td></tr>`).join("")}</table></div>`;
+      <td class="sub">${esc(n.fonte)}${n.tipo === "mercado" ? "" : ' <span class="etiqueta">oficial</span>'}</td></tr>`).join("")}</table></div>${mais}`;
 }
 
 // lado: "on" (Brasil), "off" (exterior) ou "cons" (os dois)
@@ -4820,7 +5223,7 @@ async function paginaNoticias(lado = "on") {
         <div class="seletor" id="filtro-fonte" style="margin-bottom:8px">${filtros.map(([k, r]) => `<button data-k="${k}" class="${k === filtro ? "ativo" : ""}">${r}</button>`).join("")}
           ${[...fontes("mercado"), ...fontes("oficial")].map((f) => `<button data-k="fonte:${esc(f)}">${esc(f)}</button>`).join("")}</div>
         <div id="lista-noticias"></div>
-        <div class="nota">Mercado: últimos 7 dias. Oficiais: últimas semanas. Sempre da mais recente para a mais antiga. O texto completo fica no site de cada
+        <div class="nota">Mercado: desde o 1º dia do mês (nos primeiros dias, a última semana). Oficiais: últimas semanas. Sempre da mais recente para a mais antiga. O texto completo fica no site de cada
           fonte (alguns jornais exigem assinatura). Editoria: a seção do jornal de onde veio a manchete; manchete de economia que cita uma empresa
           da lista vai para Empresas. Etiquetas: empresas da lista citadas na manchete.</div></div>`;
   const painelAgenda = `
@@ -4857,7 +5260,17 @@ async function paginaNoticias(lado = "on") {
     const [campo, valor] = filtro.split(":");
     return n[campo] === valor;
   };
-  const desenharNoticias = () => (document.getElementById("lista-noticias").innerHTML = listaNoticias(itens.filter(passa)));
+  // a lista abre com 300 manchetes; "Mostrar mais" vai trazendo as anteriores do mês (300 por vez); trocar o filtro volta a 300
+  let limiteNoticias = 300;
+  const desenharNoticias = (manter = false) => {
+    if (!manter) limiteNoticias = 300;
+    document.getElementById("lista-noticias").innerHTML = listaNoticias(itens.filter(passa), limiteNoticias, true);
+  };
+  document.getElementById("lista-noticias").addEventListener("click", (ev) => {
+    if (!ev.target.closest("[data-mais-noticias]")) return;
+    limiteNoticias += 300;
+    desenharNoticias(true);
+  });
   const hojeAg = new Date(), mesHoje = hojeAg.getFullYear() * 12 + hojeAg.getMonth();
   let mesAg = mesHoje;
   const inicioAg = [aOn, aOff].map((a) => a && a.inicio).filter(Boolean).sort()[0];
@@ -5069,12 +5482,35 @@ function desenharPaisOff(pais, off, cab, abas, mundo = null, ABA_PAIS_OFF = "ati
   app.innerHTML = `${cab(`${nomePais} · ${nomeAba}`, `${a.fonte}${temaComite ? " e Comitê de Alocação (EUA · Panorama Global)" : ""}`)}${abas}
     ${semFred && ["atividade", "inflacao"].includes(ABA_PAIS_OFF) ? `<div class="aviso">Aguardando a primeira coleta do FRED (chave cadastrada; os dados entram na próxima atualização).</div>` : ""}
     <div class="grade-cartoes">${a.cartoes.join("")}</div>
-    <div class="grade">${a.graficos.map((g, i) => painelG(`gp-${i}`, g.t, g.info, g.aviso ? `<div class="aviso" style="margin-top:8px">Sem continuidade: esta série vem do espelho
+    <div class="grade">${a.graficos.map((g, i) => painelG(`gp-${ABA_PAIS_OFF}-${i}`, g.t, g.info, g.aviso ? `<div class="aviso" style="margin-top:8px">Sem continuidade: esta série vem do espelho
       gratuito dos dados oficiais da China (NBS, via DBnomics), que guarda só 13 meses e não é atualizado desde fev/2026. Não há outra fonte oficial
       gratuita em dia; os valores servem como referência histórica.</div>` : "", g.largo ? "largo" : "")).join("")}</div>
+    ${pais === "eua" && ABA_PAIS_OFF === "fiscal" ? `<div class="grade" id="grade-fluxo-eua"></div>` : ""}
+    ${pais === "eua" && ABA_PAIS_OFF === "inflacao" ? `<div class="grade" id="grade-cpi-eua"></div>` : ""}
     ${temaComite ? `<div class="grade" id="grade-comite-eua"><p class="carregando">Carregando…</p></div>` : ""}`;
-  a.graficos.forEach((g, i) => grafico(document.getElementById(`gp-${i}`), g.op));
-  const areaComite = document.getElementById("grade-comite-eua");
+  a.graficos.forEach((g, i) => grafico(document.getElementById(`gp-${ABA_PAIS_OFF}-${i}`), g.op));  // id com a aba: Crescimento junta Atividade e Emprego na mesma página
+  // EUA · Política fiscal: caminho do dinheiro do governo federal (Monthly Treasury Statement), em US$ bilhões ou % do PIB
+  const areaFluxo = app.querySelector("#grade-fluxo-eua");
+  if (areaFluxo) dados("dados/fiscal_eua.json").then((fe) => {
+    const S = (fe && fe.series) || {};
+    if (!document.body.contains(areaFluxo) || !S.receita_total_12m) return;
+    painelComBotoes(areaFluxo, { t: "Caminho do dinheiro do governo federal — 12 meses", info: "fiscal_fluxo_eua", topo: true, altura: 600,
+      modos: { "US$ bilhões": "bi", "% do PIB": "pib" }, desenhar: (el, modo) => fluxoFiscalEua(el, S, modo) });
+  }).catch(() => {});
+  // EUA · Inflação: mapa do CPI e contribuições (banco da 4UM; pesos do BLS), meta de 2% do Fed na escala de cores
+  const areaCpi = app.querySelector("#grade-cpi-eua");
+  if (areaCpi) dados("dados/cpi_itens.json").then((C) => {
+    if (!document.body.contains(areaCpi) || !C || !C.grupos) return;
+    const modos = { "12 meses": "m12", "No mês": "mes" };
+    const nota = C.base_12m_interpolada ? ` · out/25 sem CPI (paralisação do governo): base de 12 meses pela média de set/25 e nov/25` : "";
+    painelComBotoes(areaCpi, { t: "Mapa do CPI: peso e variação de cada grupo", info: "cpi_mapa", topo: true, altura: 520, modos,
+      desenhar: (el, modo) => mapaIpca(el, C, modo, { nome: "CPI", escala: { m12: [2, 3], mes: [0.17, 0.4] },
+        nota: (C.grupos.some((x) => x.filhos) ? " · clique em Alimentação para abrir" : "") + nota }) });
+    painelComBotoes(areaCpi, { t: "Contribuição para o CPI: o que puxa a inflação americana", info: "cpi_contribuicao", altura: 380,
+      modos: { "Energia, alimentos e núcleo": "agregados", "Por grupo": "grupos" },
+      desenhar: (el, vis) => contribuicoesInflacao(el, vis === "agregados" ? C.agregados : C.grupos, "m12", C.geral.m12, "CPI") });
+  }).catch(() => {});
+  const areaComite = app.querySelector("#grade-comite-eua");  // a da própria página (Crescimento junta Atividade e Emprego, cada uma com a sua)
   if (areaComite) {
     Promise.all([dados("dados/comite.json").catch(() => null), dados("dados/curva_di.json").catch(() => null)]).then(([cm, di]) => {
       if (!document.body.contains(areaComite)) return;  // trocou de tela enquanto carregava
@@ -5935,16 +6371,16 @@ function graficoMapa(el, { valores, ind, anoCorrente }) {
   echarts.getMap("mundo").geoJSON.features.forEach((f) => { nomes[f.properties.name] = nomePais(f.properties.iso2, f.properties.name); });
   g.setOption({
     backgroundColor: "transparent", textStyle: { fontFamily: "Montserrat" },
-    tooltip: { trigger: "item", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 },
+    tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
       formatter: (p) => { const x = valores[p.name];
         return `<b>${esc(nomes[p.name] || p.name)}</b><br>${esc(ind.nome)}: <b>${x ? fmt(x.v) : "sem dado"}</b>${x ? `<br><span style="color:${COR.eixo}">${x.data.length === 4
           ? `${x.data}${Number(x.data) >= anoCorrente ? " (projeção do FMI)" : ""}` : `dado de ${mesAno(x.data)}`}${x.zona ? " · Zona do Euro (BCE)" : ""}</span>` : ""}`; } },
     visualMap: { type: "continuous", min, max, calculable: true, orient: "horizontal", left: "center", bottom: 0, itemWidth: 12, itemHeight: 220,
       text: [fmt(max), fmt(min)], textStyle: { color: COR.eixo, fontSize: 11 },
-      inRange: { color: ind.div ? ["#C0392B", "#F3D6D2", "#F4F4F4", "#C3E29B", "#5E9021"] : ["#EDF6DF", "#C3E29B", "#8CC63F", "#5E9021", "#2F4F10"] } },
+      inRange: { color: ind.div ? ["#F0876A", "#6B3A2E", "#2A2D28", "#4E6B2A", "#A6D468"] : ["#26331A", "#3F5A22", "#5E9021", "#8CC63F", "#C3E29B"] } },
     series: [{ type: "map", map: "mundo", roam: true, scaleLimit: { min: 1, max: 10 }, top: 10, bottom: 50, nameProperty: "name",
-      itemStyle: { areaColor: "#E6E6E6", borderColor: "#FFFFFF", borderWidth: 0.6 },
-      emphasis: { label: { show: false }, itemStyle: { areaColor: "#1A1A1A" } }, select: { disabled: true },
+      itemStyle: { areaColor: "#24271F", borderColor: "#111310", borderWidth: 0.6 },
+      emphasis: { label: { show: false }, itemStyle: { areaColor: "#EDEFE9" } }, select: { disabled: true },
       data: Object.entries(valores).map(([c, x]) => ({ name: c, value: x.v })) }],
   });
   return g;
@@ -5963,20 +6399,20 @@ function graficoBolhas(el, { pontos, x, y, diagonal }) {
   const cor = (c) => (c === "BRA" ? COR.ambar : c === "USA" ? COR.azul : c === "CHN" ? COR.vermelho : ZONA_EURO.includes(c) ? "#6E6E6E" : "#BDBDBD");
   const fx = UNIDADES_MAPA[x.un], fy = UNIDADES_MAPA[y.un];
   const eixo = (e, nome) => ({ type: "value", name: nome, nameLocation: "middle", nameGap: e === "x" ? 30 : 46, scale: true,
-    nameTextStyle: { color: COR.eixo }, axisLabel: { color: COR.eixo, formatter: (v) => num(v, 0) },
+    nameTextStyle: { color: COR.eixo }, axisLabel: { color: COR.eixo, formatter: (v) => compacto(v) },
     axisLine: { lineStyle: { color: COR.borda } }, splitLine: { lineStyle: { color: COR.grade } } });
   const xs = dentro.map((p) => p.x), ys = dentro.map((p) => p.y);
   const lo = Math.max(Math.min(...xs), Math.min(...ys)), hi = Math.min(Math.max(...xs), Math.max(...ys));
   g.setOption({
     backgroundColor: "transparent", textStyle: { fontFamily: "Montserrat" },
     grid: { left: 64, right: 24, top: 16, bottom: 48 },
-    tooltip: { trigger: "item", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 },
+    tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
       formatter: (p) => { const d = p.data.ponto; if (!d) return "";
         return `<b>${esc(d.nome)}</b><br>${esc(x.nome)}: <b>${fx(d.x)}</b><br>${esc(y.nome)}: <b>${fy(d.y)}</b>${d.s ? `<br>PIB: ${UNIDADES_MAPA["US$ bi"](d.s)}` : ""}${d.nota ? `<br><span style="color:${COR.eixo}">${esc(d.nota)}</span>` : ""}`; } },
     xAxis: eixo("x", x.nome), yAxis: eixo("y", y.nome),
     series: [{ type: "scatter", labelLayout: { hideOverlap: true },
       data: dentro.map((p) => ({ value: [p.x, p.y], ponto: p, symbolSize: 8 + 46 * Math.sqrt((p.s || 0) / maxS),
-        itemStyle: { color: cor(p.c), opacity: 0.8, borderColor: "#FFFFFF", borderWidth: 1 },
+        itemStyle: { color: cor(p.c), opacity: 0.8, borderColor: "#111310", borderWidth: 1 },
         label: { show: true, position: "top", formatter: p.nome, fontSize: 10, color: COR.texto } })),
       markLine: diagonal && hi > lo ? { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COR.vermelho, width: 1 },
         label: { formatter: diagonal, color: COR.vermelho, fontSize: 10, position: "end" }, data: [[{ coord: [lo, lo] }, { coord: [hi, hi] }]] } : undefined }],
@@ -6021,6 +6457,98 @@ function painelMapa(ctx, tema) {
         });
       };
       ligar();
+      desenhar();
+    },
+  };
+}
+
+// Ponte (cascata) do crescimento do PIB entre dois trimestres. Modo "4t": parte do PIB em 4 trimestres no trimestre inicial,
+// soma a mudança da contribuição de cada componente e chega no PIB do trimestre final. Modo "entre" (pede `niveis`, os
+// níveis dessazonalizados): parte do zero, soma a contribuição de cada componente para o crescimento do PIB entre os dois
+// trimestres (mudança do componente ÷ PIB do trimestre inicial) e chega nesse crescimento. Com `niveis.pesos` (componentes em
+// índice, como no IBC-Br), a contribuição é o crescimento do componente × o peso dele. Nas duas, o que as contribuições
+// não explicam vira a barra de resíduo.
+const PONTE_PIB = {};  // trimestres escolhidos em cada ponte (ficam ao trocar de tema)
+const trimestre = (iso) => `${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}T${iso.slice(2, 4)}`;
+function painelPontePib({ id, t, pib, comps, residuo, nota, total = "PIB", rotulo = trimestre, janela = 8, medida = "Crescimento em 4 trimestres",
+  niveis = null, modo = "4t", subt, periodo = "trimestre" }) {
+  const temNivel = (d) => !niveis || [niveis.pib, ...niveis.comps.map(([, p]) => p)].every((p) => p.some(([x]) => x === d));
+  const datas = pib.map(([d]) => d).filter((d) => comps.every(([, p]) => p.some(([x]) => x === d)) && temNivel(d));
+  if (datas.length < 2) return { t, pendente: "Sem períodos suficientes com todos os componentes." };
+  const valor = (p, d) => (p.find(([x]) => x === d) || [])[1];
+  const opc = PONTE_PIB[id] || (PONTE_PIB[id] = {});
+  opc.medida = modo === "entre" && niveis ? "entre" : "4t";
+  if (!opc.fim || !datas.includes(opc.fim)) opc.fim = datas[datas.length - 1];
+  // padrão: na medida "entre", o trimestre anterior ao final; na "4t", entre os `janela` períodos anteriores, o de
+  // crescimento mais distante do atual (a maior mudança de ritmo)
+  if (opc.medida === "entre" && (!opc.ini || !datas.includes(opc.ini) || opc.ini >= opc.fim)) opc.ini = datas[datas.indexOf(opc.fim) - 1];
+  if (!opc.ini || !datas.includes(opc.ini) || opc.ini >= opc.fim) {
+    const ant = datas.filter((d) => d < opc.fim).slice(-janela);
+    opc.ini = ant.reduce((m, d) => (Math.abs(valor(pib, d) - valor(pib, opc.fim)) > Math.abs(valor(pib, m) - valor(pib, opc.fim)) ? d : m), ant[0]);
+  }
+  const sel = (c) => `<select data-ponte="${c}">${datas.map((d) => `<option value="${d}" ${d === opc[c] ? "selected" : ""}>${rotulo(d)}</option>`).join("")}</select>`;
+  const controles = `<div class="controles-mapa"><label>de ${sel("ini")}</label> <label>até ${sel("fim")}</label></div>`;
+  return {
+    t, subt, largo: true, controles, nota,
+    custom: (el, painel) => {
+      const desenhar = () => {
+        const velho = echarts.getInstanceByDom(el); if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); }
+        const { ini, fim } = opc;
+        if (ini >= fim) { el.innerHTML = `<p class="sub">Escolha um ${periodo} inicial anterior ao final.</p>`; return; }
+        el.innerHTML = "";
+        const entre = opc.medida === "entre";
+        let p0, p1, passos;
+        if (entre) {  // contribuição de cada componente para o crescimento do PIB de `ini` até `fim`
+          const base = valor(niveis.pib, ini);
+          p0 = 0; p1 = (valor(niveis.pib, fim) / base - 1) * 100;
+          passos = niveis.comps.map(([n, p, s = 1]) => [n, (niveis.pesos ? valor(p, fim) / valor(p, ini) - 1 : (valor(p, fim) - valor(p, ini)) / base) * 100 * s]);
+        } else {
+          p0 = valor(pib, ini); p1 = valor(pib, fim);
+          passos = comps.map(([n, p]) => [n, valor(p, fim) - valor(p, ini)]);
+        }
+        passos.push([residuo, (p1 - p0) - passos.reduce((s, [, v]) => s + v, 0)]);
+        // cada barra: [base, topo]; as pontas (PIB) saem do zero
+        const barras = entre ? [] : [[`${total} ${rotulo(ini)}`, 0, p0, p0, "total"]];
+        let acum = p0;
+        passos.forEach(([n, v]) => { barras.push([n, acum, acum + v, v, v >= 0 ? "sobe" : "desce"]); acum += v; });
+        barras.push([entre ? `${total} ${rotulo(ini)} → ${rotulo(fim)}` : `${total} ${rotulo(fim)}`, 0, p1, p1, "total"]);
+        const cor = { total: COR.azul, sobe: COR.verde, desce: COR.vermelho };
+        const lim = barras.flatMap(([, a, b]) => [a, b]), lo = Math.min(0, ...lim), hi = Math.max(0, ...lim), folga = (hi - lo) * 0.12 || 1;
+        const rot = (v, k) => `${k === "total" ? "" : v > 0 ? "+" : v < 0 ? "−" : ""}${num(k === "total" ? v : Math.abs(v), 2)}${k === "total" ? "%" : ""}`;
+        const g = echarts.init(el, null, { renderer: "canvas" });
+        graficos.push(g);
+        g.setOption({
+          backgroundColor: "transparent", textStyle: { fontFamily: "Montserrat" },
+          grid: { left: 56, right: 24, top: 28, bottom: 56 },
+          tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
+            formatter: (p) => { const [n, a, b, v, k] = barras[p.dataIndex];
+              return k === "total" ? `<b>${esc(n)}</b><br>${entre ? "Crescimento entre os dois ${periodo}s (com ajuste sazonal)" : medida}: <b>${num(v, 2)}%</b>`
+                : `<b>${esc(n)}</b><br>${entre ? "Contribuição" : "Mudança na contribuição"}: <b>${rot(v, k)} p.p.</b><br>De ${num(a, 2)}% para ${num(b, 2)}%`; } },
+          xAxis: { type: "category", data: barras.map(([n]) => n), axisLine: { lineStyle: { color: COR.borda } },
+            axisLabel: { color: COR.eixo, interval: 0, fontSize: 11, width: 90, overflow: "break" } },
+          yAxis: { type: "value", min: Math.floor((lo - (lo < 0 ? folga : 0)) * 2) / 2, max: Math.ceil((hi + folga) * 2) / 2,
+            axisLabel: { color: COR.eixo, formatter: (v) => `${num(v, 1)}%` }, splitLine: { lineStyle: { color: COR.grade } } },
+          series: [{
+            name: "Contribuição (p.p.)", type: "custom", data: barras.map(([, , , v]) => v),
+            renderItem: (params, api) => {
+              const [, a, b, v, k] = barras[params.dataIndex];
+              const x = api.coord([params.dataIndex, a]), y = api.coord([params.dataIndex, b]);
+              const larg = Math.min(api.size([1, 0])[0] * 0.6, 64);
+              const topo = Math.min(x[1], y[1]), alt = Math.max(Math.abs(x[1] - y[1]), 1);
+              const filhos = [{ type: "rect", shape: { x: x[0] - larg / 2, y: topo, width: larg, height: alt }, style: { fill: cor[k] } },
+                { type: "text", style: { text: rot(v, k), x: x[0], y: (k === "total" || v >= 0 ? topo : topo + alt) + (k === "total" || v >= 0 ? -4 : 4),
+                  textAlign: "center", textVerticalAlign: k === "total" || v >= 0 ? "bottom" : "top", fill: COR.texto, font: "600 11px Montserrat" } }];
+              // ligação tracejada até a barra seguinte (no nível em que esta barra termina)
+              if (params.dataIndex < barras.length - 1) {
+                const fimY = api.coord([params.dataIndex, b])[1], prox = api.coord([params.dataIndex + 1, b])[0];
+                filhos.push({ type: "line", shape: { x1: x[0] + larg / 2, y1: fimY, x2: prox - larg / 2, y2: fimY }, style: { stroke: COR.eixo, lineDash: [3, 3], lineWidth: 1 } });
+              }
+              return { type: "group", children: filhos };
+            },
+          }],
+        });
+      };
+      painel.querySelectorAll("[data-ponte]").forEach((s) => s.addEventListener("change", () => { opc[s.dataset.ponte] = s.value; desenhar(); }));
       desenhar();
     },
   };
@@ -6325,12 +6853,13 @@ function desenharLista(area, pref, chaveBase, gerar, infoPadrao = "comite") {
       <div class="seletor opcoes-graf">${OPCOES_BOTOES.map(([k, r, dica]) => `<button data-o="${k}" title="${dica}" class="${ligado(o, k) ? "ativo" : ""}">${r}</button>`).join("")}</div></div>`;
   };
   const info = (g) => g.info || infoPadrao;
+  const subtit = (g) => (g.subt ? `<p class="sub subtitulo-graf">${esc(g.subt)}</p>` : "");  // frase curta que lembra o que o gráfico mede
   area.innerHTML = lista.map((g, i) => g.html ? g.html
     : g.pendente ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}"><h2>${esc(g.t)}</h2><p class="sub">${esc(g.pendente)}</p></div>`
       : g.tabela ? `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}"><h2>${esc(g.t)}</h2><div class="rolagem">${g.tabela}</div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`
-        : g.custom ? `<div class="painel largo" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${g.controles || ""}
+        : g.custom ? `<div class="painel largo" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${subtit(g)}${g.controles || ""}
           <div class="grafico alto" id="g${pref}-${i}"></div><div class="nota">${g.nota || ""}</div></div>`
-          : `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${g.categorias || g.curva ? "" : controles(i)}
+          : `<div class="painel ${g.largo ? "largo" : ""}" data-info="${info(g)}" data-i="${i}"><h2>${esc(g.t)}</h2>${subtit(g)}${g.categorias || g.curva ? "" : controles(i)}
             <div id="g${pref}-caixa-${i}"></div><div class="periodo-graf" id="g${pref}-periodo-${i}"></div>${g.nota ? `<div class="nota">${g.nota}</div>` : ""}</div>`).join("");
   const montar = (i) => {
     const j = janela(i), o = opcoes(i), g = listaDe(j)[i] || lista[i];
@@ -6480,10 +7009,27 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
   const fedMercado = cm.fed_mercado || {};
   const janelasFed = ((fedMercado.hoje || {}).pontos || []).map((x) => x.inicio);
   // ---- Panorama Local ----
-  const compsBr = [["Consumo", "PIB_CONSUMO_FAMILIAS_VE", 1], ["Exportação", "PIB_EXPORTACOES_VE", 1], ["Gasto do governo", "PIB_CONSUMO_GOVERNO_VE", 1],
-    ["Importação", "PIB_IMPORTACOES_VE", -1], ["Investimento", "PIB_FBCF_VE", 1]];
-  const ofertaBr = [["Agronegócio", "PIB_AGRO_VE"], ["Impostos", "PIB_IMPOSTOS_VE"], ["Indústria", "PIB_INDUSTRIA_VE"], ["Serviços", "PIB_SERVICOS_VE"]];
-  const pibBr4t = varMeses(somaMovel(P("PIB_VE"), 4), 12);
+  // PIB do Brasil com ajuste sazonal (níveis *_SA montados em pipeline/comite_4um.py a partir das taxas do IBGE).
+  // Contribuição = mudança do componente ÷ PIB do período de comparação: n = 4 compara 4 trimestres com os 4 anteriores;
+  // n = 1, o trimestre com o anterior. Impostos não têm série dessazonalizada: ficam na diferença entre o PIB e os setores.
+  const compsBr = [["Consumo", "PIB_CONSUMO_FAMILIAS_SA", 1], ["Exportação", "PIB_EXPORTACOES_SA", 1], ["Gasto do governo", "PIB_CONSUMO_GOVERNO_SA", 1],
+    ["Importação", "PIB_IMPORTACOES_SA", -1], ["Investimento", "PIB_FBCF_SA", 1]];
+  const ofertaBr = [["Agronegócio", "PIB_AGRO_SA"], ["Indústria", "PIB_INDUSTRIA_SA"], ["Serviços", "PIB_SERVICOS_SA"]];
+  const nivelBr = (k, n) => (n === 4 ? somaMovel(P(k), 4) : P(k));
+  const contribBr = (k, sinal = 1, n = 4) => {
+    const x = new Map(nivelBr(k, n)), y = new Map(nivelBr("PIB_SA", n)), lag = n === 4 ? 12 : 3;
+    return semNulos([...x].map(([d, v]) => { const a = mesesAntes(d, lag), xa = x.get(a), ya = y.get(a);
+      return [d, xa != null && ya ? ((v - xa) / ya) * 100 * sinal : null]; }));
+  };
+  const pibBrCresc = (n = 4) => varMeses(nivelBr("PIB_SA", n), n === 4 ? 12 : 3);
+  const restoBr = (comps, n = 4) => combinar((p, ...cs) => p - cs.reduce((s, c) => s + c, 0), pibBrCresc(n),
+    ...comps.map(([, k, s = 1]) => contribBr(k, s, n)));
+  const pibBr4t = pibBrCresc(4);
+  const pontesBr = {  // componentes das pontes do PIB (ordem das barras)
+    demanda: [["Consumo das famílias", "PIB_CONSUMO_FAMILIAS_SA"], ["Investimento", "PIB_FBCF_SA"], ["Gasto do governo", "PIB_CONSUMO_GOVERNO_SA"],
+      ["Exportação", "PIB_EXPORTACOES_SA"], ["Importação", "PIB_IMPORTACOES_SA", -1]],
+    oferta: [["Serviços", "PIB_SERVICOS_SA"], ["Indústria", "PIB_INDUSTRIA_SA"], ["Agronegócio", "PIB_AGRO_SA"]],
+  };
   const ibc = [["Agronegócio", "SGS_29602", 0.061], ["Impostos", "SGS_29610", 0.14], ["Indústria", "SGS_29604", 0.202], ["Serviços", "SGS_29606", 0.597]];
   const somar = (...ks) => ks.map(P).reduce((acc, p) => (acc ? combinar((a, b) => a + b, acc, p) : p), null);
   const pof = somar("PNADC12_ESPCC12", "PNADC12_ESPUBCC12", "PNADC12_TRDOMCC12");
@@ -6511,12 +7057,24 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
     return [[ult.data, ult.valor], ...anos.map((a) => [`${a}-12-01`, ultimoDe(`FOCUS_${chave}_${a}`).valor]).filter(([, v]) => v != null)]; };
   const copom = cm.copom || {};
   // "R1/2027" -> ordem cronológica (ano, depois número da reunião)
+  // PMIs da S&P Global (processo interno do Power BI, banco da 4UM): composto, indústria e serviços em barras, cada um no seu gráfico
+  const graficosPmi = (pais, nomePais) => [
+    { t: `PMI Composto — ${nomePais} (S&P Global)`, eixo: "numero", nota: `${fonte(`PMI_COMPOSTO_${pais}`)} · acima de 50 = expansão`,
+      series: [barra("PMI Composto", P(`PMI_COMPOSTO_${pais}`), COR.ambar), ...nivel(50, "Neutro (50)", P(`PMI_COMPOSTO_${pais}`))] },
+    ...[["INDUSTRIA", "Indústria", COR.ambar], ["SERVICOS", "Serviços", COR.ambar]].map(([k, nome, cor]) => (
+      { t: `PMI ${nome} — ${nomePais} (S&P Global)`, eixo: "numero", nota: `${fonte(`PMI_${k}_${pais}`)} · acima de 50 = expansão`,
+        series: [barra(`PMI ${nome}`, P(`PMI_${k}_${pais}`), cor), ...nivel(50, "Neutro (50)", P(`PMI_${k}_${pais}`))] }))];
   const ordemReuniao = (r) => { const [n, a] = r.slice(1).split("/"); return Number(a) * 100 + Number(n); };
   const reunioes = (copom.hoje || { reunioes: [] }).reunioes.map((r) => r.reuniao).sort((x, y) => ordemReuniao(x) - ordemReuniao(y));
 
   return {
     global: {
       crescimento: [
+        painelPontePib({ id: "eua", t: "Decomposição da mudança no crescimento do PIB entre dois trimestres (p.p.)", pib: varMeses(P("GDPC1"), 12),
+          comps: [["Consumo", "PCECC96", "PCEC"], ["Investimento", "GPDIC1", "GPDI"], ["Gasto do governo", "GCEC1", "GCE"], ["Exportação", "EXPGSC1", "EXPGS"],
+            ["Importação", "IMPGSC1", "IMPGS", -1]].map(([n, real, nom, s = 1]) => [n, contrib(real, null, nom, "GDP", 1, s)]),
+          residuo: "Estoques e discrepância",
+          nota: `${fonte("GDPC1", "GDP")} · ponte entre o crescimento anual do PIB real em dois trimestres: cada barra é a mudança da contribuição do componente (variação anual × peso nominal no PIB; importação com sinal negativo); "estoques e discrepância" é o que as contribuições não explicam (inclui o investimento em estoques, que no FRED entra no investimento privado, e o efeito do encadeamento) · escolha os trimestres acima` }),
         { t: "Expectativa de PIB dos EUA — mediana do FOMC (% ao ano)", categorias: P("GDPC1MD").map(([d]) => d.slice(0, 4)), eixo: "pctPronto",
           series: [barra("PIB real (projeção do FOMC)", P("GDPC1MD").map(([, v]) => v), COR.ambar)],
           nota: `${fonte("GDPC1MD")} · no Power BI: consenso da Bloomberg (planilha), sem equivalente aberto` },
@@ -6528,17 +7086,16 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         comFaixa("Lucro das empresas após impostos (% do PIB)", "Lucro / PIB", cpPib, "pctPronto", fonte("CP", "GDP")),
         { t: "Sentimento do consumidor (Univ. de Michigan)", eixo: "numero", nota: `${fonte("UMCSENT")} · no Power BI: planilha Bloomberg`,
           series: [barra("Sentimento do consumidor", P("UMCSENT"), COR.ambar), ...nivel(76, "Nível de referência (76)", P("UMCSENT"))] },
-        { t: "Confiança empresarial nos EUA — OCDE (no lugar do PMI Composite)", eixo: "numero",
-          nota: `${fonte("OCDE_BCICP_USA")} · o PMI da S&P Global (planilha Bloomberg no Power BI) não tem fonte aberta; acima de 100 = acima da média de longo prazo`,
-          series: [barra("Confiança empresarial", P("OCDE_BCICP_USA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_USA"))] },
-        { t: "Pesquisas industriais regionais do Fed (no lugar dos PMIs de manufatura)", eixo: "numero",
-          nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão; o PMI da S&P Global e o ISM não têm fonte aberta`,
-          series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
-            linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] },
-        S.US_ISM_SERV_NO
-          ? { t: "ISM Services — novos pedidos", eixo: "numero", nota: `${fonte("US_ISM_SERV_NO")} · acima de 50 = expansão · o PMI de serviços da S&P Global não está no banco`,
-            series: [barra("Novos pedidos", P("US_ISM_SERV_NO"), COR.ambar), ...nivel(50, "Neutro (50)", P("US_ISM_SERV_NO"))] }
-          : pendente("PMI de serviços (S&P Global e ISM)", "Sem fonte aberta: os dois índices são licenciados (no Power BI vêm da planilha da Bloomberg). A confiança empresarial da OCDE, acima, cobre a economia toda."),
+        ...(S.PMI_COMPOSTO_US ? graficosPmi("US", "EUA") : [
+          { t: "Confiança empresarial nos EUA — OCDE (no lugar do PMI Composite)", eixo: "numero",
+            nota: `${fonte("OCDE_BCICP_USA")} · o PMI da S&P Global vem do banco da 4UM, que não foi lido nesta atualização; acima de 100 = acima da média de longo prazo`,
+            series: [barra("Confiança empresarial", P("OCDE_BCICP_USA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_USA"))] },
+          { t: "Pesquisas industriais regionais do Fed (no lugar dos PMIs de manufatura)", eixo: "numero",
+            nota: `${fonte("GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY")} · índices de difusão: acima de 0 = expansão`,
+            series: [linha("Filadélfia — atividade", P("GACDFSA066MSFRBPHI"), COR.azul), linha("Filadélfia — novos pedidos", P("NOCDFSA066MSFRBPHI"), COR.roxo),
+              linha("Nova York (Empire State)", P("GACDISA066MSFRBNY"), COR.ambar), ...nivel(0, "Zero (estabilidade)", P("GACDFSA066MSFRBPHI"))] }]),
+        ...(S.US_ISM_SERV_NO ? [{ t: "ISM Services — novos pedidos", eixo: "numero", nota: `${fonte("US_ISM_SERV_NO")} · acima de 50 = expansão`,
+            series: [linha("Novos pedidos", P("US_ISM_SERV_NO"), COR.azul), ...nivel(50, "Neutro (50)", P("US_ISM_SERV_NO"))] }] : []),
         { t: "Indicador de condições do mercado de trabalho (Fed de Kansas City)", eixo: "numero", nota: fonte("FRBKCLMCILA"),
           series: [linha("Nível de atividade", P("FRBKCLMCILA"), COR.verde, { area: true })] },
         { t: "Vagas abertas por desempregado", eixo: "numero", nota: fonte("JTUJOL", "LNU03000000"), series: [linha("Vagas / desempregado", jobsPorDesemp, COR.azul), ...media(jobsPorDesemp)] },
@@ -6553,7 +7110,6 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [barra("Payroll", payroll, COR.ambar)] },
         { t: "Pedidos iniciais de seguro-desemprego (semanal)", eixo: "numero", nota: fonte("ICSA"), series: [barra("Pedidos", P("ICSA"), COR.ambar), ...media(P("ICSA"))] },
         { t: "Regra de Sahm (p.p.)", eixo: "numero", nota: fonte("SAHMREALTIME"), series: [linha("Regra de Sahm", P("SAHMREALTIME"), COR.azul), ...nivel(0.5, "Gatilho (0,5)", P("SAHMREALTIME"))] },
-        { t: "Inadimplência do cartão de crédito (%)", nota: fonte("DRCCLACBS"), series: [linha("Inadimplência", P("DRCCLACBS"), COR.vermelho)] },
         comFaixa("Vendas de casas usadas (anualizado)", "Casas usadas", P("EXHOSLUSM495S"), "numero",
           `${fonte("EXHOSLUSM495S")} · o FRED guarda só os últimos 13 meses (licença da NAR); no Power BI: planilha Bloomberg`),
         { t: "Preço das casas — variação em 12 meses (%)", nota: fonte("USSTHPI"), series: [linha("FHFA", yoy("USSTHPI"), COR.azul)] },
@@ -6585,7 +7141,6 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
           series: [linha("1 ano (Cleveland)", P("EXPINF1YR"), COR.ambar), linha("2 anos (Cleveland)", P("EXPINF2YR"), COR.roxo),
             linha("5 anos (Cleveland)", P("EXPINF5YR"), COR.azul), linha("5 anos (breakeven)", mensalDeDiaria(P("T5YIE")), COR.verde, { tracejado: true }),
             ...metasInflacao(["fed"])] },
-        comFaixa("Dólar real amplo (índice do Fed)", "Dólar real", P("RTWEXBGS"), "numero", fonte("RTWEXBGS")),
       ],
       juros: [
         comFaixa("Incerteza da política monetária (Fed de Kansas City)", "Incerteza", P("KCPRU"), "numero", fonte("KCPRU")),
@@ -6607,6 +7162,7 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         comFaixa("Inclinação: 10 anos − 2 anos (p.p.)", "Spread 10a − 2a", combinar((a, b) => a - b, P("DGS10"), P("DGS2")), "pctPronto", fonte("DGS10", "DGS2")),
       ],
       credito: [
+        { t: "Inadimplência do cartão de crédito (%)", nota: fonte("DRCCLACBS"), series: [linha("Inadimplência", P("DRCCLACBS"), COR.vermelho)] },
         { t: "Retornos e yields — crédito corporativo dos EUA", largo: true, tabela: tabelaPeriodos([
           { nome: "Retorno IG", valor: (ref, i, ant) => sinal(triv("BAMLCC0A0CMTRIV", ref, i, ant)) },
           { nome: "Retorno HY", valor: (ref, i, ant) => sinal(triv("BAMLHYH0A0HYM2TRIV", ref, i, ant)) },
@@ -6636,10 +7192,10 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         comFaixa("VIX — volatilidade implícita do S&P 500", "VIX", P("VIXCLS"), "numero", fonte("VIXCLS")),
         { t: "Lucro das empresas após impostos — variação em 12 meses (%)", nota: `${fonte("CP")} · no Power BI este gráfico usa por engano a série do CPI`,
           series: [linha("Lucro das empresas", yoy("CP"), COR.azul)] },
-        { t: "Lucro por ação do S&P 500 — variação acumulada no período (%)", nota: `${fonte("SHILLER_EPS")} · lucro de 12 meses, mensal; sai com uns 4 meses de atraso · no Power BI: planilha Bloomberg`,
-          series: [linha("Lucro por ação", acumPeriodo(P("SHILLER_EPS")), COR.azul)] },
-        comFaixa("Preço/lucro do S&P 500 (vezes)", "P/L", P("SHILLER_PL"), "numero",
-          `${fonte("SHILLER_PL")} · preço sobre o lucro de 12 meses · P/L de Euro Stoxx 50, MSCI China, World ex-US e Ibovespa (planilha Bloomberg no Power BI) não têm fonte aberta com histórico`),
+        { t: "Lucro do S&P 500 em 12 meses — variação acumulada no período (%)", nota: `${fonte("SP500_LUCRO12M")} · soma do lucro líquido das empresas do índice (composição atual) nos últimos 4 trimestres, trimestral; a variação de um trimestre para o outro é sempre sobre as mesmas empresas; o trimestre entra quando quase todas já divulgaram · no Power BI: planilha Bloomberg`,
+          series: [linha("Lucro em 12 meses", acumPeriodo(P("SP500_LUCRO12M")), COR.azul)] },
+        comFaixa("Preço/lucro do S&P 500 (vezes)", "P/L", P("SP500_PL"), "numero",
+          `${fonte("SP500_PL")} · valor de mercado das empresas sobre o lucro de 12 meses já divulgado, semanal · P/L de Euro Stoxx 50, MSCI China, World ex-US e Ibovespa (planilha Bloomberg no Power BI) não têm fonte aberta com histórico`),
         S.ERP_4UM
           ? comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("ERP_4UM"), "pctPronto", `${fonte("ERP_4UM")} · a mesma série do Power BI`)
           : comFaixa("Prêmio de risco das ações — S&P 500 (%)", "ERP", P("DAMODARAN_ERP"), "pctPronto",
@@ -6666,16 +7222,45 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
     },
     local: {
       crescimento: [
+        ...[["demanda", "br", "Estoques e discrepância", "componente", "importação com sinal negativo, então importar menos soma; \"estoques e discrepância\" é o que as contribuições não explicam"],
+          ["oferta", "br_oferta", "Impostos e discrepância", "setor", "o IBGE não dessazonaliza os impostos, então eles ficam com a discrepância do encadeamento na última barra"]]
+          .flatMap(([lado, id, residuo, quem, obs]) => [
+            painelPontePib({ id: `${id}_entre`, modo: "entre", t: `Decomposição do crescimento do PIB entre dois trimestres, pela ${lado} (p.p.)`,
+              subt: "Quanto o PIB cresceu de um trimestre para o outro, e de onde veio esse crescimento?",
+              pib: pibBr4t, comps: pontesBr[lado].map(([n, k, s = 1]) => [n, contribBr(k, s)]),
+              niveis: { pib: P("PIB_SA"), comps: pontesBr[lado].map(([n, k, s = 1]) => [n, P(k), s]) }, residuo,
+              nota: `${fonte("PIB_SA")} · com ajuste sazonal · cada barra é a contribuição do ${quem} para o crescimento do PIB do trimestre inicial ao final (mudança do ${quem} ÷ PIB do trimestre inicial; com trimestres seguidos, é o tri contra tri das notícias); ${obs} · escolha os trimestres acima` }),
+            painelPontePib({ id, t: `Decomposição da mudança no crescimento do PIB em 4 trimestres, pela ${lado} (p.p.)`,
+              subt: "O ritmo de crescimento do PIB acelerou ou desacelerou entre dois trimestres, e por causa de quem?",
+              pib: pibBr4t, comps: pontesBr[lado].map(([n, k, s = 1]) => [n, contribBr(k, s)]), residuo,
+              nota: `${fonte("PIB_SA")} · com ajuste sazonal · parte do crescimento do PIB em 4 trimestres no trimestre inicial e chega no do final; cada barra é a mudança da contribuição do ${quem} (mudança do ${quem} em 4 trimestres ÷ PIB dos 4 trimestres anteriores): um ${quem} que segue crescendo, mas menos que antes, aparece negativo; ${obs} · escolha os trimestres acima` })]),
         { t: "Expectativa de PIB — mediana do Focus (%)", eixo: "pctPronto", nota: `${fonte("FOCUS_PIB_2027")} · no Power BI: planilha Bloomberg`,
           series: Object.keys(S).filter((k) => k.startsWith("FOCUS_PIB_") && Number(k.slice(-4)) >= new Date().getFullYear()).sort()
             .map((k, i) => linha(`PIB ${k.slice(-4)}`, P(k), CORES[i])) },
-        { t: "PIB realizado — trimestre contra o anterior, dessazonalizado (%)", nota: fonte("TX_TRIM_PIB"), series: [barra("QoQ", P("TX_TRIM_PIB"), COR.ambar)] },
-        { t: "PIB realizado — acumulado em 4 trimestres (%)", nota: fonte("TX_ACUM_4T_PIB"), series: [barra("4 trimestres", P("TX_ACUM_4T_PIB"), COR.azul)] },
-        { t: "Decomposição do PIB pela demanda (contribuição, p.p., 4 trimestres)", largo: true, dir: "pctPronto",
-          nota: `${fonte("PIB_VE")} · variação em 4 trimestres de cada componente × peso dele no PIB (valores encadeados); importação com sinal negativo`,
-          series: [...compsBr.map(([n, k, s], i) => barra(n, contrib(k, null, k, "PIB_VE", 4, s), CORES[i + 1], { pilha: "c" })), linha("PIB", pibBr4t, COR.azul, { eixo: "dir" })] },
-        { t: "Decomposição do PIB pela oferta (contribuição, p.p., 4 trimestres)", largo: true, dir: "pctPronto", nota: fonte("PIB_VE"),
-          series: [...ofertaBr.map(([n, k], i) => barra(n, contrib(k, null, k, "PIB_VE", 4), CORES[i + 1], { pilha: "o" })), linha("PIB", pibBr4t, COR.azul, { eixo: "dir" })] },
+        ...[[4, "4 trimestres contra os 4 anteriores", "mudança do componente em 4 trimestres ÷ PIB dos 4 trimestres anteriores"],
+          [1, "trimestre contra o anterior", "mudança do componente no trimestre ÷ PIB do trimestre anterior"]].flatMap(([n, quando, conta]) => [
+          { t: `Decomposição do PIB pela demanda, ${quando} (contribuição, p.p.)`, largo: true, dir: "pctPronto",
+            nota: `${fonte("PIB_SA")} · com ajuste sazonal · contribuição = ${conta}; importação com sinal negativo; "estoques e discrepância" é o que os componentes não explicam`,
+            series: [...compsBr.map(([nm, k, s], i) => barra(nm, contribBr(k, s, n), CORES[i + 1], { pilha: "c" })),
+              barra("Estoques e discrepância", restoBr(compsBr, n), COR.cinza, { pilha: "c" }), linha("PIB", pibBrCresc(n), COR.azul, { eixo: "dir" })] },
+          { t: `Decomposição do PIB pela oferta, ${quando} (contribuição, p.p.)`, largo: true, dir: "pctPronto",
+            nota: `${fonte("PIB_SA")} · com ajuste sazonal · contribuição = ${conta}; o IBGE não dessazonaliza os impostos, que ficam com a discrepância do encadeamento`,
+            series: [...ofertaBr.map(([nm, k], i) => barra(nm, contribBr(k, 1, n), CORES[i + 1], { pilha: "o" })),
+              barra("Impostos e discrepância", restoBr(ofertaBr, n), COR.cinza, { pilha: "o" }), linha("PIB", pibBrCresc(n), COR.azul, { eixo: "dir" })] }]),
+        painelPontePib({ id: "ibc_entre", modo: "entre", t: "Decomposição do crescimento do IBC-Br entre dois meses (p.p.)", total: "IBC-Br", periodo: "mês",
+          subt: "Quanto a atividade cresceu de um mês para o outro, e de onde veio esse crescimento?",
+          rotulo: (d) => rotuloPeriodo(d, "mensal"), pib: varMeses(somaMovel(P("SGS_24364"), 12), 12),
+          comps: [["Serviços", "SGS_29606"], ["Indústria", "SGS_29604"], ["Agronegócio", "SGS_29602"], ["Impostos", "SGS_29610"]].map(([n, k]) => [n, P(k)]),
+          niveis: { pib: P("SGS_24364"), pesos: true, comps: [["Serviços", "SGS_29606", 0.597], ["Indústria", "SGS_29604", 0.202], ["Agronegócio", "SGS_29602", 0.061], ["Impostos", "SGS_29610", 0.14]].map(([n, k, w]) => [n, P(k), w]) },
+          residuo: "Resíduo (pesos fixos)",
+          nota: `${fonte("SGS_24364", "SGS_29602", "SGS_29604", "SGS_29606", "SGS_29610")} · com ajuste sazonal · cada barra é a contribuição do setor para o crescimento do IBC-Br do mês inicial ao final (crescimento do setor × peso do Power BI: serviços 59,7%, indústria 20,2%, impostos 14%, agro 6,1%; com meses seguidos, é o mês contra mês das notícias); o resíduo é o que os pesos fixos não explicam · escolha os meses acima` }),
+        painelPontePib({ id: "ibc", t: "Decomposição da mudança no crescimento do IBC-Br em 12 meses (p.p.)", total: "IBC-Br", janela: 24,
+          subt: "O ritmo de crescimento da atividade acelerou ou desacelerou entre dois meses, e por causa de quem?",
+          rotulo: (d) => rotuloPeriodo(d, "mensal"), medida: "Crescimento em 12 meses (acumulado)", pib: varMeses(somaMovel(P("SGS_24364"), 12), 12),
+          comps: [["Serviços", "SGS_29606", 0.597], ["Indústria", "SGS_29604", 0.202], ["Agronegócio", "SGS_29602", 0.061], ["Impostos", "SGS_29610", 0.14]]
+            .map(([n, k, w]) => [n, escalar(varMeses(somaMovel(P(k), 12), 12), w)]),
+          residuo: "Resíduo (pesos fixos)",
+          nota: `${fonte("SGS_24364", "SGS_29602", "SGS_29604", "SGS_29606", "SGS_29610")} · ponte entre o crescimento do IBC-Br acumulado em 12 meses de dois meses: cada barra é a mudança da contribuição do setor (crescimento em 12 meses × peso do Power BI: serviços 59,7%, indústria 20,2%, impostos 14%, agro 6,1%); o resíduo é o que os pesos fixos não explicam · escolha os meses acima` }),
         { t: "IBC-Br — índice dessazonalizado", eixo: "numero", nota: fonte("SGS_24364", "SGS_29608"),
           series: [linha("IBC-Br", P("SGS_24364"), COR.azul), linha("IBC-Br ex-agropecuária", P("SGS_29608"), COR.ambar)] },
         { t: "IBC-Br — variação mensal (%)", nota: fonte("SGS_24364", "SGS_29608"),
@@ -6711,12 +7296,13 @@ function graficosComite({ S, P, off, di, cm, fonte, linha, barra, CORES, yoy, mo
         { t: "Custo unitário do trabalho (log, % em 12 meses)", largo: true,
           nota: `${fonte("PIB_VOLUME_SA", "PNADC_OCUPADOS", "PNADC_RENDIMENTO_NOMINAL")} · trimestral · CUT = salário ÷ produtividade; produtividade = PIB em volume ÷ ocupados; salário = rendimento médio nominal habitual (PNAD) · no Power BI: produtividade = PIB ÷ (ocupados × produção industrial) e salário = volume do varejo`,
           series: [barra("Produtividade (−)", logPt, COR.roxo, { pilha: "c" }), barra("Salário", logW, COR.ambar, { pilha: "c" }), linha("CUT", combinar((a, b) => a + b, logPt, logW), COR.azul)] },
-        { t: "Confiança do consumidor — Brasil (OCDE, no lugar da FGV)", eixo: "numero",
-          nota: `${fonte("OCDE_CCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg); acima de 100 = acima da média de longo prazo`,
+        { t: "Confiança do consumidor — Brasil", eixo: "numero", subt: "Indicador de confiança da OCDE · acima de 100 = acima da média de longo prazo",
+          nota: fonte("OCDE_CCICP_BRA"),
           series: [barra("Confiança do consumidor", P("OCDE_CCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_CCICP_BRA"))] },
-        { t: "Confiança empresarial — Brasil (OCDE, no lugar da FGV indústria, serviços e empresarial)", eixo: "numero",
-          nota: `${fonte("OCDE_BCICP_BRA")} · a FGV não tem API aberta (no Power BI: planilha Bloomberg)`,
+        { t: "Confiança empresarial — Brasil", eixo: "numero", subt: "Indicador de confiança da OCDE · acima de 100 = acima da média de longo prazo",
+          nota: fonte("OCDE_BCICP_BRA"),
           series: [barra("Confiança empresarial", P("OCDE_BCICP_BRA"), COR.ambar), ...nivel(100, "Média de longo prazo (100)", P("OCDE_BCICP_BRA"))] },
+        ...(S.PMI_COMPOSTO_BR ? graficosPmi("BR", "Brasil") : []),
         pendente("Pedidos de seguro-desemprego", "Sem fonte aberta atualizada: o Ministério do Trabalho publica a série em planilha só a cada trimestre, com meses de atraso (no Power BI vem da planilha da Bloomberg)."),
       ],
       inflacao: [
@@ -6954,7 +7540,7 @@ async function mapaEleicoes(painel, turnos, [a, b], corDe) {
     const linha = (c, uf) => `<span style="color:${corDe[c.nome] || COR.cinza}">●</span> ${esc(nomeCurto(c.nome))}: <b>${pcts[uf][c.nome] == null ? "—" : `${num(pcts[uf][c.nome], 2)}%`}</b>`;
     g.setOption({
       backgroundColor: "transparent", textStyle: { fontFamily: "Montserrat" },
-      tooltip: { trigger: "item", backgroundColor: "#FFFFFF", borderColor: COR.borda, textStyle: { color: "#1A1A1A", fontSize: 12 },
+      tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
         formatter: (p) => (pcts[p.name] ? `<b>${esc(UFS_NOMES[p.name] || p.name)}</b> · ${t.turno}º turno<br>${linha(a, p.name)}<br>${linha(b, p.name)}`
           + (p.value != null && !Number.isNaN(p.value) ? `<br><span style="color:${COR.eixo}">Diferença: ${num(Math.abs(p.value), 2)} p.p. para ${esc(nomeCurto((p.value >= 0 ? a : b).nome))}</span>` : "")
           : esc(p.name)) },
@@ -6962,10 +7548,10 @@ async function mapaEleicoes(painel, turnos, [a, b], corDe) {
         itemHeight: Math.max(80, Math.min(220, el.clientWidth - 220)),
         text: [nomeCurto(a.nome), nomeCurto(b.nome)], textStyle: { color: COR.eixo, fontSize: 11 },
         formatter: (v) => `${num(Math.abs(v), 0)} p.p.`,
-        inRange: { color: [cb, clarear(cb, 0.7), "#F4F4F4", clarear(ca, 0.7), ca] } },
+        inRange: { color: [cb, clarear(cb, 0.35), "#2A2D28", clarear(ca, 0.35), ca] } },
       series: [{ type: "map", map: "brasil", name: `${nomeCurto(a.nome)} − ${nomeCurto(b.nome)} (p.p., ${t.turno}º turno)`, roam: true, scaleLimit: { min: 1, max: 8 }, top: 10, bottom: 50, nameProperty: "name",
-        itemStyle: { areaColor: "#E6E6E6", borderColor: "#FFFFFF", borderWidth: 0.8 },
-        label: { show: true, fontSize: 9, fontWeight: 600, color: "#1A1A1A", textBorderColor: "rgba(255,255,255,.85)", textBorderWidth: 2 },
+        itemStyle: { areaColor: "#24271F", borderColor: "#111310", borderWidth: 0.8 },
+        label: { show: true, fontSize: 9, fontWeight: 600, color: "#EDEFE9", textBorderColor: "rgba(17,19,16,.85)", textBorderWidth: 2 },
         emphasis: { label: { show: true }, itemStyle: { areaColor: "#8CC63F" } }, select: { disabled: true }, data: dados }],
     });
   };
@@ -7384,7 +7970,455 @@ async function paginaBanco(id) {
 const r_mil = (v) => (v == null ? "—" : Math.abs(v) >= 1e4 ? num(v / 1e3, 0) : num(v, 0));
 const PRAZOS_IF = ["Vencido a Partir de 15 Dias", "A Vencer em até 90 Dias", "A Vencer Entre 91 a 360 Dias", "A Vencer Entre 361 a 1080 Dias",
   "A Vencer Entre 1081 a 1800 Dias", "A Vencer Entre 1801 a 5400 Dias", "A Vencer Acima de 5400 Dias"];
-const PALETA_GRAF = ["#1A1A1A", "#8CC63F", "#5E9021", "#9D9D9D", "#4D4D4D", "#C0392B", "#BDBDBD", "#C3E29B", "#74AF2D", "#6E6E6E", "#A6D468", "#E08E7F"];
+const PALETA_GRAF = ["#EDEFE9", "#8CC63F", "#5E9021", "#9D9D9D", "#7A8177", "#F0876A", "#BDBDBD", "#C3E29B", "#74AF2D", "#6E6E6E", "#A6D468", "#E08E7F"];
+
+/* ============ Modelos WM: perfis de alocação onshore e offshore (DB_Wealth, pipeline/modelos_4um.py) ============ */
+// Só no app local: o arquivo vem do banco interno com a VPN e não é publicado no site.
+// Layout no padrão da apresentação "Perfis 4UM – Revisão Onshore e Offshore": modelo escolhido x modelo de comparação, todos os perfis juntos.
+let MOD_ATUAL = null, MOD_COMPARAR = null, MOD_GRUPO = null, MOD_SUAVE = true;
+const MOD_MERCADOS = [["onshore", "Onshore", "Onshore"], ["offshore", "Offshore", "Offshore"]];
+const pp = (v, casas = 1) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v) * 100, casas)} p.p.`);
+
+async function paginaModelos(chave) {
+  let J;
+  try { J = await dados("dados/modelos.json"); } catch {
+    app.innerHTML = `<div class="cabecalho"><div><h1>Modelos WM</h1><div class="sub">Perfis de alocação onshore e offshore</div></div></div>
+      <div class="painel"><p>Os modelos vêm do banco interno da 4UM (DB_Wealth) e só aparecem no app local, com a VPN ligada.</p>
+      <p class="sub">Para gerar o arquivo, na raiz do repositório: <code>"%LOCALAPPDATA%\\4um-wealth\\venv\\Scripts\\python.exe" -m pipeline.modelos_4um</code></p></div>`;
+    return;
+  }
+  const [k, rotMerc, nomeMerc] = MOD_MERCADOS.find(([x]) => x === chave) || MOD_MERCADOS[0];
+  const M = J.mercados[nomeMerc];
+  if (!M) { app.innerHTML = `<p class="erro">Sem dados do mercado ${esc(rotMerc)}.</p>`; return; }
+  const meses = M.meses, n = meses.length, perfis = Object.keys(M.perfis).sort();
+  const nomeP = (p) => `Perfil ${p}`;
+  // rótulo do modelo: mês do WM.perfis_modelo ("set/26") ou rodada do otimizador por comitê quinzenal ("nov/26 · 2º comitê")
+  const rot = (m) => (M.rotulos || {})[m] || mesAno(m);
+  const rotOpcao = (m) => `${MESES[Number(m.slice(5, 7)) - 1]}${(M.rotulos || {})[m] ? (M.rotulos[m].match(/ · .*/) || [""])[0] : ""}`;
+  const grupoDe = Object.fromEntries(M.classes.map((c) => [c.nome, c.grupo]));
+  const classe = Object.fromEntries(M.classes.map((c) => [c.nome, c]));
+  const peso = (p, c, i) => (M.perfis[p].pesos[c] || [])[i] ?? null;
+  // mesma alocação nos meses i e j: nenhuma classe de nenhum perfil mudou 0,5 p.p. ou mais (o resto é ajuste fino do otimizador)
+  const igual = (i, j) => perfis.every((p) => Object.keys(M.perfis[p].pesos).every((c) => Math.abs((peso(p, c, i) || 0) - (peso(p, c, j) || 0)) < 0.005));
+  // modelo escolhido no topo (padrão: o mais recente) e o de comparação (padrão: o último com alocação diferente)
+  const iAtual = meses.indexOf(MOD_ATUAL) >= 1 ? meses.indexOf(MOD_ATUAL) : n - 1;
+  let iVigente = iAtual; while (iVigente > 0 && igual(iVigente - 1, iAtual)) iVigente--;
+  const iAnteriorPadrao = Math.max(0, iVigente - 1);
+  let iAnt = MOD_COMPARAR && meses.includes(MOD_COMPARAR) ? meses.indexOf(MOD_COMPARAR) : iAnteriorPadrao;
+  if (iAnt >= iAtual) iAnt = iAnteriorPadrao;
+  const mA = rot(meses[iAtual]), mB = rot(meses[iAnt]);
+  const classesNoPar = M.classes.map((c) => c.nome).filter((c) => perfis.some((p) => peso(p, c, iAtual) != null || peso(p, c, iAnt) != null));
+  const grupos = M.ordem_grupos;
+  const pesoGrupo = (p, g, i) => {
+    const v = Object.keys(M.perfis[p].pesos).filter((c) => grupoDe[c] === g).map((c) => peso(p, c, i)).filter((x) => x != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) : null;
+  };
+  if (!grupos.includes(MOD_GRUPO)) MOD_GRUPO = grupos[0];
+  const temDuration = perfis.some((p) => M.perfis[p].duration.some((v) => v != null));
+  const temRetorno = perfis.some((p) => M.perfis[p].retorno.some((v) => v != null));
+  const dif = (p, c) => (peso(p, c, iAtual) || 0) - (peso(p, c, iAnt) || 0);
+  const ret = (p, i) => M.perfis[p].retorno[i], vol = (p, i) => M.perfis[p].risco[i];
+  // premissas de risco (volatilidade por classe) do mês, ou do mês anterior mais próximo
+  const mesesRisco = Object.keys(M.risco || {}).sort();
+  const riscoAte = (i) => { const m = mesesRisco.filter((x) => x <= meses[i]).at(-1); return m ? [m, M.risco[m]] : [null, null]; };
+  const [mesFr, R] = riscoAte(iAtual), [mesFrAnt, RAnt] = riscoAte(iAnt);
+  const volClasse = (Rx, c) => (Rx ? (Rx.classes.find((x) => x.nome === c) || {}).vol : null);
+
+  // ---------- textos automáticos ----------
+  const VERM = "var(--vermelho)", VERDE = "var(--verde-700)";
+  const juntar = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+  const faixa = (ps) => { const v = ps.map(Number); return v.every((x, i) => !i || x === v[i - 1] + 1) && v.length > 2 ? `${v[0]} a ${v.at(-1)}` : juntar(ps); };
+  const onde = (ps) => (ps.length === perfis.length ? "em todos os perfis" : ps.length === 1 ? `no Perfil ${ps[0]}` : `nos Perfis ${faixa(ps)}`);
+  const movs = classesNoPar.map((c) => {
+    const ds = perfis.map((p) => [p, dif(p, c)]), top = ds.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    return { c, ds, top, max: Math.abs(top[1]) };
+  }).filter((m) => m.max >= 0.005).sort((a, b) => b.max - a.max);
+  const fraseClasse = ({ c, ds, top }) => {
+    const sobe = ds.filter(([, d]) => d >= 0.0005).map(([p]) => p), cai = ds.filter(([, d]) => d <= -0.0005).map(([p]) => p);
+    const [p, d] = top, partes = [sobe.length ? `sobe ${onde(sobe)}` : "", cai.length ? `cai ${onde(cai)}` : ""].filter(Boolean);
+    const txt = partes.join(" e "), so1 = sobe.length + cai.length === 1;
+    return `<b>${esc(c)}.</b> ${txt[0].toUpperCase() + txt.slice(1)}${so1 ? "," : `; no Perfil ${p},`} de ${pct(peso(p, c, iAnt) || 0, 1)} para ${pct(peso(p, c, iAtual) || 0, 1)} (${pp(d)}).`;
+  };
+  const dRets = perfis.map((p) => ret(p, iAtual) - ret(p, iAnt)).filter(isFinite);
+  const fraseRetorno = () => {
+    if (!dRets.length) return "";
+    const lo = Math.min(...dRets), hi = Math.max(...dRets), vols = perfis.map((p) => vol(p, iAtual)).filter(isFinite);
+    const mov = lo >= 0 ? `Sobe ${num(lo * 100, 2)} a ${num(hi * 100, 2)} p.p.` : hi <= 0 ? `Cai ${num(-hi * 100, 2)} a ${num(-lo * 100, 2)} p.p.` : `Varia de ${pp(lo, 2)} a ${pp(hi, 2)}`;
+    return `<b>Retorno esperado.</b> ${mov}${vols.length ? `; volatilidade de ${pct(Math.min(...vols), 1)} a ${pct(Math.max(...vols), 1)}` : ""}.`;
+  };
+  const resumo = movs.length ? movs.slice(0, 5).map(fraseClasse) : ["Sem mudança relevante de alocação (nenhuma classe moveu 0,5 p.p. ou mais)."];
+  if (temRetorno && fraseRetorno()) resumo.push(fraseRetorno());
+  const todasDifs = movs.flatMap((m) => m.ds.map(([p, d]) => ({ c: m.c, p, d })));
+  const maiorQueda = todasDifs.filter((x) => x.d < 0).sort((a, b) => a.d - b.d)[0], maiorAlta = todasDifs.filter((x) => x.d > 0).sort((a, b) => b.d - a.d)[0];
+  const kpi = (v, cor, d) => `<div class="mod-kpi"><div class="v" style="color:${cor}">${v}</div><div class="d">${d}</div></div>`;
+  const kpiMov = (x) => kpi(pp(x.d), x.d < 0 ? VERM : VERDE, `${esc(x.c)} no Perfil ${x.p}: de ${pct(peso(x.p, x.c, iAnt) || 0, 1)} para ${pct(peso(x.p, x.c, iAtual) || 0, 1)}`);
+  const pUlt = perfis.at(-1), pRetMax = temRetorno ? perfis.filter((p) => isFinite(ret(p, iAtual) - ret(p, iAnt))).sort((a, b) => Math.abs(ret(b, iAtual) - ret(b, iAnt)) - Math.abs(ret(a, iAtual) - ret(a, iAnt)))[0] : null;
+  const kpis = [maiorQueda && kpiMov(maiorQueda), maiorAlta && kpiMov(maiorAlta),
+    pRetMax && kpi(pp(ret(pRetMax, iAtual) - ret(pRetMax, iAnt), 2), ret(pRetMax, iAtual) < ret(pRetMax, iAnt) ? VERM : VERDE, `Maior mudança de retorno esperado (Perfil ${pRetMax})`),
+    temRetorno && isFinite(ret(pUlt, iAtual)) && kpi(pct(ret(pUlt, iAtual), 2), "var(--texto-forte)", `Retorno esperado do Perfil ${pUlt} no modelo de ${mA}, contra ${pct(ret(pUlt, iAnt), 2)} em ${mB}`)].filter(Boolean);
+
+  // ---------- peças de layout ----------
+  const secao = (titulo, sobre, manchete, destaque, desc) => `<div class="mod-sec"><h2>${titulo}</h2><div class="sobre">${sobre}</div>
+    <div class="manchete">${manchete}${destaque ? ` | <em>${destaque}</em>` : ""}</div>${desc ? `<p class="desc">${desc}</p>` : ""}</div>`;
+  const calor = (d) => (Math.abs(d) < 0.005 ? "q0" : d >= 0.05 ? "qa2" : d > 0 ? "qa1" : d <= -0.05 ? "qb2" : "qb1");
+  const tabelaAloc = (i, outro, titulo) => `<div><div class="mod-tit-tab">${titulo}</div><div class="tabela-rolavel"><table class="tabela mod-verde">
+    <tr><th>Classe</th>${perfis.map((p) => `<th>${nomeP(p)}</th>`).join("")}</tr>
+    ${classesNoPar.map((c) => `<tr><td>${esc(c)}</td>${perfis.map((p) => {
+      const v = peso(p, c, i) || 0, d = outro == null ? 0 : v - (peso(p, c, outro) || 0);
+      return `<td${Math.abs(d) >= 0.005 ? ` style="color:${d > 0 ? VERDE : VERM};font-weight:700"` : ""}>${pct(v, 1)}</td>`; }).join("")}</tr>`).join("")}
+    ${temRetorno ? `<tr class="mod-rodape"><td>Retorno esperado</td>${perfis.map((p) => `<td>${pct(ret(p, i), 2)}</td>`).join("")}</tr>` : ""}
+    <tr class="mod-rodape"><td>Volatilidade</td>${perfis.map((p) => `<td>${pct(vol(p, i), 2)}</td>`).join("")}</tr></table></div></div>`;
+  // seletores de mês e ano: modelo (a partir do 2º mês) e comparação (antes do modelo)
+  const anos = (is) => [...new Set(is.map((i) => meses[i].slice(0, 4)))];
+  const idx = meses.map((m, i) => i);
+  const selMesAno = (id, i, permitidos) => {
+    const ano = meses[i].slice(0, 4);
+    return `<select id="${id}-mes">${permitidos.filter((j) => meses[j].startsWith(ano)).map((j) => `<option value="${meses[j]}" ${j === i ? "selected" : ""}>${rotOpcao(meses[j])}${j === iAnteriorPadrao && id === "mod-b" ? " · anterior" : ""}</option>`).join("")}</select>
+      <select id="${id}-ano">${anos(permitidos).reverse().map((a) => `<option value="${a}" ${a === ano ? "selected" : ""}>${a}</option>`).join("")}</select>`;
+  };
+  const okA = idx.filter((i) => i >= 1), okB = idx.filter((i) => i < iAtual);
+
+  app.innerHTML = `
+    <div class="cabecalho"><div><h1>Modelos WM</h1>
+      <div class="sub">Perfis de alocação ${esc(rotMerc.toLowerCase())} · modelo de ${mA} contra ${mB} · histórico de ${rot(meses[0])} a ${rot(meses.at(-1))}</div></div></div>
+    <div class="mod-controles mod-topo">
+      <div class="seletor seletor-editoria" id="mod-mercado">${MOD_MERCADOS.filter(([, , m]) => J.mercados[m]).map(([x, r]) => `<button data-k="${x}" class="${x === k ? "ativo" : ""}">${r}</button>`).join("")}</div>
+      <div class="mod-escolha"><span>Modelo</span>${selMesAno("mod-a", iAtual, okA)}</div>
+      <div class="mod-escolha"><span>comparado com</span>${selMesAno("mod-b", iAnt, okB)}</div>
+      <div class="mod-escolha sub">${iVigente < iAtual ? `alocação vigente desde ${rot(meses[iVigente])}` : "alocação nova neste modelo"} · comparação padrão: ${rot(meses[iAnteriorPadrao])} (último modelo com mudança ≥ 0,5 p.p.)</div>
+    </div>
+
+    ${secao("Perfis de Alocação", "Principais mudanças", "Resumo", `${rotMerc} ${mB} → ${mA}`)}
+    <div class="mod-resumo">${resumo.map((r) => `<p>${r}</p>`).join("")}</div>
+    <div class="mod-kpis">${kpis.join("")}</div>
+
+    ${temRetorno ? `${secao(`Perfis ${rotMerc}`, "Premissas por classe", "Retorno e volatilidade", premissaManchete(),
+      `Retorno esperado de cada classe (% a.a.${nomeMerc === "Offshore" ? " em USD" : " em R$"}) nos dois modelos${R ? "; a volatilidade das premissas aparece abaixo de cada classe" : ""}.`)}
+    <div class="grade"><div class="painel largo"><h2>Retorno esperado por classe: ${mB} x ${mA}</h2><div class="grafico" id="g-mod-prem" style="height:340px"></div></div>
+      ${R && RAnt ? `<div class="painel largo"><h2>Volatilidade por classe: ${rot(mesFrAnt)} x ${rot(mesFr)}</h2><div class="grafico" id="g-mod-vol" style="height:300px"></div></div>` : ""}</div>` : ""}
+
+    ${secao(`Perfis ${rotMerc}`, "Alocação média", "Média das alocações", `Modelo ${mB} contra ${mA}`,
+      `Cada perfil com duas colunas: à esquerda o modelo de ${mB}, à direita o de ${mA}.`)}
+    <div class="grade"><div class="painel largo"><h2>Alocação por classe dos Perfis ${perfis[0]} a ${pUlt}</h2><div class="grafico" id="g-mod-media" style="height:440px"></div></div></div>
+
+    ${secao(`Perfis ${rotMerc}`, "Variação por classe", "Mudança na alocação", `Modelo ${mA} menos modelo ${mB}, em p.p.`,
+      movs.length ? `As maiores mudanças: ${movs.slice(0, 3).map((m) => `${esc(m.c)} (${pp(m.top[1])} no Perfil ${m.top[0]})`).join(", ")}.` : "Nenhuma classe mudou 0,5 p.p. ou mais.")}
+    <div class="mod-calor-caixa">
+      <div class="tabela-rolavel"><table class="mod-calor"><tr><th>Classe</th>${perfis.map((p) => `<th>${nomeP(p)}</th>`).join("")}</tr>
+        ${classesNoPar.map((c) => `<tr><td>${esc(c)}</td>${perfis.map((p) => { const d = dif(p, c); return `<td class="${calor(d)}">${Math.abs(d) < 0.0005 ? "0,0" : `${d > 0 ? "+" : "−"}${num(Math.abs(d) * 100, 1)}`}</td>`; }).join("")}</tr>`).join("")}</table>
+        <div class="mod-legenda"><span class="qa2"></span>+5 p.p. ou mais <span class="qa1"></span>Alta de até 5 p.p. <span class="q0"></span>Sem mudança (menos de 0,5 p.p.) <span class="qb1"></span>Queda de até 5 p.p. <span class="qb2"></span>−5 p.p. ou menos</div></div>
+      <div class="mod-kpis mod-kpis-col">${movs.slice(0, 3).map((m) => kpiMov({ c: m.c, p: m.top[0], d: m.top[1] })).join("")}</div>
+    </div>
+
+    ${secao(`Perfis ${rotMerc}`, "Tabela de alocação", "Média das alocações", `Perfis ${perfis[0]} a ${pUlt}, nos dois modelos`,
+      `No modelo de ${mA}, as classes que mudaram 0,5 p.p. ou mais estão em negrito: em verde quando sobem e em vermelho quando caem em relação a ${mB}.`)}
+    <div class="mod-duas">${tabelaAloc(iAnt, null, `Modelo ${mB}`)}${tabelaAloc(iAtual, iAnt, `Modelo ${mA}`)}</div>
+
+    ${temRetorno ? `${secao("Retorno e Volatilidade", `Perfis ${rotMerc}`, "Retorno esperado", retornoManchete(),
+      `Retorno esperado de cada perfil (% a.a.${nomeMerc === "Offshore" ? " em USD" : " em R$"}) e a volatilidade nos dois modelos.`)}
+    <div class="mod-duas mod-duas-larga">
+      <div class="painel"><h2>Retorno esperado por perfil: ${mB} x ${mA}</h2><div class="grafico" id="g-mod-ret" style="height:340px"></div></div>
+      <div><div class="mod-tit-tab">Volatilidade e ganho de retorno</div>
+        <table class="tabela mod-verde"><tr><th>Perfil</th><th>Vol ${mB}</th><th>Vol ${mA}</th><th>Ret. ${mA}</th><th>Δ retorno</th></tr>
+          ${perfis.map((p) => { const d = ret(p, iAtual) - ret(p, iAnt); return `<tr><td>${nomeP(p)}</td><td>${pct(vol(p, iAnt), 2)}</td><td>${pct(vol(p, iAtual), 2)}</td><td>${pct(ret(p, iAtual), 2)}</td>
+            <td style="color:${d < 0 ? VERM : VERDE};font-weight:700">${isFinite(d) ? `${d > 0 ? "+" : d < 0 ? "−" : ""}${num(Math.abs(d) * 100, 2)}` : "—"}</td></tr>`; }).join("")}</table>
+        <div class="mod-kpis mod-kpis-col">${kpis.at(-1) || ""}</div></div>
+    </div>` : ""}
+
+    ${R ? `${secao("Fronteira eficiente", `Premissas de ${rot(mesFr)}`, "Markowitz", `os Perfis ${perfis[0]} a ${pUlt} contra a fronteira`,
+      `Cada ponto da fronteira é a carteira de menor risco para aquele retorno esperado, sem alavancagem nem venda a descoberto${R.com_tetos ? `;
+      a curva verde respeita os tetos por classe do comitê (${Object.entries(R.tetos || M.tetos || {}).map(([c, t]) => `${esc(c)} ${pct(t, 0)}`).join(", ")})` : ""}.`)}
+    <div class="grade">
+      <div class="painel largo"><h2>Fronteira eficiente e os perfis · premissas de ${rot(mesFr)}</h2><div class="grafico" id="g-mod-fr" style="height:460px"></div></div>
+      <div class="painel"><h2>Distância de cada perfil até a fronteira (${rot(mesFr)})</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Perfil</th><th>Risco</th><th>Ret. esperado</th><th>Fronteira</th><th>Distância</th></tr>
+          ${perfis.filter((p) => R.perfis[p]).map((p) => { const [v, r] = R.perfis[p], f = naFronteira(R.com_tetos || R.sem_tetos, v);
+            return `<tr><td><b>${nomeP(p)}</b></td><td>${pct(v, 2)}</td><td>${pct(r, 2)}</td><td>${pct(f, 2)}</td><td class="${f != null && r - f < -0.0005 ? "neg" : ""}">${f == null ? "—" : pp(r - f, 2)}</td></tr>`; }).join("")}</table></div>
+        <div class="nota">Quanto de retorno esperado o perfil deixa na mesa em relação à fronteira${R.com_tetos ? " com tetos" : ""} com o mesmo risco.</div></div>
+      <div class="painel"><h2>Retorno esperado x risco de cada classe (${rot(mesFr)})</h2>
+        <div class="tabela-rolavel"><table class="tabela"><tr><th>Classe</th><th>Vol.</th><th>Ret. esperado</th><th>Ret. / risco</th></tr>
+          ${R.classes.slice().sort((a, b) => b.ret / b.vol - a.ret / a.vol).map((c) => `<tr><td>${esc(c.nome)}</td><td>${pct(c.vol, 2)}</td><td>${pct(c.ret, 2)}</td><td>${num(c.ret / c.vol, 1)}x</td></tr>`).join("")}</table></div></div>
+    </div>` : ""}
+
+    <div class="mod-controles" style="margin:28px 0 10px"><h2 class="mod-titulo" style="margin:0">Evolução do modelo</h2>
+      <div class="seletor" id="mod-suave">${[["1", "Média de 3 meses (sem ruído)"], ["0", "Mês a mês"]].map(([x, r]) => `<button data-v="${x}" class="${(x === "1") === MOD_SUAVE ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+    <div class="grade">
+      <div class="painel largo"><h2>Peso em <span id="mod-grupo-nome">${esc(MOD_GRUPO)}</span> em todos os perfis</h2>
+        <div class="seletor" id="mod-grupo" style="margin-bottom:8px">${grupos.map((g) => `<button data-g="${esc(g)}" class="${g === MOD_GRUPO ? "ativo" : ""}">${esc(g)}</button>`).join("")}</div>
+        <div class="grafico" id="g-mod-grupo"></div></div>
+      ${temRetorno ? `<div class="painel"><h2>Retorno esperado dos perfis (% a.a.)</h2><div class="grafico" id="g-mod-retorno"></div></div>
+        <div class="painel"><h2>Retorno esperado por classe (% a.a.)</h2><div class="grafico" id="g-mod-retclasse"></div></div>` : ""}
+      ${temDuration ? `<div class="painel"><h2>Duration da parcela em inflação (anos)</h2><div class="grafico" id="g-mod-duration"></div></div>` : ""}
+    </div>
+    <div class="nota" style="margin-top:10px">Fonte: ${esc(J.fonte)} · exportado em ${new Date(J.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</div>`;
+
+  function premissaManchete() {
+    const ds = classesNoPar.map((c) => [c, ((M.retorno_classe[c] || [])[iAtual] ?? NaN) - ((M.retorno_classe[c] || [])[iAnt] ?? NaN)]).filter(([, d]) => isFinite(d) && Math.abs(d) >= 0.0005)
+      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+    return ds.length ? ds.map(([c, d]) => `${esc(c)} ${d > 0 ? "sobe" : "cai"} de ${pct(M.retorno_classe[c][iAnt], 2)} para ${pct(M.retorno_classe[c][iAtual], 2)}`).join("; ") : "premissas de retorno mantidas";
+  }
+  function retornoManchete() {
+    if (!dRets.length) return "";
+    const lo = Math.min(...dRets), hi = Math.max(...dRets);
+    return lo >= 0 ? `Sobe em todos os perfis, de ${num(lo * 100, 2)} a ${num(hi * 100, 2)} p.p.` : hi <= 0 ? `Cai em todos os perfis, de ${num(-hi * 100, 2)} a ${num(-lo * 100, 2)} p.p.` : `Varia de ${pp(lo, 2)} a ${pp(hi, 2)} entre os perfis`;
+  }
+  // retorno da fronteira no risco v (interpolação linear entre os pontos)
+  function naFronteira(pts, v) {
+    if (!pts || pts.length < 2 || v < pts[0][0] || v > pts.at(-1)[0]) return null;
+    for (let i = 1; i < pts.length; i++) if (pts[i][0] >= v) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / ((b[0] - a[0]) || 1); }
+    return null;
+  }
+
+  // ---------- gráficos ----------
+  const CINZA = "#A6A6A6", VERDE_M = "#8CC63F";
+  const serie = (arr) => meses.map((m, i) => [m, arr[i] == null ? null : arr[i]]).filter((p) => p[1] != null);
+  const corP = (j) => ["#C3E29B", "#8CC63F", "#5E9021", "#9D9D9D", "#EDEFE9"][j % 5];
+  const MOD_PAL = ["#EDEFE9", "#8CC63F", "#5E9021", "#9D9D9D", "#7A8177", "#C3E29B", "#BDBDBD", "#74AF2D", "#6E6E6E", "#A6D468", "#3F6B12"];
+  const cor = (j) => MOD_PAL[j % MOD_PAL.length];
+  // tons do mesmo grupo para as classes, como na apresentação (pós em cinza claro, inflação em verde escuro, bolsa em verde)
+  const TONS = { "Pós-fixado": ["#D9D9D9", "#A6A6A6"], "Pré-fixado": ["#7A8177"], "Inflação": ["#C3E29B", "#A6D468", "#5E9021"],
+    "Multimercado": ["#EDEFE9"], "Ações": ["#8CC63F", "#74AF2D", "#B5DB82"], "Treasuries": ["#D9D9D9", "#7A8177", "#6E6E6E"],
+    "Crédito IG": ["#C3E29B", "#A6D468"], "Crédito HY": ["#5E9021", "#2E4A10"] };
+  const corClasse = {}; grupos.forEach((g) => M.classes.filter((c) => c.grupo === g).forEach((c, j) => { corClasse[c.nome] = (TONS[g] || MOD_PAL)[j % (TONS[g] || MOD_PAL).length]; }));
+  const escuro = (hex) => { const v = parseInt(hex.slice(1), 16); return 0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255) < 140; };
+  const rotTopo = (g, casas, corAtual = "#EDEFE9") => g.setOption({ series: g.getOption().series.map((s, j) => ({ barGap: "12%", barCategoryGap: "30%", barMaxWidth: 46,
+    label: { show: true, position: "top", fontSize: 10.5, fontWeight: 700, color: j ? corAtual : "#8B8F84", formatter: (it) => (it.value == null ? "" : `${num(it.value * 100, casas)}%`) } })) });
+
+  if (temRetorno) {
+    const rc = (c, i) => (M.retorno_classe[c] || [])[i] ?? null;
+    rotTopo(grafico(document.getElementById("g-mod-prem"), { eixoEsq: "pct", limitesEsq: [0, null],
+      rotulos: classesNoPar.map((c) => (R && volClasse(R, c) != null ? `${c}\nVol ${num(volClasse(R, c) * 100, 2)}%` : c)),
+      series: [{ nome: `Modelo ${mB}`, cor: CINZA, valores: classesNoPar.map((c) => rc(c, iAnt)) }, { nome: `Modelo ${mA}`, cor: VERDE_M, valores: classesNoPar.map((c) => rc(c, iAtual)) }] }), 2);
+    if (R && RAnt) rotTopo(grafico(document.getElementById("g-mod-vol"), { eixoEsq: "pct", rotulos: classesNoPar,
+      series: [{ nome: `Premissas ${rot(mesFrAnt)}`, cor: CINZA, valores: classesNoPar.map((c) => volClasse(RAnt, c) ?? null) },
+        { nome: `Premissas ${rot(mesFr)}`, cor: VERDE_M, valores: classesNoPar.map((c) => volClasse(R, c) ?? null) }] }), 1);
+    rotTopo(grafico(document.getElementById("g-mod-ret"), { eixoEsq: "pct", limitesEsq: [0, null], rotulos: perfis.map(nomeP),
+      series: [{ nome: `Modelo ${mB}`, cor: CINZA, valores: perfis.map((p) => ret(p, iAnt) ?? null) }, { nome: `Modelo ${mA}`, cor: VERDE_M, valores: perfis.map((p) => ret(p, iAtual) ?? null) }] }), 2, "#5E9021");
+  }
+  // média das alocações: duas colunas por perfil (comparação e modelo), classes empilhadas com o rótulo dentro
+  const colunas = perfis.flatMap((p) => [[p, iAnt], [p, iAtual]]);
+  const gm = grafico(document.getElementById("g-mod-media"), { eixoEsq: "pct", limitesEsq: [0, 1],
+    rotulos: colunas.map(([p, i]) => `${rot(meses[i]).replace(" · ", "\n")}\n${i === iAtual ? nomeP(p) : ""}`),
+    series: classesNoPar.map((c) => ({ nome: c, pilha: "m", cor: corClasse[c], valores: colunas.map(([p, i]) => peso(p, c, i) || 0) })) });
+  gm.setOption({ xAxis: { axisLabel: { interval: 0, color: "#8B8F84", fontSize: 10.5, lineHeight: 16 } },
+    series: gm.getOption().series.map((s, j) => ({ barMaxWidth: 52, barCategoryGap: "18%",
+      label: { show: true, position: "inside", fontSize: 10, fontWeight: 700, color: escuro(corClasse[classesNoPar[j]]) ? "#FFFFFF" : "#1A1A1A",
+        formatter: (it) => (it.value >= 0.06 ? `${num(it.value * 100, 1)}%` : "") } })) });
+
+  const suave = (arr) => (MOD_SUAVE ? arr.map((x, i) => { const j = arr.slice(Math.max(0, i - 2), i + 1).map((v) => v || 0); return j.reduce((a, b) => a + b, 0) / j.length; }) : arr.map((v) => v || 0));
+  const zeros = (arr) => meses.map((m, i) => [m, suave(arr)[i]]);
+  const desenharGrupo = () => {
+    const el = document.getElementById("g-mod-grupo"), g0 = echarts.getInstanceByDom(el);
+    if (g0) g0.dispose();
+    grafico(el, { xTempo: true, degrau: !MOD_SUAVE, eixoEsq: "pct",
+      series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: zeros(meses.map((m, i) => pesoGrupo(p, MOD_GRUPO, i))) })) });
+  };
+  desenharGrupo();
+  if (temRetorno) {
+    grafico(document.getElementById("g-mod-retorno"), { xTempo: true, eixoEsq: "pct",
+      series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].retorno) })) });
+    const cls = M.classes.map((c) => c.nome).filter((c) => (M.retorno_classe[c] || []).some((v) => v != null));
+    grafico(document.getElementById("g-mod-retclasse"), { xTempo: true, eixoEsq: "pct",
+      series: cls.map((c, j) => ({ nome: c, tipo: "line", cor: cor(j), valores: serie(M.retorno_classe[c]) })) });
+  }
+  if (temDuration) grafico(document.getElementById("g-mod-duration"), { xTempo: true, degrau: true, eixoEsq: "numero",
+    series: perfis.map((p, j) => ({ nome: nomeP(p), tipo: "line", cor: corP(j), valores: serie(M.perfis[p].duration) })) });
+
+  // fronteira: curvas em linha, classes e perfis em pontos com rótulo; eixos em % (x = risco, y = retorno esperado)
+  const graficoFronteira = (el, curvas, pontos) => {
+    const g = echarts.init(el, null, { renderer: "canvas" }); graficos.push(g);
+    const eixo = (nome) => ({ type: "value", name: nome, nameLocation: "middle", nameGap: 34, nameTextStyle: { color: COR.eixo }, scale: true,
+      axisLabel: { color: COR.eixo, formatter: (v) => `${num(v * 100, 0)}%` }, axisLine: { lineStyle: { color: COR.borda } }, splitLine: { lineStyle: { color: COR.grade } } });
+    g.setOption({ textStyle: { fontFamily: "Montserrat" }, grid: { left: 64, right: 30, top: 40, bottom: 52 },
+      legend: { top: 0, textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8 },
+      tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
+        formatter: (it) => `${esc(it.seriesName)}${it.data[2] ? ` · <b>${esc(it.data[2])}</b>` : ""}<br>risco <b>${pct(it.data[0], 2)}</b> · retorno esperado <b>${pct(it.data[1], 2)}</b>` },
+      xAxis: eixo("Risco (volatilidade a.a.)"), yAxis: { ...eixo(""), nameGap: 0 }, dataZoom: [{ type: "inside", xAxisIndex: 0, filterMode: "none" }, { type: "inside", yAxisIndex: 0, filterMode: "none" }],
+      series: [...curvas.map(([nome, pts, c, tracejado]) => ({ name: nome, type: "line", data: pts, showSymbol: false, smooth: false,
+          lineStyle: { color: c, width: 2.5, type: tracejado ? "dashed" : "solid" }, itemStyle: { color: c } })),
+        ...pontos.map(([nome, pts, c, simbolo, tam, rotular]) => ({ name: nome, type: "scatter", data: pts, symbol: simbolo, symbolSize: tam,
+          itemStyle: { color: c, borderColor: "#111310", borderWidth: 1 },
+          label: { show: rotular, position: "right", fontSize: 10, color: COR.texto, formatter: (it) => it.data[2] } }))] });
+    return g;
+  };
+  if (R) {
+    graficoFronteira(document.getElementById("g-mod-fr"),
+      [["Fronteira sem tetos", R.sem_tetos, "#9D9D9D", true], ...(R.com_tetos ? [["Fronteira com tetos do comitê", R.com_tetos, "#8CC63F", false]] : [])],
+      [["Classes", R.classes.map((c) => [c.vol, c.ret, c.nome]), "#9D9D9D", "diamond", 9, true],
+        [`Perfis (${rot(mesFr)})`, perfis.filter((p) => R.perfis[p]).map((p) => [...R.perfis[p], `P${p}`]), "#EDEFE9", "circle", 13, true]]);
+  }
+
+  // ---------- controles ----------
+  const refazer = async () => { const y = window.scrollY; limparGraficos(); await paginaModelos(k); decorarPaineis(); ajustarGrades(); window.scrollTo(0, y); };
+  const clique = (id, f) => document.getElementById(id).addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) f(b); });
+  const mudou = (id, f) => document.getElementById(id).addEventListener("change", (ev) => f(ev.target.value));
+  const ultimoDoAno = (ok, ano) => meses[ok.filter((i) => meses[i].startsWith(ano)).at(-1)];
+  clique("mod-mercado", (b) => { location.hash = `#/modelos/${b.dataset.k}`; });
+  mudou("mod-a-mes", (v) => { MOD_ATUAL = v; MOD_COMPARAR = null; refazer(); });
+  mudou("mod-a-ano", (v) => { MOD_ATUAL = ultimoDoAno(okA, v); MOD_COMPARAR = null; refazer(); });
+  mudou("mod-b-mes", (v) => { MOD_COMPARAR = v; refazer(); });
+  mudou("mod-b-ano", (v) => { MOD_COMPARAR = ultimoDoAno(okB, v); refazer(); });
+  clique("mod-grupo", (b) => {
+    MOD_GRUPO = b.dataset.g; document.getElementById("mod-grupo-nome").textContent = MOD_GRUPO;
+    document.querySelectorAll("#mod-grupo button").forEach((x) => x.classList.toggle("ativo", x === b)); desenharGrupo();
+  });
+  clique("mod-suave", (b) => { MOD_SUAVE = b.dataset.v === "1"; refazer(); });
+  ajustarGrades();
+}
+
+/* ============ Carteiras (Addepar): patrimônio, rentabilidade e alocação por cliente ============ */
+// Só no app local (servidor_local.py → /api/carteiras/*, que consulta a Addepar ao vivo com as credenciais do key.env).
+// No site publicado o endereço não existe: a tela avisa que as carteiras só abrem no app local.
+let CART_CODIGO = null, CART_DATA = "";
+
+async function apiCarteiras(rota) {
+  const r = await fetch(rota, { cache: "no-store" });
+  const j = await r.json().catch(() => ({ erro: `HTTP ${r.status}` }));
+  if (!r.ok || j.erro) throw new Error(j.erro || `HTTP ${r.status}`);
+  return j;
+}
+
+function pizzaAddepar(el, fatias) {  // fatias: [{nome, valor}]
+  const g = echarts.init(el, null, { renderer: "canvas" });
+  graficos.push(g);
+  g.setOption({
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: "Montserrat" },
+    tooltip: { trigger: "item", formatter: (p) => `${esc(p.name)}<br><b>${reais(p.value)}</b> · ${num(p.percent, 1)}%` },
+    legend: { bottom: 0, icon: "circle", textStyle: { fontFamily: "Montserrat", color: "#D5D8CF" } },
+    color: PALETA_DATAS,
+    series: [{
+      type: "pie", radius: ["42%", "70%"], center: ["50%", "44%"], avoidLabelOverlap: true,
+      itemStyle: { borderColor: "#181B16", borderWidth: 2 },
+      label: { formatter: (p) => (p.percent >= 4 ? `${num(p.percent, 0)}%` : ""), color: "#EDEFE9", fontWeight: 700 },
+      labelLine: { show: false },
+      data: fatias.filter((f) => f.valor).map((f) => ({ name: f.nome, value: f.valor })),
+    }],
+  });
+}
+
+async function paginaCarteiras(sub) {
+  // lista de clientes (também diz se estamos no app local)
+  let lista;
+  try {
+    lista = (await apiCarteiras("/api/carteiras/clientes")).clientes || [];
+  } catch (e) {
+    app.innerHTML = `<div class="cabecalho"><div><h1>Carteiras</h1><div class="sub">Patrimônio, rentabilidade e alocação dos clientes — direto da Addepar</div></div></div>
+      <div class="painel"><p>As carteiras vêm da Addepar e só aparecem no <b>app local</b> (as credenciais ficam no computador, não no site publicado).</p>
+        <p class="sub">Abra o painel pelo <code>Iniciar_App.bat</code>. Detalhe técnico: ${esc(e.message)}.</p></div>`;
+    return;
+  }
+  if (!CART_CODIGO || !lista.some((c) => c.codigo === CART_CODIGO)) {
+    CART_CODIGO = lembrado("carteiras:cliente") && lista.some((c) => c.codigo === lembrado("carteiras:cliente"))
+      ? lembrado("carteiras:cliente") : (lista[0] && lista[0].codigo) || null;
+  }
+
+  app.innerHTML = `
+    <div class="cabecalho"><div><h1>Carteiras</h1>
+      <div class="sub">Patrimônio, rentabilidade e alocação dos clientes — direto da Addepar (app local)</div></div></div>
+    <div class="painel" style="margin-bottom:14px"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--texto-fraco)">Cliente
+        <select id="cart-cliente" style="min-width:160px;padding:7px 10px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit;font-size:14px">
+          ${lista.map((c) => `<option value="${esc(c.codigo)}" ${c.codigo === CART_CODIGO ? "selected" : ""}>${esc(c.codigo)}</option>`).join("")}</select></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--texto-fraco)">Data-base
+        <input id="cart-data" type="date" value="${esc(CART_DATA)}" style="padding:6px 10px;border:1px solid var(--borda-forte);border-radius:6px;font-family:inherit;font-size:14px"></label>
+      <button id="cart-atualizar" class="botao" type="button">Atualizar</button>
+      <div class="sub" style="margin-left:auto;max-width:360px">Vazio na data = último fechamento. Os números são os valores ao vivo da Addepar (patrimônio, rentabilidade, classes e ativos).</div>
+    </div></div>
+    <div id="cart-resultado"><p class="carregando">Carregando carteira…</p></div>`;
+
+  const area = () => document.getElementById("cart-resultado");
+  let seq = 0;  // só o fetch mais recente desenha (evita que um pedido lento sobrescreva o novo)
+
+  async function carregar() {
+    const meu = ++seq;
+    CART_CODIGO = document.getElementById("cart-cliente").value;
+    CART_DATA = document.getElementById("cart-data").value || "";
+    lembrar("carteiras:cliente", CART_CODIGO);
+    area().innerHTML = `<p class="carregando">Consultando a Addepar…</p>`;
+    let d;
+    try {
+      const q = `codigo=${encodeURIComponent(CART_CODIGO)}${CART_DATA ? `&data=${CART_DATA}` : ""}`;
+      d = await apiCarteiras(`/api/carteiras/carteira?${q}`);
+    } catch (e) {
+      if (meu === seq) area().innerHTML = `<div class="painel"><p class="erro">Não foi possível carregar a carteira (${esc(e.message)}).</p>
+        <p class="sub">A Addepar exige a rede da empresa (VPN). Ligue a VPN e tente de novo.</p></div>`;
+      return;
+    }
+    if (meu === seq) desenhar(d, meu);
+  }
+
+  async function carregarDetalhe(codigo, data, token) {
+    const alvo = document.getElementById("cart-detalhe");
+    if (!alvo) return;
+    let d;
+    try {
+      const q = `codigo=${encodeURIComponent(codigo)}${data ? `&data=${data}` : ""}`;
+      d = await apiCarteiras(`/api/carteiras/detalhe?${q}`);
+    } catch (e) {
+      if (token === seq && alvo.isConnected) alvo.innerHTML = `<div class="painel largo"><p class="sub">Classes e ativos indisponíveis (${esc(e.message)}).</p></div>`;
+      return;
+    }
+    if (token !== seq || !alvo.isConnected) return;
+    const classes = d.classes || [], ativos = d.ativos || [];
+    alvo.innerHTML = `
+      <div class="painel"><h2>Alocação por classe de ativo</h2><div class="grafico" id="cart-classe"></div></div>
+      <div class="painel"><h2>Classes</h2><div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Classe</th><th>Valor (R$)</th><th>% da carteira</th></tr></thead><tbody>
+        ${classes.map((c) => `<tr><td style="text-align:left">${esc(c.nome)}</td><td>${reais(c.valor_brl)}</td><td>${pct(c.pct)}</td></tr>`).join("") || `<tr><td colspan="3" class="sub">Sem classes.</td></tr>`}
+      </tbody></table></div></div>
+      <div class="painel largo"><h2>Ativos (${ativos.length})</h2>
+        <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Carteira</th><th>Valor (R$)</th><th>% da carteira</th></tr></thead><tbody>
+          ${ativos.map((a) => `<tr><td style="text-align:left">${esc(a.nome)}</td><td style="text-align:left">${a.lado === "offshore" ? "Offshore" : "Local"}</td><td>${reais(a.valor_brl)}</td><td>${pct(a.pct)}</td></tr>`).join("") || `<tr><td colspan="4" class="sub">Sem ativos.</td></tr>`}
+        </tbody></table></div></div>`;
+    pizzaAddepar(document.getElementById("cart-classe"), classes.map((c) => ({ nome: c.nome, valor: c.valor_brl })));
+    ajustarGrades();
+  }
+
+  function desenhar(d, token) {
+    const p = d.patrimonio || {}, r = d.rentabilidade || {};
+    const campoData = document.getElementById("cart-data");  // mostra a data que o dado de fato representa
+    if (campoData && d.data) { campoData.value = d.data; CART_DATA = d.data; }
+    const sinal = (v) => (v == null ? "" : v >= 0 ? "pos" : "neg");
+    const seta = (v) => (v == null ? "" : v >= 0 ? "▲ " : "▼ ");
+    area().innerHTML = `
+      <div class="grade-cartoes">
+        ${cartao("Patrimônio consolidado", reais(p.consolidado_brl), `em ${dataBR(d.data)}`)}
+        ${cartao("Carteira local", reais(p.local_brl), p.variacao_local_brl != null ? `<span class="${sinal(p.variacao_local_brl)}">${seta(p.variacao_local_brl)}${reais(Math.abs(p.variacao_local_brl))} no mês</span>` : "onshore (BRL)")}
+        ${cartao("Carteira offshore", `US$ ${num((p.offshore_usd || 0) / 1e3, 0)} mil`, p.offshore_brl != null ? `${reais(p.offshore_brl)}` : "internacional (USD)")}
+        ${cartao("Rentabilidade no mês", `<span class="${sinal(r.consolidado_mes)}">${pct(r.consolidado_mes)}</span>`, "consolidado (TWR)")}
+        ${cartao("Rentabilidade 12 meses", `<span class="${sinal(r.consolidado_12m)}">${pct(r.consolidado_12m)}</span>`, "consolidado (TWR)")}
+      </div>
+      <div class="grade">
+        <div class="painel"><h2>Alocação por moeda</h2><div class="grafico" id="cart-moeda"></div></div>
+        <div class="painel"><h2>Alocação por instituição</h2><div class="grafico" id="cart-inst"></div></div>
+        <div class="painel largo"><h2>Rentabilidade (TWR) e patrimônio por carteira</h2>
+          <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Carteira</th><th>Patrimônio (R$)</th><th>No mês</th><th>12 meses</th></tr></thead><tbody>
+            <tr><td style="text-align:left"><b>Consolidado</b></td><td>${reais(p.consolidado_brl)}</td><td class="${sinal(r.consolidado_mes)}">${pct(r.consolidado_mes)}</td><td class="${sinal(r.consolidado_12m)}">${pct(r.consolidado_12m)}</td></tr>
+            <tr><td style="text-align:left">Local (onshore)</td><td>${reais(p.local_brl)}</td><td class="${sinal(r.local_mes)}">${pct(r.local_mes)}</td><td class="sub">—</td></tr>
+            <tr><td style="text-align:left">Offshore</td><td>${reais(p.offshore_brl)} · US$ ${num(p.offshore_usd, 0)}</td><td class="${sinal(r.offshore_mes)}">${pct(r.offshore_mes)}</td><td class="sub">—</td></tr>
+          </tbody></table></div></div>
+        <div class="painel largo"><h2>Instituições</h2>
+          <div class="rolagem"><table class="tabela"><thead><tr><th style="text-align:left">Instituição</th><th style="text-align:left">Lado</th><th>Patrimônio (R$)</th><th>% da carteira</th></tr></thead><tbody>
+            ${(d.alocacao_instituicao || []).map((i) => `<tr><td style="text-align:left">${esc(i.nome)}</td><td style="text-align:left">${i.lado === "offshore" ? "Offshore" : "Local"}</td><td>${reais(i.valor_brl)}</td><td>${pct(i.pct)}</td></tr>`).join("") || `<tr><td colspan="4" class="sub">Sem instituições.</td></tr>`}
+          </tbody></table></div></div>
+      </div>
+      <div id="cart-detalhe" class="grade" style="margin-top:14px"><div class="painel largo"><p class="carregando">Carregando classes e ativos…</p></div></div>
+      <div class="nota secao">Fonte: Addepar (consulta ao vivo, app local). Valores por carteira em R$; a offshore também em US$. A rentabilidade é time-weighted (TWR).
+        As classes e os ativos vêm das Views de portfólio da Addepar (as mesmas dos relatórios).</div>`;
+
+    pizzaAddepar(document.getElementById("cart-moeda"),
+      (d.alocacao_moeda || []).map((m) => ({ nome: m.nome, valor: m.valor_brl })));
+    pizzaAddepar(document.getElementById("cart-inst"),
+      (d.alocacao_instituicao || []).map((i) => ({ nome: i.nome, valor: i.valor_brl })));
+    ajustarGrades();
+    carregarDetalhe(d.codigo, d.data, token);
+  }
+
+  document.getElementById("cart-cliente").addEventListener("change", carregar);
+  document.getElementById("cart-atualizar").addEventListener("click", carregar);
+  document.getElementById("cart-data").addEventListener("keydown", (e) => { if (e.key === "Enter") carregar(); });
+  await carregar();
+}
 
 /* ============ Status dos dados ============ */
 const NOMES_ETAPAS = {

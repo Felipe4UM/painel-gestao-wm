@@ -96,7 +96,7 @@ def semanal_pendente(arq):
 
 
 def main(tudo=False):
-    from pipeline import (agenda, bancos, calendario_resultados, comite, credito, curva_di, eleicoes, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fre_textos, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
+    from pipeline import (agenda, bancos, calendario_resultados, comite, cpi_itens, credito, curva_di, eleicoes, fiinfra, fundo_historico, indices_rf, tickers_fundos, empresas_mundo, estruturados, eventos, ficha, fiscal, fiscal_eua, fre_textos, ipca_itens, fundos, macro, monitoramento, mercado, mundo, noticias, setor_externo, sp500,
                           offshore, planilhas, real_estate, real_estate_br, resumos, tesouro)
     from pipeline.cvm_lote import atualizar_base_cvm
     from pipeline.gerar_empresas import DIR_EMPRESAS, gerar_indice
@@ -105,19 +105,22 @@ def main(tudo=False):
 
     status = {}
     _etapa("macro", macro.gerar, status)
+    _etapa("ipca_itens", ipca_itens.gerar, status)  # Brasil › Inflação: mapa do IPCA por item (IBGE, tabela 7060)
     _etapa("credito", credito.gerar, status)
     _etapa("setor_externo", setor_externo.gerar, status)
     _etapa("fiscal", fiscal.gerar, status)
+    _etapa("fiscal_eua", fiscal_eua.gerar, status)  # Mundo › EUA › Política fiscal: Monthly Treasury Statement
     _etapa("agenda", agenda.gerar, status)
     _etapa("tesouro", tesouro.gerar, status)
     _etapa("curva_di", curva_di.gerar, status)
     _etapa("mercado", mercado.gerar, status)
     _etapa("noticias", noticias.gerar, status)
     _etapa("offshore", offshore.gerar, status)
+    _etapa("cpi_itens", cpi_itens.gerar, status)  # Mundo › EUA › Inflação: mapa do CPI (banco 4UM + pesos do BLS)
     _etapa("mundo", mundo.gerar, status)
-    _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê)
     _etapa("empresas_mundo", empresas_mundo.gerar, status)
     _etapa("sp500", sp500.gerar, status)
+    _etapa("comite", comite.gerar, status)  # Consolidado · Comitê de Alocação (séries do Power BI do comitê); usa o sp500.json
     _etapa("eleicoes", eleicoes.gerar, status)
     _etapa("bancos", bancos.gerar, status)
     _etapa("fundos", fundos.gerar, status)  # Produtos: pesquisa de fundos da CVM

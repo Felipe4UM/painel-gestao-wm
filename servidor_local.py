@@ -10,6 +10,9 @@ Ao abrir, atualiza todos os dados em segundo plano (py -m pipeline.rodar, o mesm
 refaz as notícias a cada INTERVALO_NOTICIAS. O andamento fica em /atualizacao.json: a página mostra o aviso
 "Atualizando dados…" e recarrega as telas quando cada etapa termina. --sem-atualizar só abre o site.
 
+Modelos WM: a cada INTERVALO_MODELOS confere se as tabelas dos perfis no DB_Wealth mudaram (consulta leve) e, se sim,
+refaz site/dados/modelos.json; o contador "modelos" de /atualizacao.json sobe e a aba aberta é redesenhada sozinha.
+
 Uso: py servidor_local.py [porta] [--sem-atualizar]
 """
 
@@ -22,16 +25,19 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 
 RAIZ = Path(__file__).resolve().parent
 SITE = RAIZ / "site"
 PORTA = 8765
 INTERVALO_NOTICIAS = 10 * 60  # segundos
+INTERVALO_MODELOS = 60  # segundos
 LOG = RAIZ / "data" / "atualizacao_local.log"
 ETAPAS_NOTICIAS = "from pipeline import noticias, offshore; noticias.gerar(); offshore.gerar_noticias_agenda()"
 
 # andamento lido pela página; "versao" sobe a cada etapa concluída (a página relê os dados) e "noticias" a cada vez que elas são refeitas
-ESTADO = {"rodando": False, "etapa": "", "concluidas": [], "versao": 0, "noticias": 0, "inicio": None, "fim": None}
+ESTADO = {"rodando": False, "etapa": "", "concluidas": [], "versao": 0, "noticias": 0, "inicio": None, "fim": None,
+          "modelos": 0}
 
 
 def _rodar(args, titulo):
@@ -61,11 +67,34 @@ def atualizar():
     print("Atualizando todos os dados em segundo plano (o painel já pode ser usado; detalhes em data/atualizacao_local.log)", flush=True)
     _rodar(["-c", ETAPAS_NOTICIAS], "noticias")  # notícias primeiro: são rápidas e a atualização completa demora
     _rodar(["-m", "pipeline.comite_4um"], "banco_4um")  # banco de dados da 4UM (VPN): Focus, SGS, FRED, BLS, ETTJ... vale sobre as fontes públicas
+    _rodar(["-m", "pipeline.modelos_4um"], "modelos")  # Modelos WM (DB_Wealth, VPN): só no app local, não vai para o site publicado
     _rodar(["-m", "pipeline.rodar"], "início")
     print(f"Dados atualizados ({ESTADO['fim']}). Notícias de novo a cada {INTERVALO_NOTICIAS // 60} minutos.", flush=True)
     while True:
         time.sleep(INTERVALO_NOTICIAS)
         _rodar(["-c", ETAPAS_NOTICIAS], "noticias")
+
+
+def vigiar_modelos():
+    """Refaz a aba Modelos WM sempre que o modelo for alterado no banco (sem VPN, só tenta de novo mais tarde)."""
+    while True:
+        try:
+            r = subprocess.run([sys.executable, "-u", "-m", "pipeline.modelos_4um", "--se-mudou"], cwd=RAIZ, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=600,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            if r.returncode == 0 and "✅" in r.stdout:
+                ESTADO["modelos"] += 1
+                with open(LOG, "a", encoding="utf-8") as log:
+                    log.write(f"\n##### {datetime.now().isoformat(timespec='seconds')} modelos (mudança no banco)\n{r.stdout}")
+                print(f"Modelos WM atualizados ({datetime.now():%H:%M}).", flush=True)
+        except Exception:
+            pass
+        time.sleep(INTERVALO_MODELOS)
+
+
+# Carteiras (Addepar) — só no app local, com as credenciais do key.env. Guarda a
+# resposta por (cliente, data) para não repetir consulta a cada clique na tela.
+_CACHE_CARTEIRAS = {}
 
 
 class Pagina(http.server.SimpleHTTPRequestHandler):
@@ -76,7 +105,41 @@ class Pagina(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def _responder_json(self, obj, status=200):
+        corpo = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def _api_carteiras(self, rota, query):
+        """Endpoints locais da aba Carteiras. Importa o pipeline só quando chamado."""
+        try:
+            from pipeline import carteiras
+        except Exception as e:
+            return self._responder_json({"erro": f"módulo de carteiras indisponível: {e}"}, 500)
+        try:
+            if rota == "/api/carteiras/clientes":
+                return self._responder_json({"clientes": carteiras.listar_clientes()})
+            if rota in ("/api/carteiras/carteira", "/api/carteiras/detalhe"):
+                codigo = (query.get("codigo") or [""])[0].strip()
+                data = (query.get("data") or [""])[0].strip() or None
+                if not codigo:
+                    return self._responder_json({"erro": "informe o código do cliente"}, 400)
+                detalhe = rota.endswith("/detalhe")
+                chave = ("det" if detalhe else "res", codigo.upper(), data or "ultimo")
+                if chave not in _CACHE_CARTEIRAS:
+                    _CACHE_CARTEIRAS[chave] = carteiras.detalhe(codigo, data) if detalhe else carteiras.montar(codigo, data)
+                return self._responder_json(_CACHE_CARTEIRAS[chave])
+        except Exception as e:
+            return self._responder_json({"erro": str(e)}, 500)
+        return self._responder_json({"erro": "rota desconhecida"}, 404)
+
     def do_GET(self):
+        rota = urlparse(self.path).path
+        if rota.startswith("/api/carteiras/"):
+            return self._api_carteiras(rota, parse_qs(urlparse(self.path).query))
         if self.path.split("?")[0] == "/atualizacao.json":
             corpo = json.dumps(ESTADO).encode("utf-8")
             self.send_response(200)
@@ -102,4 +165,5 @@ if __name__ == "__main__":
     servidor = http.server.ThreadingHTTPServer(("", porta), Pagina)  # abre a porta antes de atualizar (porta ocupada -> erro já)
     if "--sem-atualizar" not in sys.argv:
         threading.Thread(target=atualizar, daemon=True).start()
+    threading.Thread(target=vigiar_modelos, daemon=True).start()
     servidor.serve_forever()

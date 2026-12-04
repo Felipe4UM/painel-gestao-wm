@@ -31,8 +31,8 @@ from pipeline import DIR_DADOS_SITE
 
 CABECALHO = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"}
 DIAS = 45          # oficiais
-DIAS_MERCADO = 7   # jornais: volume alto, só a última semana
-MAXIMO = 3000
+DIAS_MERCADO = 7   # jornais: o mês corrente inteiro, e pelo menos a última semana (no começo do mês)
+MAXIMO = 20000
 DIAS_EMPRESAS = 180  # histórico das manchetes ligadas a empresas
 MAXIMO_EMPRESAS = 12000
 FUSO_BR = timezone(timedelta(hours=-3))
@@ -245,7 +245,8 @@ def gerar():
         unicos[i["link"]] = marcar(i)
     todos = sorted(unicos.values(), key=lambda i: i["data"], reverse=True)
 
-    limites = {"oficial": (hoje - timedelta(days=DIAS)).isoformat(), "mercado": (hoje - timedelta(days=DIAS_MERCADO)).isoformat()}
+    inicio_mercado = min(hoje.replace(day=1), hoje - timedelta(days=DIAS_MERCADO))
+    limites = {"oficial": (hoje - timedelta(days=DIAS)).isoformat(), "mercado": inicio_mercado.isoformat()}
     itens = [i for i in todos if i["data"][:10] >= limites[i["tipo"]]][:MAXIMO]
     limite_emp = (hoje - timedelta(days=DIAS_EMPRESAS)).isoformat()
     das_empresas = [i for i in todos if i["empresas"] and i["data"][:10] >= limite_emp][:MAXIMO_EMPRESAS]

@@ -9,8 +9,8 @@ buscadas direto nas fontes públicas que alimentam a base interna (DB_Wealth, ta
 - Banco Central (Focus): expectativas de PIB, dívida, IPCA 12 meses e Selic por reunião do Copom.
 - Ipeadata: só o que não existe nas fontes acima (CAGED dessazonalizado, expectativa de IPCA 6 meses).
 - No lugar da planilha da Bloomberg e dos processos internos (ETL): OCDE (confiança de consumidores e empresas),
-  Fed de Atlanta (Fed Funds implícito nas opções de SOFR), Damodaran (prêmio de risco das ações), Shiller (lucro por
-  ação e P/L do S&P 500) e Tesouro Direto (estrutura a termo prefixada, real e inflação implícita, por interpolação).
+  Fed de Atlanta (Fed Funds implícito nas opções de SOFR), Damodaran (prêmio de risco das ações), soma das empresas
+  do S&P 500 (lucro de 12 meses e P/L, do site/dados/sp500.json) e Tesouro Direto (estrutura a termo prefixada, real e inflação implícita, por interpolação).
 - Yahoo Finance (não oficial): Ibovespa, dólar, Euro Stoxx 50 e os ETFs da iShares que replicam os índices MSCI,
   para a tabela de retornos dos índices.
 - Banco de dados da 4UM (data/banco_4um/comite.json, exportado por pipeline.comite_4um com a VPN): ETTJ da ANBIMA,
@@ -178,7 +178,6 @@ FOCUS_ANUAL = {"PIB": "PIB Total", "DBGG": "Dívida bruta do governo geral", "DL
 URL_OCDE = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/BRA+USA.M.BCICP+CCICP.IX._Z.AA...H"
             "?startPeriod=2000-01&format=csvfilewithlabels")
 URL_DAMODARAN = "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
-URL_SHILLER = "https://shillerdata.com/"  # o endereço da planilha muda a cada atualização: é lido na página
 URL_ATLANTA = ("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
                "market-probability-tracker/mpt_histdata.xlsx")
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"}
@@ -209,9 +208,10 @@ SUBSTITUTOS_BBG = {
     "Retornos de crédito EUA": "Índices de retorno total ICE BofA (FRED BAMLCC0A0CMTRIV, BAMLHYH0A0HYM2TRIV)",
     "Curva de juros EUA": "Curva diária do Tesouro americano (treasury.gov), já usada na seção Mundo · Juros",
     "WIRP (juros implícitos do Fed)": "Fed de Atlanta (Market Probability Tracker, opções de SOFR) e mediana do FOMC (FRED FEDTARMD)",
-    "PMI Composite": "Confiança empresarial da OCDE para os EUA (proxy; o PMI da S&P Global não tem fonte aberta)",
-    "PMI / ISM Manufatura": "Pesquisas industriais dos Feds da Filadélfia e de Nova York (proxy; o ISM não tem fonte aberta)",
-    "Earnings S&P 500 e P/L": "Lucro por ação e preço do S&P 500 (Robert Shiller, shillerdata.com)",
+    "PMIs Brasil e EUA": "PMIs da S&P Global (composto, indústria e serviços) do processo interno do Power BI, no banco da 4UM "
+                         "(DB_Wealth etl.pmi_br e etl.pmi_us); sem o banco, confiança empresarial da OCDE e pesquisas regionais do Fed",
+    "Earnings S&P 500 e P/L": "Lucro de 12 meses e P/L do S&P 500 pela soma das empresas do índice "
+                              "(balanços da SEC e cotações do Yahoo, como em Mundo › Empresas › S&P 500)",
     "Confiança FGV": "Confiança do consumidor e empresarial da OCDE para o Brasil (proxy; a FGV não tem API aberta)",
     "Breakeven e Yield soberano Brasil, ETTJ": "Taxas do Tesouro Direto interpoladas nos vértices de 1, 2, 5, 9 e 10 anos",
     "Equity Risk Premium (ETL)": "Prêmio de risco implícito do S&P 500 (Damodaran, ERP T12m)",
@@ -233,7 +233,21 @@ def _fred(cod):
     # ficava sem o histórico anterior
     ini = INICIO_DIARIO if cod in FRED_DIARIAS else INICIO
     from pipeline.offshore import _fred as fred_4um
-    return fred_4um(FRED_CODIGO.get(cod, cod), os.environ.get("FRED_API_KEY"), ini=ini)
+    from pipeline.banco_4um import serie as do_banco
+    codigo_fred = FRED_CODIGO.get(cod, cod)
+    bls = do_banco("bls", cod) if do_banco("fred", codigo_fred) is None else None
+    if bls is not None and bls.index[0] <= pd.Timestamp(ini) + pd.Timedelta(days=400):
+        # CPI que o banco guarda pelo código do BLS (não pelo do FRED): banco inteiro; o FRED só traz o que saiu depois
+        from pipeline.banco_4um import sobrepor
+        from pipeline.offshore import _fred_api, _fred_csv
+        desde, chave = (bls.index[-1] + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), os.environ.get("FRED_API_KEY")
+        try:
+            ponta = _fred_api(codigo_fred, chave, desde, vazio_ok=True) if chave else _fred_csv(codigo_fred, desde)
+        except Exception:
+            ponta = None
+        s = sobrepor("bls", cod, ponta)
+        return s[s.index >= pd.Timestamp(ini)]
+    return fred_4um(codigo_fred, os.environ.get("FRED_API_KEY"), ini=ini)
 
 
 def _sidra(tabela, variavel, classe=""):
@@ -353,30 +367,19 @@ def _damodaran():
     return s.dropna()
 
 
-def _shiller():
-    """Lucro por ação (E, 12 meses) e preço (P) mensais do S&P 500; P/L = P / E."""
-    import re
-    pagina = requests.get(URL_SHILLER, headers=NAVEGADOR, timeout=60).text
-    achado = re.search(r'href="((?:https:)?//[^"]*ie_data\.xls[^"]*)"', pagina)
-    if not achado:
-        raise ValueError("Shiller: link da planilha não encontrado na página")
-    url = achado.group(1) if achado.group(1).startswith("http") else "https:" + achado.group(1)
-    r = requests.get(url, headers=NAVEGADOR, timeout=180)
-    r.raise_for_status()
-    return _ler_shiller(r.content)
-
-
-def _ler_shiller(conteudo):
-    df = pd.read_excel(io.BytesIO(conteudo), sheet_name="Data", header=None, skiprows=8).iloc[:, :4]
-    df.columns = ["data", "P", "D", "E"]
-    df = df[pd.to_numeric(df["data"], errors="coerce").notna()]
-    # o Excel guarda aaaa.mm como número: 2026.1 = outubro, 2026.01 = janeiro
-    texto = df["data"].astype(float).map(lambda x: f"{x:.2f}")
-    idx = pd.to_datetime(texto.str[:4] + "-" + texto.str[5:7] + "-01")
-    p = pd.to_numeric(df["P"], errors="coerce").set_axis(idx)
-    e = pd.to_numeric(df["E"], errors="coerce").set_axis(idx)
-    p, e = p[p.index >= "1990-01-01"], e[e.index >= "1990-01-01"]
-    return {"SHILLER_EPS": e.dropna(), "SHILLER_PL": (p / e).dropna()}
+def _sp500_empresas():
+    """Lucro de 12 meses (US$ bi) e P/L do S&P 500 pela soma das empresas do índice (site/dados/sp500.json, gerado por
+    pipeline.sp500 com os balanços da SEC e as cotações do Yahoo). Lucro de 12 meses encadeado sobre as mesmas empresas
+    de um trimestre para o outro (nível final = soma atual)."""
+    from pipeline.sp500 import ARQ as ARQ_SP500
+    d = json.loads(ARQ_SP500.read_text(encoding="utf-8"))
+    t = d["lucro_12m"]
+    lucro = pd.Series(t["valores"], index=pd.to_datetime(t["datas"]), dtype=float) / 1e3  # US$ milhões -> bilhões
+    p = d["pl_historico"]
+    pl = pd.Series(p["valores"], index=pd.to_datetime(p["datas"]), dtype=float)
+    if lucro.empty or pl.empty:
+        raise ValueError("sp500.json sem lucro ou P/L")
+    return {"SP500_LUCRO12M": lucro, "SP500_PL": pl}
 
 
 def _atlanta():
@@ -540,9 +543,11 @@ def gerar():
         falhas.append(sem_segredos(f"Focus: {e}")[:200])
     nomes_blocos = {"OCDE_BCICP_USA": "Confiança empresarial — EUA (OCDE)", "OCDE_CCICP_USA": "Confiança do consumidor — EUA (OCDE)",
                     "OCDE_BCICP_BRA": "Confiança empresarial — Brasil (OCDE)", "OCDE_CCICP_BRA": "Confiança do consumidor — Brasil (OCDE)",
-                    "SHILLER_EPS": "Lucro por ação do S&P 500 (12 meses)", "SHILLER_PL": "Preço/lucro do S&P 500"}
+                    "SP500_LUCRO12M": "Lucro de 12 meses do S&P 500 (US$ bi, soma das empresas)",
+                    "SP500_PL": "Preço/lucro do S&P 500 (soma das empresas)"}
     for prefixo, func, fonte, cod in (("OCDE_", _ocde, "OCDE", "indicadores de confiança (DF_CLI)"),
-                                      ("SHILLER_", _shiller, "Robert Shiller", "ie_data.xls"),
+                                      ("SP500_", _sp500_empresas, "Soma das empresas do S&P 500 (SEC EDGAR e Yahoo Finance)",
+                                       "sp500.json"),
                                       ("TD_", _ettj_tesouro, "Tesouro Direto (interpolado)", "PrecoTaxaTesouroDireto.csv")):
         try:
             for k, s in func().items():

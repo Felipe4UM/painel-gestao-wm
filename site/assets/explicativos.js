@@ -419,6 +419,72 @@ window.EXPLICATIVOS = {
       em 12 meses. Interessa ao acionista minoritário dessas empresas: mostra quanto o controlador depende desses pagamentos.</p>
       <p class="sub">Fonte: Tesouro Nacional — Resultado do Tesouro Nacional (RTN), API Séries Temporais.</p>`,
   },
+  fiscal_fluxo: {
+    titulo: "Caminho do dinheiro do Governo Central",
+    html: `<p>De onde vem e para onde vai o dinheiro da União em 12 meses: os <b>tributos e demais receitas</b> formam a receita total;
+      parte é <b>repassada a estados e municípios</b> (FPE, FPM e outros) e o que sobra é a <b>receita líquida</b>, que paga a despesa.
+      Quando a despesa é maior, a diferença aparece como <b>déficit primário</b>, coberto com dívida nova; quando é menor, como superávit.
+      Não inclui os juros da dívida (conceito primário, o das metas fiscais).</p>
+      <p>Use o botão para ver em <b>R$ bilhões</b> (valores correntes) ou em <b>% do PIB</b> (comparável entre anos).
+      O Tesouro não separa os impostos da Receita Federal no RTN: a receita administrada pela Receita é dividida pela participação
+      de cada tributo na arrecadação da própria Receita Federal no período.</p>
+      <p class="sub">Fonte: Tesouro Nacional — Resultado do Tesouro Nacional (RTN), API Séries Temporais; Receita Federal (arrecadação por tributo);
+      PIB do Banco Central (SGS 4382).</p>`,
+  },
+  ipca_mapa: {
+    titulo: "Mapa do IPCA",
+    html: `<p>Cada retângulo grande é um <b>grupo</b> do IPCA e, dentro dele, os <b>itens</b>. O <b>tamanho</b> é o peso no índice
+      (quanto aquilo pesa no orçamento das famílias) e a <b>cor</b> é a variação de preço: verde abaixo da meta, cinza perto dela,
+      vermelho acima. Assim se vê de uma vez o que pesa e está subindo. Clique num item para abrir os subitens; o caminho no rodapé volta.</p>
+      <p>Use o botão para ver a variação em <b>12 meses</b> ou <b>no mês</b>. A contribuição (no balão) é o peso vezes a variação.</p>
+      <p class="sub">Fonte: IBGE — IPCA, SIDRA tabela 7060 (último mês divulgado).</p>`,
+  },
+  cpi_mapa: {
+    titulo: "Mapa do CPI",
+    html: `<p>Os grandes grupos do índice de preços ao consumidor dos EUA: o <b>tamanho</b> é o peso no índice e a <b>cor</b> é a
+      variação de preço, com a meta de 2% do Fed como referência (verde abaixo, cinza perto, vermelho acima). Habitação, que inclui o
+      aluguel imputado dos donos de imóvel, pesa mais de 40%. Clique em Alimentação para ver no domicílio e fora de casa.</p>
+      <p>Os pesos são os de dezembro do BLS, atualizados até o mês pela variação de cada grupo. Os índices dos grupos são os
+      dessazonalizados. O BLS não publicou o CPI de outubro de 2025 (paralisação do governo): quando a conta de 12 meses cai nesse mês,
+      a base é a média de setembro e novembro.</p>
+      <p class="sub">Fonte: BLS — CPI-U, banco de dados da 4UM; pesos: BLS, relative importance de dezembro de 2025.</p>`,
+  },
+  cpi_contribuicao: {
+    titulo: "Contribuição para o CPI",
+    html: `<p>Quantos pontos percentuais da inflação em 12 meses vieram de cada parte do índice (peso × variação). A visão
+      <b>Energia, alimentos e núcleo</b> é a que o Fed acompanha: o núcleo de serviços (aluguel, seguros, saúde) é o mais persistente.
+      A visão <b>Por grupo</b> usa os grandes grupos do BLS.</p>
+      <p class="sub">Fonte: BLS — CPI-U, banco de dados da 4UM; pesos: BLS, relative importance de dezembro de 2025.</p>`,
+  },
+  credito_fluxo: {
+    titulo: "Para onde vai o crédito",
+    html: `<p>O saldo de crédito do sistema financeiro aberto em <b>pessoa física</b> e <b>jurídica</b>, depois em <b>recursos livres</b>
+      (juros negociados com o banco) e <b>direcionados</b> (crédito com regras e fontes definidas em lei, como imobiliário, rural e BNDES),
+      e por fim nas principais <b>modalidades</b>. "Outros" é a parte de cada grupo que não está nas modalidades acompanhadas.</p>
+      <p>O cartão de crédito total inclui o rotativo. Use o botão para ver em R$ bilhões ou em % do saldo total.</p>
+      <p class="sub">Fonte: Banco Central — Estatísticas monetárias e de crédito (SGS).</p>`,
+  },
+  credito_bolhas: {
+    titulo: "Juros × inadimplência por modalidade",
+    html: `<p>Cada bolha é uma modalidade de crédito: mais à direita, juros mais altos; mais acima, mais inadimplência
+      (atrasos acima de 90 dias); maior a bolha, maior o saldo. Mostra onde está o risco: modalidades caras e com muito atraso
+      (rotativo, cheque especial) ficam no alto à direita; as com garantia (imobiliário, consignado, BNDES) embaixo à esquerda.</p>
+      <p>Os juros estão em escala logarítmica porque o rotativo do cartão passa de 400% ao ano.</p>
+      <p class="sub">Fonte: Banco Central — Estatísticas monetárias e de crédito (SGS), último mês.</p>`,
+  },
+  fiscal_fluxo_eua: {
+    titulo: "Caminho do dinheiro do governo federal dos EUA",
+    html: `<p>De onde vem e para onde vai o dinheiro do governo federal americano em 12 meses: as <b>receitas por fonte</b>
+      (imposto de renda das pessoas, contribuições previdenciárias sobre a folha, imposto das empresas, tarifas de importação…)
+      formam a receita total, que paga a <b>despesa por função</b> (Social Security, Medicare, juros, saúde, defesa…).
+      A diferença é o <b>déficit</b>, coberto com emissão de dívida nova.</p>
+      <p>Diferente do gráfico do Brasil, <b>inclui os juros da dívida</b>, que já passam de US$ 1 trilhão por ano; não há a etapa de
+      repasse a estados, porque o governo federal americano não reparte impostos como o FPE e o FPM. "Demais funções" soma as
+      áreas menores e desconta as receitas compensatórias não distribuídas (que o Tesouro registra como despesa negativa).</p>
+      <p>Use o botão para ver em <b>US$ bilhões</b> (valores correntes) ou em <b>% do PIB</b>.</p>
+      <p class="sub">Fonte: Tesouro dos EUA — Monthly Treasury Statement, tabela 9 (Fiscal Data, api.fiscaldata.treasury.gov);
+      PIB nominal: BEA via FRED (GDP), média dos quatro últimos trimestres.</p>`,
+  },
   fiscal_despesa_grupos: {
     titulo: "Despesa do Governo Central por grupo",
     html: `<p>Despesa primária (sem juros) do Governo Central em 12 meses, nos grupos do Tesouro: <b>benefícios previdenciários</b>,
@@ -1190,7 +1256,7 @@ window.EXPLICATIVOS = {
           o CPI do BLS), Banco Central (SGS e Focus), IBGE (SIDRA) e Ipeadata. O código de cada série aparece embaixo do gráfico.</li>
         <li><b>O que no Power BI vem da planilha da Bloomberg</b> entra por fontes abertas equivalentes (indicadas em cada gráfico): spreads e
           yields ICE BofA, curva do Tesouro americano, inflação esperada do Fed de Cleveland, Univ. de Michigan, Focus para PIB e Selic por reunião,
-          curva DI da B3, Fed de Atlanta (Fed Funds esperado pelo mercado), Shiller (lucro e P/L do S&P 500), Damodaran (prêmio de risco),
+          curva DI da B3, Fed de Atlanta (Fed Funds esperado pelo mercado), soma das empresas do S&P 500 (lucro e P/L, com balanços da SEC), Damodaran (prêmio de risco),
           OCDE (confiança, no lugar da FGV e dos PMIs), Tesouro Direto (estrutura a termo, no lugar da ETTJ da ANBIMA) e Yahoo Finance,
           não oficial (retornos do Ibovespa, Euro Stoxx 50 e dos índices MSCI, estes pelos ETFs da iShares).
           O que não tem fonte aberta (PMI de serviços, VIX Brasil, P/L de índices fora o S&P 500, Pré-Copom, seguro-desemprego) fica marcado.</li>

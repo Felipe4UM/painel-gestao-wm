@@ -1,40 +1,48 @@
-/* Painel de Gestão 4UM — Design by 4UM (Manual de Marca 2025)
-   Verde #8CC63F (Pantone 367C), preto #1A1A1A, cinza #9D9D9D, fonte Montserrat.
-   Os nomes antigos das variáveis (--ambar, --azul...) continuam valendo porque o app.js usa alguns em estilos inline;
-   --ambar passou a ser o verde de destaque. */
+/* Painel de Gestão — aba Wealth Management do 4UM Intelligence.
+   Mesmo tema escuro do Intel (tokens do 4umintel: canvas #111310, painel #181B16, borda #24271F, texto #EDEFE9,
+   verde #8CC63F / #A6D468), fonte Montserrat. Os nomes antigos (--ambar, --preto, --verde-100...) continuam valendo
+   porque o app.js usa alguns em estilos inline. */
 :root {
+  color-scheme: dark;
   /* marca */
   --verde-marca: #8CC63F;
-  --verde-700: #5E9021;
-  --verde-600: #74AF2D;
-  --verde-300: #C3E29B;
-  --verde-100: #EDF6DF;
-  --preto: #1A1A1A;
-  --preto-900: #101010;
-  --cinza: #9D9D9D;
+  --verde-700: #6FA032;
+  --verde-600: #7DB635;
+  --verde-300: #33421F;          /* borda verde sutil */
+  --verde-100: #26331A;          /* fundo verde sutil (hover, avisos) */
+  --verde-texto: #A6D468;
+  --cinza: #8B8F84;
 
-  /* superfícies e texto */
-  --fundo: #F4F4F4;
-  --painel: #FFFFFF;
-  --painel-2: #FAFAFA;
-  --borda: #E3E3E3;
-  --borda-forte: #D0D0D0;
-  --texto: #333333;
-  --texto-forte: #1A1A1A;
-  --texto-fraco: #6E6E6E;
+  /* superfícies e texto (Intel, tema escuro) */
+  --fundo: #111310;
+  --topo-fundo: #141613;
+  --painel: #181B16;
+  --painel-2: #1B1E19;
+  --painel-3: #1E211B;
+  --borda: #24271F;
+  --borda-forte: #2E3229;
+  --texto: #D5D8CF;
+  --texto-forte: #EDEFE9;
+  --texto-fraco: #8B8F84;
+  --texto-apagado: #6E7268;
 
   /* papéis (nomes herdados) */
-  --ambar: #5E9021;          /* destaque em texto, links e contornos ativos (verde escuro: legível no branco) */
-  --verde: #4E8A1A;          /* número positivo */
-  --vermelho: #C0392B;       /* número negativo e alertas */
-  --azul: #1A1A1A;
-  --ciano: #6E6E6E;
-  --roxo: #4D4D4D;
+  --preto: #0E100D;              /* fundo mais escuro (cabeçalho de tabela, rodapé) */
+  --ambar: #A6D468;              /* destaque em texto, links e contornos ativos */
+  --verde: #A6D468;              /* número positivo */
+  --vermelho: #F0876A;           /* número negativo e alertas */
+  --azul: #EDEFE9;
+  --ciano: #8B8F84;
+  --roxo: #6E7268;
 
-  --sombra: 0 1px 2px rgba(26, 26, 26, .05), 0 1px 1px rgba(26, 26, 26, .03);
-  --sombra-alta: 0 8px 24px rgba(26, 26, 26, .12);
+  --raio: 12px;
+  --raio-controle: 6px;
+  --sombra: 0 2px 4px rgba(0, 0, 0, .64), inset 0 0 1px rgba(212, 212, 216, .3);
+  --sombra-alta: 0 12px 32px rgba(0, 0, 0, .6), inset 0 0 1px rgba(212, 212, 216, .3);
   --fonte: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: var(--fonte);
+  --topo-h: 56px;
+  --nav-w: 220px;
 }
 
 * { box-sizing: border-box; }
@@ -43,83 +51,121 @@ html, body {
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
 }
 a { color: var(--ambar); text-decoration: none; font-weight: 500; }
-a:hover { color: var(--preto); text-decoration: underline; text-decoration-color: var(--verde-marca); }
+a:hover { color: var(--texto-forte); text-decoration: underline; text-decoration-color: var(--verde-marca); }
 button { font-family: var(--fonte); }
 :focus-visible { outline: 2px solid var(--verde-marca); outline-offset: 2px; }
+::selection { background: rgba(140, 198, 63, .35); }
+* { scrollbar-color: #2E3229 transparent; }
 
-/* ---- topo (faixa preta, como o cabeçalho dos relatórios da 4UM) ---- */
+/* ---- topo (barra do Intel: marca 4UM INTELLIGENCE, abas do módulo, busca) ---- */
 .topo {
-  position: sticky; top: 0; z-index: 10; background: var(--preto);
-  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
-  min-height: 76px; padding: 18px 28px; border-bottom: 3px solid var(--verde-marca);
+  position: sticky; top: 0; z-index: 30; background: var(--topo-fundo);
+  display: flex; align-items: stretch; gap: 8px 22px;
+  height: var(--topo-h); padding: 0 20px; border-bottom: 1px solid var(--borda);
 }
-/* a marca é o botão que abre o menu lateral */
 .marca {
-  display: inline-flex; align-items: center; gap: 16px; color: #FFFFFF; margin-right: 6px;
-  background: transparent; border: 0; border-radius: 6px; padding: 6px 10px 6px 0; cursor: pointer; font: inherit;
+  display: inline-flex; align-items: center; gap: 10px; color: var(--texto-forte);
+  background: transparent; border: 0; padding: 0; cursor: pointer; font: inherit;
 }
-.marca:hover { text-decoration: none; color: #FFFFFF; }
-.marca:hover .marca-nome, .marca[aria-expanded="true"] .marca-nome { color: var(--verde-300); }
-.marca img { display: block; height: 36px; width: auto; }
-.marca-divisor { width: 1px; height: 30px; background: #4D4D4D; }
-.marca-nome { font-size: 14px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #FFFFFF; white-space: nowrap; }
-.marca-nome b { font-weight: 800; color: var(--verde-marca); }
-@media (max-width: 560px) { .marca-nome, .marca-divisor { display: none; } }
+.marca:hover { text-decoration: none; }
+.marca-texto { font-size: 19px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; color: var(--texto-forte); }
+.marca-texto b { color: var(--verde-marca); font-weight: 800; }
+.marca-seta {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--raio-controle); color: var(--texto-fraco);
+  transition: background .12s, color .12s;
+}
+.marca:hover .marca-seta, .marca[aria-expanded="true"] .marca-seta { background: var(--verde-100); color: var(--verde-texto); }
+.marca-modulo { align-self: center; font-size: 12px; font-weight: 600; color: var(--texto-fraco); white-space: nowrap; padding-left: 14px; border-left: 1px solid var(--borda-forte); }
 
-.comando { margin-left: auto; position: relative; min-width: 200px; flex: 1 1 240px; max-width: 340px; }
-.comando input {
-  width: 100%; background: #262626; color: #FFFFFF; border: 1px solid #3A3A3A;
-  border-radius: 999px; padding: 7px 14px; font-family: var(--fonte); font-size: 12px; outline: none;
+/* abas do módulo (Gestão, Produtos), como Utilities / Óleo e gás / Agro no Intel */
+.abas-topo { display: flex; align-items: stretch; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.abas-topo::-webkit-scrollbar { display: none; }
+.abas-topo a {
+  display: inline-flex; align-items: center; padding: 0 14px; color: var(--texto-fraco); font-size: 13.5px; font-weight: 500;
+  border-bottom: 2px solid transparent; white-space: nowrap;
 }
-.comando input::placeholder { color: #9D9D9D; }
-.comando input:focus { border-color: var(--verde-marca); background: #1F1F1F; }
+.abas-topo a:hover { color: var(--texto-forte); text-decoration: none; }
+.abas-topo a.ativo { color: var(--texto-forte); font-weight: 600; border-bottom-color: var(--verde-marca); }
+
+.comando { margin-left: auto; position: relative; align-self: center; width: 200px; flex: 0 0 auto; }
+.comando svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--texto-fraco); pointer-events: none; }
+.comando input {
+  width: 100%; height: 32px; background: var(--fundo); color: var(--texto-forte); border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-controle); padding: 0 56px 0 32px; font-family: var(--fonte); font-size: 12.5px; outline: none;
+}
+.comando input::placeholder { color: var(--texto-fraco); }
+.comando input:focus { border-color: var(--verde-marca); }
+.comando kbd {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font-family: var(--fonte); font-size: 10px; font-weight: 700;
+  color: var(--texto); background: var(--painel-3); border: 1px solid var(--borda-forte); border-radius: 4px; padding: 2px 5px; pointer-events: none;
+}
 .sugestoes {
-  position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--painel); border: 1px solid var(--borda);
-  border-radius: 8px; box-shadow: var(--sombra-alta); max-height: 320px; overflow-y: auto; display: none; color: var(--texto);
+  position: absolute; top: calc(100% + 6px); right: 0; width: 340px; max-width: 92vw; background: var(--painel); border: 1px solid var(--borda-forte);
+  border-radius: 10px; box-shadow: var(--sombra-alta); max-height: 360px; overflow-y: auto; display: none; color: var(--texto); z-index: 40;
 }
 .sugestoes.aberta { display: block; }
 .sugestoes div { padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
-.sugestoes div:hover, .sugestoes div.sel { background: var(--verde-100); color: var(--preto); }
+.sugestoes div:hover, .sugestoes div.sel { background: var(--verde-100); color: var(--texto-forte); }
 .sugestoes small { color: var(--texto-fraco); }
+@media (max-width: 720px) {
+  .topo { padding: 0 12px; gap: 8px 12px; }
+  .marca-texto { font-size: 16px; }
+  .marca-modulo, .comando kbd { display: none; }
+  .comando { width: 40px; }
+  .comando input { padding: 0 0 0 30px; color: transparent; }
+  .comando input::placeholder { color: transparent; }
+  .comando:focus-within { position: fixed; left: 12px; right: 12px; top: 12px; width: auto; z-index: 60; }
+  .comando:focus-within input { color: var(--texto-forte); padding-right: 8px; }
+}
 
-/* ---- menu lateral (abre ao clicar em Painel de Gestão): Gestão e Produtos ---- */
-.menu-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(26, 26, 26, .45); }
+/* ---- navegação à esquerda (como Visão geral / Corte de geração... no Intel) ---- */
+.menu-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); }
 .menu-fundo[hidden], .lateral[hidden] { display: none; }
 .lateral {
-  position: fixed; top: 0; left: 0; bottom: 0; z-index: 45; width: 380px; max-width: 90vw; overflow-y: auto;
-  background: var(--preto); color: #FFFFFF; border-right: 3px solid var(--verde-marca); box-shadow: var(--sombra-alta);
-  padding: 0 0 28px;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 45; width: 280px; max-width: 86vw; overflow-y: auto;
+  background: var(--topo-fundo); color: var(--texto); border-right: 1px solid var(--borda); box-shadow: var(--sombra-alta);
+  padding: 0 0 24px; scrollbar-width: none;
 }
-/* mesma altura da barra superior */
+.lateral::-webkit-scrollbar { display: none; }
 .lateral-topo {
-  display: flex; justify-content: space-between; align-items: center; min-height: 87px; padding: 0 28px;
-  border-bottom: 3px solid var(--verde-marca);
+  display: flex; justify-content: space-between; align-items: center; height: var(--topo-h); padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--borda);
 }
-.lateral-topo .marca-nome { font-size: 14px; }
-.lateral-topo button { background: transparent; border: 1px solid #4D4D4D; color: #BDBDBD; border-radius: 999px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
-.lateral-topo button:hover { color: #FFFFFF; border-color: var(--verde-marca); }
-.lateral-secao { padding: 20px 0 10px; border-bottom: 1px solid #333333; }
+.lateral-topo button { background: transparent; border: 1px solid var(--borda-forte); color: var(--texto-fraco); border-radius: var(--raio-controle); padding: 4px 9px; font-size: 12px; cursor: pointer; }
+.lateral-topo button:hover { color: var(--texto-forte); border-color: var(--verde-marca); }
+.lateral-secao { padding: 14px 0 6px; }
 .lateral-secao h3 {
-  margin: 0 28px 12px; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--verde-marca);
+  margin: 0 20px 8px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--verde-texto);
 }
-.lateral-grupo { padding: 2px 0 6px; }
-.lateral a { display: block; color: #BDBDBD; border-left: 4px solid transparent; }
-.lateral a:hover { color: #FFFFFF; background: #262626; text-decoration: none; }
-.lateral a.ativo { color: #FFFFFF; border-left-color: var(--verde-marca); background: #222222; }
-.lateral-lado { padding: 9px 24px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.lateral-item { padding: 6px 24px 6px 44px; font-size: 14px; font-weight: 500; }
-.lateral-item.lateral-pais { font-weight: 700; }  /* Real Estate: Brasil e EUA, com País, Regiões e Fontes dentro */
-.lateral-subitem { padding: 6px 24px 6px 64px; font-size: 13px; font-weight: 500; }
-/* tópico com subtópicos recolhidos: seta à direita, que gira quando a lista está aberta */
-.lateral a.tem-filhos { position: relative; padding-right: 44px; }
-.lateral a.tem-filhos::after { content: "›"; position: absolute; right: 24px; top: 50%; transform: translateY(-50%); font-size: 16px; transition: transform .15s; }
+.lateral-grupo { padding: 0; }
+.lateral a { display: block; color: var(--texto-fraco); border-left: 2px solid transparent; line-height: 1.35; }
+.lateral a:hover { color: var(--texto-forte); text-decoration: none; }
+.lateral a.ativo { color: var(--texto-forte); border-left-color: var(--verde-marca); font-weight: 600; }
+.lateral-lado { padding: 7px 20px; font-size: 14px; font-weight: 500; }
+.lateral-item { padding: 5px 20px 5px 32px; font-size: 13px; font-weight: 500; }
+.lateral-item.lateral-pais { font-weight: 600; }
+.lateral-subitem { padding: 5px 20px 5px 44px; font-size: 12.5px; font-weight: 500; }
+.lateral a.tem-filhos { position: relative; padding-right: 36px; }
+.lateral a.tem-filhos::after { content: "›"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 15px; transition: transform .15s; }
 .lateral a.tem-filhos[aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); }
 .lateral-filhos[hidden] { display: none; }
-/* fim do menu: status dos dados e downloads, em letra menor */
-.lateral-rodape { padding: 14px 0 20px; }
-.lateral { scrollbar-width: none; }
-.lateral::-webkit-scrollbar { display: none; }  /* rola com o mouse, sem a barra */
-.lateral-rodape a { padding: 5px 24px; font-size: 12px; font-weight: 500; color: #9A9A9A; }
+.lateral-rodape { padding: 14px 0 20px; margin-top: 10px; border-top: 1px solid var(--borda); }
+.lateral-rodape a { padding: 4px 20px; font-size: 11.5px; font-weight: 500; color: var(--texto-apagado); }
+
+/* tela larga: a navegação fica fixa à esquerda, abaixo do topo (como no Intel); a seta da marca recolhe */
+@media (min-width: 1100px) {
+  .lateral, .lateral[hidden] {
+    display: block; top: var(--topo-h); width: var(--nav-w); max-width: none; z-index: 20; box-shadow: none;
+    background: var(--fundo); border-right: 0; padding-top: 10px;
+  }
+  .lateral-topo { display: none; }
+  .menu-fundo, .menu-fundo:not([hidden]) { display: none; }
+  body { padding-left: var(--nav-w); }
+  .topo { margin-left: calc(-1 * var(--nav-w)); }
+  body.lateral-recolhida { padding-left: 0; }
+  body.lateral-recolhida .topo { margin-left: 0; }
+  body.lateral-recolhida .lateral { display: none; }
+}
 
 /* ---- conteúdo ---- */
 main { padding: 20px; max-width: 1500px; margin: 0 auto; }
@@ -136,6 +182,7 @@ h2 {
   margin-right: 8px; vertical-align: 1px;
 }
 .sub { color: var(--texto-fraco); }
+.subtitulo-graf { font-size: 12px; margin: -6px 0 10px 15px; line-height: 1.35; }  /* frase abaixo do título do gráfico */
 .cabecalho {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
   padding-bottom: 12px; border-bottom: 1px solid var(--borda);
@@ -191,7 +238,7 @@ h2 {
 
 /* tabelas: cabeçalho preto com texto branco (padrão das planilhas da 4UM) */
 table.tabela { width: 100%; border-collapse: collapse; font-size: 12px; }
-table.tabela th, table.tabela td { padding: 7px 10px; border-bottom: 1px solid #EEEEEE; text-align: right; white-space: nowrap; }
+table.tabela th, table.tabela td { padding: 7px 10px; border-bottom: 1px solid var(--borda); text-align: right; white-space: nowrap; }
 table.tabela th {
   color: #FFFFFF; background: var(--preto); font-weight: 600; font-size: 11px; letter-spacing: .04em;
   position: sticky; top: 0; z-index: 1;
@@ -209,7 +256,7 @@ table.tabela tr.clicavel { cursor: pointer; }
 .botao:hover { background: var(--verde-600); border-color: var(--verde-600); color: var(--preto); text-decoration: none; }
 .selo-resultado { display: inline-block; margin-left: 8px; padding: 2px 10px; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: help; }
 .selo-resultado.ok { color: var(--verde); border-color: var(--verde); background: var(--verde-100); }
-.selo-resultado.atraso { color: var(--vermelho); border-color: var(--vermelho); background: #FBECEA; }
+.selo-resultado.atraso { color: var(--vermelho); border-color: var(--vermelho); background: rgba(240,135,106,.12); }
 table.tabela-av tr.subtotal td { font-weight: 700; border-top: 1px solid var(--borda-forte); background: var(--verde-100); }
 table.tabela-av tr.total td { font-weight: 800; color: var(--texto-forte); border-top: 2px solid var(--preto); }
 table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
@@ -233,7 +280,7 @@ table.tabela-av tr.memoria td { color: var(--texto-fraco); font-style: italic; }
 .tabela-novidades td:nth-child(2), .tabela-novidades td:nth-child(3), .tabela-novidades td:nth-child(4) { white-space: normal; }
 .tabela-novidades td:nth-child(3) { min-width: 120px; overflow-wrap: anywhere; }
 .tabela-novidades .etiqueta { margin-left: 0; white-space: nowrap; }
-.etiqueta-fato { color: var(--vermelho); border-color: var(--vermelho); background: #FBECEA; }
+.etiqueta-fato { color: var(--vermelho); border-color: var(--vermelho); background: rgba(240,135,106,.12); }
 .etiqueta-assembleia { color: var(--preto); border-color: var(--preto); }
 .etiqueta-novo { color: var(--preto); border-color: var(--verde-marca); background: var(--verde-marca); font-weight: 700; }
 .etiqueta-ofertas, .etiqueta-informes, .etiqueta-comunicado, .etiqueta-aviso { color: var(--texto); }
@@ -341,7 +388,7 @@ body.sem-rolagem { overflow: hidden; }
 /* Gráficos: período e opções de cada gráfico (médias móveis e variação em 12 meses) */
 .janela-graf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; font-size: 12px; color: var(--cinza-texto, #6E6E6E); }
 .janela-graf .seletor button { padding: 2px 8px; font-size: 11px; }
-.janela-graf input[type="month"] { font: inherit; padding: 2px 4px; border: 1px solid #D8D8D8; border-radius: 4px; }
+.janela-graf input[type="month"] { font: inherit; padding: 2px 4px; border: 1px solid var(--borda-forte); border-radius: 4px; }
 .periodo-graf { font-size: 11px; color: #6E6E6E; margin-top: 2px; }
 .janela-graf .opcoes-graf { margin-left: auto; }
 .janela-graf .opcoes-graf button.ativo { background: var(--verde-700); border-color: var(--verde-700); }
@@ -366,12 +413,12 @@ details.subtopico > .grade { margin-top: 10px; }
 .secao-graf > h2 { font-size: 13px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--borda); }
 .controles-mapa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 2px 0 8px; font-size: 12px; color: var(--texto-fraco); }
 .controles-mapa .seletor button { padding: 3px 10px; font-size: 11px; }
-.controles-mapa select { font: inherit; padding: 2px 6px; border: 1px solid #D8D8D8; border-radius: 4px; background: #FFFFFF; }
+.controles-mapa select { font: inherit; padding: 2px 6px; border: 1px solid var(--borda-forte); border-radius: 4px; background: var(--painel); }
 @media (max-width: 720px) { .janela-graf .opcoes-graf { margin-left: 0; } }
 
 /* régua de período dos Gráficos (dois cursores, como o segmentador de datas do Power BI) */
 .regua { display: flex; align-items: center; gap: 10px; min-width: 320px; flex: 0 1 520px; font-size: 12px; }
-.regua input[type="month"] { font: inherit; padding: 3px 6px; border: 1px solid #D8D8D8; border-radius: 4px; background: #fff; }
+.regua input[type="month"] { font: inherit; padding: 3px 6px; border: 1px solid var(--borda-forte); border-radius: 4px; background: var(--painel); }
 .regua-trilho { position: relative; flex: 1; height: 22px; }
 .regua-trilho::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: #D8D8D8; }
 .regua-faixa { position: absolute; top: 9px; height: 4px; border-radius: 2px; background: #8CC63F; }
@@ -399,7 +446,7 @@ details.subtopico > .grade { margin-top: 10px; }
 #seletor-lado .regua { margin-left: auto; }
 
 /* barra do Painel fixa no topo ao rolar; sub-abas; o seletor interno dos Juros do Mundo e os recortes dos Gráficos ficam na barra */
-#seletor-lado { position: sticky; top: 0; z-index: 9; background: var(--fundo, #F3F3F3); padding-bottom: 8px; border-bottom: 1px solid var(--borda, #D8D8D8); }
+#seletor-lado { position: sticky; top: 0; z-index: 9; background: var(--fundo); padding-bottom: 8px; border-bottom: 1px solid var(--borda, #D8D8D8); }
 #seletor-lado .sub-painel { flex-basis: 100%; }
 #seletor-lado .sub-painel a { padding: 4px 12px; border: 1px solid var(--borda-forte); border-radius: 999px; color: var(--texto); font-size: 11.5px; font-weight: 600; background: var(--painel); }
 #seletor-lado .sub-painel a.ativo { background: var(--verde-700, #5E9021); border-color: var(--verde-700, #5E9021); color: #fff; }
@@ -417,3 +464,178 @@ details.subtopico > .grade { margin-top: 10px; }
 .cal-ev { font-size: 11px; line-height: 1.25; border-left: 3px solid; padding: 1px 0 1px 4px; margin-bottom: 3px; white-space: normal; word-break: break-word; cursor: default; }
 #mes-ag button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 700px) { .cal-dia { min-height: 60px; padding: 2px; } .cal-ev { font-size: 9.5px; } .cal-cab { font-size: 9.5px; } }
+
+/* Modelos WM */
+.mod-controles { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.mod-titulo { font-size: 15px; font-weight: 800; color: var(--texto-forte); margin: 4px 0 10px; }
+.mod-comparar { font-size: 12px; color: var(--texto-fraco); margin: -2px 0 10px; }
+.mod-comparar select { font: inherit; padding: 3px 8px; border: 1px solid var(--borda); border-radius: 4px; background: var(--painel); margin-left: 4px; }
+/* Modelos WM no padrão da apresentação de Perfis (título com régua, manchete "X | destaque verde", mapa de calor) */
+.mod-topo { padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.mod-escolha { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--texto-forte); }
+.mod-escolha.sub { font-weight: 500; color: var(--texto-fraco); font-size: 11.5px; }
+.mod-escolha select { font: inherit; font-weight: 600; padding: 5px 8px; border: 1px solid var(--borda-forte); border-radius: 4px; background: var(--painel); }
+.mod-sec { margin: 34px 0 12px; }
+.mod-sec > h2 { text-transform: none; font-size: 26px; font-weight: 800; color: var(--texto-fraco); margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--texto-forte); letter-spacing: -.01em; }
+.mod-sec .sobre { color: var(--texto-fraco); font-size: 14px; margin: 6px 0 8px; }
+.mod-sec .manchete { font-size: 16px; font-weight: 800; color: var(--texto-forte); }
+.mod-sec .manchete em { font-style: normal; color: var(--verde-marca); }
+.mod-sec .desc { font-size: 12.5px; color: var(--texto-fraco); margin: 6px 0 0; line-height: 1.5; }
+.mod-resumo { background: var(--painel-2); border-left: 4px solid var(--verde-marca); padding: 12px 18px; font-size: 13px; color: var(--texto); line-height: 1.5; }
+.mod-resumo p { margin: 5px 0; }
+.mod-resumo b { color: var(--texto-forte); }
+.mod-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; margin: 22px 0 8px; }
+.mod-kpis-col { grid-template-columns: 1fr; margin: 0; gap: 16px; }
+.mod-kpi { border-top: 3px solid var(--verde-marca); padding-top: 8px; }
+.mod-kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.mod-kpi .d { font-size: 12px; color: var(--texto-fraco); margin-top: 2px; }
+.mod-calor-caixa { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); gap: 26px; align-items: start; }
+table.mod-calor { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 13px; }
+table.mod-calor th { background: var(--verde-marca); color: #FFFFFF; font-weight: 700; padding: 7px 10px; text-align: center; }
+table.mod-calor th:first-child { text-align: left; }
+table.mod-calor td { padding: 7px 10px; text-align: center; font-weight: 700; }
+table.mod-calor td:first-child { text-align: left; color: var(--texto-forte); background: transparent; }
+.qa2 { background: #548235; color: #FFFFFF; } .qa1 { background: #C3E29B; color: #1A1A1A; } .q0 { background: var(--painel-2); color: #6E6E6E; }
+.qb1 { background: #E08E7F; color: #1A1A1A; } .qb2 { background: #C00000; color: #FFFFFF; }
+.mod-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 11.5px; color: var(--texto-fraco); margin-top: 8px; }
+.mod-legenda span { display: inline-block; width: 11px; height: 11px; margin-right: -9px; vertical-align: -1px; }
+.mod-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.mod-duas-larga { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.mod-tit-tab { font-size: 13px; font-weight: 700; color: var(--texto-forte); margin-bottom: 8px; }
+table.mod-verde { width: 100%; }
+table.mod-verde th { background: var(--verde-marca); color: #FFFFFF; }
+table.mod-verde tr.mod-rodape td { font-weight: 700; color: var(--texto-forte); border-top: 2px solid var(--borda-forte); }
+@media (max-width: 900px) { .mod-calor-caixa, .mod-duas, .mod-duas-larga { grid-template-columns: 1fr; } }
+.tabela-rolavel { overflow-x: auto; }
+
+/* ================= tema Intel (escuro): ajustes dos componentes ================= */
+main { max-width: 1600px; padding: 22px 28px 28px; }
+.observacoes { max-width: 1600px; padding: 0 28px; }
+/* título da página: rótulo verde em cima (como ANÁLISE no Intel) e título grande, sem caixa alta */
+h1 { font-size: 26px; font-weight: 800; text-transform: none; letter-spacing: -.035em; color: var(--texto-forte); }
+#app > .cabecalho h1::before, #app > .pagina-embutida > .cabecalho h1::before {
+  content: "Wealth Management"; display: block; margin-bottom: 6px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--verde-texto);
+}
+.cabecalho { border-bottom: 0; padding-bottom: 4px; margin-bottom: 18px; }
+.cabecalho .sub { font-size: 12px; }
+/* títulos dos cartões de gráfico: frase normal, sem o ponto verde */
+h2 { font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: -.01em; color: var(--texto-forte); }
+.painel > h2::before, .secao > h2::before { content: none; }
+.painel {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 20px; box-shadow: var(--sombra);
+}
+.grade { gap: 16px; }
+.grade-cartoes { gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+/* cartões de número (KPI do Intel): rótulo pequeno em caixa alta, valor grande */
+.cartao { background: var(--painel); border: 1px solid var(--borda); border-top: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 16px 14px; box-shadow: var(--sombra); }
+.cartao .rotulo { color: var(--texto-fraco); font-size: 10px; letter-spacing: .08em; }
+.cartao .rotulo::before { content: none; }
+.cartao .valor { color: var(--texto-forte); font-size: 24px; margin-top: 8px; letter-spacing: -.035em; }
+.cartao .det { color: var(--texto-fraco); }
+
+/* seletores (Eólica | Solar no Intel): texto simples, o ativo com fundo verde sutil */
+.seletor { gap: 4px; }
+.seletor button {
+  background: transparent; color: var(--texto); border: 1px solid transparent; border-radius: var(--raio-controle);
+  padding: 6px 11px; font-size: 12px; font-weight: 600;
+}
+.seletor button:hover { background: var(--painel-3); border-color: transparent; color: var(--texto-forte); }
+.seletor button.ativo { background: var(--verde-100); border-color: transparent; color: var(--verde-texto); }
+.janela-graf .seletor button.ativo, .janela-graf .opcoes-graf button.ativo { background: transparent; border-color: var(--borda-forte); color: var(--texto-forte); }
+.janela-graf { color: var(--texto-fraco); }
+.periodo-graf { color: var(--texto-fraco); }
+
+/* tabelas */
+table.tabela th, table.tabela td { border-bottom: 1px solid var(--borda); }
+table.tabela th { color: var(--texto-fraco); background: var(--painel-2); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+table.tabela tr:hover td { background: var(--painel-3); }
+table.tabela-av tr.subtotal td { background: var(--painel-2); }
+table.tabela-av tr.total td { border-top: 1px solid var(--borda-forte); }
+.tabela.calor td, .tabela.calor th { border: 1px solid var(--painel); }
+
+/* botões e campos */
+.botao { color: #14200A; border-radius: var(--raio-controle); background: var(--verde-marca); border-color: var(--verde-marca); }
+.botao:hover { color: #14200A; background: var(--verde-texto); border-color: var(--verde-texto); }
+.filtro, .janela-graf input[type="month"], .controles-mapa select, .regua input[type="month"], .mod-comparar select, .mod-escolha select, select, textarea {
+  background: var(--fundo); color: var(--texto-forte); border: 1px solid var(--borda-forte); border-radius: var(--raio-controle);
+}
+.filtro { border-radius: var(--raio-controle); }
+input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(.8); }
+.selo-resultado.ok { background: var(--verde-100); }
+.selo-resultado.atraso, .etiqueta-fato { background: rgba(240, 135, 106, .12); }
+.etiqueta-assembleia { color: var(--texto-forte); border-color: var(--borda-forte); }
+.etiqueta-novo { color: #14200A; }
+.etiqueta-resultados, .etiqueta-cadastro { color: var(--verde-texto); border-color: var(--verde-300); }
+.selo { color: var(--verde-texto); border-color: var(--verde-300); }
+.aviso, .observacoes details, .painel.aviso-4966 { color: var(--texto); background: var(--verde-100); border-color: var(--verde-300); }
+.observacoes summary { color: var(--texto-forte); }
+.botao-remover { background: transparent; }
+
+/* abas internas: sublinhado verde, como no Intel */
+.abas { border-bottom: 1px solid var(--borda); }
+.abas a, .abas button { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; border-bottom-width: 2px; }
+.abas a:hover, .abas button:hover { color: var(--texto-forte); }
+.abas .ativo { color: var(--texto-forte); font-weight: 600; }
+
+/* ferramentas dos cartões (ⓘ ⤓ ⛶): ícones discretos */
+.ferramentas button { background: transparent; border-color: transparent; color: var(--texto-fraco); border-radius: var(--raio-controle); font-size: 12px; padding: 4px 6px; }
+.ferramentas button:hover { color: var(--texto-forte); border-color: transparent; background: var(--painel-3); }
+.painel.tela-cheia { background: var(--fundo); }
+
+/* janela do explicativo */
+.modal { background: rgba(0, 0, 0, .65); }
+.modal-caixa { background: var(--painel); border: 1px solid var(--borda-forte); border-top: 1px solid var(--borda-forte); border-radius: var(--raio); }
+.modal-topo button { border-color: var(--borda-forte); }
+.modal-topo button:hover { color: var(--texto-forte); border-color: var(--verde-marca); }
+.resumo code { background: var(--fundo); }
+
+/* rodapé */
+.rodape { color: var(--texto-apagado); background: transparent; border-top: 1px solid var(--borda); padding: 20px 28px 32px; }
+.rodape a { color: var(--verde-texto); }
+
+/* barra do Painel (região, régua, temas) */
+#seletor-lado { max-width: 1600px; padding: 16px 28px 0; background: var(--fundo); border-bottom: 1px solid var(--borda); }
+#seletor-lado .seletor a, .recortes-graf a {
+  border: 1px solid transparent; border-radius: var(--raio-controle); color: var(--texto); background: transparent; font-weight: 600;
+}
+#seletor-lado .seletor a:hover, .recortes-graf a:hover { background: var(--painel-3); border-color: transparent; color: var(--texto-forte); }
+#seletor-lado .seletor a.ativo, .recortes-graf a.ativo { background: var(--verde-100); border-color: transparent; color: var(--verde-texto); }
+#seletor-lado .abas-painel { border-bottom: 0; }
+#seletor-lado .sub-painel a { background: transparent; color: var(--texto); }
+#seletor-lado .sub-painel a.ativo { background: var(--verde-100); border-color: transparent; color: var(--verde-texto); }
+.regua-trilho::before { background: var(--borda-forte); }
+.regua-trilho input[type="range"]::-webkit-slider-thumb { background: var(--texto-forte); border: 2px solid var(--fundo); box-shadow: 0 0 0 1px var(--verde-marca); }
+.regua-trilho input[type="range"]::-moz-range-thumb { background: var(--texto-forte); border: 2px solid var(--fundo); }
+#atualizando { background: var(--painel); color: var(--texto-forte); border: 1px solid var(--borda-forte); border-left: 4px solid var(--verde-marca); box-shadow: var(--sombra-alta); }
+
+/* subtópicos */
+details.subtopico > summary { background: var(--painel); border: 1px solid var(--borda); border-left: 3px solid var(--verde-marca); border-radius: var(--raio-controle);
+  text-transform: none; font-size: 14px; font-weight: 600; letter-spacing: -.01em; box-shadow: none; }
+.secao-graf > h2 { border-bottom-color: var(--borda); }
+.re-bloco h3, .grupo-fnet h3 { text-transform: none; letter-spacing: -.01em; font-size: 15px; }
+.re-bloco, .grade > .grupo-fnet { border-bottom: 1px solid var(--borda-forte); }
+.resumo h3 { text-transform: none; letter-spacing: -.01em; }
+
+/* calendário */
+.cal-dia { background: var(--painel); border-color: var(--borda); }
+.cal-passado { background: var(--painel-2); }
+.cal-hoje { border: 2px solid var(--verde-marca); }
+
+/* Modelos WM */
+.mod-topo { border-bottom-color: var(--borda); }
+.mod-sec > h2 { color: var(--texto-forte); border-bottom: 1px solid var(--borda-forte); }
+.mod-sec .sobre { color: var(--texto-fraco); }
+.mod-resumo { background: var(--painel); border: 1px solid var(--borda); border-left: 3px solid var(--verde-marca); border-radius: var(--raio-controle); }
+.mod-kpi { border-top: 1px solid var(--borda-forte); }
+.mod-kpi .v { color: var(--texto-forte); }
+table.mod-calor th, table.mod-verde th { background: var(--verde-100); color: var(--verde-texto); text-transform: none; letter-spacing: 0; font-size: 12px; }
+.qa2 { background: #4E7A22; color: #FFFFFF; } .qa1 { background: #33421F; color: #D7EDB8; } .q0 { background: var(--painel-2); color: var(--texto-fraco); }
+.qb1 { background: #4A2A22; color: #F5C2B3; } .qb2 { background: #9E3A24; color: #FFFFFF; }
+table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
+
+@media (max-width: 720px) {
+  main { padding: 14px 12px; }
+  #seletor-lado { padding: 12px 12px 0; }
+  h1 { font-size: 21px; }
+}

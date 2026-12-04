@@ -44,6 +44,28 @@
       ],
       "port": 8767,
       "autoPort": false
+    },
+    {
+      "name": "painel-teste-venv",
+      "runtimeExecutable": "C:\\Users\\felipebs\\AppData\\Local\\4um-wealth\\venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "servidor_local.py",
+        "8770",
+        "--sem-atualizar"
+      ],
+      "port": 8770,
+      "autoPort": false
+    },
+    {
+      "name": "painel-teste-2",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "servidor_local.py",
+        "8769",
+        "--sem-atualizar"
+      ],
+      "port": 8769,
+      "autoPort": false
     }
   ]
 }
