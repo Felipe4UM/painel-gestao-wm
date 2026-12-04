@@ -7509,7 +7509,7 @@ async function paginaIndices() {
     const nomes = G.indices.filter((nm) => R.retornos[nm]);
     limparGraficos();
     app.innerHTML = `<div class="cabecalho"><div><h1>Índices</h1>
-        <div class="sub">Retornos mensais e spread de crédito · ANBIMA (IMA, IDA) e Banco Central (CDI, IPCA) · último dado ${dataBR(R.datas[n - 1])}</div></div></div>
+        <div class="sub">Retornos mensais e spread de crédito · ANBIMA (IMA, IDA, IDkA), pelo banco da 4UM, e Banco Central (CDI, IPCA) · último dado ${dataBR(R.datas[n - 1])}</div></div></div>
       <div class="abas" id="grupo-indices">${Object.entries(GRUPOS_INDICES).map(([k, g]) => `<a href="#" data-k="${k}" class="${k === GRUPO_INDICES ? "ativo" : ""}">${g.nome}</a>`).join("")}</div>
       <div class="grade">
         <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Retorno mês a mês</h2>
@@ -7517,7 +7517,7 @@ async function paginaIndices() {
           <div class="rolagem" id="tab-rf"></div>
           <div class="nota">No ano, 12 e 24 meses: retornos publicados pela ANBIMA no último dia; CDI e IPCA, meses já divulgados pelo Banco Central.
             "Acima do IPCA" = (1 + retorno) / (1 + IPCA) − 1; "Acima do CDI" = (1 + retorno) / (1 + CDI) − 1.
-            Os IDAs só têm a série mês a mês a partir de nov/26 (a ANBIMA não abre o histórico); antes disso, "—". * mês corrente, parcial.</div></div>
+            * mês corrente, parcial.</div></div>
         <div class="painel largo"><h2>Retorno mensal</h2><div class="grafico alto" id="gj-rf-barras"></div></div>
         <div class="painel largo"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Retorno acumulado</h2>
           <div class="seletor" id="rf-janela">${[["12", "12 meses"], ["24", "24 meses"], ["36", "36 meses"], ["ano", "No ano"], ["tudo", "Desde 2020"]].map(([k, r]) =>
