@@ -726,11 +726,11 @@ async function iniciarBusca() {
 
 /* ============ roteamento ============ */
 // Mesmas seções, na mesma ordem, nos dois lados: #/on/<seção>/<detalhe> e #/off/<seção>/<detalhe>
-// Brasil e Mundo abrem em Notícias e agenda (a antiga página Início repetia o que vem nas seções); "noticias" fica como endereço
+// Notícias e agenda saíram do Painel (sem links externos): os endereços antigos de notícias abrem o Macro
 const SECOES = [["", "Notícias e agenda"], ["macro", "Macro"], ["juros", "Juros"], ["empresas", "Empresas"], ["downloads", "Downloads"]];
 const ROTAS = {
-  on: { banco: (p) => paginaBanco(p), "": () => irPara("#/cons/noticias/brasil"),
-    noticias: (p) => irPara(p === "eleicoes" ? "#/cons/noticias/eleicoes" : "#/cons/noticias/brasil"), macro: paginaMacro, juros: paginaJuros, empresas: paginaEmpresas, empresa: paginaEmpresa, downloads: paginaDownloads },
+  on: { banco: (p) => paginaBanco(p), "": () => irPara("#/on/macro/atividade"),
+    noticias: () => irPara("#/on/macro/atividade"), macro: paginaMacro, juros: paginaJuros, empresas: paginaEmpresas, empresa: paginaEmpresa, downloads: paginaDownloads },
   off: Object.fromEntries(SECOES.map(([k]) => [k, (p) => paginaOffshore(k, p)])),
 };
 // Consolidado abre em Notícias e agenda; "noticias" fica como endereço antigo
@@ -738,8 +738,8 @@ const ROTAS = {
 // endereços antigos (Comitê, atividade, inflação, juros) abrem os Gráficos
 const SECOES_CONS = [["", "Notícias e agenda"], ["graficos", "Gráficos"]];
 // Notícias e agenda ficam no Consolidado, com abas Todas, Brasil, Mundo (e Eleições, quando ativas)
-ROTAS.cons = { "": () => paginaNoticias("cons"),
-  noticias: (p) => (p === "brasil" ? paginaNoticias("on") : p === "mundo" ? paginaNoticias("off") : p === "eleicoes" ? paginaEleicoes() : paginaNoticias("cons")),
+ROTAS.cons = { "": () => irPara("#/on/macro/atividade"),
+  noticias: () => irPara("#/on/macro/atividade"),
   // Gráficos: EUA (recorte global) e Países ficam no Painel; o recorte do Brasil abre a aba equivalente do Brasil
   graficos: (p) => {
     const [tema = "crescimento", recorte = ""] = String(p || "").split("-");
@@ -751,8 +751,8 @@ ROTAS.cons = { "": () => paginaNoticias("cons"),
     return irPara(`#/cons/graficos/${tema === "rv" ? "crescimento" : tema}-paises`);
   }, comite: (p) => irPara(doComite(p)),
   atividade: () => irPara("#/cons/graficos/crescimento"), inflacao: () => irPara("#/cons/graficos/inflacao"), juros: () => irPara("#/cons/graficos/juros") };
-ROTAS.off.noticias = () => irPara("#/cons/noticias/mundo");
-ROTAS.off[""] = () => irPara("#/cons/noticias/mundo");
+ROTAS.off.noticias = () => irPara("#/off/macro/eua/atividade");
+ROTAS.off[""] = () => irPara("#/off/macro/eua/atividade");
 async function irPara(endereco) { location.replace(endereco); }  // endereço antigo -> novo (o hashchange abre a página)
 ROTAS.off.empresas = () => paginaEmpresasMundo();
 // Abas que juntam duas páginas: Juros fica dentro da Política monetária e Emprego dentro de Crescimento. A segunda página é
@@ -862,17 +862,16 @@ const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOE
 function desenharMenuLateral(lado, secao) {
   const atual = secao === "noticias" ? "" : secao;
   const emEmpresas = atual === "empresas";
-  // Gestão: Notícias e agenda e o Painel (Brasil | Mundo, Macro, Juros, Gráficos e Downloads escolhidos na barra do próprio Painel)
+  // Gestão: o Painel (Brasil | Mundo, Macro, Juros, Gráficos e Downloads escolhidos na barra do próprio Painel)
   const noPainel = emPainel(lado, atual);
-  const grupos = `<div class="lateral-grupo"><a href="#/cons" class="lateral-lado ${lado === "cons" && !noPainel ? "ativo" : ""}">Notícias e agenda</a></div>
-    <div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
+  const grupos = `<div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
     <div class="lateral-grupo"><a href="#/modelos" class="lateral-lado ${lado === "modelos" ? "ativo" : ""}">Modelos WM</a></div>
     <div class="lateral-grupo"><a href="#/addepar/rentabilidade" class="lateral-lado ${lado === "addepar" ? "ativo" : ""}">Addepar</a>
       ${CART_SECOES.map(([id, nome]) => `<a href="#/addepar/${id}" class="lateral-item ${lado === "addepar" && secao === id ? "ativo" : ""}">${nome}</a>`).join("")}</div>`;
   // como no Intel: as abas do topo escolhem a área (Gestão ou Produtos) e a navegação à esquerda mostra só as páginas dela
   const emProdutos = lado === "produtos" || emEmpresas || secao === "empresa";
   const abasTopo = document.getElementById("abas-topo");
-  if (abasTopo) abasTopo.innerHTML = `<a href="#/cons" class="${emProdutos ? "" : "ativo"}">Gestão</a>`
+  if (abasTopo) abasTopo.innerHTML = `<a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="${emProdutos ? "" : "ativo"}">Gestão</a>`
     + `<a href="#/produtos" class="${emProdutos ? "ativo" : ""}">Produtos</a>`;
   const navGestao = `<nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>`;
   document.getElementById("menu-lateral").innerHTML = `
@@ -5660,7 +5659,7 @@ async function paginaEmpresas(aba) {
         <tr><th>Data</th><th>Papel</th><th style="text-align:left">Tipo</th><th style="text-align:left">Assunto</th></tr>
         ${itens.slice(0, 400).map((e) => `<tr><td>${dataBR(e.data)}</td><td><a href="#/on/empresa/${esc(e.id)}">${esc(e.id)}</a></td>
           <td style="text-align:left"><span class="etiqueta etiqueta-${esc(e.categoria)}">${NOME_CATEGORIA[e.categoria] || esc(e.categoria)}</span>${e.data === hoje ? ' <span class="etiqueta etiqueta-novo">hoje</span>' : ""}</td>
-          <td style="white-space:normal;text-align:left">${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.assunto)}</a>` : esc(e.assunto)}${e.tipo && e.tipo !== e.assunto ? ` <span class="sub">(${esc(e.tipo)})</span>` : ""}</td></tr>`).join("")}
+          <td style="white-space:normal;text-align:left">${esc(e.assunto)}${e.tipo && e.tipo !== e.assunto ? ` <span class="sub">(${esc(e.tipo)})</span>` : ""}</td></tr>`).join("")}
         </table>${itens.length > 400 ? `<p class="sub">Mostrando os 400 mais recentes de ${num(itens.length, 0)}; use o filtro para ver os demais.</p>` : ""}`
         : `<p class="sub">Nenhum documento com esses filtros.</p>`;
     };
@@ -5870,7 +5869,7 @@ function desenharEventos(eventos, filtro) {
   document.getElementById("lista-eventos").innerHTML = lista.length ? `<table class="tabela">
     <tr><th>Data</th><th style="text-align:left">Tipo</th><th style="text-align:left">Assunto</th></tr>
     ${lista.slice(0, 150).map((e) => `<tr><td>${dataBR(e.data)}</td><td style="text-align:left" class="${e.categoria === "fato" ? "" : "sub"}">${NOME_CATEGORIA[e.categoria]}</td>
-      <td style="white-space:normal;text-align:left">${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.assunto)}</a>` : esc(e.assunto)}</td></tr>`).join("")}</table>`
+      <td style="white-space:normal;text-align:left">${esc(e.assunto)}</td></tr>`).join("")}</table>`
     : `<p class="sub">Nenhum documento desse tipo nos últimos 3 anos.</p>`;
 }
 
@@ -5887,7 +5886,7 @@ function desenharNegocio(neg, resumo) {
   area.innerHTML = `<h2>Negócio — trechos do Formulário de Referência</h2>
     ${neg.secoes.map((s, i) => `<details ${i === 0 ? "open" : ""} style="margin:6px 0">
       <summary style="cursor:pointer;color:var(--ambar)">${esc(s.titulo)}</summary>
-      <div style="margin-top:8px">${paragrafos(s.texto)}${s.cortado ? `<p class="sub">… trecho. <a href="${esc(neg.link)}" target="_blank" rel="noopener">Leia a seção completa no formulário</a>.</p>` : ""}</div>
+      <div style="margin-top:8px">${paragrafos(s.texto)}${s.cortado ? `<p class="sub">… trecho; a seção completa está no formulário entregue à CVM.</p>` : ""}</div>
     </details>`).join("")}
     <div class="nota">Texto da própria empresa, extraído do ${esc(neg.fonte)} entregue à CVM, sem edição.</div>`;
 }
@@ -5904,8 +5903,8 @@ function desenharFicha(f) {
   area.innerHTML = `
     <h2>Sobre a empresa</h2>
     ${f.descricao ? `<p style="margin:0 0 8px;line-height:1.6">${esc(f.descricao)}</p>` : ""}
-    <div class="nota">${[f.segmento, f.site ? `<a href="${esc(/^https?:/i.test(f.site) ? f.site : "https://" + f.site)}" target="_blank" rel="noopener">${esc(f.site)}</a>` : null,
-      f.fre ? `<a href="${esc(f.fre.link)}" target="_blank" rel="noopener">Formulário de Referência ${esc(f.fre.referencia.slice(0, 4))} (v${esc(f.fre.versao)})</a>` : null].filter(Boolean).join(" · ")}</div>
+    <div class="nota">${[f.segmento, f.site ? esc(f.site) : null,
+      f.fre ? `Formulário de Referência ${esc(f.fre.referencia.slice(0, 4))} (v${esc(f.fre.versao)})` : null].filter(Boolean).join(" · ")}</div>
     <div class="grade-cartoes" style="margin-top:10px">
       ${cartao("Free float", f.free_float != null ? `${num(f.free_float, 1)}%` : "—", "ações em circulação")}
       ${cartao("Acionistas", f.base_acionistas ? n0((f.base_acionistas.pf || 0) + (f.base_acionistas.pj || 0) + (f.base_acionistas.institucionais || 0)) : "—",
@@ -7902,7 +7901,7 @@ function listaNoticias(itens, maximo = 300, botaoMais = false) {
   const mais = botaoMais && resto > 0 ? `<div style="text-align:center;margin-top:8px"><button class="botao" data-mais-noticias>Mostrar mais ${num(Math.min(resto, 300), 0)} (faltam ${num(resto, 0)})</button></div>` : "";
   return `<div class="rolagem rolagem-y"><table class="tabela">
     ${itens.slice(0, maximo).map((n) => `<tr><td class="sub">${dataHoraBR(n.data)}</td>
-      <td style="text-align:left;white-space:normal"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>
+      <td style="text-align:left;white-space:normal">${esc(n.titulo)}
         ${(n.empresas || []).map((id) => `<a class="etiqueta" href="#/on/empresa/${esc(id)}">${esc(id)}</a>`).join("")}</td>
       <td class="sub">${esc(n.fonte)}${n.tipo === "mercado" ? "" : ' <span class="etiqueta">oficial</span>'}</td></tr>`).join("")}</table></div>${mais}`;
 }
@@ -8478,7 +8477,7 @@ function desenharValuationEUA(V, abas, aba) {
         ${T.pendente ? pendente(T.pendente) : ""}${erro(T, "Shiller")}
         <div class="painel"><h2>P/E forward 12 meses do S&P 500</h2><div class="grafico" id="g-forward" style="height:340px"></div>
           <div class="nota">Fonte: ${esc(F.fonte || "—")}. ${esc(F.metodo || "")} As médias de 5 e 10 anos são as que a FactSet publica em cada relatório
-            (tracejadas). ${esc(F.historico_obs || "")} Último relatório: <a href="${esc(U.url || "#")}" target="_blank" rel="noopener">${dataBR(U.data)}</a>.</div></div>
+            (tracejadas). ${esc(F.historico_obs || "")} Último relatório: ${dataBR(U.data)}.</div></div>
         ${erro(F, "FactSet")}
       </div>${notas}`;
     decorarPaineis();
@@ -8639,7 +8638,7 @@ async function paginaEmpresaMundo(id) {
   app.innerHTML = `
     <div class="cabecalho"><div><h1>${esc(emp.tickers.join(" / "))} · ${esc(emp.nome)}</h1>
       <div class="sub">${esc(emp.setor || "")} · ${esc(emp.cnpj)} · ${emp.peso_sp500 != null ? `${num(emp.peso_sp500, 2)}% do S&P 500 · ` : ""}último período ${ltm.periodos.length ? dataBR(ltm.periodos[n]) : "—"} · valores em US$</div></div>
-      ${k10 ? `<a class="botao" href="${esc(k10.link)}" target="_blank" rel="noopener">Último 10-K na SEC</a>` : ""}</div>
+      </div>
     <div class="grade-cartoes">
       ${cartao(`Preço ${esc(emp.id)}`, cot.preco ? `US$ ${num(cot.preco, 2)}` : "—", cot.preco ? `<span class="${classeSinal(cot.variacao_dia)}">${num(cot.variacao_dia, 2)}%</span> · ${dataBR(cot.data)} · Yahoo` : "")}
       ${cartao("Valor de mercado", reais(mc), "preço × ações em circulação")}
@@ -8663,7 +8662,7 @@ async function paginaEmpresaMundo(id) {
       area().innerHTML = `<div class="grade grade-empilhada"><div class="painel" data-info="empresas_mundo"><h2>Cadastro na SEC</h2><table class="tabela">
         ${linhas.map(([k, v]) => `<tr><td style="text-align:left" class="sub">${k}</td><td style="text-align:left">${esc(v)}</td></tr>`).join("")}</table>
         <div class="nota">A descrição completa do negócio, dos riscos e da estratégia está no item 1 ("Business") e no item 1A ("Risk Factors") do relatório anual
-          ${k10 ? `<a href="${esc(k10.link)}" target="_blank" rel="noopener">10-K entregue em ${dataBR(k10.data)}</a>` : "10-K"}. Fonte: SEC EDGAR.</div></div></div>`;
+          ${k10 ? `10-K entregue em ${dataBR(k10.data)}` : "10-K"}. Fonte: SEC EDGAR.</div></div></div>`;
     },
     eventos: () => {
       const docs = emp.documentos || [];
@@ -8671,12 +8670,12 @@ async function paginaEmpresaMundo(id) {
       area().innerHTML = `<div class="grade grade-empilhada"><div class="painel" data-info="documentos_sec"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Documentos entregues à SEC</h2>
           <div class="seletor" id="sel-docs">${filtros.map(([k, r]) => `<button data-k="${k}" class="${k === "todos" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
         <div class="rolagem rolagem-y" id="lista-docs"></div>
-        <div class="nota">Últimos 3 anos, com link para o documento original na SEC. 8-K = comunicado de fato relevante; o assunto vem dos itens informados pela empresa.</div></div></div>`;
+        <div class="nota">Últimos 3 anos, conforme entregues à SEC. 8-K = comunicado de fato relevante; o assunto vem dos itens informados pela empresa.</div></div></div>`;
       const desenhar = (f) => {
         const lista = docs.filter((d) => f === "todos" || (f === "relevantes" && d.relevante) || (f === "resultados" && /Resultado/.test(d.assunto)) || (f === "relatorios" && /^10-[KQ]/.test(d.tipo)));
         document.getElementById("lista-docs").innerHTML = lista.length ? `<table class="tabela"><tr><th>Data</th><th style="text-align:left">Tipo</th><th style="text-align:left">Assunto</th></tr>
           ${lista.map((d) => `<tr><td>${dataBR(d.data)}</td><td style="text-align:left" class="${d.relevante ? "" : "sub"}">${esc(d.tipo)}</td>
-            <td style="text-align:left;white-space:normal"><a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.assunto)}</a></td></tr>`).join("")}</table>` : `<p class="sub">Nenhum documento desse tipo.</p>`;
+            <td style="text-align:left;white-space:normal">${esc(d.assunto)}</td></tr>`).join("")}</table>` : `<p class="sub">Nenhum documento desse tipo.</p>`;
       };
       document.getElementById("sel-docs").addEventListener("click", (ev) => {
         const b = ev.target.closest("button"); if (!b) return;
@@ -8709,7 +8708,7 @@ async function paginaEmpresaMundo(id) {
           <details><summary class="sub" style="cursor:pointer">Tabela de indicadores (anos fechados e LTM, padronizados)</summary><div class="rolagem" id="tab-ind"></div></details></div>
         <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Demonstrações como divulgadas à SEC</h2>
           <div class="seletor" id="sel-dem">${opcoes.map(([k, r]) => `<button data-k="${k}" class="${k === DEMONSTRACAO_MUNDO ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
-          ${d ? `<div class="nota">${esc(d.documento)} entregue em ${dataBR(d.data)} · <a href="${esc(d.link)}" target="_blank" rel="noopener">abrir o documento na SEC</a> ·
+          ${d ? `<div class="nota">${esc(d.documento)} entregue em ${dataBR(d.data)} ·
             linhas, nomes e abertura exatamente como a empresa divulgou (em inglês); AV = análise vertical (DRE sobre a receita total; balanço sobre o ativo total).</div>` :
             `<p class="sub">Demonstrações indisponíveis.</p>`}</div>
         ${d ? `<div class="painel" data-info="demonstracoes_sec"><h2>${esc((d.dre || {}).titulo || "Income statement")}</h2><div class="rolagem">${tabela(d.dre, /^(total )?(net )?(revenues?|sales)|^net sales|^total net revenue|^revenues?,? net/i)}</div></div>
@@ -11672,8 +11671,7 @@ async function paginaStatus() {
   const marca = (ok) => `<span class="${ok ? "pos" : "neg"}">${ok ? "✔" : "✖"}</span>`;
   const quando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
   app.innerHTML = `
-    <div class="cabecalho"><div><h1>Status dos dados</h1><div class="sub">Resultado da última atualização automática e das checagens do monitor de fontes</div></div>
-      <a class="botao" href="https://github.com/Felipe4UM/painel-gestao-wm/actions" target="_blank" rel="noopener">Execuções no GitHub</a></div>
+    <div class="cabecalho"><div><h1>Status dos dados</h1><div class="sub">Resultado da última atualização automática e das checagens do monitor de fontes</div></div></div>
     <div class="painel" style="margin-bottom:10px"><h2>Observações em aberto</h2>${(() => {
       const ab = (obs && obs.abertas) || [];
       return ab.length ? `<table class="tabela"><tr><th>Fonte</th><th style="text-align:left">Problema</th><th>Desde</th></tr>
