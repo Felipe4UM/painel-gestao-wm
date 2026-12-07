@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-04",
+ "gerado_em": "2026-12-07",
  "ordem_ratings": [
   "S/R",
   "D",
@@ -604,11 +604,11 @@
   },
   "26324298000189": {
    "ticker": "KDIF11",
-   "mes": "2026-10",
+   "mes": "2026-11",
    "pl": 2677259520.0,
    "monitorado": true,
    "ativos": 81,
-   "lido": 92.4,
+   "lido": 92.0,
    "dist": [
     [
      "S/R",
@@ -624,7 +624,7 @@
     ],
     [
      "BBB-",
-     4.1
+     6.7
     ],
     [
      "A-",
@@ -632,30 +632,30 @@
     ],
     [
      "A",
-     8.8
+     8.5
     ],
     [
      "A+",
-     11.8
+     11.2
     ],
     [
      "AA-",
-     11.6
+     9.3
     ],
     [
      "AA",
-     13.1
+     13.0
     ],
     [
      "AA+",
-     4.8
+     5.2
     ],
     [
      "AAA",
-     24.5
+     24.4
     ]
    ],
-   "abaixo_de_a": 10.7,
+   "abaixo_de_a": 13.3,
    "sem_rating": 5.4
   },
   "48969881000180": {
@@ -1384,34 +1384,6 @@
    "sinais": []
   },
   {
-   "grupo": "Perfin",
-   "empresa": null,
-   "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A.",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
-   "detalhe": "",
-   "exposicao": {
-    "KDIF11": 2.1
-   },
-   "series": [
-    {
-     "fundo": "KDIF11",
-     "codigo": "CRMD11",
-     "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A. Perfin",
-     "rating": "S/R",
-     "peso": 2.1,
-     "taxa": 8.82,
-     "spread": null,
-     "idx": "IPCA",
-     "valor": 56222450
-    }
-   ],
-   "valor": 56222450,
-   "pior": "S/R",
-   "situacao": "normal",
-   "sinais": []
-  },
-  {
    "grupo": "a confirmar (Hidro Forte)",
    "empresa": null,
    "emissor": null,
@@ -1449,6 +1421,34 @@
    "valor": 51409363,
    "pior": "S/R",
    "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "Perfin",
+   "empresa": null,
+   "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A.",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
+   "detalhe": "",
+   "exposicao": {
+    "KDIF11": 1.9
+   },
+   "series": [
+    {
+     "fundo": "KDIF11",
+     "codigo": "CRMD11",
+     "emissor": "Usina de Energia Fotovoltaica de Coromandel S.A. Perfin",
+     "rating": "S/R",
+     "peso": 1.9,
+     "taxa": 8.82,
+     "spread": null,
+     "idx": "IPCA",
+     "valor": 50867931
+    }
+   ],
+   "valor": 50867931,
+   "pior": "S/R",
+   "situacao": "normal",
    "sinais": []
   },
   {
@@ -1966,6 +1966,34 @@
    "sinais": []
   },
   {
+   "grupo": "GVS Holding",
+   "empresa": null,
+   "emissor": "GVS Portfolio 3 SPE S.A.",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
+   "detalhe": "Fiança corporativa da GVS Holding e dos sócios controladores (carta da Kinea, set/26).",
+   "exposicao": {
+    "KDIF11": 1.1
+   },
+   "series": [
+    {
+     "fundo": "KDIF11",
+     "codigo": "GVSP11",
+     "emissor": "GVS Portfolio 3 SPE S.A. GVS Holding",
+     "rating": "S/R",
+     "peso": 1.1,
+     "taxa": 10.42,
+     "spread": null,
+     "idx": "IPCA",
+     "valor": 29449855
+    }
+   ],
+   "valor": 29449855,
+   "pior": "S/R",
+   "situacao": "normal",
+   "sinais": []
+  },
+  {
    "grupo": "a confirmar (CRI Axis Solar X 1S 1E)",
    "empresa": null,
    "emissor": null,
@@ -1994,34 +2022,6 @@
    "sinais": [
     "spread de até 4,5%"
    ]
-  },
-  {
-   "grupo": "GVS Holding",
-   "empresa": null,
-   "emissor": "GVS Portfolio 3 SPE S.A.",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
-   "detalhe": "Fiança corporativa da GVS Holding e dos sócios controladores (carta da Kinea, set/26).",
-   "exposicao": {
-    "KDIF11": 1.0
-   },
-   "series": [
-    {
-     "fundo": "KDIF11",
-     "codigo": "GVSP11",
-     "emissor": "GVS Portfolio 3 SPE S.A. GVS Holding",
-     "rating": "S/R",
-     "peso": 1.0,
-     "taxa": 10.4,
-     "spread": null,
-     "idx": "IPCA",
-     "valor": 26772595
-    }
-   ],
-   "valor": 26772595,
-   "pior": "S/R",
-   "situacao": "normal",
-   "sinais": []
   },
   {
    "grupo": "a confirmar (Alares)",
@@ -2867,17 +2867,6 @@
      "spread": null,
      "idx": "CDI",
      "valor": 10709038
-    },
-    {
-     "fundo": "KDIF11",
-     "codigo": "CTOL18",
-     "emissor": "Concessionária Via Rio S.A. Motiva",
-     "rating": "S/R",
-     "peso": 0.0,
-     "taxa": 1.9,
-     "spread": null,
-     "idx": "CDI",
-     "valor": 0
     }
    ],
    "valor": 10709038,
@@ -3675,6 +3664,35 @@
    "sinais": []
   },
   {
+   "grupo": "CPFL Energia",
+   "empresa": "CPFE3",
+   "emissor": "Companhia Paulista de Força e Luz",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do KDIF11, nov/26 (coluna Grupo Controlador da Kinea)",
+   "detalhe": "",
+   "exposicao": {
+    "KDIF11": 0.1
+   },
+   "series": [
+    {
+     "fundo": "KDIF11",
+     "codigo": "PALFB6",
+     "emissor": "Companhia Paulista de Força e Luz CPFL Energia",
+     "rating": "S/R",
+     "peso": 0.1,
+     "taxa": 7.71,
+     "spread": null,
+     "idx": "IPCA",
+     "valor": 2677260
+    }
+   ],
+   "valor": 2677260,
+   "pior": "S/R",
+   "balanco": "CPFE3, balanço de 2026-09-30: dívida líquida/EBITDA de 1,9x",
+   "situacao": "normal",
+   "sinais": []
+  },
+  {
    "grupo": "a confirmar (AGE Telecom Telecom)",
    "empresa": null,
    "emissor": null,
@@ -3944,19 +3962,19 @@
    "balanco": "BRKM3, balanço de 2026-09-30: patrimônio líquido negativo, prejuízo de R$ 7,7 bi em 12 meses, dívida líquida/EBITDA de 6,3x",
    "eventos": [
     {
-     "data": "2026-11-25",
-     "t": "Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
-     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283"
-    },
-    {
-     "data": "2026-11-24",
-     "t": "Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
-     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839"
-    },
-    {
      "data": "2026-09-25",
      "t": "Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
      "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421"
+    },
+    {
+     "data": "2026-08-28",
+     "t": "Braskem comunica sobre deferimento do processamento da recuperação extrajudicial",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1562270"
+    },
+    {
+     "data": "2026-08-24",
+     "t": "Braskem comunica sobre informações compartilhadas com investidores no contexto do plano de Recuperação Extrajudicial",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1560756"
     }
    ],
    "situacao": "alerta",
@@ -4616,6 +4634,34 @@
     }
    ],
    "valor": 109767640,
+   "pior": "BBB-",
+   "situacao": "normal",
+   "sinais": []
+  },
+  {
+   "grupo": "GNA",
+   "empresa": null,
+   "emissor": "UTE GNA II Geração de Energia S.A.",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do KDIF11, nov/26 (coluna Grupo Controlador da Kinea)",
+   "detalhe": "GNA (Gás Natural Açu): joint venture de Prumo/EIG, bp, Siemens e SPIC, no Porto do Açu (RJ).",
+   "exposicao": {
+    "KDIF11": 2.6
+   },
+   "series": [
+    {
+     "fundo": "KDIF11",
+     "codigo": "UTEG22",
+     "emissor": "UTE GNA II Geração de Energia S.A. GNA",
+     "rating": "BBB-",
+     "peso": 2.6,
+     "taxa": 9.58,
+     "spread": null,
+     "idx": "IPCA",
+     "valor": 69608748
+    }
+   ],
+   "valor": 69608748,
    "pior": "BBB-",
    "situacao": "normal",
    "sinais": []

@@ -1,26 +1,27 @@
 {
  "cnpj": "26324298000189",
- "atualizado_em": "2026-11-27",
+ "atualizado_em": "2026-12-07",
  "nome": "KINEA INFRA FIF CIC INCENTIVADOS EM INFRAESTRUTURA RF CP",
  "ticker": "KDIF11",
  "tipo": "fiinfra",
  "gestor": "Kinea Investimentos",
  "foco": null,
- "fonte": "Cartas do gestor publicadas na B3, de mai/26 a out/26 (6 cartas), e comunicados do período",
+ "fonte": "Cartas do gestor publicadas na B3, de mai/26 a nov/26 (7 cartas), e comunicados do período",
  "nota_fonte": "O KDIF11 deixou de entregar no Fundos.NET em 2021; as cartas mensais estão no site de fundos listados da B3. O comentário de cada mês resume também os fatos relevantes, comunicados e assembleias publicados no mês.",
  "modelo": "FI-Infra: carteira, taxa e duration, eventos de crédito, rendimento, caixa, emissões e mercado",
  "leitura": {
-  "relatorios": 17,
-  "paginas": 95,
-  "tokens_brutos": 47236,
-  "tokens_lidos": 50861
+  "relatorios": 18,
+  "paginas": 107,
+  "tokens_brutos": 54847,
+  "tokens_lidos": 54838
  },
  "trimestres": [
   {
    "tri": "4T26",
    "parcial": true,
    "meses": [
-    "2026-10"
+    "2026-10",
+    "2026-11"
    ],
    "atencao": [
     {
@@ -31,16 +32,16 @@
      }
     },
     {
-     "t": "Cota abaixo do IMA-B: +3,1% em 12 meses contra +11,5%.",
+     "t": "Cota abaixo do IMA-B: +2,6% em 12 meses contra +12,7%, pela alta dos prêmios das incentivadas.",
      "p": {
-      "m": "2026-10",
-      "p": 1
+      "m": "2026-11",
+      "p": 2
      }
     },
     {
-     "t": "Deságio na B3 saltou para 8,35% em outubro.",
+     "t": "Deságio na B3 foi de 8,35% (out) para 3,49% (nov); cota de mercado +7,3% em novembro.",
      "p": {
-      "m": "2026-10",
+      "m": "2026-11",
       "p": 2
      }
     }
@@ -53,6 +54,13 @@
        "t": "Vita Sertão (+R$ 121 mi) e multa recebida por operação cancelada.",
        "p": {
         "m": "2026-10",
+        "p": 4
+       }
+      },
+      {
+       "t": "Sem novos investimentos em novembro.",
+       "p": {
+        "m": "2026-11",
         "p": 4
        }
       }
@@ -307,20 +315,20 @@
   {
    "quando": "2026-07",
    "o_que": "Informar todo mês a evolução do caso Thopen",
-   "status": "cumprido",
-   "detalhe": "Atualizações em ago, set e out.",
+   "status": "atrasado",
+   "detalhe": "Atualizações em ago, set e out; sem menção na carta de nov/26.",
    "ref": {
-    "m": "2026-10",
-    "p": 1
+    "m": "2026-11",
+    "p": null
    }
   },
   {
    "quando": "2026-10",
    "o_que": "Novo desembolso pequeno em novembro",
-   "status": "em andamento",
-   "detalhe": "A conferir na carta de nov/26.",
+   "status": "não cumprido",
+   "detalhe": "A carta de nov/26 informa que o fundo não fez novos investimentos no mês.",
    "ref": {
-    "m": "2026-10",
+    "m": "2026-11",
     "p": 4
    }
   }
@@ -349,6 +357,138 @@
   }
  ],
  "relatorios": [
+  {
+   "mes": "2026-11",
+   "entrega": "04/12/2026",
+   "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-12-04T19-38-56-pdf",
+   "paginas": 12,
+   "tokens_lidos": 3977,
+   "titulo": "Carta do gestor",
+   "padrao": "comentário do mês (IAgo, calibrado pelos grifos do usuário em nov/2026)",
+   "secoes": [
+    {
+     "nome": "Posicionamento",
+     "itens": [
+      {
+       "t": "Sem novos investimentos em novembro.",
+       "p": 4
+      },
+      {
+       "t": "Alocação de 92% do PL em debêntures, a IPCA + 10,28% (prêmio médio de 2,67 p.p. sobre a NTN-B de referência), e 8% em títulos públicos.",
+       "p": [
+        2,
+        6
+       ]
+      },
+      {
+       "t": "O gestor diz manter postura mais defensiva, mas já identificar oportunidades com a alta dos prêmios.",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "nome": "Carteira de crédito",
+     "itens": [
+      {
+       "t": "Carteira total a IPCA + 10,57% (MTM; IPCA + 10,66% em outubro), duration de 6,2 anos e spread de crédito de 2,12%, igual a outubro.",
+       "p": 6
+      },
+      {
+       "t": "Thopen (CC) segue na carteira com 2,8% do PL (TSOL11, TPSO11 e RZKS11); sem atualização do caso na carta de novembro.",
+       "p": [
+        6,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Rendimento e guidance",
+     "itens": [
+      {
+       "t": "R$ 1,15/cota referente a novembro, pagos em 07/12/2026, mesmo valor de outubro; dividend yield de 13,4% em 12 meses.",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "nome": "Desempenho do mês",
+     "itens": [
+      {
+       "t": "Fundo +1,78% no mês; IMA-B +3,10%. Em 12 meses, +2,62% e +12,69%.",
+       "p": 2
+      },
+      {
+       "t": "Cota de mercado +7,29% no mês; deságio na B3 caiu para 3,49% (R$ 109,95 contra R$ 115,12 da cota patrimonial).",
+       "p": [
+        2,
+        5
+       ]
+      },
+      {
+       "t": "O gestor atribui a diferença para o IMA-B à alta dos prêmios das debêntures incentivadas, no 9º mês seguido de alta: +1,14 p.p. em 2026, o que gera perda contábil não realizada de cerca de 6,8% numa carteira de duration próxima de 6 anos.",
+       "p": [
+        2,
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "nome": "Fatos relevantes, comunicados e assembleias",
+     "itens": [
+      {
+       "t": "30/11: comunicado de pagamento de rendimentos de R$ 1,15/cota.",
+       "p": null,
+       "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-30T18-25-34-pdf"
+      }
+     ]
+    },
+    {
+     "nome": "Posições",
+     "nota": "Empresas com rating abaixo de A ou sem rating, pela tabela de carteira do relatório",
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-12-04T19-38-56-pdf",
+     "itens": [
+      {
+       "t": "Perfin - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "Ecorodovias - SR / 1,90% do PL.",
+       "p": null
+      },
+      {
+       "t": "GVS Holding - SR / 1,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Motiva - SR / 0,40% do PL.",
+       "p": null
+      },
+      {
+       "t": "CPFL Energia - SR / 0,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "Thopen Energia - CC / 2,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Conasa - B- / 3,80% do PL.",
+       "p": null
+      },
+      {
+       "t": "Rota do Pará - BBB- / 4,10% do PL.",
+       "p": null
+      },
+      {
+       "t": "GNA - BBB- / 2,60% do PL.",
+       "p": null
+      }
+     ]
+    }
+   ]
+  },
   {
    "mes": "2026-10",
    "entrega": "05/11/2026",

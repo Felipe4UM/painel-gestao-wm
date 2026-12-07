@@ -1,5 +1,5 @@
 {
- "lido_em": "2026-12-04",
+ "lido_em": "2026-12-07",
  "fonte": "tabela de carteira dos relatórios mensais (B3), pipeline/fiinfra_leitor.py",
  "fundos": {
   "40502607000194": {
@@ -1844,19 +1844,6 @@
   "42730834000100": {
    "ticker": "JURO11",
    "meses": {
-    "2025-11": {
-     "modelo": "Sparta",
-     "origem": "média ponderada",
-     "pagina": 7,
-     "ativos": 125,
-     "cobertura": 75.8,
-     "duration": 4.99,
-     "spread": 0.65,
-     "divulgado": null,
-     "divulgado_spread": null,
-     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/JURO_2025-12-05T11-50-15-437-pdf",
-     "relatorio": "Relatório Gerencial - Novembro/2025"
-    },
     "2026-01": {
      "modelo": "Sparta",
      "origem": "média ponderada",
@@ -2014,29 +2001,6 @@
   "26324298000189": {
    "ticker": "KDIF11",
    "meses": {
-    "2025-11": {
-     "modelo": "Kinea",
-     "origem": "total do gestor",
-     "indexador": "IPCA",
-     "taxa": 8.44,
-     "duration": 6.2,
-     "spread": 1.06,
-     "cobertura": 100.0,
-     "pagina": 6,
-     "obs": "taxa MTM e duration do total da carteira",
-     "divulgado": {
-      "indexador": "IPCA",
-      "taxa": 8.44,
-      "base": "carteira",
-      "trecho": "total da tabela de carteira"
-     },
-     "divulgado_spread": {
-      "spread": 1.06,
-      "trecho": "total da tabela de carteira"
-     },
-     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF_2025-12-04T18-09-14-223-pdf",
-     "relatorio": "Carta do Gestor KDIF11 Nov/25"
-    },
     "2025-12": {
      "modelo": "Kinea",
      "origem": "total do gestor",
@@ -2289,27 +2253,35 @@
      },
      "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-11-05T16-07-33-pdf",
      "relatorio": "Carta do Gestor KDIF11 Out/26"
+    },
+    "2026-11": {
+     "modelo": "Kinea",
+     "origem": "total do gestor",
+     "indexador": "IPCA",
+     "taxa": 10.57,
+     "duration": 6.2,
+     "spread": 2.45,
+     "cobertura": 100.0,
+     "pagina": 6,
+     "obs": "taxa MTM e duration do total da carteira",
+     "divulgado": {
+      "indexador": "IPCA",
+      "taxa": 10.57,
+      "base": "carteira",
+      "trecho": "total da tabela de carteira"
+     },
+     "divulgado_spread": {
+      "spread": 2.45,
+      "trecho": "total da tabela de carteira"
+     },
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/KDIF-2026-12-04T19-38-56-pdf",
+     "relatorio": "Carta do Gestor KDIF11 Nov/26"
     }
    }
   },
   "46420627000100": {
    "ticker": "OGIN11",
    "meses": {
-    "2025-11": {
-     "modelo": "texto do relatório",
-     "origem": "divulgado pelo gestor",
-     "spread": 0.44,
-     "duration": null,
-     "cobertura": 100.0,
-     "divulgado_spread": {
-      "spread": 0.44,
-      "trecho": "idendo Mensal R$ 0,20 Reserva de Lucro¹ 0,44 % Spread de Crédito² CDI+ % a.a. 5,96 Duration An"
-     },
-     "obs": "sem tabela de ativos legível; spread escrito pelo gestor",
-     "divulgado": null,
-     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN_2025-12-05T11-54-14-093-pdf",
-     "relatorio": "Relatório Gerencial - Novembro/2025"
-    },
     "2025-12": {
      "modelo": "texto do relatório",
      "origem": "divulgado pelo gestor",
@@ -2474,6 +2446,21 @@
      "divulgado": null,
      "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN-2026-11-10T14-34-24-pdf",
      "relatorio": "Relatório Gerencial - Outubro/2026"
+    },
+    "2026-11": {
+     "modelo": "texto do relatório",
+     "origem": "divulgado pelo gestor",
+     "spread": 0.83,
+     "duration": null,
+     "cobertura": 100.0,
+     "divulgado_spread": {
+      "spread": 0.83,
+      "trecho": "endo Mensal R$ - 0,04 Reserva de Lucro¹ 0,83% Spread de Crédito² a.a. sobre o CDI 3,90 Durati"
+     },
+     "obs": "sem tabela de ativos legível; spread escrito pelo gestor",
+     "divulgado": null,
+     "url": "https://documentos-fundos.b3.com.br/documents/d/guest/OGIN-2026-12-07T11-00-04-pdf",
+     "relatorio": "Relatório Gerencial - Novembro/2026"
     }
    }
   },

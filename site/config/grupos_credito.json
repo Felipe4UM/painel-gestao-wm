@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-11-27",
+ "atualizado_em": "2026-12-07",
  "descricao": "Monitor de crédito (skill IAgo): emissor de debênture → grupo controlador. Chave = código completo (quando o radical colide) ou radical (4 primeiras letras). status: confirmado (fonte citada) | a confirmar.",
  "radicais": {
   "ECOA": {
@@ -329,6 +329,30 @@
    "status": "confirmado",
    "detalhe": "Controlada pelos fundos de infraestrutura do Pátria.",
    "fonte": "carta do gestor do KDIF11 (out/26)"
+  },
+  "UTEG": {
+   "emissor": "UTE GNA II Geração de Energia S.A.",
+   "grupo": "GNA",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "GNA (Gás Natural Açu): joint venture de Prumo/EIG, bp, Siemens e SPIC, no Porto do Açu (RJ).",
+   "fonte": "tabela de carteira do KDIF11, nov/26 (coluna Grupo Controlador da Kinea)"
+  },
+  "UNEG": {
+   "emissor": "UTE GNA I Geração de Energia S.A.",
+   "grupo": "GNA",
+   "empresa": null,
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11, nov/26 (coluna Grupo Controlador da Kinea)"
+  },
+  "PALF": {
+   "emissor": "Companhia Paulista de Força e Luz",
+   "grupo": "CPFL Energia",
+   "empresa": "CPFE3",
+   "status": "confirmado",
+   "detalhe": "",
+   "fonte": "tabela de carteira do KDIF11, nov/26 (coluna Grupo Controlador da Kinea)"
   }
  }
 }
