@@ -4280,7 +4280,10 @@ async function paginaFundoCvm(cnpj, INF = null) {
       [...area().querySelectorAll(".painel")].filter((el) => /^(Composição por tipo|Fundos que investem nele)/.test(el.querySelector("h2")?.textContent || "")).forEach((el) => el.remove());
       // só a carteira aberta: sem ativos abertos, o quadro some e fica um aviso curto
       [...area().querySelectorAll(".painel")].filter((el) => /^Maiores ativos abertos/.test(el.querySelector("h2")?.textContent || "") && !el.querySelector("table")).forEach((el) => el.remove());
-      [...area().querySelectorAll(".painel h2")].forEach((h) => { if (/^Maiores ativos abertos/.test(h.textContent)) h.textContent = `Carteira aberta (${mesCvm(M.carteira_mes)})`; });
+      [...area().querySelectorAll(".painel h2")].forEach((h) => { if (/^Maiores ativos abertos/.test(h.textContent)) h.textContent = `Carteira aberta (${mesCvm(ct.aberta_mes || M.carteira_mes)})`; });
+      // mês mais recente quase todo sob sigilo: a lista é a do último mês em que a CVM já mostra os ativos
+      if (ct.aberta_mes) [...area().querySelectorAll(".painel h2")].filter((h) => /^Carteira aberta/.test(h.textContent))
+        .forEach((h) => h.insertAdjacentHTML("afterend", `<div class="sub" style="margin-bottom:8px">Última carteira aberta disponível na CVM. Em ${mesCvm(M.carteira_mes)} a maior parte dos ativos está sob sigilo${ct.sigilo_ate ? ` até ${dataBR(ct.sigilo_ate)}` : ""}.</div>`));
       if (!area().querySelector(".painel") ) area().insertAdjacentHTML("beforeend", `<div class="painel"><p class="sub">Sem carteira aberta em ${mesCvm(M.carteira_mes)}: os ativos estão sob sigilo ou o fundo investe só por meio de outro fundo.</p></div>`);
       if (!tipos.length) { seletorInf(); return; }
       const tot = tipos.reduce((a, t) => a + t[1], 0);

@@ -341,17 +341,19 @@ def _carteira_completa():
     return am, arq
 
 
-def _carteira(cnpjs):
-    am, arq = _carteira_completa()
+def _ler_cda(arq, so=None):
+    """(abertas, sob sigilo) de um arquivo CDA mensal; so = conjunto de CNPJs para filtrar (None = todos)."""
     partes = _ler(arq)
     abertas, confid = [], []
     for nome, df in partes.items():
         if "_PL_" in nome or "cda_fie" in nome:
             continue
         df["cnpj"] = _digitos(df["CNPJ_FUNDO_CLASSE"])
+        if so is not None:
+            df = df[df["cnpj"].isin(so)].copy()
         df["valor"] = _numero(df["VL_MERC_POS_FINAL"])
         if "CONFID" in nome:
-            confid.append(df[df["cnpj"].isin(cnpjs)][["cnpj", "TP_APLIC", "valor", "DT_CONFID_APLIC"]])
+            confid.append(df[["cnpj", "TP_APLIC", "valor", "DT_CONFID_APLIC"]])
             continue
         desc = pd.Series([None] * len(df), index=df.index, dtype=object)
         for c in DESCRICAO_ATIVO:
@@ -361,8 +363,61 @@ def _carteira(cnpjs):
         df["venc"] = df["DT_VENC"] if "DT_VENC" in df.columns else None
         df["cota_de"] = _digitos(df["CNPJ_FUNDO_CLASSE_COTA"]) if "CNPJ_FUNDO_CLASSE_COTA" in df.columns else None
         abertas.append(df[["cnpj", "DENOM_SOCIAL", "TP_APLIC", "desc", "venc", "valor", "cota_de"]])
-    ab = pd.concat(abertas, ignore_index=True)
+    ab = pd.concat(abertas, ignore_index=True) if abertas else pd.DataFrame(columns=["cnpj", "DENOM_SOCIAL", "TP_APLIC", "desc", "venc", "valor", "cota_de"])
     cf = pd.concat(confid, ignore_index=True) if confid else pd.DataFrame(columns=["cnpj", "TP_APLIC", "valor", "DT_CONFID_APLIC"])
+    return ab, cf
+
+
+def _ativos_abertos(g):
+    """Maiores ativos abertos e fundos investidos de um fundo (g = linhas abertas dele num mês)."""
+    top = g.sort_values("valor", ascending=False).head(MAX_ATIVOS)
+    saida = {"ativos": [[_limpo(r.TP_APLIC), _limpo(r.desc), _limpo(r.venc), _limpo(r.valor)] for r in top.itertuples()]}
+    investe = g[g["cota_de"].fillna("").str.strip("0") != ""]
+    if len(investe):
+        inv = investe.groupby(["cota_de", "desc"])["valor"].sum().sort_values(ascending=False).head(MAX_COTISTAS_FUNDOS)
+        saida["investe_em"] = [[c, _limpo(d), _limpo(v)] for (c, d), v in inv.items()]
+    return saida
+
+
+# Carteira aberta quando o mês mais recente está quase todo sob sigilo (ex.: master de ações, que esconde as ações por
+# até 6 meses): volta mês a mês até o último em que a CVM já mostra os ativos (sigilo abaixo de 10% da carteira)
+SIGILO_MUITO, SIGILO_POUCO, MESES_ATRAS = 0.5, 0.1, 12
+
+
+def _carteira_aberta_anterior(am, out, ab, cf, cnpjs):
+    def fatia_sigilo(a, c):
+        tot = a.groupby("cnpj")["valor"].apply(lambda s: s.clip(lower=0).sum()).add(
+            c.groupby("cnpj")["valor"].apply(lambda s: s.clip(lower=0).sum()), fill_value=0)
+        return (c.groupby("cnpj")["valor"].apply(lambda s: s.clip(lower=0).sum()).reindex(tot.index).fillna(0) / tot.where(tot > 0)).fillna(0)
+
+    pend = {c for c, x in fatia_sigilo(ab[ab["cnpj"].isin(cnpjs)], cf).items() if x > SIGILO_MUITO}
+    for am2 in [m for m in _meses(MESES_ATRAS + 2) if m < am][:MESES_ATRAS]:
+        if not pend:
+            break
+        try:
+            arq = _baixar(f"{BASE}/DOC/CDA/DADOS/cda_fi_{am2}.zip", _horas_mes(am2))
+        except FileNotFoundError:
+            continue
+        ab2, cf2 = _ler_cda(arq, so=pend)
+        fs = fatia_sigilo(ab2, cf2)
+        for c, g in ab2.groupby("cnpj"):
+            if fs.get(c, 0) < SIGILO_POUCO and len(g):
+                out[c].update(_ativos_abertos(g))
+                out[c]["aberta_mes"] = am2
+                pend.discard(c)
+        print(f"  carteira aberta anterior {am2}: faltam {len(pend)}", flush=True)
+
+
+def _carteira(cnpjs):
+    am, arq = _carteira_completa()
+    ab, cf = _ler_cda(arq)
+    cf = cf[cf["cnpj"].isin(cnpjs)]
+    out = _carteira_montar(ab, cf, cnpjs)
+    _carteira_aberta_anterior(am, out, ab, cf, cnpjs)
+    return am, out
+
+
+def _carteira_montar(ab, cf, cnpjs):
     out = {}
     nossas = ab[ab["cnpj"].isin(cnpjs)]
     tipos = pd.concat([nossas[["cnpj", "TP_APLIC", "valor"]].assign(sig=0), cf[["cnpj", "TP_APLIC", "valor"]].assign(sig=1)])
@@ -372,19 +427,14 @@ def _carteira(cnpjs):
     for cnpj, g in cf.groupby("cnpj"):
         out[cnpj]["sigilo_ate"] = _limpo(g["DT_CONFID_APLIC"].dropna().max())
     for cnpj, g in nossas.groupby("cnpj"):
-        top = g.sort_values("valor", ascending=False).head(MAX_ATIVOS)
-        out.setdefault(cnpj, {})["ativos"] = [[_limpo(r.TP_APLIC), _limpo(r.desc), _limpo(r.venc), _limpo(r.valor)] for r in top.itertuples()]
-        investe = g[g["cota_de"].fillna("").str.strip("0") != ""]
-        if len(investe):
-            inv = investe.groupby(["cota_de", "desc"])["valor"].sum().sort_values(ascending=False).head(MAX_COTISTAS_FUNDOS)
-            out[cnpj]["investe_em"] = [[c, _limpo(d), _limpo(v)] for (c, d), v in inv.items()]
+        out.setdefault(cnpj, {}).update(_ativos_abertos(g))
     # quem investe na classe (feeders de um master, fundos de fundos)
     cot = ab[ab["cota_de"].isin(cnpjs)]
     for alvo, g in cot.groupby("cota_de"):
         s = g.groupby(["cnpj", "DENOM_SOCIAL"])["valor"].sum().sort_values(ascending=False)
         out.setdefault(alvo, {})["investidores"] = {"n": int(len(s)), "total": _limpo(s.sum()),
                                                     "lista": [[c, _limpo(n), _limpo(v)] for (c, n), v in s.head(MAX_COTISTAS_FUNDOS).items()]}
-    return am, out
+    return out
 
 
 def _extrato(cnpjs):
