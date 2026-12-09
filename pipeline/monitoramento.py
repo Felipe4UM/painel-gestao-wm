@@ -204,15 +204,22 @@ def _carteira_hist(cnpjs):
     nomes = [c for c in ("DS_ATIVO", "CD_ATIVO", "NM_FUNDO_CLASSE_SUBCLASSE_COTA", "NM_FUNDO_COTA", "TP_TITPUB", "EMISSOR", "DS_SWAP") if c in df.columns]
     nome = df[nomes].replace("", np.nan).bfill(axis=1).iloc[:, 0] if nomes else pd.Series(np.nan, index=df.index)
     sigilo = df[_col(df, "DT_CONFID_APLIC")].notna() if _col(df, "DT_CONFID_APLIC") else pd.Series(False, index=df.index)
+    # CNPJ do fundo investido (cotas de fundos): CNPJ_FUNDO_CLASSE_COTA desde a Resolução 175, CNPJ_FUNDO_COTA antes
+    cols_cota = [c for c in ("CNPJ_FUNDO_CLASSE_COTA", "CNPJ_FUNDO_COTA") if c in df.columns]
+    cota = (df[cols_cota].replace("", np.nan).bfill(axis=1).iloc[:, 0].fillna("").astype(str).str.replace(r"\D", "", regex=True)
+            if cols_cota else pd.Series("", index=df.index))
     a = pd.DataFrame({"cnpj": df["cnpj"], "mes": t["mes"], "tipo": t["tipo"], "nome": nome.where(~sigilo, "🔒 ativo sob sigilo"),
-                      "venc": df["DT_VENC"] if "DT_VENC" in df.columns else None, "v": t["v"]})
+                      "venc": df["DT_VENC"] if "DT_VENC" in df.columns else None, "v": t["v"],
+                      "cota": cota.where((cota.str.strip("0") != "") & ~sigilo, "").str.zfill(14).where(cota.str.strip("0") != "", "")})
     a = a[a["mes"] >= sorted(a["mes"].dropna().unique())[-36:][0]] if len(a) else a
     for (c, m), g in a.groupby(["cnpj", "mes"]):
-        g = g.groupby(["tipo", "nome", "venc"], dropna=False, as_index=False)["v"].sum().sort_values("v", ascending=False)
+        g = g.groupby(["tipo", "nome", "venc", "cota"], dropna=False, as_index=False)["v"].sum().sort_values("v", ascending=False)
         tot = float(g["v"].clip(lower=0).sum())
         out.setdefault(c, {"meses": [], "tipos": {}}).setdefault("ativos_mes", {})[m] = {
             "total": _limpo(tot), "n": int(len(g)),
-            "ativos": [[_limpo(r.tipo), _limpo(r.nome) if isinstance(r.nome, str) else None, r.venc if isinstance(r.venc, str) else None, _limpo(float(r.v))]
+            # [tipo, nome, vencimento, valor, CNPJ do fundo investido (só em cotas de fundos)]
+            "ativos": [[_limpo(r.tipo), _limpo(r.nome) if isinstance(r.nome, str) else None, r.venc if isinstance(r.venc, str) else None, _limpo(float(r.v)),
+                        *([r.cota] if isinstance(r.cota, str) and r.cota else [])]
                        for r in g.head(40).itertuples()]}
     return out
 

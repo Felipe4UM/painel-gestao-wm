@@ -4402,8 +4402,14 @@ async function paginaFundoCvm(cnpj, INF = null) {
           const X = AM[MES_CARTEIRA];
           document.getElementById("cart-mes-tab").innerHTML = `<div class="sub" style="margin-bottom:8px">${num(X.n, 0)} posições · total ${reais(X.total)}${X.n > X.ativos.length ? ` · mostrando as ${X.ativos.length} maiores` : ""}</div>
             <div class="rolagem rolagem-y" style="max-height:560px"><table class="tabela"><tr><th style="text-align:left">Ativo</th><th style="text-align:left">Tipo</th><th>Vencimento</th><th>Valor</th><th>% da carteira</th></tr>
-            ${X.ativos.map(([t, n, ve, v]) => `<tr><td style="text-align:left">${esc(n || "—")}</td><td style="text-align:left" class="sub">${esc(t || "")}</td><td>${ve ? dataBR(String(ve).slice(0, 10)) : "—"}</td>
+            ${X.ativos.map(([t, n, ve, v, fc]) => `<tr><td style="text-align:left">${fc ? `<span data-fundo-cota="${fc}">${esc(n || cnpjBR(fc))}</span>` : esc(n || "—")}</td><td style="text-align:left" class="sub">${esc(t || "")}</td><td>${ve ? dataBR(String(ve).slice(0, 10)) : "—"}</td>
               <td>${reais(v)}</td><td>${X.total ? pct(v / X.total, 2) : "—"}</td></tr>`).join("")}</table></div>`;
+          // fundo investido (ex.: o master de um feeder): vira link quando a página dele existe na base do painel (classes FIF ativas da CVM)
+          document.querySelectorAll("#cart-mes-tab [data-fundo-cota]").forEach(async (el) => {
+            const fc = el.dataset.fundoCota;
+            const grupo = await dadosGz(`dados/fundos/f/${fc.slice(0, 3)}.json.gz`).catch(() => null);
+            if (grupo && grupo.fundos && grupo.fundos[fc] && el.isConnected) el.outerHTML = `<a href="#/produtos/fundo/${fc}">${el.innerHTML}</a>`;
+          });
         };
         area().insertAdjacentHTML("afterbegin", `<div class="painel" style="margin-bottom:14px"><div class="cabecalho" style="margin-bottom:8px"><h2 style="margin:0">Carteira por mês</h2>
             <select class="filtro" id="cart-mes">${meses.map((m) => `<option value="${m}" ${m === MES_CARTEIRA ? "selected" : ""}>${mesAno(`${m}-01`)}</option>`).join("")}</select></div>
