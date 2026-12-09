@@ -391,6 +391,16 @@ def adicionar_indicadores(visoes, aliquota=0.34):
         v["roic"] = _div_pos(base["ebit"] * (1 - efetiva), v["divida_liquida"] + v["pl"])
         v["cobertura_juros"] = _div_pos(base["ebit"], -base["desp_fin"])
         v["cobertura_juros_ebitda"] = _div_pos(base["ebitda"], -base["desp_fin"])
+        # Cobertura de juros pelo caixa, com os fluxos do próprio período (trimestre, semestre, ano ou LTM): juros pagos = os
+        # lançados no FCO (variações de ativos e passivos ou à parte) + os lançados no FCfin; FCO antes de juros = FCO sem os
+        # juros que estavam nele. Três numeradores: caixa das operações antes do giro (6.01.01), FCO antes de juros e
+        # FCO antes de juros + FCinv (fluxo de caixa livre antes de juros)
+        juros_fco = v["fco_juros_var"].fillna(0) + v["fco_juros_out"].fillna(0)
+        v["juros_pagos"] = -(juros_fco + v["fin_juros"].fillna(0))
+        v["fco_antes_juros"] = v["fco"] - juros_fco
+        v["cob_caixa_oper"] = _div_pos(v["fco_oper"], v["juros_pagos"])
+        v["cob_caixa_fco"] = _div_pos(v["fco_antes_juros"], v["juros_pagos"])
+        v["cob_caixa_fcl"] = _div_pos(v["fco_antes_juros"] + v["fci"], v["juros_pagos"])
         v["dl_ebit"] = _div_pos(v["divida_liquida"], base["ebit"])
         v["dl_ebit_ifrs16"] = _div_pos(v["divida_liquida_ifrs16"], base["ebit"])
         v["conv_caixa"] = _div_pos(base["fco"], base["ebitda"])

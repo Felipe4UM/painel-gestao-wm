@@ -6144,6 +6144,16 @@ function desenharGraficosEmpresa(emp) {
         { nome: "EBITDA / despesa financeira", valores: serieDe(S, "cobertura_juros_ebitda", n), tipo: "line", cor: COR.azul },
         { nome: "EBIT / despesa financeira", valores: serieDe(S, "cobertura_juros", n), tipo: "line", cor: COR.ambar }] }),
         { nota: "Quantas vezes o resultado operacional dos últimos 12 meses cobre a despesa financeira do mesmo período (quanto maior, mais folga).", semCresc: true }],
+      ["cobcaixa", "Cobertura de juros pelo caixa", (S, n) => {
+        const linhas = [["cob_caixa_oper", "Caixa das operações (antes do giro) / juros pagos", COR.verde],
+          ["cob_caixa_fco", "FCO antes de juros / juros pagos", COR.azul],
+          ["cob_caixa_fcl", "(FCO antes de juros + FCinv) / juros pagos", COR.ambar]].map(([k, nome, cor]) => ({ nome, valores: serieDe(S, k, n), tipo: "line", cor }));
+        // eixo pelos dados, cortado entre −5x e 15x (um período extremo não achata o resto; a dica mostra o valor)
+        const v = linhas.flatMap((s) => s.valores).filter((x) => x != null && isFinite(x));
+        const lo = Math.max(-5, Math.floor(Math.min(0, ...v))), hi = Math.min(15, Math.max(2, Math.ceil(Math.max(1, ...v))));
+        return { eixoEsq: "vezes", limitesEsq: [lo, hi], series: [...linhas,
+          { nome: "1x", valores: Array(n).fill(1), tipo: "line", cor: "#9D9D9D", tracejado: true, fina: true }] };
+      }, { nota: "Fluxos do próprio período (trimestre, semestre, ano ou últimos 12 meses). Juros pagos = juros da dívida pagos no período, onde quer que a empresa os lance (no FCO ou no FCfin; inclui juros de arrendamento quando a empresa não os separa). Caixa das operações = lucro + itens sem efeito caixa, antes do capital de giro. FCO antes de juros = FCO somando de volta os juros pagos lançados nele (inclui a variação de ativos e passivos). + FCinv = depois dos investimentos (fluxo de caixa livre antes de juros). Abaixo de 1x, o caixa do período não pagou os juros. Locadoras lançam a compra de frota no FCO: nelas, as duas últimas linhas já descontam esse investimento. Eixo cortado entre −5x e 15x; a dica mostra o valor. Sem valor quando não houve juros pagos.", semCresc: true }],
     ],
     indicadores: [
       ["liquidez", "Liquidez", (S, n) => ({ eixoEsq: "vezes", series: [
