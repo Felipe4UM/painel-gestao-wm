@@ -4962,7 +4962,8 @@ async function paginaRealEstateRegioes() {
 
 // ---------- Cidades e bairros (Zillow): a cidade principal de cada MSA e os bairros dela ----------
 const ABAS_RE_CID = [["cidade", "Cidade"], ["bairros", "Bairros"], ["zips", "ZIPs"]];
-let RE_ABA_CID = "cidade", RE_CID = "35620", RE_BAIRRO = null, RE_ZIP = null, RE_CID_ORDEM = { col: "zhvi12", desc: true };
+// ZIPs em duas vistas separadas: ranking da cidade e pesquisa de um ZIP (entre todas as cidades)
+let RE_ABA_CID = "cidade", RE_CID = "35620", RE_BAIRRO = null, RE_ZIP = null, RE_ZIP_VISTA = "ranking", RE_CID_ORDEM = { col: "zhvi12", desc: true };
 
 async function paginaRealEstateCidades() {
   const { D, S } = await reCarregar();
@@ -4977,7 +4978,7 @@ async function paginaRealEstateCidades() {
   const EUA = (nome, serie) => reL(`EUA — ${nome}`, serie, COR.cinza, { tracejado: true });
   const vs = (f, k) => `MSA: ${f(m(k))} · EUA: ${f(u(k))}`;
   const var12 = (s) => reSinal(reVar(s, 12));
-  const topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
+  let topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
       <label class="sub" for="re-cid">Cidade</label>
       <select class="filtro" id="re-cid">${[...I.cidades].sort((x, y) => x.cidade.localeCompare(y.cidade)).map((x) =>
         `<option value="${x.cbsa}" ${x.cbsa === RE_CID ? "selected" : ""}>${esc(x.cidade)}, ${esc(x.estado)} (${x.bairros} bairros${x.zips ? `, ${x.zips} ZIPs` : ""})</option>`).join("")}</select>
@@ -5045,7 +5046,21 @@ async function paginaRealEstateCidades() {
         Sem número: o Zillow não publica aquele dado para ${ehZip ? "o ZIP" : "o bairro"}.</div></div>`;
     const b = itens.find((x) => x.id === sel);
     blocos = [];
-    if (b) {
+    if (ehZip) {
+      topo += `<div class="seletor" id="re-zip-vista" style="margin:0 0 12px">${[["ranking", "Ranking dos ZIPs"], ["pesquisa", "Pesquisar ZIP"]].map(([k, n]) =>
+        `<button data-v="${k}" class="${k === RE_ZIP_VISTA ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
+      if (RE_ZIP_VISTA === "pesquisa") {
+        const todos = I.cidades.flatMap((x) => (x.zips_lista || []).map((z) => [z, `${x.cidade}, ${x.estado}`]));
+        blocos.push({ titulo: "Pesquisar ZIP", html: `<div class="painel largo" data-info="re_zips"><h2>Busca entre os ${num(todos.length, 0)} ZIPs das 50 cidades</h2>
+          <div class="filtros-fundos"><input class="filtro" id="re-zip-busca" list="re-zip-lista" inputmode="numeric" maxlength="5"
+            placeholder="ZIP com 5 dígitos" value="${esc(RE_ZIP || "")}" style="min-width:200px">
+          <datalist id="re-zip-lista">${todos.map(([z, cid]) => `<option value="${z}">${esc(cid)}</option>`).join("")}</datalist>
+          <span class="seletor" style="margin:0"><button class="ativo" id="re-zip-ir">Ver ZIP</button></span><span class="sub" id="re-zip-msg"></span></div>
+          <div class="nota">Ao achar o ZIP, a cidade muda sozinha. ZIPs de outras cidades da mesma MSA (ex.: Miami Beach) não entram: o painel cobre só a cidade principal.
+            ${b ? "" : "Digite um ZIP ou escolha um no ranking."}</div></div>` });
+      }
+    }
+    if (b && (!ehZip || RE_ZIP_VISTA === "pesquisa")) {
       const lb = linha(b.id, nomeDe(b), b), R = ehZip ? "ZIP" : "Bairro";
       blocos.push({ titulo: `${ehZip ? `ZIP ${esc(nomeDe(b))}` : esc(b.nome)} × ${esc(nomeCid)}`, cartoes: [
         cartao("Valor típico do imóvel (ZHVI)", reUsd(lb.zhvi), `cidade: ${reUsd(lc.zhvi)} · ${reRef(b.zhvi)}`),
@@ -5068,7 +5083,7 @@ async function paginaRealEstateCidades() {
           reL(R, b.termometro, COR.ambar), reL("Cidade", c("termometro"), COR.azul, { tracejado: true }), reFixa(b.termometro || c("termometro"), 50, "Neutro (50)")] }) },
         { t: "Imóveis à venda (Zillow)", info: "re_estoque_zillow", op: reT(9, { eixoEsq: "qtd", series: [reL(R, b.estoque, COR.ambar)] }) }] });
     }
-    blocos.push({ titulo: ehZip ? "Ranking dos ZIPs" : "Ranking dos bairros", html: tabela });
+    if (!ehZip || RE_ZIP_VISTA === "ranking") blocos.push({ titulo: ehZip ? "Ranking dos ZIPs" : "Ranking dos bairros", html: tabela });
   }
   reDesenhar({ titulo: `Real Estate · EUA · Cidades — ${esc(nomeCid)}`, idAbas: "re-abas", abas: ABAS_RE_CID, aba: RE_ABA_CID, topo, blocos,
     sub: "A cidade principal de cada uma das 50 maiores regiões metropolitanas, os bairros e os ZIPs dela, comparados com a MSA e os EUA · só Zillow Research, a única fonte aberta com dados por bairro · as demais fontes estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a> e <a href=\"#/produtos/realestate/eua/regioes\">Regiões (MSAs)</a>",
@@ -5079,13 +5094,27 @@ async function paginaRealEstateCidades() {
     RE_ABA_CID = bt.dataset.k; redesenhar();
   });
   document.getElementById("re-cid").addEventListener("change", (ev) => { RE_CID = ev.target.value; RE_BAIRRO = null; RE_ZIP = null; redesenhar(); });
+  const vista = document.getElementById("re-zip-vista");
+  if (vista) vista.addEventListener("click", (ev) => { const bt = ev.target.closest("button[data-v]"); if (bt) { RE_ZIP_VISTA = bt.dataset.v; redesenhar(); } });
+  const busca = document.getElementById("re-zip-busca");
+  if (busca) {
+    const ir = () => {
+      const z = busca.value.trim().replace(/\D/g, "").padStart(5, "0");
+      const cid = I.cidades.find((x) => (x.zips_lista || []).includes(z));
+      if (!cid) { document.getElementById("re-zip-msg").textContent = `O ZIP ${z} não está nas 50 cidades do painel (ou o Zillow não publica dados para ele).`; return; }
+      RE_CID = cid.cbsa; RE_ZIP = z; redesenhar();
+    };
+    document.getElementById("re-zip-ir").addEventListener("click", ir);
+    busca.addEventListener("keydown", (ev) => { if (ev.key === "Enter") ir(); });
+    busca.addEventListener("change", () => { if (/^\d{5}$/.test(busca.value.trim())) ir(); });
+  }
   const tab = document.getElementById("re-tab-bairros");
   if (tab) {
     tab.addEventListener("click", (ev) => {
       const th = ev.target.closest("th[data-col]");
       if (th) { RE_CID_ORDEM = { col: th.dataset.col, desc: RE_CID_ORDEM.col === th.dataset.col ? !RE_CID_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
       const tr = ev.target.closest("tr[data-bairro]");
-      if (tr) { if (RE_ABA_CID === "zips") RE_ZIP = tr.dataset.bairro; else RE_BAIRRO = tr.dataset.bairro; window.scrollTo(0, 0); redesenhar(); }
+      if (tr) { if (RE_ABA_CID === "zips") { RE_ZIP = tr.dataset.bairro; RE_ZIP_VISTA = "pesquisa"; } else RE_BAIRRO = tr.dataset.bairro; window.scrollTo(0, 0); redesenhar(); }
     });
     document.getElementById("re-busca-bairro").addEventListener("input", (ev) => {
       const q = ev.target.value.trim().toLowerCase();

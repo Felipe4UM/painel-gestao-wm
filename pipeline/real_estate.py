@@ -641,7 +641,8 @@ def zillow_cidades(msas, forcar=False):
         c["bairros"] = [{"id": k, **v} for k, v in sorted(c["bairros"].items(), key=lambda kv: kv[1]["nome"])]
         c["zips"] = [{"id": k, **v} for k, v in sorted(c["zips"].items())]
         (DIR_CIDADES / f"{cb}.json.gz").write_bytes(gzip.compress(json.dumps(c, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
-        indice.append({"cbsa": cb, "cidade": c["cidade"], "estado": c["estado"], "bairros": len(c["bairros"]), "zips": len(c["zips"])})
+        indice.append({"cbsa": cb, "cidade": c["cidade"], "estado": c["estado"], "bairros": len(c["bairros"]), "zips": len(c["zips"]),
+                       "zips_lista": [z["id"] for z in c["zips"]]})
     (DIR_CIDADES / "indice.json.gz").write_bytes(gzip.compress(json.dumps(
         {"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "cidades": indice, "falhas": falhas},
         ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
