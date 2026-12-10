@@ -919,7 +919,7 @@ function menuProdutos(lado, secao, emEmpresas) {
   const h = location.hash.split("/"), off = h[2] === "off";
   const emRe = lado === "produtos" && secao === "realestate";
   const pais = h[3] === "br" ? "br" : "eua", subRe = ["br", "eua"].includes(h[3]) ? h[4] || "pais" : h[3] || "pais";
-  const re = (p, reg) => [["pais", "País"], ["regioes", reg], ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
+  const re = (p, reg, extra = []) => [["pais", "País"], ["regioes", reg], ...extra, ["fontes", "Fontes"]].map(([k, t]) => `<a href="#/produtos/realestate/${p}${k === "pais" ? "" : `/${k}`}"
       class="lateral-subitem ${emRe && pais === p && subRe === k ? "ativo" : ""}">${t}</a>`).join("");
   const item = (href, nome, ativo, cls = "lateral-item") => `<a href="${href}" class="${cls} ${ativo ? "ativo" : ""}">${nome}</a>`;
   const abaEmp = ABAS_EMPRESAS.some(([k]) => k === h[3]) ? h[3] : "noticias";
@@ -942,7 +942,7 @@ function menuProdutos(lado, secao, emEmpresas) {
       ${item("#/produtos/off/indices", "Índices", P && off && h[3] === "indices")}
       ${item("#/off/empresas", "Empresas (S&P 500)", emEmpresas && lado === "off")}
       ${item("#/produtos/realestate/eua", "Real Estate (EUA)", emRe && pais === "eua", PAI)}
-      ${re("eua", "Regiões (MSAs)")}</div>`;
+      ${re("eua", "Regiões (MSAs)", [["cidades", "Cidades e bairros"]])}</div>`;
   // Contatos: mesmo nível de Onshore e Offshore (consolida os contatos das gestoras dos dois lados)
   const contatos = `<div class="lateral-grupo"><a href="#/produtos/contatos" class="lateral-lado${P && secao === "contatos" ? " ativo" : ""}">Contatos</a></div>`;
   return onshore + offshore + contatos;
@@ -4607,6 +4607,9 @@ const reL = (nome, s, cor, extra = {}) => ({ nome, valores: Array.isArray(s) ? s
 const reB = (nome, s, cor, extra = {}) => ({ nome, valores: Array.isArray(s) ? s : Pares(s), tipo: "bar", cor, ...extra });
 const reFixa = (s, v, nome, cor = COR.cinza) => ({ nome, valores: s && s.datas && v != null ? s.datas.map((d) => [d, v]) : [], tipo: "line", cor, tracejado: true });
 const reT = (anos, extra) => ({ xTempo: true, inicioTempo: desde(anos), deslizante: true, ...extra });
+const reX100 = (s) => (s ? Pares(s).map(([d, v]) => [d, v == null ? null : v * 100]) : []);  // fração do Zillow → %
+// termômetro do Zillow (Market Heat Index): 50 = equilíbrio; acima favorece quem vende, abaixo quem compra
+const reTermTxt = (v) => (v == null ? "—" : v > 50 ? "favorece o vendedor" : v < 50 ? "favorece o comprador" : "neutro");
 
 async function reCarregar() {
   const D = await dadosGz("dados/realestate/eua.json.gz");
@@ -4654,6 +4657,7 @@ async function paginaRealEstatePais() {
   const cs = us("fred", "cs"), cs20 = us("fred", "cs20"), pend = us("redfin", "pendentes"), starts = us("fred", "starts_total");
   const spread = N("fred", "spread_30_10"), t10 = N("fred", "treasury10"), vac = N("fred", "vacancia_aluguel"), prop = N("fred", "propriedade");
   const nm = (k) => us("nmdb_perf", k);
+  const zl = (k) => us("zillow", k), zhvi = zl("zhvi"), term = zl("termometro"), zordi = zl("zordi"), pesoZ = reX100(zl("peso_parcela"));
   const milAnual = (x) => (ultimo(x).valor == null ? "—" : `${num(ultimo(x).valor, 0)} mil`);
   const C = {
     hpi12: cartao("Preços (FHFA HPI) em 12 meses", reSinal(reVar(hpi, 12)), `índice ${num(ultimo(hpi).valor, 1)} · ${reRef(hpi)} · dessaz.`),
@@ -4671,19 +4675,29 @@ async function paginaRealEstatePais() {
     acess: cartao("Acessibilidade", acess ? `${num(ultimo(acess).valor, 1)}%` : "—", `prestação ÷ renda · ${reUsd(ultimo(prest).valor)}/mês · ${reRef(acess)}`),
     inad90: cartao("Inadimplência 90+ dias", pctPronto(ultimo(inad90).valor, 1), `12m: ${reBps(reDif(inad90, 12))} · ${reRef(inad90)} · CFPB`),
     zori: cartao("Aluguel (Zillow ZORI)", reUsd(ultimo(zori).valor), `por mês · 12m: ${reSinal(reVar(zori, 12))} · ${reRef(zori)}`),
+    zhvi: cartao("Valor típico do imóvel (Zillow ZHVI)", reUsd(ultimo(zhvi).valor), `12m: ${reSinal(reVar(zhvi, 12))} · ${reRef(zhvi)} · dessaz.`),
+    term: cartao("Termômetro do mercado (Zillow)", ultimo(term).valor == null ? "—" : num(ultimo(term).valor, 0), `${reTermTxt(ultimo(term).valor)} · 50 = neutro · ${reRef(term)}`),
   };
   const A = {
     precos: [{ titulo: "Preços", cartoes: [
       cartao("HPI em 3 meses", reSinal(reVar(hpi, 3)), reRef(hpi)), cartao("HPI em 6 meses", reSinal(reVar(hpi, 6)), "FHFA purchase-only"),
       cartao("HPI em 12 meses", reSinal(reVar(hpi, 12)), "dessazonalizado"), cartao("Acumulado 3 anos", reSinal(reVar(hpi, 36)), ""),
       cartao("Acumulado 5 anos", reSinal(reVar(hpi, 60)), ""), cartao("Acumulado 10 anos", reSinal(reVar(hpi, 120)), ""), C.cs,
-      cartao("Case-Shiller 20 cidades em 12 meses", reSinal(reVar(cs20, 12)), `${reRef(cs20)} · S&P CoreLogic`), C.preco], graficos: [
+      cartao("Case-Shiller 20 cidades em 12 meses", reSinal(reVar(cs20, 12)), `${reRef(cs20)} · S&P CoreLogic`), C.preco, C.zhvi,
+      cartao("ZHVI faixa baixa em 12 meses", reSinal(reVar(zl("zhvi_baixo"), 12)), `valor típico ${reUsd(ultimo(zl("zhvi_baixo")).valor)} · Zillow`),
+      cartao("ZHVI faixa alta em 12 meses", reSinal(reVar(zl("zhvi_alto"), 12)), `valor típico ${reUsd(ultimo(zl("zhvi_alto")).valor)} · Zillow`),
+      cartao("Casa × apartamento (12 meses)", `${reSinal(reVar(zl("zhvi_casa"), 12))} × ${reSinal(reVar(zl("zhvi_apto"), 12))}`, "single-family × condo/co-op · Zillow ZHVI")], graficos: [
       { t: "Índice de preços FHFA (purchase-only, dessaz.)", info: "re_hpi", op: reT(20, { eixoEsq: "numero", series: [reL("HPI (1991 = 100)", hpi, COR.ambar)] }) },
       { t: "Valorização em 12 meses: FHFA × Case-Shiller", info: "re_case_shiller", op: reT(20, { eixoEsq: "pctPronto", series: [
         reL("FHFA HPI", reSerieVar(hpi), COR.ambar), reL("Case-Shiller Nacional", reSerieVar(cs), COR.azul), reL("Case-Shiller 20 cidades", reSerieVar(cs20), COR.cinza, { tracejado: true })] }) },
       { t: "Preço mediano de venda (Redfin)", info: "re_preco", largo: true, op: reT(14, { eixoEsq: "reais", eixoDir: "pctPronto", series: [
-        reB("Preço mediano (US$)", preco, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(preco), COR.azul, { eixo: "dir" })] }) }] }],
-    oferta: [{ titulo: "Vendas e oferta", cartoes: [C.vendas, C.pend, C.meses, C.estoque,
+        reB("Preço mediano (US$)", preco, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(preco), COR.azul, { eixo: "dir" })] }) },
+      { t: "Valor típico do imóvel por faixa de preço — Zillow ZHVI (US$)", info: "re_zhvi", op: reT(26, { eixoEsq: "reais", series: [
+        reL("Faixa alta", zl("zhvi_alto"), COR.azul), reL("Faixa média (ZHVI)", zhvi, COR.ambar), reL("Faixa baixa", zl("zhvi_baixo"), COR.verde)] }) },
+      { t: "Valorização em 12 meses por faixa e tipo de imóvel (Zillow ZHVI)", info: "re_zhvi", op: reT(26, { eixoEsq: "pctPronto", series: [
+        reL("Faixa baixa", reSerieVar(zl("zhvi_baixo")), COR.verde), reL("Faixa média", reSerieVar(zhvi), COR.ambar), reL("Faixa alta", reSerieVar(zl("zhvi_alto")), COR.azul),
+        reL("Só casas", reSerieVar(zl("zhvi_casa")), COR.cinza, { tracejado: true }), reL("Só apartamentos", reSerieVar(zl("zhvi_apto")), COR.roxo, { tracejado: true })] }) }] }],
+    oferta: [{ titulo: "Vendas e oferta", cartoes: [C.vendas, C.pend, C.meses, C.estoque, C.term,
       cartao("Estoque × média histórica", reSinal(ultimo(estoque).valor != null ? (ultimo(estoque).valor / reMedia(estoque) - 1) * 100 : null), `média desde ${estoque ? mesAno(estoque.datas[0]) : "—"} · Realtor.com`),
       cartao("Novos anúncios", qtd(ultimo(us("redfin", "novos_anuncios")).valor), `12m: ${reSinal(reVar(us("redfin", "novos_anuncios"), 12))} · Redfin`),
       cartao("Anúncios com redução de preço", pctPronto(ultimo(us("realtor", "reducao_preco")).valor, 1), `12m: ${reSinal(reDif(us("realtor", "reducao_preco"), 12), 1, " p.p.")} · Realtor.com`),
@@ -4697,7 +4711,9 @@ async function paginaRealEstatePais() {
         reL("Anúncios ativos", estoque, COR.ambar), reFixa(estoque, reMedia(estoque), "Média da série"), reL("Novos anúncios no mês", us("realtor", "novos_anuncios_rdc"), COR.azul, { tracejado: true })] }) },
       { t: "Redução de preço, venda ÷ preço pedido e dias no mercado", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", eixoDir: "numero", series: [
         reL("Anúncios com redução de preço (%)", us("realtor", "reducao_preco"), COR.ambar), reL("Venda ÷ preço pedido (%)", us("redfin", "venda_lista"), COR.verde),
-        reL("Dias no mercado (eixo direito)", us("redfin", "dias_mercado"), COR.azul, { eixo: "dir", tracejado: true })] }) }] }],
+        reL("Dias no mercado (eixo direito)", us("redfin", "dias_mercado"), COR.azul, { eixo: "dir", tracejado: true })] }) },
+      { t: "Termômetro do mercado — Zillow Market Heat Index", info: "re_termometro", largo: true, op: reT(8, { eixoEsq: "numero", series: [
+        reL("Termômetro (acima de 50: favorece o vendedor)", term, COR.ambar), reFixa(term, 50, "Neutro (50)")] }) }] }],
     construcao: [{ titulo: "Construção", cartoes: [C.permits,
       cartao("Unifamiliar (1 unidade)", ultimo(us("fred", "permits_1")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_1")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_1"), 12))}`),
       cartao("2 a 4 unidades", ultimo(us("fred", "permits_2a4")).valor == null ? "—" : `${num(ultimo(us("fred", "permits_2a4")).valor, 0)} mil`, `12m: ${reSinal(reVar(us("fred", "permits_2a4"), 12))}`),
@@ -4717,13 +4733,18 @@ async function paginaRealEstatePais() {
         cartao("30 anos × média de 10 anos", reBps(ultimo(hip).valor != null && reMedia(hip, 10) != null ? ultimo(hip).valor - reMedia(hip, 10) : null), `média: ${pctPronto(reMedia(hip, 10))}`),
         cartao("Hipoteca 15 anos", pctPronto(ultimo(hip15).valor), "Freddie Mac"),
         cartao("Treasury de 10 anos", pctPronto(ultimo(t10).valor), "média da semana da PMMS"), C.spread, C.acess,
-        cartao("Renda mediana dos domicílios", reUsd(ultimo(renda).valor), `por ano · ${ultimo(renda).data ? ultimo(renda).data.slice(0, 4) : "—"} · ${us("acs", "renda") ? "Census ACS" : "Census CPS"}`)], graficos: [
+        cartao("Renda mediana dos domicílios", reUsd(ultimo(renda).valor), `por ano · ${ultimo(renda).data ? ultimo(renda).data.slice(0, 4) : "—"} · ${us("acs", "renda") ? "Census ACS" : "Census CPS"}`),
+        cartao("Peso da parcela (Zillow)", pesoZ.length ? `${num(pesoZ[pesoZ.length - 1][1], 1)}%` : "—", `parcela do imóvel típico ÷ renda mediana · ${reRef(zl("peso_parcela"))}`),
+        cartao("Renda necessária para comprar (Zillow)", reUsd(ultimo(zl("renda_necessaria")).valor), `por ano · 12m: ${reSinal(reVar(zl("renda_necessaria"), 12))} · 20% de entrada`)], graficos: [
         { t: "Taxa de hipoteca (Freddie Mac PMMS)", info: "re_hipoteca", op: reT(15, { eixoEsq: "pctPronto", series: [
           reL("30 anos", hip, COR.ambar), reL("15 anos", hip15, COR.azul), reFixa(hip, reMedia(hip, 5), "Média de 5 anos (30a)"), reFixa(hip, reMedia(hip, 10), "Média de 10 anos (30a)", COR.roxo)] }) },
         { t: "Spread da hipoteca de 30 anos sobre o Treasury de 10 anos", info: "re_spread", op: reT(15, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
           reB("Spread (p.p., eixo direito)", spread, COR.cinza, { eixo: "dir" }), reL("Hipoteca 30 anos", hip, COR.ambar), reL("Treasury 10 anos", t10, COR.azul)] }) },
         { t: "Acessibilidade: prestação ÷ renda mediana", info: "re_acessibilidade", op: reT(14, { eixoEsq: "pctPronto", eixoDir: "reais", series: [
-          reL("% da renda", acess, COR.ambar), reL("Prestação mensal (eixo direito)", prest, COR.azul, { eixo: "dir", tracejado: true })] }) }] },
+          reL("% da renda", acess, COR.ambar), reL("Prestação mensal (eixo direito)", prest, COR.azul, { eixo: "dir", tracejado: true })] }) },
+        { t: "Acessibilidade pelo Zillow: peso da parcela e renda necessária", info: "re_zillow_acess", op: reT(14, { eixoEsq: "pctPronto", eixoDir: "reais", series: [
+          reL("Parcela ÷ renda mediana (%)", pesoZ, COR.ambar), reL("Cálculo do painel (Redfin + PMMS + renda)", acess, COR.cinza, { tracejado: true }),
+          reL("Renda necessária (US$/ano, eixo direito)", zl("renda_necessaria"), COR.azul, { eixo: "dir" })] }) }] },
       { titulo: "Concessão e estoque de hipotecas", cartoes: [
         cartao("Originações de hipotecas", qtd(ultimo(origQ).valor), `no mês, dessaz. · 12m: ${reSinal(reVar(origQ, 12))} · ${reRef(origQ)} · CFPB`),
         cartao("Volume originado", usd(ultimo(origV).valor), `no mês, dessaz. · 12m: ${reSinal(reVar(origV, 12))} · CFPB`),
@@ -4755,13 +4776,15 @@ async function paginaRealEstatePais() {
       cartao("Aluguel no mês", reSinal(reVar(zori, 1), 2), reRef(zori)), cartao("Aluguel em 12 meses", reSinal(reVar(zori, 12)), "rent growth"),
       cartao("Acumulado 3 anos", reSinal(reVar(zori, 36)), ""), cartao("Acumulado 5 anos", reSinal(reVar(zori, 60)), ""),
       cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m"),
-      C.vac, cartao("Taxa de propriedade", pctPronto(ultimo(prop).valor, 1), `domicílios donos do imóvel · ${reRefTri(prop)} · Census HVS`)], graficos: [
+      C.vac, cartao("Taxa de propriedade", pctPronto(ultimo(prop).valor, 1), `domicílios donos do imóvel · ${reRefTri(prop)} · Census HVS`),
+      cartao("Demanda por aluguel (Zillow ZORDI)", ultimo(zordi).valor == null ? "—" : num(ultimo(zordi).valor, 0), `12m: ${reSinal(reDif(zordi, 12), 0, " pts")} · ${reRef(zordi)}`)], graficos: [
       { t: "Aluguel observado — Zillow ZORI (US$ por mês)", info: "re_zori", op: reT(12, { eixoEsq: "reais", series: [reL("ZORI", zori, COR.ambar)] }) },
       { t: "Vacância de aluguel e taxa de propriedade (Census HVS)", info: "re_vacancia", op: reT(24, { eixoEsq: "pctPronto", eixoDir: "pctPronto", series: [
         reL("Vacância de aluguel", vac, COR.ambar), reL("Taxa de propriedade (eixo direito)", prop, COR.azul, { eixo: "dir" })] }) },
       { t: "Rent growth × valorização dos imóveis (12 meses)", info: "re_zori", op: reT(12, { eixoEsq: "pctPronto", series: [
         reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) },
-      { t: "Rent growth mensal (ZORI)", info: "re_zori", largo: true, op: reT(5, { eixoEsq: "pctPronto", series: [reB("Variação no mês", reSerieVar(zori, 1), COR.ambar)] }) }] }],
+      { t: "Rent growth mensal (ZORI)", info: "re_zori", op: reT(5, { eixoEsq: "pctPronto", series: [reB("Variação no mês", reSerieVar(zori, 1), COR.ambar)] }) },
+      { t: "Demanda por aluguel — Zillow ZORDI", info: "re_zordi", op: reT(7, { eixoEsq: "numero", series: [reL("ZORDI", zordi, COR.ambar)] }) }] }],
   };
   if (!A[RE_ABA_PAIS]) RE_ABA_PAIS = "precos";
   reDesenhar({ titulo: "Real Estate · Estados Unidos", idAbas: "re-abas", abas: ABAS_RE_PAIS, aba: RE_ABA_PAIS, blocos: A[RE_ABA_PAIS],
@@ -4785,14 +4808,17 @@ async function paginaRealEstateRegioes() {
       preco12: reVar(S("redfin", "preco_mediano", g), 12), vendas12: reVar(S("redfin", "vendas", g), 12), meses: ultimo(S("redfin", "meses_oferta", g)).valor,
       estoque12: reVar(S("realtor", "estoque", g), 12), permits: g === "us" ? null : (reSoma12(S("census_bps", "permits_total", g)).slice(-1)[0] || [])[1],
       permits12: g === "us" ? reVar(S("fred", "permits_total", "us"), 12) : reVarSoma12(S("census_bps", "permits_total", g)),
-      inad90: ultimo(S("nmdb_perf", "inad_90", g) || S("cfpb_inadimplencia", "inad_90", g)).valor, zori: ultimo(S("zillow", "zori", g)).valor, zori12: reVar(S("zillow", "zori", g), 12) };
+      inad90: ultimo(S("nmdb_perf", "inad_90", g) || S("cfpb_inadimplencia", "inad_90", g)).valor, zori: ultimo(S("zillow", "zori", g)).valor, zori12: reVar(S("zillow", "zori", g), 12),
+      zhvi: ultimo(S("zillow", "zhvi", g)).valor, zhvi12: reVar(S("zillow", "zhvi", g), 12), term: ultimo(S("zillow", "termometro", g)).valor,
+      peso: (ultimo(S("zillow", "peso_parcela", g)).valor ?? NaN) * 100 };
   }
   // colunas na ordem dos blocos: preços → vendas e oferta → construção → inadimplência → aluguel
   const COLS = [["hpi12", "HPI 12m", (v) => reSinal(v)], ["hpi5a", "HPI 5 anos", (v) => reSinal(v)], ["preco", "Preço mediano", (v) => reUsd(v)],
-    ["preco12", "Preço 12m", (v) => reSinal(v)], ["vendas12", "Vendas 12m", (v) => reSinal(v)], ["meses", "Months of supply", (v) => num(v, 1)],
-    ["estoque12", "Estoque 12m", (v) => reSinal(v)], ["permits", "Licenças 12m", (v) => qtd(v)], ["permits12", "Licenças var. 12m", (v) => reSinal(v)],
-    ["inad90", "Atraso 90+", (v) => pctPronto(v, 1)], ["zori", "Aluguel (ZORI)", (v) => reUsd(v)], ["zori12", "Aluguel 12m", (v) => reSinal(v)]];
-  const GRUPOS = [["Preços", 4], ["Vendas e oferta", 3], ["Construção", 2], ["Crédito", 1], ["Aluguel", 2]];
+    ["preco12", "Preço 12m", (v) => reSinal(v)], ["zhvi", "Valor típico (ZHVI)", (v) => reUsd(v)], ["zhvi12", "ZHVI 12m", (v) => reSinal(v)],
+    ["vendas12", "Vendas 12m", (v) => reSinal(v)], ["meses", "Months of supply", (v) => num(v, 1)],
+    ["estoque12", "Estoque 12m", (v) => reSinal(v)], ["term", "Termômetro", (v) => (v == null ? "—" : num(v, 0))], ["permits", "Licenças 12m", (v) => qtd(v)], ["permits12", "Licenças var. 12m", (v) => reSinal(v)],
+    ["peso", "Parcela ÷ renda", (v) => (v == null || !isFinite(v) ? "—" : `${num(v, 1)}%`)], ["inad90", "Atraso 90+", (v) => pctPronto(v, 1)], ["zori", "Aluguel (ZORI)", (v) => reUsd(v)], ["zori12", "Aluguel 12m", (v) => reSinal(v)]];
+  const GRUPOS = [["Preços", 6], ["Vendas e oferta", 4], ["Construção", 2], ["Crédito", 2], ["Aluguel", 2]];
 
   function tabelaRanking() {
     const linhas = D.msas.map((m) => linhaMsa(m.cbsa, m.nome)).sort((a, b) => {
@@ -4809,7 +4835,8 @@ async function paginaRealEstateRegioes() {
       ${linhas.map((l) => `<tr data-geo="${l.cbsa}" style="cursor:pointer"><td style="text-align:left">${esc(l.nome)}</td>${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
     </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para abrir a MSA. HPI: FHFA, trimestral (nas metrópoles divididas,
       a divisão principal). Preço, vendas e months of supply: Redfin. Estoque: Realtor.com. Licenças: Census, soma dos últimos 12 meses (EUA: só a variação
-      da série anualizada). Atraso 90+: FHFA NMDB, trimestral (nas metrópoles divididas, a divisão principal). Aluguel: Zillow ZORI.</div></div>`;
+      da série anualizada). Atraso 90+: FHFA NMDB, trimestral (nas metrópoles divididas, a divisão principal). Aluguel: Zillow ZORI.
+      Valor típico (ZHVI), termômetro (50 = neutro) e parcela ÷ renda: Zillow, MSA inteira.</div></div>`;
   }
 
   let blocos, topo = "";
@@ -4822,6 +4849,9 @@ async function paginaRealEstateRegioes() {
     const estoque = s("realtor", "estoque"), red = s("realtor", "reducao_preco"), bps = s("census_bps", "permits_total");
     const inad90 = s("cfpb_inadimplencia", "inad_90"), inad30 = s("cfpb_inadimplencia", "inad_30_89"), zori = s("zillow", "zori");
     const csM = s("fred", "cs"), pend = s("redfin", "pendentes"), nm = (k, geo = g) => S("nmdb_perf", k, geo);
+    const zhvi = s("zillow", "zhvi"), zhviUs = u("zillow", "zhvi"), term = s("zillow", "termometro"), termUs = u("zillow", "termometro");
+    const zordi = s("zillow", "zordi"), peso = reX100(s("zillow", "peso_parcela")), pesoUs = reX100(u("zillow", "peso_parcela"));
+    const pctUlt = (p) => (p.length && p[p.length - 1][1] != null ? `${num(p[p.length - 1][1], 1)}%` : "—");
     const vsUs = (v, vu, suf = "%", casas = 1) => `EUA: ${reSinal(vu, casas, suf)}`;
     const EUA = (nome, serie) => reL(`EUA — ${nome}`, serie, COR.cinza, { tracejado: true });
     const p12 = reSoma12(bps), p1 = reSoma12(s("census_bps", "permits_1")), p5 = reSoma12(s("census_bps", "permits_5"));
@@ -4829,7 +4859,8 @@ async function paginaRealEstateRegioes() {
     topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
         <label class="sub" for="re-geo">Região metropolitana</label>
         <select class="filtro" id="re-geo">${[...D.msas].sort((x, y) => x.nome.localeCompare(y.nome)).map((x) =>
-          `<option value="${x.cbsa}" ${x.cbsa === g ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div></div>
+          `<option value="${x.cbsa}" ${x.cbsa === g ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select>
+        <a class="sub" href="#/produtos/realestate/eua/cidades" onclick="RE_CID='${g}';RE_BAIRRO=null">cidade principal e bairros →</a></div></div>
       ${m.fhfa ? `<div class="aviso">Nesta metrópole o FHFA e o Redfin publicam só a <b>divisão principal</b> (${esc(m.fhfa)}), e não a MSA inteira:
         valem para HPI, preço mediano, vendas, vendas pendentes, months of supply, dias no mercado e a inadimplência do NMDB. Os demais indicadores são da MSA.</div>` : ""}`;
     const B = {
@@ -4838,27 +4869,37 @@ async function paginaRealEstateRegioes() {
         cartao("HPI acumulado 5 anos", reSinal(reVar(hpi, 60)), vsUs(null, reVar(hpiUs, 60))),
         cartao("HPI acumulado 10 anos", reSinal(reVar(hpi, 120)), vsUs(null, reVar(hpiUs, 120))),
         ...(csM ? [cartao("Case-Shiller em 12 meses", reSinal(reVar(csM, 12)), `Nacional: ${reSinal(reVar(u("fred", "cs"), 12))} · ${reRef(csM)} · S&P CoreLogic`)] : []),
-        cartao("Preço mediano de venda", reUsd(ultimo(preco).valor), `12m: ${reSinal(reVar(preco, 12))} · EUA: ${reUsd(ultimo(u("redfin", "preco_mediano")).valor)} · ${reRef(preco)} · Redfin`)], graficos: [
+        cartao("Preço mediano de venda", reUsd(ultimo(preco).valor), `12m: ${reSinal(reVar(preco, 12))} · EUA: ${reUsd(ultimo(u("redfin", "preco_mediano")).valor)} · ${reRef(preco)} · Redfin`),
+        cartao("Valor típico do imóvel (Zillow ZHVI)", reUsd(ultimo(zhvi).valor), `12m: ${reSinal(reVar(zhvi, 12))} · EUA: ${reUsd(ultimo(zhviUs).valor)} · ${reRef(zhvi)}`),
+        cartao("ZHVI acumulado 5 anos", reSinal(reVar(zhvi, 60)), vsUs(null, reVar(zhviUs, 60)))], graficos: [
         { t: "Valorização em 12 meses (FHFA, trimestral)", info: "re_hpi", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", reSerieVar(hpi), COR.ambar), EUA("HPI 12m", reSerieVar(hpiUs))] }) },
         ...(csM ? [{ t: "Case-Shiller em 12 meses (mensal)", info: "re_case_shiller", op: reT(20, { eixoEsq: "pctPronto", series: [
           reL("MSA", reSerieVar(csM), COR.ambar), EUA("Case-Shiller Nacional", reSerieVar(u("fred", "cs")))] }) }] : []),
         { t: "Preço mediano de venda (Redfin)", info: "re_preco", op: reT(14, { eixoEsq: "reais", series: [
-          reL("MSA", preco, COR.ambar), EUA("preço mediano", u("redfin", "preco_mediano"))] }) }] }],
+          reL("MSA", preco, COR.ambar), EUA("preço mediano", u("redfin", "preco_mediano"))] }) },
+        { t: "Valor típico do imóvel — Zillow ZHVI (US$)", info: "re_zhvi", op: reT(26, { eixoEsq: "reais", series: [
+          reL("MSA — faixa alta", s("zillow", "zhvi_alto"), COR.azul), reL("MSA — faixa média (ZHVI)", zhvi, COR.ambar), reL("MSA — faixa baixa", s("zillow", "zhvi_baixo"), COR.verde),
+          EUA("ZHVI", zhviUs)] }) },
+        { t: "Valorização em 12 meses — Zillow ZHVI", info: "re_zhvi", op: reT(26, { eixoEsq: "pctPronto", series: [
+          reL("MSA", reSerieVar(zhvi), COR.ambar), EUA("ZHVI 12m", reSerieVar(zhviUs))] }) }] }],
       oferta: [{ titulo: "Vendas e oferta", cartoes: [
         cartao("Casas vendidas no mês", qtd(ultimo(vendas).valor), `12m: ${reSinal(reVar(vendas, 12))} · ${vsUs(null, reVar(u("redfin", "vendas"), 12))} · Redfin`),
         cartao("Vendas pendentes", qtd(ultimo(pend).valor), `12m: ${reSinal(reVar(pend, 12))} · ${vsUs(null, reVar(u("redfin", "pendentes"), 12))} · Redfin`),
         cartao("Months of supply", num(ultimo(meses).valor, 1), `EUA: ${num(ultimo(u("redfin", "meses_oferta")).valor, 1)} · ${reRef(meses)} · Redfin`),
         cartao("Estoque ativo", qtd(ultimo(estoque).valor), `12m: ${reSinal(reVar(estoque, 12))} · × média: ${reSinal(ultimo(estoque).valor != null ? (ultimo(estoque).valor / reMedia(estoque) - 1) * 100 : null)} · Realtor.com`),
         cartao("Anúncios com redução de preço", pctPronto(ultimo(red).valor, 1), `EUA: ${pctPronto(ultimo(u("realtor", "reducao_preco")).valor, 1)} · Realtor.com`),
-        cartao("Dias no mercado (mediana)", num(ultimo(s("redfin", "dias_mercado")).valor, 0), `EUA: ${num(ultimo(u("redfin", "dias_mercado")).valor, 0)} · Redfin`)], graficos: [
+        cartao("Dias no mercado (mediana)", num(ultimo(s("redfin", "dias_mercado")).valor, 0), `EUA: ${num(ultimo(u("redfin", "dias_mercado")).valor, 0)} · Redfin`),
+        cartao("Termômetro do mercado (Zillow)", ultimo(term).valor == null ? "—" : num(ultimo(term).valor, 0), `${reTermTxt(ultimo(term).valor)} · EUA: ${ultimo(termUs).valor == null ? "—" : num(ultimo(termUs).valor, 0)} · ${reRef(term)}`)], graficos: [
         { t: "Casas vendidas (Redfin)", info: "re_vendas", op: reT(10, { eixoEsq: "qtd", eixoDir: "pctPronto", series: [
           reB("Vendidas no mês", vendas, COR.ambar), reL("Variação em 12 meses (eixo direito)", reSerieVar(vendas), COR.azul, { eixo: "dir" })] }) },
         { t: "Vendas pendentes × concluídas (Redfin)", info: "re_pendentes", op: reT(10, { eixoEsq: "qtd", series: [
           reL("Pendentes", pend, COR.ambar), reL("Concluídas", vendas, COR.azul)] }) },
         { t: "Months of supply (Redfin)", info: "re_oferta", op: reT(10, { eixoEsq: "numero", series: [reL("MSA", meses, COR.ambar), EUA("months of supply", u("redfin", "meses_oferta"))] }) },
         { t: "Estoque ativo (Realtor.com)", info: "re_estoque", op: reT(10, { eixoEsq: "qtd", series: [reL("Anúncios ativos", estoque, COR.ambar), reFixa(estoque, reMedia(estoque), "Média da série")] }) },
-        { t: "Anúncios com redução de preço (Realtor.com)", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", red, COR.ambar), EUA("redução de preço", u("realtor", "reducao_preco"))] }) }] }],
+        { t: "Anúncios com redução de preço (Realtor.com)", info: "re_dinamica", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", red, COR.ambar), EUA("redução de preço", u("realtor", "reducao_preco"))] }) },
+        { t: "Termômetro do mercado — Zillow Market Heat Index", info: "re_termometro", op: reT(8, { eixoEsq: "numero", series: [
+          reL("MSA", term, COR.ambar), EUA("termômetro", termUs), reFixa(term, 50, "Neutro (50)")] }) }] }],
       construcao: [{ titulo: "Construção", aviso: "Licenças por MSA: arquivos mensais do Census por CBSA, publicados desde jan/2024 (unidades no mês, sem ajuste sazonal).", cartoes: [
         cartao("Licenças em 12 meses", qtd(somaUlt(p12)), `unidades · var.: ${reSinal(reVarSoma12(bps))} · até ${reRef(bps)} · Census`),
         cartao("Unifamiliar em 12 meses", qtd(somaUlt(p1)), `${somaUlt(p12) ? num(somaUlt(p1) / somaUlt(p12) * 100, 0) : "—"}% do total`),
@@ -4866,7 +4907,13 @@ async function paginaRealEstateRegioes() {
         { t: "Licenças de construção — unidades autorizadas no mês", info: "re_permits", largo: true, op: reT(3, { eixoEsq: "qtd", series: [
           reB("1 unidade (unifamiliar)", s("census_bps", "permits_1"), COR.ambar, { pilha: "p" }), reB("2 a 4 unidades", s("census_bps", "permits_2a4"), COR.cinza, { pilha: "p" }),
           reB("5+ unidades (multifamily)", s("census_bps", "permits_5"), COR.azul, { pilha: "p" })] }) }] }],
-      credito: [{ titulo: "Crédito — inadimplência", cartoes: [
+      credito: [{ titulo: "Acessibilidade (Zillow)", cartoes: [
+        cartao("Peso da parcela", pctUlt(peso), `parcela do imóvel típico ÷ renda mediana · EUA: ${pctUlt(pesoUs)} · ${reRef(s("zillow", "peso_parcela"))}`),
+        cartao("Renda necessária para comprar", reUsd(ultimo(s("zillow", "renda_necessaria")).valor), `por ano · EUA: ${reUsd(ultimo(u("zillow", "renda_necessaria")).valor)} · 20% de entrada`)], graficos: [
+        { t: "Peso da parcela na renda mediana (Zillow)", info: "re_zillow_acess", op: reT(14, { eixoEsq: "pctPronto", series: [reL("MSA", peso, COR.ambar), EUA("parcela ÷ renda", pesoUs)] }) },
+        { t: "Renda necessária para comprar o imóvel típico (Zillow, US$/ano)", info: "re_zillow_acess", op: reT(14, { eixoEsq: "reais", series: [
+          reL("MSA", s("zillow", "renda_necessaria"), COR.ambar), EUA("renda necessária", u("zillow", "renda_necessaria"))] }) }] },
+        { titulo: "Crédito — inadimplência", cartoes: [
         cartao("Atraso 90+ (NMDB)", pctPronto(ultimo(nm("inad_90")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_90", "us")).valor, 1)} · ${reRefTri(nm("inad_90"))} · FHFA NMDB`),
         cartao("Atraso 30–89 (NMDB)", pctPronto(ultimo(nm("inad_30_89")).valor, 1), `EUA: ${pctPronto(ultimo(nm("inad_30_89", "us")).valor, 1)}`),
         cartao("Em execução (foreclosure)", pctPronto(ultimo(nm("execucao")).valor, 1), `EUA: ${pctPronto(ultimo(nm("execucao", "us")).valor, 1)} · FHFA NMDB`),
@@ -4885,10 +4932,12 @@ async function paginaRealEstateRegioes() {
         cartao("Aluguel (Zillow ZORI)", reUsd(ultimo(zori).valor), `por mês · EUA: ${reUsd(ultimo(u("zillow", "zori")).valor)} · ${reRef(zori)}`),
         cartao("Aluguel em 12 meses", reSinal(reVar(zori, 12)), vsUs(null, reVar(u("zillow", "zori"), 12))),
         cartao("Acumulado 5 anos", reSinal(reVar(zori, 60)), vsUs(null, reVar(u("zillow", "zori"), 60))),
-        cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m")], graficos: [
+        cartao("Aluguel − preço (12 meses)", reSinal(reVar(zori, 12) != null && reVar(hpi, 12) != null ? reVar(zori, 12) - reVar(hpi, 12) : null, 1, " p.p."), "ZORI 12m menos FHFA HPI 12m"),
+        cartao("Demanda por aluguel (ZORDI)", ultimo(zordi).valor == null ? "—" : num(ultimo(zordi).valor, 0), `EUA: ${ultimo(u("zillow", "zordi")).valor == null ? "—" : num(ultimo(u("zillow", "zordi")).valor, 0)} · ${reRef(zordi)}`)], graficos: [
         { t: "Rent growth em 12 meses (ZORI)", info: "re_zori", op: reT(10, { eixoEsq: "pctPronto", series: [reL("MSA", reSerieVar(zori), COR.ambar), EUA("aluguel 12m", reSerieVar(u("zillow", "zori")))] }) },
         { t: "Aluguel × preço na MSA (12 meses)", info: "re_zori", op: reT(10, { eixoEsq: "pctPronto", series: [
-          reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) }] }],
+          reL("Aluguel (ZORI)", reSerieVar(zori), COR.ambar), reL("Preço (FHFA HPI)", reSerieVar(hpi), COR.azul)] }) },
+        { t: "Demanda por aluguel — Zillow ZORDI", info: "re_zordi", op: reT(7, { eixoEsq: "numero", series: [reL("MSA", zordi, COR.ambar), EUA("ZORDI", u("zillow", "zordi"))] }) }] }],
     };
     if (!B[RE_ABA_REG]) RE_ABA_REG = "precos";
     blocos = B[RE_ABA_REG];
@@ -4909,6 +4958,124 @@ async function paginaRealEstateRegioes() {
     const tr = ev.target.closest("tr[data-geo]");
     if (tr) { RE_GEO = tr.dataset.geo; RE_ABA_REG = "precos"; window.scrollTo(0, 0); redesenhar(); }
   }));
+}
+
+// ---------- Cidades e bairros (Zillow): a cidade principal de cada MSA e os bairros dela ----------
+const ABAS_RE_CID = [["cidade", "Cidade"], ["bairros", "Bairros"]];
+let RE_ABA_CID = "cidade", RE_CID = "35620", RE_BAIRRO = null, RE_CID_ORDEM = { col: "zhvi12", desc: true };
+
+async function paginaRealEstateCidades() {
+  const { D, S } = await reCarregar();
+  const I = await dadosGz("dados/realestate/eua_cidades/indice.json.gz");
+  if (!I.cidades.some((x) => x.cbsa === RE_CID)) RE_CID = I.cidades[0].cbsa;
+  const C = await dadosGz(`dados/realestate/eua_cidades/${RE_CID}.json.gz`);
+  const redesenhar = () => { limparGraficos(); paginaRealEstateCidades().then(() => decorarPaineis()); };
+  const c = (k) => C.serie[k] || null, m = (k) => S("zillow", k, RE_CID), u = (k) => S("zillow", k, "us");
+  const nomeCid = `${C.cidade}, ${C.estado}`, nomeMsa = ((D.msas.find((x) => x.cbsa === RE_CID) || {}).nome || "").split(",")[0];
+  const termF = (v) => (v == null ? "—" : num(v, 0));
+  const MSA = (nome, serie) => reL(`MSA — ${nome}`, serie, COR.azul, { tracejado: true });
+  const EUA = (nome, serie) => reL(`EUA — ${nome}`, serie, COR.cinza, { tracejado: true });
+  const vs = (f, k) => `MSA: ${f(m(k))} · EUA: ${f(u(k))}`;
+  const var12 = (s) => reSinal(reVar(s, 12));
+  const topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
+      <label class="sub" for="re-cid">Cidade</label>
+      <select class="filtro" id="re-cid">${[...I.cidades].sort((x, y) => x.cidade.localeCompare(y.cidade)).map((x) =>
+        `<option value="${x.cbsa}" ${x.cbsa === RE_CID ? "selected" : ""}>${esc(x.cidade)}, ${esc(x.estado)} (${x.bairros} bairros)</option>`).join("")}</select>
+      <span class="sub">cidade principal da MSA ${esc(nomeMsa)} · <a href="#/produtos/realestate/eua/regioes" onclick="RE_GEO='${RE_CID}';RE_ABA_REG='precos'">ver a MSA</a></span></div></div>`;
+  let blocos;
+  if (RE_ABA_CID === "cidade") {
+    const zhvi = c("zhvi"), zori = c("zori"), est = c("estoque"), term = c("termometro");
+    const yld = (zv, zr) => (ultimo(zv).valor && ultimo(zr).valor ? ultimo(zr).valor * 12 / ultimo(zv).valor * 100 : null);
+    blocos = [
+      { titulo: "Preços", cartoes: [
+        cartao("Valor típico do imóvel (ZHVI)", reUsd(ultimo(zhvi).valor), `${vs((s) => reUsd(ultimo(s).valor), "zhvi")} · ${reRef(zhvi)}`),
+        cartao("Valorização em 12 meses", var12(zhvi), vs(var12, "zhvi")),
+        cartao("Acumulado 5 anos", reSinal(reVar(zhvi, 60)), vs((s) => reSinal(reVar(s, 60)), "zhvi")),
+        cartao("Acumulado 10 anos", reSinal(reVar(zhvi, 120)), vs((s) => reSinal(reVar(s, 120)), "zhvi"))], graficos: [
+        { t: "Valor típico do imóvel — Zillow ZHVI (US$)", info: "re_zhvi", op: reT(26, { eixoEsq: "reais", series: [
+          reL("Cidade", zhvi, COR.ambar), MSA("ZHVI", m("zhvi")), EUA("ZHVI", u("zhvi"))] }) },
+        { t: "Valorização em 12 meses (ZHVI)", info: "re_zhvi", op: reT(26, { eixoEsq: "pctPronto", series: [
+          reL("Cidade", reSerieVar(zhvi), COR.ambar), MSA("ZHVI 12m", reSerieVar(m("zhvi"))), EUA("ZHVI 12m", reSerieVar(u("zhvi")))] }) }] },
+      { titulo: "Oferta", cartoes: [
+        cartao("Imóveis à venda (Zillow)", qtd(ultimo(est).valor), `12m: ${var12(est)} · MSA 12m: ${var12(m("estoque"))} · ${reRef(est)}`),
+        cartao("Estoque × média da série", reSinal(ultimo(est).valor != null && reMedia(est) ? (ultimo(est).valor / reMedia(est) - 1) * 100 : null), `média desde ${est ? mesAno(est.datas[0]) : "—"}`),
+        cartao("Termômetro do mercado", termF(ultimo(term).valor), `${reTermTxt(ultimo(term).valor)} · ${vs((s) => termF(ultimo(s).valor), "termometro")}`)], graficos: [
+        { t: "Imóveis à venda — Zillow (anúncios ativos)", info: "re_estoque_zillow", op: reT(9, { eixoEsq: "qtd", series: [reL("Cidade", est, COR.ambar), reFixa(est, reMedia(est), "Média da série")] }) },
+        { t: "Termômetro do mercado — Zillow Market Heat Index", info: "re_termometro", op: reT(8, { eixoEsq: "numero", series: [
+          reL("Cidade", term, COR.ambar), MSA("termômetro", m("termometro")), EUA("termômetro", u("termometro")), reFixa(term, 50, "Neutro (50)")] }) }] },
+      { titulo: "Aluguel", aviso: zori ? "" : `O Zillow não publica o ZORI para ${esc(nomeCid)}.`, cartoes: [
+        cartao("Aluguel (Zillow ZORI)", reUsd(ultimo(zori).valor), `por mês · ${vs((s) => reUsd(ultimo(s).valor), "zori")} · ${reRef(zori)}`),
+        cartao("Aluguel em 12 meses", var12(zori), vs(var12, "zori")),
+        cartao("Acumulado 5 anos", reSinal(reVar(zori, 60)), vs((s) => reSinal(reVar(s, 60)), "zori")),
+        cartao("Aluguel de 12 meses ÷ valor do imóvel", yld(zhvi, zori) == null ? "—" : `${num(yld(zhvi, zori), 1)}%`,
+          `cálculo do painel: ZORI × 12 ÷ ZHVI · MSA: ${yld(m("zhvi"), m("zori")) == null ? "—" : `${num(yld(m("zhvi"), m("zori")), 1)}%`} · EUA: ${yld(u("zhvi"), u("zori")) == null ? "—" : `${num(yld(u("zhvi"), u("zori")), 1)}%`}`)], graficos: [
+        { t: "Aluguel observado — Zillow ZORI (US$ por mês)", info: "re_zori", op: reT(12, { eixoEsq: "reais", series: [
+          reL("Cidade", zori, COR.ambar), MSA("ZORI", m("zori")), EUA("ZORI", u("zori"))] }) },
+        { t: "Rent growth em 12 meses (ZORI)", info: "re_zori", op: reT(12, { eixoEsq: "pctPronto", series: [
+          reL("Cidade", reSerieVar(zori), COR.ambar), MSA("ZORI 12m", reSerieVar(m("zori"))), EUA("ZORI 12m", reSerieVar(u("zori")))] }) }] }];
+  } else {
+    const linha = (id, nome, b) => ({ id, nome, zhvi: ultimo(b.zhvi).valor, zhvi12: reVar(b.zhvi, 12), zhvi5a: reVar(b.zhvi, 60), zhvi10a: reVar(b.zhvi, 120),
+      est: ultimo(b.estoque).valor, est12: reVar(b.estoque, 12), term: ultimo(b.termometro).valor });
+    const COLS = [["zhvi", "Valor típico (ZHVI)", (v) => reUsd(v)], ["zhvi12", "12 meses", (v) => reSinal(v)], ["zhvi5a", "5 anos", (v) => reSinal(v)],
+      ["zhvi10a", "10 anos", (v) => reSinal(v)], ["est", "À venda", (v) => qtd(v)], ["est12", "À venda 12m", (v) => reSinal(v)], ["term", "Termômetro", termF]];
+    const linhas = C.bairros.map((b) => linha(b.id, b.nome, b)).sort((a, b) => {
+      const va = a[RE_CID_ORDEM.col], vb = b[RE_CID_ORDEM.col];
+      if (RE_CID_ORDEM.col === "nome") return RE_CID_ORDEM.desc ? vb.localeCompare(va) : va.localeCompare(vb);
+      return (va == null) - (vb == null) || (RE_CID_ORDEM.desc ? vb - va : va - vb);
+    });
+    const lc = linha("", nomeCid, { zhvi: c("zhvi"), estoque: c("estoque"), termometro: c("termometro") });
+    const seta = (k) => (RE_CID_ORDEM.col === k ? (RE_CID_ORDEM.desc ? " ▼" : " ▲") : "");
+    const tabela = `<div class="painel largo" data-info="re_bairros"><h2>Bairros de ${esc(nomeCid)} (${C.bairros.length})</h2>
+      <div class="filtros-fundos" style="margin-bottom:8px"><input class="filtro" id="re-busca-bairro" placeholder="Buscar bairro" style="min-width:220px"></div>
+      <div class="rolagem"><table class="tabela tabela-re" id="re-tab-bairros">
+      <tr><th style="text-align:left;cursor:pointer" data-col="nome">Bairro${seta("nome")}</th>${COLS.map(([k, n]) => `<th style="cursor:pointer" data-col="${k}">${n}${seta(k)}</th>`).join("")}</tr>
+      <tr class="sub"><td style="text-align:left"><b>${esc(nomeCid)} (cidade)</b></td>${COLS.map(([k, , f]) => `<td>${f(lc[k])}</td>`).join("")}</tr>
+      ${linhas.map((l) => `<tr data-bairro="${l.id}" data-nome="${esc(l.nome.toLowerCase())}" style="cursor:pointer${l.id === RE_BAIRRO ? ";background:var(--verde-100)" : ""}"><td style="text-align:left">${esc(l.nome)}</td>${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
+      </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para ver o bairro. Valor típico (ZHVI): imóvel do meio da distribuição
+        (casas e apartamentos), com ajuste sazonal. À venda: anúncios ativos no Zillow. Termômetro: 50 = neutro; acima favorece o vendedor, abaixo o comprador.
+        Bairros sem número: o Zillow não publica aquele dado para o bairro.</div></div>`;
+    const b = C.bairros.find((x) => x.id === RE_BAIRRO);
+    blocos = [];
+    if (b) {
+      const lb = linha(b.id, b.nome, b);
+      blocos.push({ titulo: `${esc(b.nome)} × ${esc(nomeCid)}`, cartoes: [
+        cartao("Valor típico do imóvel (ZHVI)", reUsd(lb.zhvi), `cidade: ${reUsd(lc.zhvi)} · ${reRef(b.zhvi)}`),
+        cartao("Valorização em 12 meses", reSinal(lb.zhvi12), `cidade: ${reSinal(lc.zhvi12)}`),
+        cartao("Acumulado 5 anos", reSinal(lb.zhvi5a), `cidade: ${reSinal(lc.zhvi5a)}`),
+        cartao("Imóveis à venda", qtd(lb.est), `12m: ${reSinal(lb.est12)}`),
+        cartao("Termômetro do mercado", termF(lb.term), `${reTermTxt(lb.term)} · cidade: ${termF(lc.term)}`)], graficos: [
+        { t: "Valor típico do imóvel — Zillow ZHVI (US$)", info: "re_zhvi", op: reT(26, { eixoEsq: "reais", series: [
+          reL("Bairro", b.zhvi, COR.ambar), reL("Cidade", c("zhvi"), COR.azul, { tracejado: true })] }) },
+        { t: "Valorização em 12 meses (ZHVI)", info: "re_zhvi", op: reT(26, { eixoEsq: "pctPronto", series: [
+          reL("Bairro", reSerieVar(b.zhvi), COR.ambar), reL("Cidade", reSerieVar(c("zhvi")), COR.azul, { tracejado: true })] }) },
+        { t: "Termômetro do mercado (Zillow)", info: "re_termometro", op: reT(8, { eixoEsq: "numero", series: [
+          reL("Bairro", b.termometro, COR.ambar), reL("Cidade", c("termometro"), COR.azul, { tracejado: true }), reFixa(b.termometro || c("termometro"), 50, "Neutro (50)")] }) },
+        { t: "Imóveis à venda (Zillow)", info: "re_estoque_zillow", op: reT(9, { eixoEsq: "qtd", series: [reL("Bairro", b.estoque, COR.ambar)] }) }] });
+    }
+    blocos.push({ titulo: "Ranking dos bairros", html: tabela });
+  }
+  reDesenhar({ titulo: `Real Estate · EUA · Cidades — ${esc(nomeCid)}`, idAbas: "re-abas", abas: ABAS_RE_CID, aba: RE_ABA_CID, topo, blocos,
+    sub: "A cidade principal de cada uma das 50 maiores regiões metropolitanas e os bairros dela, comparados com a MSA e os EUA · só Zillow Research, a única fonte aberta com dados por bairro · as demais fontes estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a> e <a href=\"#/produtos/realestate/eua/regioes\">Regiões (MSAs)</a>",
+    rodape: `<div class="nota secao">Zillow Research, CSVs abertos (mensal). Coleta de ${dataBR(String(I.gerado_em || "").slice(0, 10))}.
+      ${(I.falhas || []).length ? `Problemas na última coleta: ${I.falhas.map(esc).join(" · ")}` : ""}</div>` });
+  document.getElementById("re-abas").addEventListener("click", (ev) => {
+    const bt = ev.target.closest("button"); if (!bt) return;
+    RE_ABA_CID = bt.dataset.k; redesenhar();
+  });
+  document.getElementById("re-cid").addEventListener("change", (ev) => { RE_CID = ev.target.value; RE_BAIRRO = null; redesenhar(); });
+  const tab = document.getElementById("re-tab-bairros");
+  if (tab) {
+    tab.addEventListener("click", (ev) => {
+      const th = ev.target.closest("th[data-col]");
+      if (th) { RE_CID_ORDEM = { col: th.dataset.col, desc: RE_CID_ORDEM.col === th.dataset.col ? !RE_CID_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
+      const tr = ev.target.closest("tr[data-bairro]");
+      if (tr) { RE_BAIRRO = tr.dataset.bairro; window.scrollTo(0, 0); redesenhar(); }
+    });
+    document.getElementById("re-busca-bairro").addEventListener("input", (ev) => {
+      const q = ev.target.value.trim().toLowerCase();
+      tab.querySelectorAll("tr[data-bairro]").forEach((tr) => { tr.style.display = !q || tr.dataset.nome.includes(q) ? "" : "none"; });
+    });
+  }
 }
 
 // ---------- Fontes: quem produz cada dado ----------
@@ -4953,15 +5120,16 @@ const FONTES_RE = [
     quem: "Anúncios de imóveis publicados no Realtor.com, vindos dos MLS.",
     usa: "Estoque ativo, novos anúncios, participação com redução de preço, preço pedido", geo: "EUA, estados, MSAs, condados, CEPs", freq: "Mensal", onde: "País e Regiões", link: "https://www.realtor.com/research/data/" },
   { fonte: "Zillow Research", entidade: "Zillow Group", tipo: "Empresa privada",
-    quem: "Aluguéis pedidos nos anúncios do Zillow, ajustados para comparar sempre o mesmo tipo de imóvel (ZORI).",
-    usa: "Aluguel observado (ZORI) e rent growth", geo: "EUA, estados, MSAs, cidades, CEPs", freq: "Mensal", onde: "País e Regiões › Aluguel", link: "https://www.zillow.com/research/data/" },
+    quem: "Modelos próprios sobre os anúncios e os registros públicos de imóveis do Zillow: o ZHVI estima o valor típico de todos os imóveis (vendidos ou não); o ZORI usa os aluguéis pedidos nos anúncios, ajustados para comparar sempre o mesmo tipo de imóvel.",
+    usa: "Valor típico do imóvel (ZHVI, por faixa e tipo), aluguel (ZORI), demanda por aluguel (ZORDI), imóveis à venda, termômetro do mercado, peso da parcela e renda necessária para comprar",
+    geo: "EUA, estados, MSAs, cidades e bairros (cidades e bairros: só ZHVI, ZORI na cidade, estoque e termômetro)", freq: "Mensal", onde: "País, Regiões e Cidades e bairros", link: "https://www.zillow.com/research/data/" },
 ];
 
 async function paginaRealEstateFontes() {
   const D = await dadosGz("dados/realestate/eua.json.gz").catch(() => null);
   const grupos = [["Governo e agências federais", (f) => !/privada/.test(f.tipo)], ["Empresas privadas (dados de anúncios e MLS)", (f) => /privada/.test(f.tipo)]];
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › Real Estate › EUA</div><h1>Real Estate · EUA · Fontes</h1>
-      <div class="sub">De onde vem cada dado de <a href="#/produtos/realestate/eua">País (EUA)</a> e <a href="#/produtos/realestate/eua/regioes">Regiões (MSAs)</a>
+      <div class="sub">De onde vem cada dado de <a href="#/produtos/realestate/eua">País (EUA)</a>, <a href="#/produtos/realestate/eua/regioes">Regiões (MSAs)</a> e <a href="#/produtos/realestate/eua/cidades">Cidades e bairros</a>
       e quem está por trás de cada compilação · todas as fontes são públicas e gratuitas</div></div></div>
     ${grupos.map(([titulo, filtro]) => `<div class="re-bloco"><h3>${titulo}</h3></div>
       <div class="painel largo" style="margin-bottom:14px"><div class="rolagem"><table class="tabela">
@@ -5327,7 +5495,7 @@ async function rotear() {
     if (secao === "realestate") {  // #/produtos/realestate/{br|eua}[/regioes|/fontes]; os endereços antigos (sem br/eua) são dos EUA
       const sub = partes[3];
       if (parametro === "br") return executar({ regioes: paginaReBrRegioes, fontes: paginaReBrFontes }[sub] || paginaReBrPais);
-      return executar({ regioes: paginaRealEstateRegioes, fontes: paginaRealEstateFontes }[parametro === "eua" ? sub : parametro] || paginaRealEstatePais);
+      return executar({ regioes: paginaRealEstateRegioes, cidades: paginaRealEstateCidades, fontes: paginaRealEstateFontes }[parametro === "eua" ? sub : parametro] || paginaRealEstatePais);
     }
     return executar(paginaProdutos, CLASSES_PRODUTOS.some(([k]) => k === secao) ? secao : "");
   }

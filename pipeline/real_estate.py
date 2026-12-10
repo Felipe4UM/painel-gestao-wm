@@ -20,7 +20,10 @@ identificadas pelo código CBSA. Fontes:
 - FRED também traz housing starts (Census), Treasury de 10 anos (spread da hipoteca), vacância de aluguel e taxa de
   propriedade (Census HVS) e o S&P CoreLogic Case-Shiller (nacional, composto de 20 cidades e as 20 metrópoles);
 - CFPB Mortgage Performance Trends: atraso de 30–89 e de 90+ dias, nacional e MSA, mensal;
-- Zillow Research: ZORI (aluguel observado, suavizado), mensal.
+- Zillow Research (CSVs abertos, mensais): ZHVI (valor típico do imóvel; faixas baixa/média/alta; casa e apartamento),
+  ZORI (aluguel observado), ZORDI (demanda por aluguel), estoque à venda, termômetro do mercado (Market Heat Index),
+  peso da parcela na renda e renda necessária para comprar (20% de entrada). EUA e MSA neste arquivo; a cidade principal
+  de cada MSA e os bairros dela vão para site/dados/realestate/eua_cidades/ (índice + um arquivo por cidade).
 
 Acessibilidade (cálculo): prestação de principal e juros de um financiamento de 30 anos com 20% de entrada, sobre o
 preço mediano de venda (Redfin) à taxa PMMS do mês, dividida pela renda mediana mensal (ACS do ano; depois do último
@@ -497,23 +500,138 @@ def cfpb_inadimplencia(msas):
     return {"geo": geo, "falhas": _faltando(geo, msas, "CFPB inadimplência")}
 
 
-# ---------------- Zillow Research: ZORI ----------------
-URL_ZORI = "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv"
+# ---------------- Zillow Research (CSVs abertos, mensais) ----------------
+URL_ZILLOW = "https://files.zillowstatic.com/research/public_csvs/"
+_ZHVI = "zhvi/{g}_zhvi_uc_{t}_tier_{f}_sm_sa_month.csv"
+# chave -> (arquivo, casas). {g} = Metro, City, Neighborhood…
+ZILLOW_SERIES = {
+    "zhvi": (_ZHVI.format(g="{g}", t="sfrcondo", f="0.33_0.67"), 0),       # valor típico (faixa média, 35º–65º percentil)
+    "zhvi_baixo": (_ZHVI.format(g="{g}", t="sfrcondo", f="0.0_0.33"), 0),  # faixa baixa (5º–35º)
+    "zhvi_alto": (_ZHVI.format(g="{g}", t="sfrcondo", f="0.67_1.0"), 0),   # faixa alta (65º–95º)
+    "zhvi_casa": (_ZHVI.format(g="{g}", t="sfr", f="0.33_0.67"), 0),       # só casas (single-family)
+    "zhvi_apto": (_ZHVI.format(g="{g}", t="condo", f="0.33_0.67"), 0),     # só apartamentos (condo/co-op)
+    "zori": ("zori/{g}_zori_uc_sfrcondomfr_sm_month.csv", 2),               # aluguel observado
+    "zordi": ("zordi/{g}_zordi_uc_sfrcondomfr_month.csv", 1),               # demanda por aluguel
+    "estoque": ("invt_fs/{g}_invt_fs_uc_sfrcondo_sm_month.csv", 0),          # imóveis à venda
+    "termometro": ("market_temp_index/{g}_market_temp_index_uc_sfrcondo_month.csv", 0),  # Market Heat Index
+    "peso_parcela": ("new_homeowner_affordability/{g}_new_homeowner_affordability_downpayment_0.20_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", 4),
+    "renda_necessaria": ("new_homeowner_income_needed/{g}_new_homeowner_income_needed_downpayment_0.20_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", 0),
+}
+ZILLOW_METRO = list(ZILLOW_SERIES)
+ZILLOW_CIDADE = ["zhvi", "zori", "estoque", "termometro"]
+ZILLOW_BAIRRO = ["zhvi", "estoque", "termometro"]
+DIR_CIDADES = DIR_DADOS_SITE / "realestate" / "eua_cidades"
+
+
+def _zillow_csv(chave, geo, disco=False):
+    url = URL_ZILLOW + ZILLOW_SERIES[chave][0].format(g=geo)
+    if disco:  # cidades e bairros: ~100 MB
+        return pd.read_csv(_baixar(url, f"zillow_{geo}_{chave}.csv"), low_memory=False)
+    return pd.read_csv(io.BytesIO(_get(url).content), low_memory=False)
+
+
+def _zillow_linha(l, meses, casas):
+    return _serie(pd.Series(pd.to_numeric(l[meses], errors="coerce").values, index=[_mes(m) for m in meses]), casas)
+
+
+def _meses(df):
+    return [c for c in df.columns if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c)]
 
 
 def zillow(msas):
-    df = pd.read_csv(io.BytesIO(_get(URL_ZORI).content))
     _, por_nome = _codigo_por(msas)
-    meses = [c for c in df.columns if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c)]
-    geo = {}
-    for _, l in df.iterrows():
-        cod = "us" if str(l.get("RegionType", "")).lower() == "country" else por_nome.get(_chave_nome(l["RegionName"]))
-        if not cod or cod in geo:
+    geo, falhas = {}, []
+    for chave in ZILLOW_METRO:
+        try:
+            df = _zillow_csv(chave, "Metro")
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"Zillow {chave}: {e}"[:200])
             continue
-        geo[cod] = {"zori": _serie(pd.Series(pd.to_numeric(l[meses], errors="coerce").values, index=[_mes(m) for m in meses]), 2)}
-    if "us" not in geo:
-        raise RuntimeError("Zillow: linha nacional (United States) não encontrada")
-    return {"geo": geo, "falhas": _faltando(geo, msas, "Zillow ZORI")}
+        meses, vistos = _meses(df), set()
+        for _, l in df.iterrows():
+            cod = "us" if str(l.get("RegionType", "")).lower() == "country" else por_nome.get(_chave_nome(l["RegionName"]))
+            if not cod or cod in vistos:
+                continue
+            vistos.add(cod)
+            geo.setdefault(cod, {})[chave] = _zillow_linha(l, meses, ZILLOW_SERIES[chave][1])
+    if "us" not in geo or "zori" not in geo["us"]:
+        raise RuntimeError("Zillow: linha nacional (United States) do ZORI não encontrada")
+    return {"geo": geo, "falhas": falhas + _faltando(geo, msas, "Zillow")}
+
+
+# ---------------- Zillow: cidade principal de cada MSA e seus bairros ----------------
+# nome da cidade no Zillow quando difere do primeiro nome da MSA
+CIDADE_ZILLOW = {"Louisville/Jefferson County": "Louisville", "Nashville-Davidson": "Nashville", "Urban Honolulu": "Honolulu"}
+
+
+def _cidade_principal(m):
+    nome, estados = m["nome"].rsplit(",", 1)
+    cidade = re.split(r"-(?!-)", nome.split("--")[0])[0].strip()
+    cidade = CIDADE_ZILLOW.get(nome.split("--")[0].strip(), CIDADE_ZILLOW.get(cidade, cidade))
+    return cidade, estados.strip().split("-")[0]
+
+
+def _norm(c):
+    return re.sub(r"^(saint|st\.?) ", "st. ", str(c).lower().strip())
+
+
+def zillow_cidades(msas, forcar=False):
+    """Arquivo índice + um arquivo por cidade (séries da cidade e de cada bairro). Só Zillow.
+
+    Os arquivos de cidades e bairros têm ~100 MB cada e o Zillow publica uma vez por mês: se a última coleta tem
+    menos de 7 dias, não baixa de novo (forcar=True ignora)."""
+    arq_indice = DIR_CIDADES / "indice.json.gz"
+    if not forcar and arq_indice.exists():
+        try:
+            ult = datetime.fromisoformat(json.loads(gzip.decompress(arq_indice.read_bytes()))["gerado_em"])
+            if datetime.now(FUSO_BR) - ult < timedelta(days=7):
+                print(f"  Zillow cidades e bairros: coleta de {ult:%d/%m/%Y} ainda vale (menos de 7 dias)", flush=True)
+                return None
+        except Exception:  # noqa: BLE001
+            pass
+    alvo = {m["cbsa"]: _cidade_principal(m) for m in msas}
+    chave_alvo = {(_norm(c), uf): cb for cb, (c, uf) in alvo.items()}
+    cidades = {cb: {"cbsa": cb, "cidade": c, "estado": uf, "serie": {}, "bairros": {}} for cb, (c, uf) in alvo.items()}
+    falhas = []
+    for chave in ZILLOW_CIDADE:
+        try:
+            df = _zillow_csv(chave, "City", disco=True)
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"Zillow cidades {chave}: {e}"[:200])
+            continue
+        meses = _meses(df)
+        for _, l in df.iterrows():
+            cb = chave_alvo.get((_norm(l["RegionName"]), str(l.get("State"))))
+            if cb and chave not in cidades[cb]["serie"]:
+                cidades[cb]["serie"][chave] = _zillow_linha(l, meses, ZILLOW_SERIES[chave][1])
+                cidades[cb]["id_zillow"] = int(l["RegionID"])
+    for chave in ZILLOW_BAIRRO:
+        try:
+            df = _zillow_csv(chave, "Neighborhood", disco=True)
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"Zillow bairros {chave}: {e}"[:200])
+            continue
+        meses = _meses(df)
+        for _, l in df.iterrows():
+            cb = chave_alvo.get((_norm(l.get("City")), str(l.get("State"))))
+            if not cb:
+                continue
+            b = cidades[cb]["bairros"].setdefault(str(int(l["RegionID"])), {"nome": str(l["RegionName"])})
+            b[chave] = _zillow_linha(l, meses, ZILLOW_SERIES[chave][1])
+    DIR_CIDADES.mkdir(parents=True, exist_ok=True)
+    indice = []
+    for cb, c in cidades.items():
+        if not c["serie"]:
+            falhas.append(f"Zillow cidades: {c['cidade']}, {c['estado']} não encontrada")
+            continue
+        c["bairros"] = [{"id": k, **v} for k, v in sorted(c["bairros"].items(), key=lambda kv: kv[1]["nome"])]
+        (DIR_CIDADES / f"{cb}.json.gz").write_bytes(gzip.compress(json.dumps(c, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
+        indice.append({"cbsa": cb, "cidade": c["cidade"], "estado": c["estado"], "bairros": len(c["bairros"])})
+    (DIR_CIDADES / "indice.json.gz").write_bytes(gzip.compress(json.dumps(
+        {"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "cidades": indice, "falhas": falhas},
+        ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
+    print(f"✅ real estate EUA cidades: {len(indice)} cidades, {sum(i['bairros'] for i in indice)} bairros; falhas: {falhas or 'nenhuma'}")
+    return indice
 
 
 # ---------------- Acessibilidade (cálculo) ----------------
@@ -560,7 +678,7 @@ FONTES = {
     "census_bps": ("Census — Building Permits Survey", census_permits), "acs": ("Census ACS", acs),
     "cfpb_originacoes": ("CFPB — Consumer Credit Trends", cfpb_originacoes), "nmdb": ("FHFA — National Mortgage Database", nmdb),
     "cfpb_inadimplencia": ("CFPB — Mortgage Performance Trends", cfpb_inadimplencia),
-    "nmdb_perf": ("FHFA NMDB — performance das hipotecas", nmdb_performance), "zillow": ("Zillow Research (ZORI)", zillow),
+    "nmdb_perf": ("FHFA NMDB — performance das hipotecas", nmdb_performance), "zillow": ("Zillow Research", zillow),
 }
 
 
@@ -602,6 +720,10 @@ def gerar():
     print(f"✅ real estate EUA: {', '.join(k for k in blocos if k in FONTES)}; falhas: {falhas or 'nenhuma'} ({ARQ.stat().st_size // 1024} KB)")
     if not any(k in blocos for k in FONTES):
         raise RuntimeError("nenhuma fonte de real estate respondeu")
+    try:  # cidades e bairros (Zillow): falha aqui não derruba o resto; fica a versão anterior dos arquivos
+        zillow_cidades(msas)
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠️ real estate EUA cidades: {e!r}"[:300])
     return ARQ
 
 

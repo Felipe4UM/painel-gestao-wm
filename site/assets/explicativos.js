@@ -1365,6 +1365,44 @@ window.EXPLICATIVOS = {
       e multifamily), suavizado. O <b>rent growth</b> é a variação do índice no mês e em 12 meses. Comparar com o HPI mostra se os aluguéis sobem
       mais ou menos que os preços.</p><p class="sub">Fonte: Zillow Research (CSV aberto).</p>`,
   },
+  re_zhvi: {
+    titulo: "Valor típico do imóvel — Zillow Home Value Index (ZHVI)",
+    html: `<p>Valor estimado de um imóvel típico (casas e apartamentos), em dólares, calculado pelo modelo do Zillow sobre <b>todos os imóveis</b>
+      da região, vendidos ou não. Por isso muda menos com o tipo de imóvel que foi vendido no mês do que o preço mediano de venda.
+      A série principal é a <b>faixa média</b> (imóveis entre o 35º e o 65º percentil de valor), com ajuste sazonal. A <b>faixa baixa</b>
+      (5º–35º) e a <b>faixa alta</b> (65º–95º) mostram se o mercado de entrada sobe mais ou menos que o de alto padrão; <b>só casas</b>
+      (single-family) e <b>só apartamentos</b> (condo/co-op) separam os tipos.</p><p class="sub">Fonte: Zillow Research (CSV aberto, mensal, desde 2000).</p>`,
+  },
+  re_termometro: {
+    titulo: "Termômetro do mercado — Zillow Market Heat Index",
+    html: `<p>Índice do Zillow que resume quem tem mais força na negociação, a partir da velocidade das vendas, da participação de imóveis com corte
+      de preço e da relação entre a procura e o estoque. <b>50 = mercado equilibrado</b>; acima de 50 favorece quem vende (imóvel sai rápido, pouca
+      negociação), abaixo favorece quem compra. Tem sazonalidade: costuma subir na primavera e cair no fim do ano.</p>
+      <p class="sub">Fonte: Zillow Research (CSV aberto, mensal, desde 2019).</p>`,
+  },
+  re_zillow_acess: {
+    titulo: "Acessibilidade pelo Zillow",
+    html: `<p><b>Peso da parcela</b>: parcela mensal do financiamento do imóvel típico (ZHVI), com 20% de entrada, sobre a renda mediana mensal
+      dos domicílios da região. <b>Renda necessária</b>: renda anual com a qual essa parcela fica em 30% da renda. Os dois são calculados pelo Zillow.
+      A linha tracejada é o cálculo do próprio painel (preço mediano do Redfin, taxa da Freddie Mac e renda do Census), para comparar.</p>
+      <p class="sub">Fonte: Zillow Research (CSV aberto, mensal, desde 2012).</p>`,
+  },
+  re_zordi: {
+    titulo: "Demanda por aluguel — Zillow Observed Renter Demand Index (ZORDI)",
+    html: `<p>Índice do Zillow que mede o interesse dos usuários pelos anúncios de aluguel da região (engajamento com os anúncios). Quanto maior,
+      mais procura por imóvel para alugar. Serve para antecipar o aluguel: procura caindo costuma vir antes de rent growth menor.
+      É um índice sem unidade; compare a região com ela mesma no tempo e com os EUA.</p><p class="sub">Fonte: Zillow Research (CSV aberto, mensal, desde jun/2020).</p>`,
+  },
+  re_estoque_zillow: {
+    titulo: "Imóveis à venda (Zillow)",
+    html: `<p>Número de anúncios ativos de venda no Zillow no mês (casas e apartamentos), média móvel. É a única medida de estoque publicada por
+      cidade e por bairro; no país e nas MSAs o painel usa o estoque do Realtor.com.</p><p class="sub">Fonte: Zillow Research (CSV aberto, mensal, desde 2018).</p>`,
+  },
+  re_bairros: {
+    titulo: "Bairros",
+    html: `<p>Todos os bairros que o Zillow publica para a cidade, com o último dado de cada um. A linha da cidade serve de referência.
+      Clique num bairro para ver os gráficos dele contra a cidade. Os limites dos bairros são os do Zillow, não os oficiais da prefeitura.</p>`,
+  },
   re_comparar: {
     titulo: "Comparar MSAs",
     html: `<p>As 50 maiores regiões metropolitanas dos EUA lado a lado, com o último dado de cada fonte. A linha <b>Estados Unidos</b> serve de referência.
