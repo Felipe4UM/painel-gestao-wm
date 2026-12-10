@@ -23,7 +23,7 @@ identificadas pelo código CBSA. Fontes:
 - Zillow Research (CSVs abertos, mensais): ZHVI (valor típico do imóvel; faixas baixa/média/alta; casa e apartamento),
   ZORI (aluguel observado), ZORDI (demanda por aluguel), estoque à venda, termômetro do mercado (Market Heat Index),
   peso da parcela na renda e renda necessária para comprar (20% de entrada). EUA e MSA neste arquivo; a cidade principal
-  de cada MSA e os bairros dela vão para site/dados/realestate/eua_cidades/ (índice + um arquivo por cidade).
+  de cada MSA, os bairros e os ZIPs dela vão para site/dados/realestate/eua_cidades/ (índice + um arquivo por cidade).
 
 Acessibilidade (cálculo): prestação de principal e juros de um financiamento de 30 anos com 20% de entrada, sobre o
 preço mediano de venda (Redfin) à taxa PMMS do mês, dividida pela renda mediana mensal (ACS do ano; depois do último
@@ -520,6 +520,7 @@ ZILLOW_SERIES = {
 ZILLOW_METRO = list(ZILLOW_SERIES)
 ZILLOW_CIDADE = ["zhvi", "zori", "estoque", "termometro"]
 ZILLOW_BAIRRO = ["zhvi", "estoque", "termometro"]
+ZILLOW_ZIP = ["zhvi", "zori", "estoque", "termometro"]  # por ZIP o Zillow publica também o aluguel
 DIR_CIDADES = DIR_DADOS_SITE / "realestate" / "eua_cidades"
 
 
@@ -591,7 +592,7 @@ def zillow_cidades(msas, forcar=False):
             pass
     alvo = {m["cbsa"]: _cidade_principal(m) for m in msas}
     chave_alvo = {(_norm(c), uf): cb for cb, (c, uf) in alvo.items()}
-    cidades = {cb: {"cbsa": cb, "cidade": c, "estado": uf, "serie": {}, "bairros": {}} for cb, (c, uf) in alvo.items()}
+    cidades = {cb: {"cbsa": cb, "cidade": c, "estado": uf, "serie": {}, "bairros": {}, "zips": {}} for cb, (c, uf) in alvo.items()}
     falhas = []
     for chave in ZILLOW_CIDADE:
         try:
@@ -618,6 +619,19 @@ def zillow_cidades(msas, forcar=False):
                 continue
             b = cidades[cb]["bairros"].setdefault(str(int(l["RegionID"])), {"nome": str(l["RegionName"])})
             b[chave] = _zillow_linha(l, meses, ZILLOW_SERIES[chave][1])
+    for chave in ZILLOW_ZIP:  # o ZIP entra na cidade pelo campo City do Zillow (o arquivo não diz o bairro)
+        try:
+            df = _zillow_csv(chave, "Zip", disco=True)
+        except Exception as e:  # noqa: BLE001
+            falhas.append(f"Zillow ZIPs {chave}: {e}"[:200])
+            continue
+        meses = _meses(df)
+        for _, l in df.iterrows():
+            cb = chave_alvo.get((_norm(l.get("City")), str(l.get("State"))))
+            if not cb:
+                continue
+            z = cidades[cb]["zips"].setdefault(str(l["RegionName"]).split(".")[0].zfill(5), {"condado": str(l.get("CountyName") or "")})
+            z[chave] = _zillow_linha(l, meses, ZILLOW_SERIES[chave][1])
     DIR_CIDADES.mkdir(parents=True, exist_ok=True)
     indice = []
     for cb, c in cidades.items():
@@ -625,12 +639,13 @@ def zillow_cidades(msas, forcar=False):
             falhas.append(f"Zillow cidades: {c['cidade']}, {c['estado']} não encontrada")
             continue
         c["bairros"] = [{"id": k, **v} for k, v in sorted(c["bairros"].items(), key=lambda kv: kv[1]["nome"])]
+        c["zips"] = [{"id": k, **v} for k, v in sorted(c["zips"].items())]
         (DIR_CIDADES / f"{cb}.json.gz").write_bytes(gzip.compress(json.dumps(c, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
-        indice.append({"cbsa": cb, "cidade": c["cidade"], "estado": c["estado"], "bairros": len(c["bairros"])})
+        indice.append({"cbsa": cb, "cidade": c["cidade"], "estado": c["estado"], "bairros": len(c["bairros"]), "zips": len(c["zips"])})
     (DIR_CIDADES / "indice.json.gz").write_bytes(gzip.compress(json.dumps(
         {"gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "cidades": indice, "falhas": falhas},
         ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
-    print(f"✅ real estate EUA cidades: {len(indice)} cidades, {sum(i['bairros'] for i in indice)} bairros; falhas: {falhas or 'nenhuma'}")
+    print(f"✅ real estate EUA cidades: {len(indice)} cidades, {sum(i['bairros'] for i in indice)} bairros, {sum(i['zips'] for i in indice)} ZIPs; falhas: {falhas or 'nenhuma'}")
     return indice
 
 

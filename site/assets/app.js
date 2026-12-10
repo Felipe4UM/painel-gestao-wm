@@ -4860,7 +4860,7 @@ async function paginaRealEstateRegioes() {
         <label class="sub" for="re-geo">Região metropolitana</label>
         <select class="filtro" id="re-geo">${[...D.msas].sort((x, y) => x.nome.localeCompare(y.nome)).map((x) =>
           `<option value="${x.cbsa}" ${x.cbsa === g ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select>
-        <a class="sub" href="#/produtos/realestate/eua/cidades" onclick="RE_CID='${g}';RE_BAIRRO=null">cidade principal e bairros →</a></div></div>
+        <a class="sub" href="#/produtos/realestate/eua/cidades" onclick="RE_CID='${g}';RE_BAIRRO=null;RE_ZIP=null">cidade principal e bairros →</a></div></div>
       ${m.fhfa ? `<div class="aviso">Nesta metrópole o FHFA e o Redfin publicam só a <b>divisão principal</b> (${esc(m.fhfa)}), e não a MSA inteira:
         valem para HPI, preço mediano, vendas, vendas pendentes, months of supply, dias no mercado e a inadimplência do NMDB. Os demais indicadores são da MSA.</div>` : ""}`;
     const B = {
@@ -4961,8 +4961,8 @@ async function paginaRealEstateRegioes() {
 }
 
 // ---------- Cidades e bairros (Zillow): a cidade principal de cada MSA e os bairros dela ----------
-const ABAS_RE_CID = [["cidade", "Cidade"], ["bairros", "Bairros"]];
-let RE_ABA_CID = "cidade", RE_CID = "35620", RE_BAIRRO = null, RE_CID_ORDEM = { col: "zhvi12", desc: true };
+const ABAS_RE_CID = [["cidade", "Cidade"], ["bairros", "Bairros"], ["zips", "ZIPs"]];
+let RE_ABA_CID = "cidade", RE_CID = "35620", RE_BAIRRO = null, RE_ZIP = null, RE_CID_ORDEM = { col: "zhvi12", desc: true };
 
 async function paginaRealEstateCidades() {
   const { D, S } = await reCarregar();
@@ -4980,7 +4980,7 @@ async function paginaRealEstateCidades() {
   const topo = `<div class="painel" style="margin-bottom:12px"><div class="filtros-fundos">
       <label class="sub" for="re-cid">Cidade</label>
       <select class="filtro" id="re-cid">${[...I.cidades].sort((x, y) => x.cidade.localeCompare(y.cidade)).map((x) =>
-        `<option value="${x.cbsa}" ${x.cbsa === RE_CID ? "selected" : ""}>${esc(x.cidade)}, ${esc(x.estado)} (${x.bairros} bairros)</option>`).join("")}</select>
+        `<option value="${x.cbsa}" ${x.cbsa === RE_CID ? "selected" : ""}>${esc(x.cidade)}, ${esc(x.estado)} (${x.bairros} bairros${x.zips ? `, ${x.zips} ZIPs` : ""})</option>`).join("")}</select>
       <span class="sub">cidade principal da MSA ${esc(nomeMsa)} · <a href="#/produtos/realestate/eua/regioes" onclick="RE_GEO='${RE_CID}';RE_ABA_REG='precos'">ver a MSA</a></span></div></div>`;
   let blocos;
   if (RE_ABA_CID === "cidade") {
@@ -5013,63 +5013,79 @@ async function paginaRealEstateCidades() {
           reL("Cidade", zori, COR.ambar), MSA("ZORI", m("zori")), EUA("ZORI", u("zori"))] }) },
         { t: "Rent growth em 12 meses (ZORI)", info: "re_zori", op: reT(12, { eixoEsq: "pctPronto", series: [
           reL("Cidade", reSerieVar(zori), COR.ambar), MSA("ZORI 12m", reSerieVar(m("zori"))), EUA("ZORI 12m", reSerieVar(u("zori")))] }) }] }];
-  } else {
+  } else {  // Bairros ou ZIPs: mesmo formato (ranking + a área escolhida contra a cidade); por ZIP há também o aluguel
+    const ehZip = RE_ABA_CID === "zips", itens = ehZip ? C.zips || [] : C.bairros, rot = ehZip ? "ZIP" : "Bairro";
+    const yld = (zv, zr) => (ultimo(zv).valor && ultimo(zr).valor ? ultimo(zr).valor * 12 / ultimo(zv).valor * 100 : null);
     const linha = (id, nome, b) => ({ id, nome, zhvi: ultimo(b.zhvi).valor, zhvi12: reVar(b.zhvi, 12), zhvi5a: reVar(b.zhvi, 60), zhvi10a: reVar(b.zhvi, 120),
+      zori: ultimo(b.zori).valor, zori12: reVar(b.zori, 12), yld: yld(b.zhvi, b.zori),
       est: ultimo(b.estoque).valor, est12: reVar(b.estoque, 12), term: ultimo(b.termometro).valor });
     const COLS = [["zhvi", "Valor típico (ZHVI)", (v) => reUsd(v)], ["zhvi12", "12 meses", (v) => reSinal(v)], ["zhvi5a", "5 anos", (v) => reSinal(v)],
-      ["zhvi10a", "10 anos", (v) => reSinal(v)], ["est", "À venda", (v) => qtd(v)], ["est12", "À venda 12m", (v) => reSinal(v)], ["term", "Termômetro", termF]];
-    const linhas = C.bairros.map((b) => linha(b.id, b.nome, b)).sort((a, b) => {
+      ["zhvi10a", "10 anos", (v) => reSinal(v)],
+      ...(ehZip ? [["zori", "Aluguel (ZORI)", (v) => reUsd(v)], ["zori12", "Aluguel 12m", (v) => reSinal(v)], ["yld", "Aluguel ÷ valor", (v) => (v == null ? "—" : `${num(v, 1)}%`)]] : []),
+      ["est", "À venda", (v) => qtd(v)], ["est12", "À venda 12m", (v) => reSinal(v)], ["term", "Termômetro", termF]];
+    const nomeDe = (b) => (ehZip ? `${b.id}${b.condado ? ` · ${b.condado}` : ""}` : b.nome);
+    const linhas = itens.map((b) => linha(b.id, nomeDe(b), b)).sort((a, b) => {
       const va = a[RE_CID_ORDEM.col], vb = b[RE_CID_ORDEM.col];
       if (RE_CID_ORDEM.col === "nome") return RE_CID_ORDEM.desc ? vb.localeCompare(va) : va.localeCompare(vb);
       return (va == null) - (vb == null) || (RE_CID_ORDEM.desc ? vb - va : va - vb);
     });
-    const lc = linha("", nomeCid, { zhvi: c("zhvi"), estoque: c("estoque"), termometro: c("termometro") });
+    const lc = linha("", nomeCid, { zhvi: c("zhvi"), zori: c("zori"), estoque: c("estoque"), termometro: c("termometro") });
     const seta = (k) => (RE_CID_ORDEM.col === k ? (RE_CID_ORDEM.desc ? " ▼" : " ▲") : "");
-    const tabela = `<div class="painel largo" data-info="re_bairros"><h2>Bairros de ${esc(nomeCid)} (${C.bairros.length})</h2>
-      <div class="filtros-fundos" style="margin-bottom:8px"><input class="filtro" id="re-busca-bairro" placeholder="Buscar bairro" style="min-width:220px"></div>
+    const sel = ehZip ? RE_ZIP : RE_BAIRRO;
+    const tabela = `<div class="painel largo" data-info="${ehZip ? "re_zips" : "re_bairros"}"><h2>${ehZip ? "ZIPs" : "Bairros"} de ${esc(nomeCid)} (${itens.length})</h2>
+      <div class="filtros-fundos" style="margin-bottom:8px"><input class="filtro" id="re-busca-bairro" placeholder="${ehZip ? "Buscar ZIP ou condado" : "Buscar bairro"}" style="min-width:220px"></div>
       <div class="rolagem"><table class="tabela tabela-re" id="re-tab-bairros">
-      <tr><th style="text-align:left;cursor:pointer" data-col="nome">Bairro${seta("nome")}</th>${COLS.map(([k, n]) => `<th style="cursor:pointer" data-col="${k}">${n}${seta(k)}</th>`).join("")}</tr>
+      <tr><th style="text-align:left;cursor:pointer" data-col="nome">${rot}${seta("nome")}</th>${COLS.map(([k, n]) => `<th style="cursor:pointer" data-col="${k}">${n}${seta(k)}</th>`).join("")}</tr>
       <tr class="sub"><td style="text-align:left"><b>${esc(nomeCid)} (cidade)</b></td>${COLS.map(([k, , f]) => `<td>${f(lc[k])}</td>`).join("")}</tr>
-      ${linhas.map((l) => `<tr data-bairro="${l.id}" data-nome="${esc(l.nome.toLowerCase())}" style="cursor:pointer${l.id === RE_BAIRRO ? ";background:var(--verde-100)" : ""}"><td style="text-align:left">${esc(l.nome)}</td>${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
-      </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para ver o bairro. Valor típico (ZHVI): imóvel do meio da distribuição
-        (casas e apartamentos), com ajuste sazonal. À venda: anúncios ativos no Zillow. Termômetro: 50 = neutro; acima favorece o vendedor, abaixo o comprador.
-        Bairros sem número: o Zillow não publica aquele dado para o bairro.</div></div>`;
-    const b = C.bairros.find((x) => x.id === RE_BAIRRO);
+      ${linhas.map((l) => `<tr data-bairro="${l.id}" data-nome="${esc(l.nome.toLowerCase())}" style="cursor:pointer${l.id === sel ? ";background:var(--verde-100)" : ""}"><td style="text-align:left">${esc(l.nome)}</td>${COLS.map(([k, , f]) => `<td>${f(l[k])}</td>`).join("")}</tr>`).join("")}
+      </table></div><div class="nota">Clique no título da coluna para ordenar e na linha para ver ${ehZip ? "o ZIP" : "o bairro"}. Valor típico (ZHVI): imóvel do meio da distribuição
+        (casas e apartamentos), com ajuste sazonal.${ehZip ? " Aluguel (ZORI): aluguel típico pedido nos anúncios; aluguel ÷ valor = ZORI × 12 ÷ ZHVI (cálculo do painel)." : ""}
+        À venda: anúncios ativos no Zillow. Termômetro: 50 = neutro; acima favorece o vendedor, abaixo o comprador.
+        ${ehZip ? "O ZIP entra na cidade pelo endereço postal usado pelo Zillow; o Zillow não informa a que bairro cada ZIP pertence." : ""}
+        Sem número: o Zillow não publica aquele dado para ${ehZip ? "o ZIP" : "o bairro"}.</div></div>`;
+    const b = itens.find((x) => x.id === sel);
     blocos = [];
     if (b) {
-      const lb = linha(b.id, b.nome, b);
-      blocos.push({ titulo: `${esc(b.nome)} × ${esc(nomeCid)}`, cartoes: [
+      const lb = linha(b.id, nomeDe(b), b), R = ehZip ? "ZIP" : "Bairro";
+      blocos.push({ titulo: `${ehZip ? `ZIP ${esc(nomeDe(b))}` : esc(b.nome)} × ${esc(nomeCid)}`, cartoes: [
         cartao("Valor típico do imóvel (ZHVI)", reUsd(lb.zhvi), `cidade: ${reUsd(lc.zhvi)} · ${reRef(b.zhvi)}`),
         cartao("Valorização em 12 meses", reSinal(lb.zhvi12), `cidade: ${reSinal(lc.zhvi12)}`),
         cartao("Acumulado 5 anos", reSinal(lb.zhvi5a), `cidade: ${reSinal(lc.zhvi5a)}`),
+        ...(ehZip ? [cartao("Aluguel (Zillow ZORI)", reUsd(lb.zori), `por mês · 12m: ${reSinal(lb.zori12)} · cidade: ${reUsd(lc.zori)}`),
+          cartao("Aluguel de 12 meses ÷ valor do imóvel", lb.yld == null ? "—" : `${num(lb.yld, 1)}%`, `cálculo do painel · cidade: ${lc.yld == null ? "—" : `${num(lc.yld, 1)}%`}`)] : []),
         cartao("Imóveis à venda", qtd(lb.est), `12m: ${reSinal(lb.est12)}`),
         cartao("Termômetro do mercado", termF(lb.term), `${reTermTxt(lb.term)} · cidade: ${termF(lc.term)}`)], graficos: [
         { t: "Valor típico do imóvel — Zillow ZHVI (US$)", info: "re_zhvi", op: reT(26, { eixoEsq: "reais", series: [
-          reL("Bairro", b.zhvi, COR.ambar), reL("Cidade", c("zhvi"), COR.azul, { tracejado: true })] }) },
+          reL(R, b.zhvi, COR.ambar), reL("Cidade", c("zhvi"), COR.azul, { tracejado: true })] }) },
         { t: "Valorização em 12 meses (ZHVI)", info: "re_zhvi", op: reT(26, { eixoEsq: "pctPronto", series: [
-          reL("Bairro", reSerieVar(b.zhvi), COR.ambar), reL("Cidade", reSerieVar(c("zhvi")), COR.azul, { tracejado: true })] }) },
+          reL(R, reSerieVar(b.zhvi), COR.ambar), reL("Cidade", reSerieVar(c("zhvi")), COR.azul, { tracejado: true })] }) },
+        ...(ehZip && b.zori ? [
+          { t: "Aluguel observado — Zillow ZORI (US$ por mês)", info: "re_zori", op: reT(12, { eixoEsq: "reais", series: [
+            reL(R, b.zori, COR.ambar), reL("Cidade", c("zori"), COR.azul, { tracejado: true })] }) },
+          { t: "Rent growth em 12 meses (ZORI)", info: "re_zori", op: reT(12, { eixoEsq: "pctPronto", series: [
+            reL(R, reSerieVar(b.zori), COR.ambar), reL("Cidade", reSerieVar(c("zori")), COR.azul, { tracejado: true })] }) }] : []),
         { t: "Termômetro do mercado (Zillow)", info: "re_termometro", op: reT(8, { eixoEsq: "numero", series: [
-          reL("Bairro", b.termometro, COR.ambar), reL("Cidade", c("termometro"), COR.azul, { tracejado: true }), reFixa(b.termometro || c("termometro"), 50, "Neutro (50)")] }) },
-        { t: "Imóveis à venda (Zillow)", info: "re_estoque_zillow", op: reT(9, { eixoEsq: "qtd", series: [reL("Bairro", b.estoque, COR.ambar)] }) }] });
+          reL(R, b.termometro, COR.ambar), reL("Cidade", c("termometro"), COR.azul, { tracejado: true }), reFixa(b.termometro || c("termometro"), 50, "Neutro (50)")] }) },
+        { t: "Imóveis à venda (Zillow)", info: "re_estoque_zillow", op: reT(9, { eixoEsq: "qtd", series: [reL(R, b.estoque, COR.ambar)] }) }] });
     }
-    blocos.push({ titulo: "Ranking dos bairros", html: tabela });
+    blocos.push({ titulo: ehZip ? "Ranking dos ZIPs" : "Ranking dos bairros", html: tabela });
   }
   reDesenhar({ titulo: `Real Estate · EUA · Cidades — ${esc(nomeCid)}`, idAbas: "re-abas", abas: ABAS_RE_CID, aba: RE_ABA_CID, topo, blocos,
-    sub: "A cidade principal de cada uma das 50 maiores regiões metropolitanas e os bairros dela, comparados com a MSA e os EUA · só Zillow Research, a única fonte aberta com dados por bairro · as demais fontes estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a> e <a href=\"#/produtos/realestate/eua/regioes\">Regiões (MSAs)</a>",
+    sub: "A cidade principal de cada uma das 50 maiores regiões metropolitanas, os bairros e os ZIPs dela, comparados com a MSA e os EUA · só Zillow Research, a única fonte aberta com dados por bairro · as demais fontes estão em <a href=\"#/produtos/realestate/eua\">País (EUA)</a> e <a href=\"#/produtos/realestate/eua/regioes\">Regiões (MSAs)</a>",
     rodape: `<div class="nota secao">Zillow Research, CSVs abertos (mensal). Coleta de ${dataBR(String(I.gerado_em || "").slice(0, 10))}.
       ${(I.falhas || []).length ? `Problemas na última coleta: ${I.falhas.map(esc).join(" · ")}` : ""}</div>` });
   document.getElementById("re-abas").addEventListener("click", (ev) => {
     const bt = ev.target.closest("button"); if (!bt) return;
     RE_ABA_CID = bt.dataset.k; redesenhar();
   });
-  document.getElementById("re-cid").addEventListener("change", (ev) => { RE_CID = ev.target.value; RE_BAIRRO = null; redesenhar(); });
+  document.getElementById("re-cid").addEventListener("change", (ev) => { RE_CID = ev.target.value; RE_BAIRRO = null; RE_ZIP = null; redesenhar(); });
   const tab = document.getElementById("re-tab-bairros");
   if (tab) {
     tab.addEventListener("click", (ev) => {
       const th = ev.target.closest("th[data-col]");
       if (th) { RE_CID_ORDEM = { col: th.dataset.col, desc: RE_CID_ORDEM.col === th.dataset.col ? !RE_CID_ORDEM.desc : th.dataset.col !== "nome" }; return redesenhar(); }
       const tr = ev.target.closest("tr[data-bairro]");
-      if (tr) { RE_BAIRRO = tr.dataset.bairro; window.scrollTo(0, 0); redesenhar(); }
+      if (tr) { if (RE_ABA_CID === "zips") RE_ZIP = tr.dataset.bairro; else RE_BAIRRO = tr.dataset.bairro; window.scrollTo(0, 0); redesenhar(); }
     });
     document.getElementById("re-busca-bairro").addEventListener("input", (ev) => {
       const q = ev.target.value.trim().toLowerCase();
@@ -5122,7 +5138,7 @@ const FONTES_RE = [
   { fonte: "Zillow Research", entidade: "Zillow Group", tipo: "Empresa privada",
     quem: "Modelos próprios sobre os anúncios e os registros públicos de imóveis do Zillow: o ZHVI estima o valor típico de todos os imóveis (vendidos ou não); o ZORI usa os aluguéis pedidos nos anúncios, ajustados para comparar sempre o mesmo tipo de imóvel.",
     usa: "Valor típico do imóvel (ZHVI, por faixa e tipo), aluguel (ZORI), demanda por aluguel (ZORDI), imóveis à venda, termômetro do mercado, peso da parcela e renda necessária para comprar",
-    geo: "EUA, estados, MSAs, cidades e bairros (cidades e bairros: só ZHVI, ZORI na cidade, estoque e termômetro)", freq: "Mensal", onde: "País, Regiões e Cidades e bairros", link: "https://www.zillow.com/research/data/" },
+    geo: "EUA, estados, MSAs, cidades, bairros e ZIPs (cidades e ZIPs: ZHVI, ZORI, estoque e termômetro; bairros: sem ZORI)", freq: "Mensal", onde: "País, Regiões e Cidades e bairros", link: "https://www.zillow.com/research/data/" },
 ];
 
 async function paginaRealEstateFontes() {

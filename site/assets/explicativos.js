@@ -1403,6 +1403,12 @@ window.EXPLICATIVOS = {
     html: `<p>Todos os bairros que o Zillow publica para a cidade, com o último dado de cada um. A linha da cidade serve de referência.
       Clique num bairro para ver os gráficos dele contra a cidade. Os limites dos bairros são os do Zillow, não os oficiais da prefeitura.</p>`,
   },
+  re_zips: {
+    titulo: "ZIPs (códigos postais)",
+    html: `<p>Os ZIPs que o Zillow associa à cidade, com o último dado de cada um. Diferente dos bairros, por ZIP o Zillow publica também o
+      <b>aluguel (ZORI)</b>, o que permite ver o aluguel de 12 meses sobre o valor do imóvel (rentabilidade bruta, cálculo do painel).
+      O Zillow não informa a que bairro cada ZIP pertence; um ZIP pode cobrir partes de vários bairros. Busque pelo código ou pelo condado.</p>`,
+  },
   re_comparar: {
     titulo: "Comparar MSAs",
     html: `<p>As 50 maiores regiões metropolitanas dos EUA lado a lado, com o último dado de cada fonte. A linha <b>Estados Unidos</b> serve de referência.
