@@ -3014,6 +3014,54 @@ function linhasSeriesFidc(A) {
 }
 
 // ---------- Acompanhamento: resumo dos relatórios do gestor (skill IAgo (.claude/skills/iago), feito pelo chat) ----------
+// Texto de acompanhamento escrito à mão (fundos de ações do Monitoramento): site/config/acompanhamento_texto.json,
+// {cnpj: {texto, atualizado_em}}, versionado. Com o servidor local (pipeline/servidor_local.py) dá para editar na página,
+// e cada gravação vai sozinha para a branch de trabalho; no site publicado, só leitura.
+// Formatação: linha em branco separa parágrafos; linha começando com "- " vira item; **texto** fica em negrito.
+function textoLivreHtml(t) {
+  const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  return String(t || "").split(/\n\s*\n/).map((bl) => {
+    const ls = bl.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim());
+    if (!ls.length) return "";
+    if (ls.every((l) => /^\s*[-•]\s+/.test(l))) return `<ul style="margin:4px 0 10px 18px;padding:0">${ls.map((l) => `<li style="margin-bottom:4px">${neg(l.replace(/^\s*[-•]\s+/, ""))}</li>`).join("")}</ul>`;
+    return `<p style="margin:0 0 10px">${ls.map(neg).join("<br>")}</p>`;
+  }).join("");
+}
+async function desenharTextoFundo(el, cnpj) {
+  let textos = {}, servidor = false;
+  try {
+    const r = await fetch("/api/texto_fundo", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) { textos = (await r.json()).textos || {}; servidor = true; }
+  } catch (e) { /* sem servidor local */ }
+  if (!servidor) textos = await fetch("config/acompanhamento_texto.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const ver = (msg = "") => {
+    const T = textos[cnpj];
+    el.innerHTML = `<div class="painel largo"><h2>Acompanhamento</h2>
+      ${T ? `<div style="line-height:1.55">${textoLivreHtml(T.texto)}</div>` : '<p class="sub">Nenhum texto escrito ainda.</p>'}
+      <div class="nota">${[T && `Texto escrito à mão · atualizado em ${dataBR(T.atualizado_em)}`, !servidor && "para escrever ou editar, abra o painel pelo servidor local", msg && esc(msg)].filter(Boolean).join(" · ")}</div>
+      ${servidor ? `<div class="seletor" style="margin-top:8px"><button id="txt-editar" class="ativo">${T ? "Editar texto" : "Escrever texto"}</button></div>` : ""}</div>`;
+    const b = el.querySelector("#txt-editar"); if (b) b.onclick = editar;
+  };
+  const editar = () => {
+    const T = textos[cnpj];
+    el.innerHTML = `<div class="painel largo"><h2>Acompanhamento</h2>
+      <textarea id="txt-fundo" class="filtro" rows="16" style="width:100%;max-width:none;box-sizing:border-box;font-family:inherit;line-height:1.5;resize:vertical">${esc((T && T.texto) || "")}</textarea>
+      <div class="nota">Linha em branco separa parágrafos; linha começando com "- " vira item; **texto** fica em negrito. Ao salvar, o texto vai para site/config/acompanhamento_texto.json e é enviado sozinho para a branch de trabalho. Texto vazio apaga.</div>
+      <div class="seletor" style="margin-top:8px"><button id="txt-salvar" class="ativo">Salvar</button><button id="txt-cancelar">Cancelar</button></div></div>`;
+    el.querySelector("#txt-cancelar").onclick = () => ver();
+    el.querySelector("#txt-salvar").onclick = async () => {
+      const bt = el.querySelector("#txt-salvar"); bt.disabled = true; bt.textContent = "Salvando…";
+      try {
+        const r = await (await fetch("/api/texto_fundo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cnpj, texto: el.querySelector("#txt-fundo").value }) })).json();
+        if (r.erro) throw new Error(r.erro);
+        textos = r.textos || {};
+        ver(r.mudou ? "salvo" : "sem mudança");
+      } catch (e) { bt.disabled = false; bt.textContent = "Salvar"; alert(`Não foi possível salvar: ${e.message}`); }
+    };
+  };
+  ver();
+}
+
 // Arquivo: site/acompanhamento/{cnpj}.json (versionado). Só os fundos já analisados têm a aba.
 let MODO_ACOMP = "mes", MES_ACOMP = null, TRI_ACOMP = null;
 const STATUS_ACOMP = { "cumprido": "pos", "melhor que o previsto": "pos", "cumprido com atraso": "", "em andamento": "", "atrasado": "neg", "não cumprido": "neg" };
@@ -4106,7 +4154,9 @@ async function paginaFundoCvm(cnpj, INF = null) {
   let abasF = INF ? [["informacoes", "Informações"], ["patrimonio", "Patrimônio"], ["retornos", "Retornos"], ["carteiraNova", "Carteira"], ["documentos", "Documentos"]] : ABAS_FUNDO;
   // fundo já analisado pela skill IAgo (.claude/skills/iago): aba Acompanhamento logo depois de Informações
   const ACP = await dados(`acompanhamento/${cnpj}.json`).catch(() => null);
-  if (ACP) abasF = [abasF[0], ["acompanhamento", "Acompanhamento"], ...abasF.slice(1)];
+  // fundo de ações do Monitoramento: aba Acompanhamento com o texto escrito à mão (desenharTextoFundo)
+  const TXT = cl.Classificacao === "Ações" && (await listaMonitorados()).some((x) => x.cnpj === cnpj);
+  if (ACP || TXT) abasF = [abasF[0], ["acompanhamento", "Acompanhamento"], ...abasF.slice(1)];
   app.innerHTML = `<div class="cabecalho"><div><div class="sub"><a href="#/produtos">Produtos</a> › ${INF ? '<a href="#/produtos/estruturados/fiinfra">FI-Infra</a>' : "Fundos líquidos"}</div>
       <h1>${esc(cl.Denominacao_Social)}</h1>
       ${hist ? '<span class="etiqueta etiqueta-cadastro">Fundo monitorado · histórico completo</span>' : ""}
@@ -4547,7 +4597,12 @@ async function paginaFundoCvm(cnpj, INF = null) {
       }));
     },
   };
-  if (ACP) desenhar.acompanhamento = () => desenharAcompanhamento(area(), ACP);
+  if (ACP || TXT) desenhar.acompanhamento = () => {
+    const el = area();
+    el.innerHTML = `${TXT ? '<div id="acp-texto"></div>' : ""}${ACP ? '<div id="acp-iago"></div>' : ""}`;
+    if (TXT) desenharTextoFundo(document.getElementById("acp-texto"), cnpj);
+    if (ACP) desenharAcompanhamento(document.getElementById("acp-iago"), ACP);
+  };
   if (!desenhar[ABA_FUNDO] || !abasF.some(([k]) => k === ABA_FUNDO)) ABA_FUNDO = "informacoes";
   desenhar[ABA_FUNDO]();
   document.getElementById("abas-fundo").addEventListener("click", (ev) => {

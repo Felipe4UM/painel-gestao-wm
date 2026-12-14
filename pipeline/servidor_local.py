@@ -48,6 +48,9 @@ ARQ_OFFSHORE = SITE / "config" / "monitoramento_offshore.json"
 # Acompanhamento por classe (Produtos › Fundos › classe › Acompanhamento): fundos escolhidos à mão, além dos do
 # Monitoramento. Não estão necessariamente na carteira. Versionado: o site publicado mostra só para leitura
 ARQ_ACOMP = SITE / "config" / "acompanhamento_classes.json"
+# Texto de acompanhamento escrito à mão (aba Acompanhamento dos fundos de ações do Monitoramento):
+# {cnpj: {"texto", "atualizado_em"}}. Versionado: o site publicado mostra só para leitura
+ARQ_TEXTO = SITE / "config" / "acompanhamento_texto.json"
 CAMPOS_OFFSHORE = ("nome", "tipo", "identificador", "desde", "atualizacao", "prazo", "objetivo")
 # Contatos das gestoras (nome, cargo, e-mail, telefone): dado pessoal, fica SÓ neste computador (fora do Git e do site publicado)
 ARQ_CONTATOS = RAIZ / "config" / "contatos.local.json"
@@ -131,6 +134,13 @@ def ler_previs():
 def ler_acomp():
     try:
         return json.loads(ARQ_ACOMP.read_text(encoding="utf-8")).get("classes", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def ler_textos():
+    try:
+        return json.loads(ARQ_TEXTO.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -279,6 +289,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             return self._json({"lista": ler_empresas(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_offshore"):
             return self._json({"lista": ler_offshore(), "git": _estado["git"]})
+        if self.path.startswith("/api/texto_fundo"):
+            return self._json({"textos": ler_textos(), "git": _estado["git"]})
         if self.path.startswith("/api/acompanhamento"):
             return self._json({"classes": ler_acomp(), "git": _estado["git"]})
         if self.path.startswith("/api/contatos"):
@@ -315,6 +327,12 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
             except ValueError:
                 return self._json({"erro": "pedido inválido"}, 400)
             return self._contatos(corpo)
+        if self.path.startswith("/api/texto_fundo"):
+            try:
+                corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
+            except ValueError:
+                return self._json({"erro": "pedido inválido"}, 400)
+            return self._texto(corpo)
         if self.path.startswith("/api/acompanhamento"):
             try:
                 corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)) or b"{}")
@@ -393,6 +411,25 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         if novos or fora:
             threading.Thread(target=salvar_no_git, args=(f"Acompanhamento {classe}: {len(novos)} incluído(s), {len(fora)} retirado(s)", ARQ_ACOMP), daemon=True).start()
         return self._json({"classes": ler_acomp()})
+
+    def _texto(self, corpo):
+        """{cnpj, texto}: grava o texto de acompanhamento do fundo (texto vazio apaga)."""
+        cnpj = "".join(ch for ch in str(corpo.get("cnpj") or "") if ch.isdigit())
+        texto = str(corpo.get("texto") or "").replace("\r\n", "\n").strip()
+        if len(cnpj) != 14 or len(texto) > 50000:
+            return self._json({"erro": "pedido inválido"}, 400)
+        with _trava:
+            textos = ler_textos()
+            if (textos.get(cnpj) or {}).get("texto", "") == texto:
+                return self._json({"textos": textos, "mudou": False})
+            if texto:
+                textos[cnpj] = {"texto": texto, "atualizado_em": date.today().isoformat()}
+            else:
+                textos.pop(cnpj, None)
+            ARQ_TEXTO.parent.mkdir(parents=True, exist_ok=True)
+            ARQ_TEXTO.write_text(json.dumps(dict(sorted(textos.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+        threading.Thread(target=salvar_no_git, args=(f"Acompanhamento: texto do fundo {cnpj}", ARQ_TEXTO), daemon=True).start()
+        return self._json({"textos": textos, "mudou": True})
 
     def _offshore(self, corpo):
         """{adicionar: [{nome, tipo, identificador, prazo, objetivo}], remover: [id], editar: {id: {campo: valor}}}"""
