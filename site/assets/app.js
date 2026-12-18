@@ -1877,9 +1877,7 @@ async function paginaMonitoramento() {
                 `<option value="${c}" ${FILTRO_NOVIDADES.fundo === c ? "selected" : ""}>${esc(curto(c))}</option>`).join("")}</optgroup>` : ""}
                 ${empresas.length ? `<optgroup label="Empresas">${empresas.map(({ ticker: t }) =>
                 `<option value="emp:${t}" ${FILTRO_NOVIDADES.fundo === `emp:${t}` ? "selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>` : ""}</select>
-              <select class="filtro" id="nov-cat"></select>
-              <span class="seletor" style="margin:0"><button id="nov-baixar" class="ativo" disabled>Baixar selecionados</button></span>
-              <span class="sub" id="nov-baixar-msg"></span></div>
+              <select class="filtro" id="nov-cat"></select></div>
             <div id="nov-lista"></div>
             <div class="sub" style="margin-top:8px">Atualizado todo dia pelo pipeline: documentos do Fundos.NET (fundos estruturados; só os ativos), documentos
               eventuais da CVM (demais fundos), reapresentações e mudanças de cadastro (gestor, administrador, situação, classe etc.). Empresas: fatos relevantes,
@@ -1936,64 +1934,36 @@ async function paginaMonitoramento() {
         document.getElementById("nov-cat").innerHTML = [`<option value="">Todos os tipos de informação (${base_.length})</option>`,
           ...CATEGORIAS_NOVIDADE.filter(([k]) => n[k]).map(([k, r]) => `<option value="${k}" ${F.cat === k ? "selected" : ""}>${r} (${n[k]})</option>`)].join("");
         const itens = base_.filter((x) => !F.cat || x.cat === F.cat);
-        ITENS_NOV = itens; SEL_NOV.clear(); contarSelecionados();
-        const comArquivo = itens.some((x) => x.link);
         document.getElementById("nov-lista").innerHTML = itens.length ? `<div class="rolagem rolagem-y" style="max-height:520px"><table class="tabela tabela-novidades">
-          <tr><th style="width:28px">${comArquivo ? '<input type="checkbox" id="nov-todos" title="Marcar todos os documentos listados">' : ""}</th><th>Data</th><th style="text-align:left">Fundo / empresa</th><th style="text-align:left">Tipo</th><th style="text-align:left">Novidade</th><th></th></tr>
-          ${itens.map((x, i) => `<tr><td>${x.link ? `<input type="checkbox" class="nov-sel" data-i="${i}">` : ""}</td><td>${dataBR(x.data)}</td><td style="text-align:left"><a href="${linkFundo(x.c)}">${esc(curto(x.c))}</a></td>
+          <tr><th>Data</th><th style="text-align:left">Fundo / empresa</th><th style="text-align:left">Tipo</th><th style="text-align:left">Novidade</th><th></th></tr>
+          ${itens.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="text-align:left"><a href="${linkFundo(x.c)}">${esc(curto(x.c))}</a></td>
             <td style="text-align:left"><span class="etiqueta etiqueta-${x.cat}">${NOME_CATEGORIA_NOVIDADE[x.cat]}</span>${diasAtras(x.data) <= 7 ? ' <span class="etiqueta etiqueta-novo">novo</span>' : ""}</td>
-            <td style="text-align:left">${x.texto}</td><td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
+            <td style="text-align:left">${x.texto}</td><td style="white-space:nowrap">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>${linkBaixar(x)}` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
           : `<p class="sub">Nenhuma novidade no período para ${F.fundo ? (F.fundo.startsWith("emp:") ? "esta empresa" : "este fundo") : "os fundos e empresas monitorados"}.</p>`;
       };
-      // Baixar documentos: com o servidor local, um arquivo por documento marcado (pipeline/servidor_local.py, /api/baixar_doc);
-      // no site publicado (sem servidor) abre cada documento numa aba
-      let ITENS_NOV = [];
-      const SEL_NOV = new Set();
-      const contarSelecionados = () => {
-        const b = document.getElementById("nov-baixar"); if (!b) return;
-        b.disabled = !SEL_NOV.size;
-        b.textContent = SEL_NOV.size ? `Baixar selecionados (${SEL_NOV.size})` : "Baixar selecionados";
-        const t = document.getElementById("nov-todos"), n = ITENS_NOV.filter((x) => x.link).length;
-        if (t) { t.checked = n > 0 && SEL_NOV.size === n; t.indeterminate = SEL_NOV.size > 0 && SEL_NOV.size < n; }
-      };
+      // Ícone de download ao lado de "abrir": com o servidor local o arquivo é buscado na fonte e salvo direto na pasta de
+      // downloads (pipeline/servidor_local.py, /api/baixar_doc); no site publicado (sem servidor) abre o documento
       const textoPlano = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
-      document.getElementById("nov-lista").addEventListener("change", (ev) => {
-        const c = ev.target;
-        if (c.id === "nov-todos") {
-          ITENS_NOV.forEach((x, i) => { if (x.link) { if (c.checked) SEL_NOV.add(i); else SEL_NOV.delete(i); } });
-          document.querySelectorAll("#nov-lista .nov-sel").forEach((k) => { k.checked = c.checked; });
-        } else if (c.classList.contains("nov-sel")) {
-          if (c.checked) SEL_NOV.add(Number(c.dataset.i)); else SEL_NOV.delete(Number(c.dataset.i));
-        } else return;
-        contarSelecionados();
-      });
-      document.getElementById("nov-baixar").addEventListener("click", async () => {
-        const sel = [...SEL_NOV].sort((a, b) => a - b).map((i) => ITENS_NOV[i]).filter((x) => x && x.link);
-        const msg = document.getElementById("nov-baixar-msg"), bt = document.getElementById("nov-baixar");
-        if (!sel.length) return;
-        if (MODO_MONIT !== "servidor") {
-          if (sel.length > 5 && !confirm(`Sem o servidor local os documentos abrem no navegador: serão abertas ${sel.length} abas (o navegador pode pedir para liberar pop-ups). Continuar?`)) return;
-          sel.forEach((x) => window.open(x.link, "_blank", "noopener"));
-          return;
-        }
-        // um arquivo por documento, em sequência (o navegador pode pedir, na primeira vez, para permitir vários downloads)
-        bt.disabled = true;
-        const falhas = []; let ok = 0;
-        for (const [k, x] of sel.entries()) {
-          msg.textContent = `Baixando ${k + 1} de ${sel.length}…`;
-          const nome = `${x.data} ${curto(x.c)} - ${NOME_CATEGORIA_NOVIDADE[x.cat]} - ${textoPlano(x.texto)}`;
-          try {
-            const r = await fetch(`/api/baixar_doc?url=${encodeURIComponent(x.link)}&nome=${encodeURIComponent(nome)}`);
-            if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).erro) || `HTTP ${r.status}`);
-            const blob = await r.blob(), a = document.createElement("a");
-            a.href = URL.createObjectURL(blob); a.download = decodeURIComponent(r.headers.get("X-Arquivo") || `${nome}.pdf`);
-            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-            ok++;
-            await new Promise((res) => setTimeout(res, 300));
-          } catch (e) { falhas.push(`${dataBR(x.data)} ${curto(x.c)}: ${e.message}`); }
-        }
-        msg.innerHTML = `${ok} arquivo(s) baixado(s) para a pasta de downloads${falhas.length ? `; não baixaram: ${falhas.map(esc).join("; ")}` : ""}.`;
-        contarSelecionados();
+      const ICONE_BAIXAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
+      function linkBaixar(x) {
+        const nome = `${x.data} ${curto(x.c)} - ${NOME_CATEGORIA_NOVIDADE[x.cat]} - ${textoPlano(x.texto)}`;
+        return MODO_MONIT === "servidor"
+          ? ` <a href="#" class="nov-baixar" title="Baixar o documento" data-url="${esc(x.link)}" data-nome="${esc(nome)}" style="margin-left:6px">${ICONE_BAIXAR}</a>`
+          : ` <a href="${esc(x.link)}" target="_blank" rel="noopener" title="Abrir o documento para salvar" style="margin-left:6px">${ICONE_BAIXAR}</a>`;
+      }
+      document.getElementById("nov-lista").addEventListener("click", async (ev) => {
+        const a = ev.target.closest("a.nov-baixar"); if (!a) return;
+        ev.preventDefault();
+        if (a.dataset.ocupado) return;
+        a.dataset.ocupado = "1"; a.style.opacity = "0.4";
+        try {
+          const r = await fetch(`/api/baixar_doc?url=${encodeURIComponent(a.dataset.url)}&nome=${encodeURIComponent(a.dataset.nome)}`);
+          if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).erro) || `HTTP ${r.status}`);
+          const blob = await r.blob(), s_ = document.createElement("a");
+          s_.href = URL.createObjectURL(blob); s_.download = decodeURIComponent(r.headers.get("X-Arquivo") || `${a.dataset.nome}.pdf`);
+          document.body.appendChild(s_); s_.click(); s_.remove(); setTimeout(() => URL.revokeObjectURL(s_.href), 10000);
+        } catch (e) { alert(`Não foi possível baixar: ${e.message}`); }
+        delete a.dataset.ocupado; a.style.opacity = "";
       });
       desenharNovidades();
       document.getElementById("nov-dias").addEventListener("click", (ev) => {
