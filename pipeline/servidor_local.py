@@ -19,9 +19,12 @@ Só atende o próprio computador (127.0.0.1): ninguém na rede consegue mudar a 
 Uso: py -m pipeline.servidor_local [porta]   (padrão 8765)
 """
 
+import base64
 import csv
 import gzip
 import http.server
+import urllib.parse
+import urllib.request
 import json
 import re
 import subprocess
@@ -143,6 +146,48 @@ def ler_textos():
         return json.loads(ARQ_TEXTO.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+# Baixar documentos das Informações relevantes (Monitoramento), um arquivo por documento: só destas fontes públicas
+HOSTS_DOCS = ("documentos-fundos.b3.com.br", "fnet.bmfbovespa.com.br", "sistemas.cvm.gov.br", "web.cvm.gov.br",
+              "www.rad.cvm.gov.br", "rad.cvm.gov.br")
+
+
+def _url_arquivo(url):
+    """Link de exibição → link do arquivo (Fundos.NET e RAD da CVM abrem um visualizador, não o PDF)."""
+    u = urllib.parse.urlparse(url)
+    q = urllib.parse.parse_qs(u.query)
+    if u.netloc == "fnet.bmfbovespa.com.br" and u.path.endswith("/exibirDocumento") and q.get("id"):
+        return f"https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id={q['id'][0]}"
+    if u.netloc.endswith("rad.cvm.gov.br") and "frmExibirArquivoIPEExterno" in u.path and q.get("NumeroProtocoloEntrega"):
+        return ("https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1"
+                f"&numProtocolo={q['NumeroProtocoloEntrega'][0]}")
+    return url
+
+
+def _baixar_doc(url):
+    """(bytes, extensão) do documento."""
+    pedido = urllib.request.Request(_url_arquivo(url), headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(pedido, timeout=60) as r:
+        b, tipo, disp = r.read(), r.headers.get("Content-Type") or "", r.headers.get("Content-Disposition") or ""
+    if not b.startswith(b"%PDF") and "fnet" in url:   # o Fundos.NET às vezes entrega o PDF em base64
+        try:
+            d = base64.b64decode(b, validate=True)
+            if d.startswith(b"%PDF"):
+                b = d
+        except ValueError:
+            pass
+    m = re.search(r'filename="?[^";]*\.([A-Za-z0-9]{2,4})"?', disp)
+    ext = "pdf" if b.startswith(b"%PDF") else (m.group(1).lower() if m else "xml" if b.lstrip().startswith(b"<?xml")
+                                               else "html" if "html" in tipo else "bin")
+    if ext in ("html", "htm"):
+        raise ValueError("a fonte devolveu uma página no lugar do documento")
+    return b, ext
+
+
+def _nome_arquivo(nome):
+    n = re.sub(r'[\\/:*?"<>|\r\n\t]+', " ", str(nome or "documento"))
+    return re.sub(r"\s+", " ", n).strip(" .")[:120] or "documento"
 
 
 def ler_offshore():
@@ -283,6 +328,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/api/baixar_doc?"):
+            return self._baixar_doc()
         if self.path.startswith("/api/previsibilidade"):
             return self._json({"marcas": ler_previs(), "git": _estado["git"]})
         if self.path.startswith("/api/monitoramento_empresas"):
@@ -411,6 +458,25 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
         if novos or fora:
             threading.Thread(target=salvar_no_git, args=(f"Acompanhamento {classe}: {len(novos)} incluído(s), {len(fora)} retirado(s)", ARQ_ACOMP), daemon=True).start()
         return self._json({"classes": ler_acomp()})
+
+    def _baixar_doc(self):
+        """GET /api/baixar_doc?url=…&nome=…: busca o documento na fonte e devolve como arquivo (nada fica gravado)."""
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        url, nome = (q.get("url") or [""])[0], (q.get("nome") or [""])[0]
+        if urllib.parse.urlparse(url).netloc not in HOSTS_DOCS:
+            return self._json({"erro": "fonte não permitida"}, 400)
+        try:
+            b, ext = _baixar_doc(url)
+        except Exception as e:   # noqa: BLE001
+            return self._json({"erro": str(e)[:200]}, 502)
+        arq = f"{_nome_arquivo(nome)}.{ext}"
+        self.send_response(200)
+        self.send_header("Content-Type", "application/pdf" if ext == "pdf" else "application/octet-stream")
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{urllib.parse.quote(arq)}")
+        self.send_header("X-Arquivo", urllib.parse.quote(arq))
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
 
     def _texto(self, corpo):
         """{cnpj, texto}: grava o texto de acompanhamento do fundo (texto vazio apaga)."""
