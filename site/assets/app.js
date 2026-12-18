@@ -1958,6 +1958,7 @@ async function paginaMonitoramento() {
         a.dataset.ocupado = "1"; a.style.opacity = "0.4";
         try {
           const r = await fetch(`/api/baixar_doc?url=${encodeURIComponent(a.dataset.url)}&nome=${encodeURIComponent(a.dataset.nome)}`);
+          if (r.status === 404) throw new Error("o servidor local está com a versão antiga do painel. Feche a janela do servidor (Abrir_Painel.bat) e abra de novo.");
           if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).erro) || `HTTP ${r.status}`);
           const blob = await r.blob(), s_ = document.createElement("a");
           s_.href = URL.createObjectURL(blob); s_.download = decodeURIComponent(r.headers.get("X-Arquivo") || `${a.dataset.nome}.pdf`);
