@@ -1,7 +1,9 @@
 """
-Eventos das empresas (CVM, dados abertos IPE): fatos relevantes, comunicados ao
-mercado, avisos aos acionistas e resultados (categoria "Dados Econômico-Financeiros": releases de resultados e
-demonstrações financeiras intermediárias), com o link do documento oficial.
+Eventos das empresas (CVM, dados abertos IPE): todos os documentos eventuais entregues pela companhia (fatos relevantes,
+comunicados, avisos, resultados, assembleias, reuniões da administração, negociações de administradores, partes
+relacionadas, recuperação judicial, ofertas, dívida, governança etc.), com o link do documento oficial. As categorias
+pequenas da CVM são agrupadas (GRUPOS_CVM); a categoria original vai em "categoria_cvm".
+A lista de documentos recentes (Empresas › Fatos relevantes) e o Monitoramento usam só as 4 categorias principais.
 
 O arquivo de dados abertos da CVM é trocado uma vez por dia (por volta das 07:00) e vai até o dia útil
 anterior. Os documentos mais recentes vêm da consulta do ENET (sistema em que as companhias entregam os
@@ -34,7 +36,35 @@ URL = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_{a
 ENET = "https://www.rad.cvm.gov.br/ENET/"
 LINK = ENET + "frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo={p}&numSequencia={s}&numVersao={v}"
 CATEGORIAS = {"Fato Relevante": "fato", "Comunicado ao Mercado": "comunicado", "Aviso aos Acionistas": "aviso",
-              "Dados Econômico-Financeiros": "resultados"}
+              "Dados Econômico-Financeiros": "resultados"}   # as 4 principais (documentos recentes e Monitoramento)
+# Demais categorias do IPE: uma chave por categoria grande; as pequenas entram num grupo (o nome da CVM fica no documento)
+GRUPOS_CVM = {
+    "Assembleia": "assembleia", "Reunião da Administração": "reuniao",
+    "Valores Mobiliários negociados e detidos (art. 11 da Instr. CVM nº 358)": "negociacao",
+    "Comunicação sobre Transação entre Partes Relacionadas": "partes", "Calendário de Eventos Corporativos": "calendario",
+    "Relatório Proventos": "proventos",
+    "Informações de Companhias em Recuperação Judicial ou Extrajudicial": "recuperacao", "Informações Companhias em Falência": "recuperacao",
+    "Sentença de Falência": "recuperacao", "Informações Companhias em Liquidação": "recuperacao",
+    "Documentos de Oferta de Distribuição Pública": "ofertas", "OPA - Edital de Oferta Pública de Ações": "ofertas",
+    "Escrituras e aditamentos de debêntures": "divida", "Aviso aos Debenturistas": "divida", "Termo de Emissão de Nota Comercial": "divida",
+    "Termo de Securitização e Aditamentos de Direitos Creditórios": "divida",
+    "Relatório de Sustentabilidade": "sustentabilidade", "Relato Integrado": "sustentabilidade",
+    "Relatório de Informações Financeiras Relacionadas à Sustentabilidade - Padrão ISSB": "sustentabilidade",
+}
+GOVERNANCA = re.compile(r"^(Política|Regimento|Estatuto|Código de Conduta|Acordo de Acionistas|Informações sobre acordos|Contratos de Indenidade|"
+                        r"Carta Anual de Governança|Plano de Remuneração|Convenção de grupos)", re.I)
+
+
+def chave_categoria(cat):
+    """Categoria do IPE → chave do painel (as 4 principais, as grandes, governança ou outros)."""
+    if cat in CATEGORIAS:
+        return CATEGORIAS[cat]
+    if cat in GRUPOS_CVM:
+        return GRUPOS_CVM[cat]
+    return "governanca" if GOVERNANCA.match(cat or "") else "outros"
+
+
+GRUPOS_MISTOS = {"recuperacao", "ofertas", "divida", "sustentabilidade", "governanca", "outros"}  # guardam o nome da CVM
 ANOS = 3
 DIAS_RECENTES = 45  # janela da tabela de documentos recentes (Empresas › Notícias e fatos relevantes)
 DIAS_ENET = 10  # cobre fins de semana e feriados em que a CVM não troca o arquivo de dados abertos
@@ -97,7 +127,7 @@ def documentos_enet(dias=DIAS_ENET):
     # cada documento: código CVM, empresa, categoria, tipo, assunto/espécie, referência, entrega, situação, versão, modalidade,
     # ações (com os números do documento), assunto, (vazio)
     for l in (x.split("$&") for x in d.get("dados", "").split("&*") if x):
-        if len(l) < 12 or l[2] not in CATEGORIAS:
+        if len(l) < 12 or not l[2]:
             continue
         ids = re.search(r"OpenDownloadDocumentos\('(\d+)','(\d+)','(\d+)'", l[10])
         if not ids:
@@ -141,7 +171,7 @@ def gerar(intradia=False):
     except Exception as e:  # noqa: BLE001
         falha_enet = repr(e)[:300]
         print("⚠️ ENET:", falha_enet)
-    df = df[df["Categoria"].isin(CATEGORIAS) & df["CNPJ_Companhia"].isin(id_por_cnpj)].copy()
+    df = df[df["Categoria"].notna() & df["CNPJ_Companhia"].isin(id_por_cnpj)].copy()
     # Mesma entrega reapresentada aparece com versões diferentes (e o mesmo documento vem dos dados abertos e do ENET):
     # fica a versão mais recente de cada número de protocolo
     df["Numero"] = pd.to_numeric(df["Link_Download"].str.extract(r"numProtocolo=(\d+)")[0], errors="coerce")
@@ -155,12 +185,14 @@ def gerar(intradia=False):
         id_ = id_por_cnpj[cnpj]
         eventos = [{
             "data": r.Data_Entrega[:10], "referencia": _texto(r.Data_Referencia),
-            "categoria": CATEGORIAS[r.Categoria], "tipo": _texto(r.Tipo), "especie": _texto(r.Especie),
+            "categoria": chave_categoria(r.Categoria), "tipo": _texto(r.Tipo), "especie": _texto(r.Especie),
             "assunto": _texto(r.Assunto) or _texto(r.Tipo) or r.Categoria, "link": _abrir(_texto(r.Link_Download)),
+            **({"categoria_cvm": r.Categoria} if chave_categoria(r.Categoria) in GRUPOS_MISTOS else {}),
         } for r in grupo.itertuples()]
         (DIR_EVENTOS / f"{id_}.json").write_text(json.dumps({"id": id_, "eventos": eventos}, ensure_ascii=False,
                                                             separators=(",", ":")), encoding="utf-8")
-        recentes += [(e["data"], n, {"id": id_, **e}) for e, n in zip(eventos, grupo["Numero"]) if e["data"] >= str(hoje - timedelta(days=DIAS_RECENTES))]
+        recentes += [(e["data"], n, {"id": id_, **e}) for e, n in zip(eventos, grupo["Numero"])
+                     if e["data"] >= str(hoje - timedelta(days=DIAS_RECENTES)) and e["categoria"] in CATEGORIAS.values()]
 
     # do mais recente ao mais antigo; no mesmo dia, pelo número do protocolo (ordem de entrega)
     recentes = [e for _, _, e in sorted(recentes, key=lambda x: (x[0], x[1] if x[1] == x[1] else 0), reverse=True)]

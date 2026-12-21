@@ -1895,7 +1895,7 @@ async function paginaMonitoramento() {
             // a CVM troca o arquivo pela versão reapresentada: o painel já mostra o documento corrigido na página do fundo
             interno: base[c] && base[c].grupo === "geral" ? [`#/produtos/fundo/${c}`, /CDA|carteira/i.test(tipo) ? "carteiraNova" : "informacoes"] : [`#/produtos/estruturado/${c}`, ""] }); });
       });
-      empresas.forEach(({ ticker: t }) => (evEmp[t] || []).forEach((d) => novidades.push({ data: d.data, c: `emp:${t}`, cat: d.categoria, link: d.link,
+      empresas.forEach(({ ticker: t }) => (evEmp[t] || []).filter((d) => ["fato", "comunicado", "aviso", "resultados"].includes(d.categoria)).forEach((d) => novidades.push({ data: d.data, c: `emp:${t}`, cat: d.categoria, link: d.link,
         texto: `${esc(d.assunto)}${d.tipo && d.tipo !== d.assunto ? ` <span class="sub">(${esc(d.tipo)})</span>` : ""}` })));
       novidades.sort((a, b) => String(b.data).localeCompare(String(a.data)));
       const em = (dias, cat) => novidades.filter((n) => diasAtras(n.data) <= dias && (!cat || n.cat === cat)).length;
@@ -6231,18 +6231,16 @@ async function paginaEmpresa(id) {
       const diasHist = (NOTICIAS_CACHE && NOTICIAS_CACHE.dias) || 7;
       document.getElementById("aba-empresa").innerHTML = `<div class="grade grade-empilhada">
         <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Eventos (CVM)</h2>
-          <div class="seletor" id="sel-ev">${OPCOES_EVENTOS.map(([k, r]) => `<button data-k="${k}" class="${k === "todos" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+          ${filtroEventosHtml(eventos)}</div>
           <div class="rolagem rolagem-y" id="lista-eventos"></div>
-          <div class="nota">Fatos relevantes, comunicados ao mercado e avisos aos acionistas dos últimos 3 anos, com link para o documento oficial na CVM.</div></div>
+          <div class="nota">Todos os documentos eventuais entregues à CVM nos últimos 3 anos (fatos relevantes, comunicados, avisos, resultados, assembleias,
+            reuniões da administração, partes relacionadas, ofertas, dívida, governança etc.), com link para o documento oficial. Fonte: CVM (dados abertos IPE e,
+            para os do dia, a consulta do ENET). Categorias pequenas da CVM aparecem agrupadas, com o nome original embaixo.</div></div>
         <div class="painel"><h2>Notícias que citam a empresa</h2>${listaNoticias(doEmp, 300)}
           <div class="nota">Manchetes que citam o ticker ou o nome de pregão, da mais recente para a mais antiga, nas mesmas fontes da seção
             Notícias e agenda (jornais, sites de mercado e fontes oficiais), guardadas por até ${diasHist} dias. Só a manchete, com link para a matéria.</div></div></div>`;
       desenharEventos(eventos, "todos");
-      document.getElementById("sel-ev").addEventListener("click", (ev) => {
-        const b = ev.target.closest("button"); if (!b) return;
-        document.querySelectorAll("#sel-ev button").forEach((x) => x.classList.toggle("ativo", x === b));
-        desenharEventos(eventos, b.dataset.k);
-      });
+      document.getElementById("sel-ev").addEventListener("change", (ev) => desenharEventos(eventos, ev.target.value));
     },
   };
   const mostrar = (k) => {
@@ -6259,14 +6257,27 @@ async function paginaEmpresa(id) {
 }
 
 const OPCOES_EVENTOS = [["todos", "Todos"], ["fato", "Fatos relevantes"], ["comunicado", "Comunicados"], ["aviso", "Avisos"], ["resultados", "Resultados"]];
-const NOME_CATEGORIA = { fato: "Fato relevante", comunicado: "Comunicado", aviso: "Aviso aos acionistas", resultados: "Resultados" };
-
+const NOME_CATEGORIA = { fato: "Fato relevante", comunicado: "Comunicado", aviso: "Aviso aos acionistas", resultados: "Resultados",
+  assembleia: "Assembleia", reuniao: "Reunião da administração", negociacao: "Negociação de valores mobiliários", partes: "Partes relacionadas",
+  calendario: "Calendário de eventos", proventos: "Proventos", recuperacao: "Recuperação judicial, falência ou liquidação",
+  ofertas: "Oferta pública", divida: "Dívida (debêntures e notas)", sustentabilidade: "Sustentabilidade", governanca: "Governança", outros: "Outros" };
+// Eventos (CVM) das páginas de empresa e de banco: todas as categorias do IPE, filtradas por uma lista com a quantidade de cada
+const ORDEM_EVENTOS = ["fato", "comunicado", "aviso", "resultados", "assembleia", "reuniao", "recuperacao", "partes", "ofertas", "divida",
+  "proventos", "calendario", "negociacao", "governanca", "sustentabilidade", "outros"];
+function filtroEventosHtml(eventos) {
+  const l = (eventos && eventos.eventos) || [], n = {};
+  l.forEach((e) => { n[e.categoria] = (n[e.categoria] || 0) + 1; });
+  return `<select class="filtro" id="sel-ev"><option value="todos">Todos os documentos (${num(l.length, 0)})</option>
+    ${ORDEM_EVENTOS.filter((k) => n[k]).map((k) => `<option value="${k}">${NOME_CATEGORIA[k]} (${num(n[k], 0)})</option>`).join("")}</select>`;
+}
 function desenharEventos(eventos, filtro) {
   const lista = ((eventos && eventos.eventos) || []).filter((e) => filtro === "todos" || e.categoria === filtro);
+  const MAX = 300;
   document.getElementById("lista-eventos").innerHTML = lista.length ? `<table class="tabela">
     <tr><th>Data</th><th style="text-align:left">Tipo</th><th style="text-align:left">Assunto</th></tr>
-    ${lista.slice(0, 150).map((e) => `<tr><td>${dataBR(e.data)}</td><td style="text-align:left" class="${e.categoria === "fato" ? "" : "sub"}">${NOME_CATEGORIA[e.categoria]}</td>
-      <td style="white-space:normal;text-align:left">${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.assunto)}</a>` : esc(e.assunto)}</td></tr>`).join("")}</table>`
+    ${lista.slice(0, MAX).map((e) => `<tr><td>${dataBR(e.data)}</td><td style="text-align:left" class="${e.categoria === "fato" ? "" : "sub"}">${NOME_CATEGORIA[e.categoria] || esc(e.categoria)}${e.categoria_cvm ? `<div class="sub" style="font-size:11px">${esc(e.categoria_cvm)}</div>` : ""}</td>
+      <td style="white-space:normal;text-align:left">${(() => { const t = esc(String(e.assunto || "").replace(/\s*\|\|\s*/g, " · ")); return e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${t}</a>` : t; })()}</td></tr>`).join("")}</table>
+    ${lista.length > MAX ? `<p class="sub">Mostrando os ${MAX} mais recentes de ${num(lista.length, 0)}; escolha uma categoria para ver os demais.</p>` : ""}`
     : `<p class="sub">Nenhum documento desse tipo nos últimos 3 anos.</p>`;
 }
 
@@ -11114,18 +11125,16 @@ async function paginaBanco(id) {
       // eventos na 1ª linha e notícias na 2ª, cada um na largura toda (igual à página das empresas)
       area().innerHTML = `<div class="grade grade-empilhada">
         <div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Eventos (CVM)</h2>
-          <div class="seletor" id="sel-ev">${OPCOES_EVENTOS.map(([k, r]) => `<button data-k="${k}" class="${k === "todos" ? "ativo" : ""}">${r}</button>`).join("")}</div></div>
+          ${filtroEventosHtml(eventos)}</div>
           <div class="rolagem rolagem-y" id="lista-eventos"></div>
-          <div class="nota">Fatos relevantes, comunicados ao mercado e avisos aos acionistas dos últimos 3 anos, com link para o documento oficial na CVM.</div></div>
+          <div class="nota">Todos os documentos eventuais entregues à CVM nos últimos 3 anos (fatos relevantes, comunicados, avisos, resultados, assembleias,
+            reuniões da administração, partes relacionadas, ofertas, dívida, governança etc.), com link para o documento oficial. Fonte: CVM (dados abertos IPE e,
+            para os do dia, a consulta do ENET). Categorias pequenas da CVM aparecem agrupadas, com o nome original embaixo.</div></div>
         <div class="painel"><h2>Notícias que citam o banco</h2>${listaNoticias(doBanco, 300)}
           <div class="nota">Manchetes que citam o ticker ou o nome de pregão, da mais recente para a mais antiga, nas mesmas fontes da seção
             Notícias e agenda, guardadas por até ${(not && not.dias) || 7} dias. Só a manchete, com link para a matéria.</div></div></div>`;
       desenharEventos(eventos, "todos");
-      document.getElementById("sel-ev").addEventListener("click", (ev) => {
-        const x = ev.target.closest("button"); if (!x) return;
-        document.querySelectorAll("#sel-ev button").forEach((y) => y.classList.toggle("ativo", y === x));
-        desenharEventos(eventos, x.dataset.k);
-      });
+      document.getElementById("sel-ev").addEventListener("change", (ev) => desenharEventos(eventos, ev.target.value));
     },
     carteira_total: () => {
       const rot = T.map(triIF);
