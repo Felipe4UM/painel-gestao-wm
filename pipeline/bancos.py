@@ -178,7 +178,23 @@ def _por_instituicao(linhas, chave):
 
 def _cadastro(anomes):
     url = API + f"IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={anomes}&$format=json"
-    return {c["CodInst"]: c for c in _get(url)}
+    cad = {c["CodInst"]: c for c in _get(url)}
+    # Desde dez/2026 o cadastro da API não traz mais os conglomerados prudenciais (C0…), só as instituições. O cadastro
+    # do conglomerado sai das instituições que fazem parte dele: nome, UF, município, controle e CNPJ da líder
+    # (CnpjInstituicaoLider); tipo de banco se algum membro é banco (B1, depois B2, B4); segmento mais alto entre os membros.
+    membros = {}
+    for c in cad.values():
+        if c.get("CodConglomeradoPrudencial"):
+            membros.setdefault(c["CodConglomeradoPrudencial"], []).append(c)
+    for cod, ms in membros.items():
+        if cod in cad:
+            continue
+        lider = next((m for m in ms if m["CodInst"] == ms[0].get("CnpjInstituicaoLider")), ms[0])
+        tcb = next((t for t in ("B1", "B2", "B4") if any(m.get("Tcb") == t for m in ms)), lider.get("Tcb"))
+        sr = min((m["Sr"] for m in ms if m.get("Sr")), default=None)
+        cad[cod] = {**lider, "CodInst": cod, "Tcb": tcb, "Sr": sr, "Atividade": None, "DataInicioAtividade": None,
+                    "nome_pela_lider": True}
+    return cad
 
 
 def _trimestral(valores_por_data, datas):
