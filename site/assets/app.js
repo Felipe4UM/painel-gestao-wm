@@ -43,6 +43,63 @@ async function dados(caminho) {
   return cache[caminho];
 }
 
+// Download de documentos em todo o painel: ao lado de cada link de documento da B3, do Fundos.NET ou da CVM entra um
+// ícone que salva o arquivo direto na pasta de downloads. Com o servidor local (pipeline/servidor_local.py,
+// /api/baixar_doc) o arquivo é buscado na fonte na hora; no site publicado (sem servidor) o ícone abre o documento.
+const RE_DOC_BAIXAVEL = /^https?:\/\/(documentos-fundos\.b3\.com\.br\/documents\/|fnet\.bmfbovespa\.com\.br\/fnet\/publico\/(exibir|download)Documento|sistemas\.cvm\.gov\.br\/docsrecebidos\/|web\.cvm\.gov\.br\/app\/fundosweb\/.*\/obter\/por\/arquivo\/|(www\.)?rad\.cvm\.gov\.br\/ENET\/frm(ExibirArquivoIPEExterno|DownloadDocumento))/i;
+const ICONE_BAIXAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
+const SERVIDOR_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+// nome do arquivo: a linha da tabela (data em AAAA-MM-DD, sem a etiqueta "novo") ou o texto do link, com o título da página
+function nomeArquivoDoc(a) {
+  const tr = a.closest("tr"), li = a.closest("li");
+  const limpar = (el) => { const c = el.cloneNode(true); c.querySelectorAll(".etiqueta-novo, .doc-baixar, svg, input").forEach((x) => x.remove()); return c; };
+  const textos = (l) => l.map((x) => x.replace(/\(\s*-?\s*abrir[^)]*\)|\babrir( o (documento|relatório|regulamento))?\b/gi, " ").replace(/\s+/g, " ").replace(/^[\s·(-]+|[\s·(-]+$/g, "").trim())
+    .filter((x, i, ll) => x && x !== ll[i - 1]);
+  let partes = textos(tr ? [...limpar(tr).children].map((td) => td.textContent) : [(li ? limpar(li) : a).textContent]);
+  // link "abrir" solto num título (ex.: "Posições (… - abrir)"): usa o texto em volta
+  if (!partes.length && a.parentElement) partes = textos([limpar(a.parentElement.parentElement || a.parentElement).textContent.slice(0, 200)]);
+  const pagina = ((document.querySelector("h1") || {}).textContent || "").split(" · ")[0].trim().slice(0, 40);
+  let t = partes.join(" - ");
+  if (pagina && pagina !== "Monitoramento" && !t.includes(pagina)) t = `${pagina} - ${t}`;
+  return t.replace(/\b(\d{2})\/(\d{2})\/(\d{4})\b/g, "$3-$2-$1").replace(/\s+/g, " ").trim().slice(0, 150) || "documento";
+}
+function decorarDownloads(raiz) {
+  raiz.querySelectorAll('a[target="_blank"]:not([data-baixar])').forEach((a) => {
+    a.dataset.baixar = "";
+    if (!RE_DOC_BAIXAVEL.test(a.href)) return;
+    // citações de página no meio do texto ("nov/26, p. 4", "out/26") ficam sem ícone, para não poluir a leitura
+    if (/^[a-zç]{3}\/\d{2}(,|$)/i.test(a.textContent.trim())) return;
+    a.insertAdjacentHTML("afterend", SERVIDOR_LOCAL
+      ? ` <a href="#" class="doc-baixar" title="Baixar o documento" data-url="${esc(a.href)}" style="margin-left:4px">${ICONE_BAIXAR}</a>`
+      : ` <a href="${esc(a.href)}" class="doc-baixar" target="_blank" rel="noopener" data-baixar="" title="Abrir o documento para salvar" style="margin-left:4px">${ICONE_BAIXAR}</a>`);
+  });
+}
+document.addEventListener("click", async (ev) => {
+  const a = ev.target.closest("a.doc-baixar[data-url]"); if (!a) return;
+  ev.preventDefault();
+  if (a.dataset.ocupado) return;
+  a.dataset.ocupado = "1"; a.style.opacity = "0.4";
+  try {
+    const nome = nomeArquivoDoc(a.previousElementSibling || a);
+    const r = await fetch(`/api/baixar_doc?url=${encodeURIComponent(a.dataset.url)}&nome=${encodeURIComponent(nome)}`);
+    if (r.status === 404) throw new Error("o servidor local está com a versão antiga do painel. Feche a janela do servidor (Abrir_Painel.bat) e abra de novo.");
+    if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).erro) || `HTTP ${r.status}`);
+    const blob = await r.blob(), s_ = document.createElement("a");
+    s_.href = URL.createObjectURL(blob); s_.download = decodeURIComponent(r.headers.get("X-Arquivo") || `${nome}.pdf`);
+    document.body.appendChild(s_); s_.click(); s_.remove(); setTimeout(() => URL.revokeObjectURL(s_.href), 10000);
+  } catch (e) { alert(`Não foi possível baixar: ${e.message}`); }
+  delete a.dataset.ocupado; a.style.opacity = "";
+});
+// toda tela nova (e toda tabela redesenhada) ganha os ícones sozinha
+{
+  let pendente = false;
+  new MutationObserver(() => {
+    if (pendente) return;
+    pendente = true;
+    setTimeout(() => { pendente = false; decorarDownloads(document.body); }, 30);   // setTimeout: o requestAnimationFrame para com a aba em segundo plano
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 const num = (v, casas = 1) =>
   v == null || !isFinite(v) ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
@@ -1938,34 +1995,9 @@ async function paginaMonitoramento() {
           <tr><th>Data</th><th style="text-align:left">Fundo / empresa</th><th style="text-align:left">Tipo</th><th style="text-align:left">Novidade</th><th></th></tr>
           ${itens.map((x) => `<tr><td>${dataBR(x.data)}</td><td style="text-align:left"><a href="${linkFundo(x.c)}">${esc(curto(x.c))}</a></td>
             <td style="text-align:left"><span class="etiqueta etiqueta-${x.cat}">${NOME_CATEGORIA_NOVIDADE[x.cat]}</span>${diasAtras(x.data) <= 7 ? ' <span class="etiqueta etiqueta-novo">novo</span>' : ""}</td>
-            <td style="text-align:left">${x.texto}</td><td style="white-space:nowrap">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>${linkBaixar(x)}` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
+            <td style="text-align:left">${x.texto}</td><td style="white-space:nowrap">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">abrir</a>` : x.interno ? `<a href="${x.interno[0]}" onclick="${x.interno[1] ? `ABA_FUNDO='${x.interno[1]}'` : ""}">abrir</a>` : ""}</td></tr>`).join("")}</table></div>`
           : `<p class="sub">Nenhuma novidade no período para ${F.fundo ? (F.fundo.startsWith("emp:") ? "esta empresa" : "este fundo") : "os fundos e empresas monitorados"}.</p>`;
       };
-      // Ícone de download ao lado de "abrir": com o servidor local o arquivo é buscado na fonte e salvo direto na pasta de
-      // downloads (pipeline/servidor_local.py, /api/baixar_doc); no site publicado (sem servidor) abre o documento
-      const textoPlano = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
-      const ICONE_BAIXAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
-      function linkBaixar(x) {
-        const nome = `${x.data} ${curto(x.c)} - ${NOME_CATEGORIA_NOVIDADE[x.cat]} - ${textoPlano(x.texto)}`;
-        return MODO_MONIT === "servidor"
-          ? ` <a href="#" class="nov-baixar" title="Baixar o documento" data-url="${esc(x.link)}" data-nome="${esc(nome)}" style="margin-left:6px">${ICONE_BAIXAR}</a>`
-          : ` <a href="${esc(x.link)}" target="_blank" rel="noopener" title="Abrir o documento para salvar" style="margin-left:6px">${ICONE_BAIXAR}</a>`;
-      }
-      document.getElementById("nov-lista").addEventListener("click", async (ev) => {
-        const a = ev.target.closest("a.nov-baixar"); if (!a) return;
-        ev.preventDefault();
-        if (a.dataset.ocupado) return;
-        a.dataset.ocupado = "1"; a.style.opacity = "0.4";
-        try {
-          const r = await fetch(`/api/baixar_doc?url=${encodeURIComponent(a.dataset.url)}&nome=${encodeURIComponent(a.dataset.nome)}`);
-          if (r.status === 404) throw new Error("o servidor local está com a versão antiga do painel. Feche a janela do servidor (Abrir_Painel.bat) e abra de novo.");
-          if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).erro) || `HTTP ${r.status}`);
-          const blob = await r.blob(), s_ = document.createElement("a");
-          s_.href = URL.createObjectURL(blob); s_.download = decodeURIComponent(r.headers.get("X-Arquivo") || `${a.dataset.nome}.pdf`);
-          document.body.appendChild(s_); s_.click(); s_.remove(); setTimeout(() => URL.revokeObjectURL(s_.href), 10000);
-        } catch (e) { alert(`Não foi possível baixar: ${e.message}`); }
-        delete a.dataset.ocupado; a.style.opacity = "";
-      });
       desenharNovidades();
       document.getElementById("nov-dias").addEventListener("click", (ev) => {
         const b = ev.target.closest("button"); if (!b) return;
