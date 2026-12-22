@@ -11081,10 +11081,11 @@ async function paginaBanco(id) {
   const x100 = (a) => a.map((x) => (Array.isArray(x) ? [x[0], x[1] == null ? null : x[1] * 100] : x == null ? null : x * 100));  // eixo em % com 1 casa
   const noT = (serie) => T.map((d) => { const i = bk.historico.datas.indexOf(d); return i < 0 ? null : serie[i]; });  // série longa → trimestres das DFs
   const pct2 = (x) => pct(x, 2);
-  // tabela dos indicadores nos últimos 5 trimestres: [nome, como é calculado, valores, formato]
-  const tabInd = (titulo, info, linhas) => `<div class="painel largo" data-info="${info}"><h2>${titulo}</h2><div class="rolagem"><table class="tabela">
-    <tr><th style="text-align:left">Indicador</th>${ultimos5.map((i) => `<th>${triIF(T[i])}</th>`).join("")}</tr>
-    ${linhas.map(([r, det, v, f]) => `<tr><td style="text-align:left">${r} <span class="sub">${det}</span></td>${ultimos5.map((i) => `<td>${f(v[i])}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
+  // tabela dos indicadores nos últimos 5 trimestres (ou nos de "quais"): [nome, como é calculado, valores, formato]; texto solto = título de grupo
+  const tabInd = (titulo, info, linhas, quais = ultimos5) => `<div class="painel largo" data-info="${info}"><h2>${titulo}</h2><div class="rolagem"><table class="tabela">
+    <tr><th style="text-align:left">Indicador</th>${quais.map((i) => `<th>${triIF(T[i])}</th>`).join("")}</tr>
+    ${linhas.map((l) => { if (typeof l === "string") return `<tr><td colspan="${quais.length + 1}" style="color:var(--texto-forte);font-weight:700;padding-top:12px">${l}</td></tr>`;
+      const [r, det, v, f] = l; return `<tr><td style="text-align:left">${r} <span class="sub">${det}</span></td>${quais.map((i) => `<td>${f(v[i])}</td>`).join("")}</tr>`; }).join("")}</table></div></div>`;
 
   const ABAS = {
     rating: () => desenharRatingBanco(bk, area()),
@@ -11231,6 +11232,12 @@ async function paginaBanco(id) {
       const limite = (nome, v, rotulo) => ({ nome, valores: T.map(() => v), tipo: "line", cor: "#9D9D9D", tracejado: true, fimRotulo: rotulo });
       const bloco = (t) => `<div class="grupo-fnet"><h3>${t}</h3></div>`;
       const pl = conta("passivo", "j");
+      const RWA = [["Risco de crédito", C("f"), COR.azul], ["Risco de mercado", C("g"), COR.ambar], ["Risco operacional", C("h"), COR.roxo],
+        ...(tem(C("i")) ? [["RWAsp (serviços de pagamento)", C("i"), COR.ciano]] : [])];
+      // tabela em R$ milhões, sem "R$" em cada célula, para o trimestre mais recente caber na tela; bancos grandes sem casa decimal
+      const casas = Math.max(...C("j").map((x) => x || 0), ...pl.map((x) => x || 0)) >= 1e11 ? 0 : 1;
+      const mi = (v) => (v == null ? "—" : num(v / 1e6, casas));
+      const modoRwa = () => ESCOLHA_GRAFICO.rwa_banco || "R$";  // a escolha vale para os próximos bancos também
       area().innerHTML = `<div class="grade">
           ${bloco("Indicadores gerais")}
           ${painelG("gk-ind", "Índices de capital", "capital_banco", "", "largo")}
@@ -11238,10 +11245,21 @@ async function paginaBanco(id) {
           ${bloco("Contas patrimoniais")}
           ${painelG("gk-pr", "Composição do Patrimônio de Referência (R$)", "capital_banco", "", "largo")}
           ${bloco("RWA")}
-          ${painelG("gk-rwa", "RWA por tipo de risco (R$)", "capital_banco", "", "largo")}
-          ${tabInd("Imobilização do capital próprio", "capital_banco", [
-            ["Ativo permanente", "", A("j"), reais], ["Patrimônio líquido", "", pl, reais],
-            ["Imobilização do capital próprio", "ativo permanente ÷ PL", divS(A("j"), pl), pct2]])}
+          <div class="painel largo" data-info="capital_banco"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">RWA por tipo de risco</h2>
+            <div class="seletor" id="rwa-modo">${["R$", "%"].map((k) => `<button data-k="${k}" class="${k === modoRwa() ? "ativo" : ""}" title="${k === "%" ? "% do RWA total" : "Valor em reais"}">${k}</button>`).join("")}</div></div>
+            <div class="grafico alto" id="gk-rwa"></div></div>
+          ${tabInd("Dados de capital", "capital_banco", [
+            "Indicadores gerais",
+            ["Índice de Basileia", "Patrimônio de Referência ÷ RWA", C("n"), pct2], ["Índice de Nível I", "Nível I ÷ RWA", C("m"), pct2],
+            ["Índice de capital principal", "capital principal ÷ RWA", C("l"), pct2], ["Razão de alavancagem", "Nível I ÷ exposição total", C("o"), pct2],
+            "Contas patrimoniais (R$ milhões)",
+            ["Capital principal", "", C("a"), mi], ["Capital complementar", "", C("b"), mi], ["Nível II", "", C("d"), mi], ["Patrimônio de Referência", "", C("e"), mi],
+            "RWA (R$ milhões e % do total)",
+            ...RWA.map(([nome, v]) => [nome, "", v, mi]), ["RWA total", "", C("j"), mi],
+            ...RWA.map(([nome, v]) => [nome, "% do RWA total", divS(v, C("j")), pct2]),
+            "Imobilização do capital próprio (R$ milhões e %)",
+            ["Ativo permanente", "", A("j"), mi], ["Patrimônio líquido", "", pl, mi],
+            ["Imobilização do capital próprio", "ativo permanente ÷ PL", divS(A("j"), pl), pct2]], T.map((_, i) => i))}
         </div>
         <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data).
           Linhas tracejadas: mínimos regulatórios com o adicional de conservação de capital (2,5%) — capital principal 7%, nível I 8,5% e PR 10,5%
@@ -11261,11 +11279,19 @@ async function paginaBanco(id) {
         { nome: "Capital complementar", valores: C("b"), cor: COR.ciano, pilha: "pr" },
         { nome: "Nível II", valores: C("d"), cor: COR.roxo, pilha: "pr" },
         { nome: "Patrimônio de Referência", valores: C("e"), tipo: "line", cor: COR.ambar }] });
-      grafInd("gk-rwa", { rotulos: rotT, eixoEsq: "reais", series: [
-        { nome: "Risco de crédito", valores: C("f"), cor: COR.azul, pilha: "rwa" },
-        { nome: "Risco de mercado", valores: C("g"), cor: COR.ambar, pilha: "rwa" },
-        { nome: "Risco operacional", valores: C("h"), cor: COR.roxo, pilha: "rwa" },
-        ...(tem(C("i")) ? [{ nome: "RWAsp (serviços de pagamento)", valores: C("i"), cor: COR.ciano, pilha: "rwa" }] : [])] });
+      const desenharRwa = () => {
+        const p = modoRwa() === "%";
+        grafInd("gk-rwa", { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p ? { limitesEsq: [0, 1] } : {}),
+          series: RWA.map(([nome, v, cor]) => ({ nome, valores: p ? divS(v, C("j")) : v, cor, pilha: "rwa" })) });
+      };
+      desenharRwa();
+      document.getElementById("rwa-modo").onclick = (ev) => {
+        const b = ev.target.closest("button[data-k]"); if (!b) return;
+        ESCOLHA_GRAFICO.rwa_banco = b.dataset.k;
+        document.querySelectorAll("#rwa-modo button").forEach((x) => x.classList.toggle("ativo", x === b));
+        const velho = echarts.getInstanceByDom(document.getElementById("gk-rwa"));
+        if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); desenharRwa(); }
+      };
     },
     dfs: () => {
       const tipos = [["trimestre", "Trimestre"], ["semestre", "Semestre"], ["anual", "Anual"], ["ltm", "LTM"]];
