@@ -1403,6 +1403,16 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios de carteira de crédito ativa.</p>`,
   },
+  carteira_banco_idx: {
+    titulo: "Carteira por indexador",
+    html: `<ul>
+        <li><b>Indexador:</b> taxa ou índice que corrige os empréstimos (prefixado, CDI, Selic, TR, IPCA, TLP etc.), em % da carteira total.</li>
+        <li><b>Total Exterior:</b> crédito concedido no exterior, que o Banco Central não abre por indexador.</li>
+        <li><b>Total não Individualizado:</b> operações pequenas, informadas ao Banco Central de forma agregada.</li>
+        <li><b>Sem indexador informado:</b> diferença entre o total da carteira e a soma das linhas do relatório. O Banco Central não diz a que indexador pertence.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, carteira de crédito ativa por indexador. A diferença é conta do site.</p>`,
+  },
   receita: {
     titulo: "Receita líquida",
     html: `<p>Vendas de produtos e serviços já descontados impostos sobre vendas, devoluções e abatimentos (linha 3.01 da DRE

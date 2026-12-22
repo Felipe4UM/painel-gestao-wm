@@ -11568,7 +11568,7 @@ async function paginaBanco(id) {
         ${painelG("gr-c", "Carteira por classificação C1 a C5 (% do total)", "carteira_banco")}
         ${painelG("gr-inad", "Inadimplência e ativos problemáticos (% da carteira)", "carteira_banco")}
         ${painelG("gr-tam", "Carteira total, clientes e operações", "carteira_banco")}
-        ${painelG("gr-idx", "Carteira por indexador (% do total)", "carteira_banco")}
+        ${painelG("gr-idx", "Carteira por indexador (% do total)", "carteira_banco_idx")}
         ${painelG("gr-reg", "Carteira por região (% do total)", "carteira_banco")}
         ${painelG("gr-porte", "Carteira PJ por porte do tomador (% da carteira PJ)", "carteira_banco", "", "largo")}
       </div><div class="nota secao">Concentração nos maiores devedores: não é divulgada no IF.data desde 2025.</div>`;
@@ -11582,9 +11582,12 @@ async function paginaBanco(id) {
         { nome: "Carteira total", valores: tot, cor: COR.azul },
         { nome: "Clientes", valores: bk.clientes["Quantidade de clientes com operações ativas"] || [], tipo: "line", eixo: "dir", cor: COR.ambar },
         { nome: "Operações", valores: bk.clientes["Quantidade de operações ativas"] || [], tipo: "line", eixo: "dir", cor: COR.cinza, tracejado: true }] });
-      const idx = Object.keys(bk.indexador).filter((k) => !/^Total/.test(k));
-      const totIdx = bk.indexador["Total Geral"] || tot;
-      grafico(document.getElementById("gr-idx"), { rotulos: rot, eixoEsq: "pct", series: empilhado(bk.indexador, idx, totIdx) });
+      // fecha em 100%: entram o exterior e o não individualizado, e o que o relatório do BC não detalha aparece como item próprio
+      const totIdx = bk.indexador["Total Geral"] || tot, idx = Object.keys(bk.indexador).filter((k) => k !== "Total Geral");
+      const porIdx = Object.fromEntries(idx.map((k) => [k, bk.indexador[k]]));
+      porIdx["Sem indexador informado"] = totIdx.map((t, j) => { if (!t) return null; const r = t - idx.reduce((a, k) => a + (bk.indexador[k][j] || 0), 0); return r / t > 0.0005 ? r : 0; });
+      grafico(document.getElementById("gr-idx"), { rotulos: rot, eixoEsq: "pct",
+        series: empilhado(porIdx, Object.keys(porIdx).sort((a, b) => (porIdx[b][n] || 0) - (porIdx[a][n] || 0)), totIdx) });
       const reg = Object.keys(bk.regiao).filter((k) => k !== "Total Geral");
       grafico(document.getElementById("gr-reg"), { rotulos: rot, eixoEsq: "pct", series: empilhado(bk.regiao, reg, bk.regiao["Total Geral"] || tot) });
       const portes = ["Micro", "Pequena", "Média", "Grande", "Indisponível", "Total Exterior Pessoa Jurídica", "Total não Individualizado Pessoa Jurídica"];
