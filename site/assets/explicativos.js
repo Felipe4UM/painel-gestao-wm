@@ -1139,14 +1139,17 @@ window.EXPLICATIVOS = {
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
   ind_carteira_banco: {
-    titulo: "Indicadores da carteira",
+    titulo: "Dados da carteira",
     html: `<ul>
-        <li><b>Inadimplência</b> e <b>ativos problemáticos:</b> como divulgados pelo BC, ÷ carteira total.</li>
-        <li><b>Perda esperada:</b> saldo da provisão no balanço (crédito, arrendamento e outras operações de crédito) ÷ valor contábil bruto dessas operações.</li>
-        <li><b>Cobertura:</b> perda esperada ÷ inadimplência (ou ÷ ativos problemáticos). Acima de 100%, a provisão é maior que o saldo em atraso.</li>
-        <li><b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
+        <li><b>Vencidos há mais de 15 dias:</b> valores vencidos há 15 dias ou mais, somados de todas as modalidades de pessoa física e jurídica, ÷ carteira total.</li>
+        <li><b>Inadimplência:</b> como divulgada pelo Banco Central, ÷ carteira total. Conta o saldo inteiro da operação em atraso.</li>
+        <li><b>Ativos problemáticos:</b> saldo divulgado pelo Banco Central ÷ carteira total.</li>
+        <li><b>Perda esperada:</b> saldo da provisão no balanço ÷ valor bruto de crédito, arrendamento e outras operações de crédito.</li>
+        <li><b>Cobertura:</b> saldo da provisão ÷ cada um dos três saldos. Acima de 100%, a provisão é maior que o saldo com atraso ou problema.</li>
+        <li><b>C1 a C5:</b> grupos da Resolução CMN 4.966, por tipo de operação e garantia: da C1 (garantias mais fortes) à C5.</li>
+        <li><b>Crescimento:</b> carteira do trimestre ÷ a do mesmo trimestre do ano anterior − 1. <b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa; indicadores calculados pelo site.</p>`,
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa. Conta feita pelo site.</p>`,
   },
   // bancos › Indicadores: uma explicação por gráfico, só com o que ele mostra (as gerais, acima, ficam nas tabelas)
   banco_cap_indices: {
@@ -1302,21 +1305,40 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
-  banco_cart_qualidade: {
-    titulo: "Inadimplência, ativos problemáticos e perda esperada",
+  banco_cart_atraso: {
+    titulo: "Vencidos há mais de 15 dias e inadimplência",
     html: `<ul>
-        <li><b>Inadimplência</b> e <b>ativos problemáticos:</b> saldos divulgados pelo Banco Central ÷ carteira total.</li>
+        <li><b>Vencidos há mais de 15 dias:</b> valores vencidos há 15 dias ou mais, somados de todas as modalidades de pessoa física e jurídica, ÷ carteira total.</li>
+        <li><b>Inadimplência:</b> como divulgada pelo Banco Central, ÷ carteira total. Conta o saldo inteiro da operação em atraso.</li>
+        <li>Os vencidos podem ser menores que a inadimplência porque contam só a parte já vencida, e não o saldo inteiro da operação.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios de carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_cart_problematicos: {
+    titulo: "Ativos problemáticos e perda esperada",
+    html: `<ul>
+        <li><b>Ativos problemáticos:</b> saldo divulgado pelo Banco Central ÷ carteira total.</li>
         <li><b>Perda esperada:</b> saldo da provisão no balanço ÷ valor bruto de crédito, arrendamento e outras operações de crédito.</li>
+        <li>Com a perda esperada acima dos ativos problemáticos, a provisão cobre todo o saldo com problema.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e carteira de crédito ativa. Conta feita pelo site.</p>`,
   },
   banco_cart_cobertura: {
     titulo: "Cobertura pela perda esperada",
     html: `<ul>
-        <li><b>÷ inadimplência</b> e <b>÷ ativos problemáticos:</b> saldo da provisão no balanço dividido por cada um.</li>
-        <li><b>Linha de 100%:</b> acima dela, a provisão é maior que o saldo com problema.</li>
+        <li><b>Conta:</b> saldo da provisão no balanço ÷ vencidos há mais de 15 dias, ÷ inadimplência e ÷ ativos problemáticos.</li>
+        <li><b>Linha de 100%:</b> acima dela, a provisão é maior que o saldo com atraso ou problema.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_cart_classes: {
+    titulo: "Carteira por classe",
+    html: `<ul>
+        <li><b>C1 a C5:</b> grupos da Resolução CMN 4.966, por tipo de operação e garantia: da C1 (garantias mais fortes) à C5.</li>
+        <li><b>Não individualizada:</b> clientes com dívida total de até R$ 200. <b>Exterior:</b> crédito concedido fora do Brasil. <b>Sem classe informada:</b> operações sem classificação.</li>
+        <li><b>Seletor:</b> R$ mostra o valor; % mostra a parte de cada classe na carteira total.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório de carteira de crédito ativa.</p>`,
   },
   banco_cart_crescimento: {
     titulo: "Crescimento da carteira",

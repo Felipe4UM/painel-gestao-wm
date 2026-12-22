@@ -11235,34 +11235,51 @@ async function paginaBanco(id) {
       ligarRsPct("gn-comp", RESULT, receitas, null, true);  // caixa na ordem da DRE
     },
     ind_carteira: () => {
-      const C = bk.carteiras, tot = C["Total Geral"] || vazia, inadS = C["Inadimplência"] || vazia, prob = C["Ativos problemáticos"] || vazia, H = bk.historico;
+      const C = bk.carteiras, S = (k) => C[k] || vazia, tot = S("Total Geral"), inadS = S("Inadimplência"), prob = S("Ativos problemáticos"), H = bk.historico;
+      // vencidos há mais de 15 dias = soma das modalidades PF e PJ (o IF.data não traz o total pronto)
+      const vencidos = somaS(vazia, ...[bk.pf, bk.pj].flatMap((g) => Object.entries(g || {}).filter(([k]) => /\|Vencido a Partir de 15 Dias$/i.test(k)).map(([, v]) => v)));
       const perda = negS(somaS(conta("ativo", "e2"), conta("ativo", "f2"), conta("ativo", "g2")));
       const bruto = somaS(conta("ativo", "e1"), conta("ativo", "f1"), conta("ativo", "g1"));
-      const pPerda = divS(perda, bruto), pInad = divS(inadS, tot), pProb = divS(prob, tot), cobI = divS(perda, inadS), cobP = divS(perda, prob);
-      const cresc = H.datas.map((d, i) => { const a = H.carteira ? H.datas.indexOf(`${Number(d.slice(0, 4)) - 1}${d.slice(4)}`) : -1; return a < 0 || H.carteira[i] == null || !(H.carteira[a] > 0) ? null : H.carteira[i] / H.carteira[a] - 1; });
-      const alav = H.datas.map((_, i) => (H.carteira && H.carteira[i] != null && H.pl[i] > 0 ? H.carteira[i] / H.pl[i] : null));
+      const pVenc = divS(vencidos, tot), pInad = divS(inadS, tot), pProb = divS(prob, tot), pPerda = divS(perda, bruto);
+      const cobV = divS(perda, vencidos), cobI = divS(perda, inadS), cobP = divS(perda, prob);
+      const cresc = noT(H.datas.map((d, i) => { const a = H.carteira ? H.datas.indexOf(`${Number(d.slice(0, 4)) - 1}${d.slice(4)}`) : -1; return a < 0 || H.carteira[i] == null || !(H.carteira[a] > 0) ? null : H.carteira[i] / H.carteira[a] - 1; }));
+      const alav = noT(H.datas.map((_, i) => (H.carteira && H.carteira[i] != null && H.pl[i] > 0 ? H.carteira[i] / H.pl[i] : null)));
+      const CLASSES = [["C1", "C1"], ["C2", "C2"], ["C3", "C3"], ["C4", "C4"], ["C5", "C5"], ["Sem classe informada", "Carteira não Informada ou não se Aplica"],
+        ["Não individualizada", "Total não Individualizado"], ["Exterior", "Total Exterior"]].map(([r, k]) => [r, S(k)]).filter(([, v]) => tem(v)).map(([r, v], i) => [r, v, PALETA_GRAF[i % PALETA_GRAF.length]]);
       area().innerHTML = `<div class="grade">
-          ${tabInd("Indicadores da carteira", "ind_carteira_banco", [["Inadimplência", "÷ carteira total", pInad, pct2], ["Ativos problemáticos", "÷ carteira total", pProb, pct2],
-            ["Perda esperada", "saldo da provisão ÷ carteira bruta", pPerda, pct2], ["Cobertura", "perda esperada ÷ inadimplência", cobI, pct],
-            ["Cobertura", "perda esperada ÷ ativos problemáticos", cobP, pct], ["Crescimento da carteira", "em 12 meses", noT(cresc), pct], ["Carteira ÷ PL", "", noT(alav), vezes]])}
-          ${painelG("gq-qual", "Inadimplência, ativos problemáticos e perda esperada (% da carteira)", "banco_cart_qualidade")}
-          ${painelG("gq-cob", "Cobertura pela perda esperada", "banco_cart_cobertura")}
-          ${painelG("gq-cresc", "Crescimento da carteira em 12 meses (desde 2016)", "banco_cart_crescimento")}
-          ${painelG("gq-alav", "Carteira de crédito ÷ PL (desde 2015)", "banco_cart_pl")}
+          ${bloco("Qualidade")}
+          ${painelG("gq-atraso", "Vencidos há mais de 15 dias e inadimplência (% da carteira)", "banco_cart_atraso")}
+          ${painelG("gq-prob", "Ativos problemáticos e perda esperada (% da carteira)", "banco_cart_problematicos")}
+          ${bloco("Cobertura")}
+          ${painelG("gq-cob", "Cobertura pela perda esperada", "banco_cart_cobertura", "", "largo")}
+          ${bloco("Classificação C1 a C5")}
+          ${painelRsPct("gq-classe", "Carteira por classe", "banco_cart_classes", "% da carteira total")}
+          ${bloco("Tamanho")}
+          ${painelG("gq-cresc", "Crescimento da carteira em 12 meses", "banco_cart_crescimento")}
+          ${painelG("gq-alav", "Carteira de crédito ÷ PL", "banco_cart_pl")}
+          ${tabInd("Dados da carteira", "ind_carteira_banco", [
+            "Qualidade (% da carteira)",
+            ["Vencidos há mais de 15 dias", "÷ carteira total", pVenc, pct2], ["Inadimplência", "÷ carteira total", pInad, pct2],
+            ["Ativos problemáticos", "÷ carteira total", pProb, pct2], ["Perda esperada", "saldo da provisão ÷ carteira bruta", pPerda, pct2],
+            "Cobertura (perda esperada ÷ saldo com atraso ou problema)",
+            ["Vencidos há mais de 15 dias", "", cobV, pct], ["Inadimplência", "", cobI, pct], ["Ativos problemáticos", "", cobP, pct],
+            "Classificação (R$ milhões e % da carteira)",
+            ["Carteira total", "", tot, mi], ...CLASSES.map(([r, v]) => [r, "", v, mi]), ...CLASSES.map(([r, v]) => [r, "% da carteira", divS(v, tot), pct2]),
+            "Tamanho",
+            ["Crescimento da carteira", "em 12 meses", cresc, pct], ["Carteira ÷ PL", "", alav, vezes]], T.map((_, i) => i))}
         </div>
-        <div class="nota secao">Perda esperada = provisão no balanço para crédito, arrendamento e outras operações com característica de crédito. Inadimplência e ativos problemáticos vêm do
-          relatório de carteira do IF.data, que pode ter alcance diferente do balanço. O crescimento em 2025 compara a carteira pelas regras novas (Resolução CMN 4.966)
-          com a de 2024 pelas antigas. Fonte: Banco Central — IF.data.</div>`;
-      grafInd("gq-qual", { rotulos: rotT, eixoEsq: "pctPronto", series: [
-        { nome: "Inadimplência", valores: x100(pInad), tipo: "line", cor: COR.vermelho },
-        { nome: "Ativos problemáticos", valores: x100(pProb), tipo: "line", cor: COR.ambar },
-        { nome: "Perda esperada", valores: x100(pPerda), tipo: "line", cor: COR.cinza, tracejado: true }] });
-      grafInd("gq-cob", { rotulos: rotT, eixoEsq: "pct", series: [
-        { nome: "÷ inadimplência", valores: cobI, tipo: "line", cor: COR.verde },
-        { nome: "÷ ativos problemáticos", valores: cobP, tipo: "line", cor: COR.ambar },
-        { nome: "100%", valores: rotT.map(() => 1), tipo: "line", cor: "#9D9D9D", tracejado: true }] });
-      grafInd("gq-cresc", { xTempo: true, eixoEsq: "pct", series: [{ nome: "Crescimento em 12 meses", valores: P(cresc, H.datas).filter((x) => x[1] != null), cor: COR.verde }] });
-      grafInd("gq-alav", { xTempo: true, eixoEsq: "vezes", series: [{ nome: "Carteira ÷ PL", valores: P(alav, H.datas), tipo: "line", cor: COR.ambar }] });
+        <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data). Perda esperada = provisão no balanço para crédito, arrendamento e outras operações com característica de crédito.
+          Vencidos, inadimplência, ativos problemáticos e classes vêm dos relatórios de carteira do IF.data, que podem ter alcance diferente do balanço. O crescimento em 2025 compara a
+          carteira pelas regras novas (Resolução CMN 4.966) com a de 2024 pelas antigas. Fonte: Banco Central — IF.data.</div>`;
+      const linha = (nome, valores, cor) => ({ nome, valores: x100(valores), tipo: "line", cor });
+      grafInd("gq-atraso", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Vencidos há mais de 15 dias", pVenc, "#9D9D9D"), linha("Inadimplência", pInad, COR.ambar)] });
+      grafInd("gq-prob", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Ativos problemáticos", pProb, COR.ambar), linha("Perda esperada", pPerda, "#9D9D9D")] });
+      const cob = [["÷ vencidos há mais de 15 dias", cobV, "#EDEFE9"], ["÷ inadimplência", cobI, COR.ambar], ["÷ ativos problemáticos", cobP, COR.verde]];
+      grafInd("gq-cob", { rotulos: rotT, eixoEsq: "pct", series: [...cob.map(([nome, valores, cor]) => ({ nome, valores, tipo: "line", cor })),
+        ...(cob.some(([, v]) => tem(v)) ? [{ nome: "100%", valores: T.map(() => 1), tipo: "line", cor: "#9D9D9D", tracejado: true, fimRotulo: "100%" }] : [])] });
+      ligarRsPct("gq-classe", CLASSES, tot, [0, 1], true);
+      grafInd("gq-cresc", { rotulos: rotT, eixoEsq: "pct", series: [{ nome: "Crescimento em 12 meses", valores: cresc, cor: COR.verde }] });
+      grafInd("gq-alav", { rotulos: rotT, eixoEsq: "vezes", series: [{ nome: "Carteira ÷ PL", valores: alav, tipo: "line", cor: COR.ambar }] });
     },
     perfil: () => {
       const tabelaInfo = (titulo, linhas, fmt) => `<table class="tabela"><tr><th style="text-align:left">${titulo}</th>${ultimos5.map((i) => `<th>${triIF(T[i])}</th>`).join("")}<th>∆P (%)</th></tr>
