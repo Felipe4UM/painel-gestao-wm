@@ -1103,6 +1103,38 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
   },
+  liquidez_banco: {
+    titulo: "Liquidez",
+    html: `<ul>
+        <li><b>Ativos líquidos:</b> disponibilidades + aplicações interfinanceiras + títulos e valores mobiliários (TVM). É uma aproximação: o IF.data
+          não separa títulos dados em garantia nem papéis de menor liquidez.</li>
+        <li><b>Ativos líquidos ÷ captações (ou depósitos):</b> quanto do dinheiro captado está em ativos que viram caixa mais rápido.</li>
+        <li><b>Carteira ÷ captações:</b> quanto do dinheiro captado está emprestado; acima de 100%, parte do crédito é financiada por capital próprio ou outras fontes.</li>
+        <li><b>Composição das captações:</b> peso de cada fonte (depósitos, compromissadas, letras, exterior, repasses) no total captado.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e Passivo.</p>`,
+  },
+  rentabilidade_banco: {
+    titulo: "Rentabilidade",
+    html: `<ul>
+        <li><b>ROE:</b> lucro líquido dos últimos 4 trimestres ÷ patrimônio líquido no fim do período. <b>ROA:</b> o mesmo lucro ÷ ativo total.</li>
+        <li><b>Margem da intermediação:</b> resultado da intermediação antes da PDD, em 12 meses, ÷ ativo total.</li>
+        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD), em 12 meses, ÷ carteira total.</li>
+        <li><b>Índice de eficiência:</b> despesas de pessoal e administrativas ÷ (resultado da intermediação antes da PDD + serviços, tarifas e
+          transações de pagamento). Quanto menor, melhor. Cada banco divulga o seu com critério próprio, então o número pode diferir.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e Demonstração de Resultado; indicadores calculados pelo site.</p>`,
+  },
+  ind_carteira_banco: {
+    titulo: "Indicadores da carteira",
+    html: `<ul>
+        <li><b>Inadimplência</b> e <b>ativos problemáticos:</b> como divulgados pelo BC, ÷ carteira total.</li>
+        <li><b>Perda esperada:</b> saldo da provisão no balanço (crédito, arrendamento e outras operações de crédito) ÷ valor contábil bruto dessas operações.</li>
+        <li><b>Cobertura:</b> perda esperada ÷ inadimplência (ou ÷ ativos problemáticos). Acima de 100%, a provisão é maior que o saldo em atraso.</li>
+        <li><b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa; indicadores calculados pelo site.</p>`,
+  },
   historico_banco: {
     titulo: "Histórico desde 2015",
     html: `<p>Linhas do relatório Resumo do IF.data que existem tanto no layout antigo quanto no novo: ativo total, carteira de crédito,

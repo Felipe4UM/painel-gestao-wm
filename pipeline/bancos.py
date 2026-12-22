@@ -501,6 +501,12 @@ def gerar():
         for k, rotulo, nivel in LAYOUT_CAPITAL:
             capital.append({"k": k, "r": rotulo, "n": nivel, "indice": k in INDICES_CAPITAL,
                             "v": [None if x is None else round(x, 6 if k in INDICES_CAPITAL else 2) for x in serie("capital", k)]})
+        # Razão de alavancagem (o) = (c) / (k), definição do próprio IF.data: no 3T26 o BC publicou 0 para vários bancos com os dois
+        # componentes preenchidos; nesses casos a divisão é feita aqui. Sem a exposição total, fica sem valor (não é zero).
+        cap = {l["k"]: l["v"] for l in capital}
+        for i, x in enumerate(cap["o"]):
+            if not x:
+                cap["o"][i] = round(cap["c"][i] / cap["k"][i], 6) if cap["c"][i] and cap["k"][i] else None
 
         def grupos(nome):
             saida = {}
