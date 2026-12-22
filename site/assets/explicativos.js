@@ -1109,8 +1109,13 @@ window.EXPLICATIVOS = {
     html: `<ul>
         <li><b>Ativos líquidos:</b> disponibilidades + aplicações interfinanceiras + títulos e valores mobiliários (TVM). É uma aproximação: o IF.data
           não separa títulos dados em garantia nem papéis de menor liquidez.</li>
-        <li><b>Ativos líquidos ÷ captações (ou depósitos):</b> quanto do dinheiro captado está em ativos que viram caixa mais rápido.</li>
-        <li><b>Carteira ÷ captações:</b> quanto do dinheiro captado está emprestado; acima de 100%, parte do crédito é financiada por capital próprio ou outras fontes.</li>
+        <li><b>Encaixe voluntário 1:</b> disponibilidades ÷ depósitos à vista. Quanto do dinheiro que pode ser sacado a qualquer hora está em caixa.
+          <b>Encaixe voluntário 2:</b> (disponibilidades + aplicações interfinanceiras de liquidez) ÷ depósitos à vista, em vezes. Em banco com poucos depósitos à vista,
+          os dois variam muito e dizem pouco.</li>
+        <li><b>Liquidez imediata:</b> (disponibilidades + aplicações interfinanceiras) ÷ depósitos, e ÷ passivo exigível (a conta usada no rating de S1 e S2). Não inclui os títulos.</li>
+        <li><b>Empréstimos ÷ depósitos e ÷ captações:</b> quanto do dinheiro captado está emprestado; acima de 100%, parte do crédito é financiada por outras fontes.
+          Empréstimos = crédito + arrendamento + outras operações de crédito, líquidos de perda esperada.</li>
+        <li><b>Participação dos empréstimos:</b> empréstimos ÷ ativo total.</li>
         <li><b>Composição das captações:</b> peso de cada fonte (depósitos, compromissadas, letras, exterior, repasses) no total captado.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e Passivo.</p>`,
@@ -1135,6 +1140,174 @@ window.EXPLICATIVOS = {
         <li><b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa; indicadores calculados pelo site.</p>`,
+  },
+  // bancos › Indicadores: uma explicação por gráfico, só com o que ele mostra (as gerais, acima, ficam nas tabelas)
+  banco_cap_indices: {
+    titulo: "Índices de capital",
+    html: `<ul>
+        <li><b>Índice de Basileia:</b> Patrimônio de Referência (Nível I + Nível II) ÷ RWA. Mínimo de 8% mais o adicional de conservação de 2,5% = 10,5%.</li>
+        <li><b>Índice de Nível I:</b> capital principal + complementar ÷ RWA. Mínimo com o adicional: 8,5%.</li>
+        <li><b>Índice de capital principal:</b> só o capital de melhor qualidade ÷ RWA. Mínimo com o adicional: 7%.</li>
+        <li><b>RWA</b> são os ativos ponderados pelo risco. Os bancos sistêmicos têm adicionais próprios, que não estão nas linhas tracejadas.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
+  },
+  banco_cap_alavancagem: {
+    titulo: "Razão de alavancagem",
+    html: `<ul>
+        <li><b>Conta:</b> Nível I ÷ exposição total, sem ponderar pelo risco. Quanto maior, mais capital próprio para o tamanho do banco.</li>
+        <li><b>Linha tracejada:</b> mínimo de 3%, exigido dos bancos S1 e S2.</li>
+        <li>Quando o Banco Central publica a razão zerada com os dois componentes preenchidos, o site refaz a conta.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
+  },
+  banco_cap_pr: {
+    titulo: "Patrimônio de Referência",
+    html: `<ul>
+        <li><b>Patrimônio de Referência (PR):</b> o capital que conta para a regulação. É a soma das três partes do gráfico.</li>
+        <li><b>Capital principal:</b> o de melhor qualidade, formado sobretudo por capital social e lucros retidos, com os descontos da regra.</li>
+        <li><b>Capital complementar:</b> instrumentos perpétuos que absorvem perdas. Com o capital principal, forma o Nível I.</li>
+        <li><b>Nível II:</b> dívidas subordinadas com prazo, dentro das regras do Banco Central.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
+  },
+  banco_cap_rwa: {
+    titulo: "RWA por tipo de risco",
+    html: `<ul>
+        <li><b>RWA:</b> ativos ponderados pelo risco, o "tamanho do risco" do banco. É o denominador do índice de Basileia.</li>
+        <li><b>Risco de crédito:</b> perda por falta de pagamento. <b>Risco de mercado:</b> variação de juros, câmbio, ações e mercadorias. <b>Risco operacional:</b> falhas de processos, pessoas e sistemas.</li>
+        <li><b>RWAsp:</b> risco dos serviços de pagamento; aparece só em quem tem.</li>
+        <li><b>Seletor:</b> R$ mostra o valor; % mostra a parte de cada risco no RWA total.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
+  },
+  banco_liq_encaixe: {
+    titulo: "Encaixe voluntário 1 e 2",
+    html: `<ul>
+        <li><b>Encaixe voluntário 1:</b> disponibilidades ÷ depósitos à vista. Quanto do dinheiro que pode ser sacado a qualquer hora está em caixa.</li>
+        <li><b>Encaixe voluntário 2 (eixo da direita, em vezes):</b> (disponibilidades + aplicações interfinanceiras de liquidez) ÷ depósitos à vista.</li>
+        <li>Em banco com poucos depósitos à vista, os dois variam muito e dizem pouco.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e Passivo.</p>`,
+  },
+  banco_liq_imediata: {
+    titulo: "Liquidez imediata",
+    html: `<ul>
+        <li><b>÷ depósitos:</b> (disponibilidades + aplicações interfinanceiras de liquidez) ÷ depósitos totais.</li>
+        <li><b>÷ passivo exigível:</b> o mesmo numerador sobre tudo o que o banco deve. É a conta usada no rating interno de S1 e S2.</li>
+        <li>Não inclui os títulos e valores mobiliários.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e Passivo.</p>`,
+  },
+  banco_liq_emprestimos: {
+    titulo: "Empréstimos ÷ depósitos e ÷ captações",
+    html: `<ul>
+        <li><b>÷ depósitos:</b> quanto dos depósitos está emprestado. Acima de 100%, parte do crédito é financiada por outras fontes.</li>
+        <li><b>÷ captações:</b> o mesmo sobre toda a captação (depósitos, compromissadas, letras, exterior e repasses).</li>
+        <li>Empréstimos = crédito + arrendamento + outras operações de crédito, líquidos de perda esperada.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e Passivo.</p>`,
+  },
+  banco_liq_participacao: {
+    titulo: "Participação dos empréstimos",
+    html: `<ul>
+        <li><b>Conta:</b> empréstimos ÷ ativo total. Quanto do banco está em crédito, que demora mais a virar caixa.</li>
+        <li>Empréstimos = crédito + arrendamento + outras operações de crédito, líquidos de perda esperada.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Ativo.</p>`,
+  },
+  banco_liq_ativos: {
+    titulo: "Ativos líquidos",
+    html: `<ul>
+        <li><b>Ativos líquidos:</b> disponibilidades + aplicações interfinanceiras de liquidez + títulos e valores mobiliários.</li>
+        <li>É uma aproximação: o IF.data não separa os títulos dados em garantia nem os de menor liquidez.</li>
+        <li><b>Seletor:</b> R$ mostra o valor; % mostra a parte de cada um no ativo total do banco.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Ativo.</p>`,
+  },
+  banco_liq_captacoes: {
+    titulo: "Composição das captações",
+    html: `<ul>
+        <li><b>Depósitos:</b> à vista, poupança, a prazo (CDB) e interfinanceiros (de outros bancos).</li>
+        <li><b>Compromissadas:</b> venda de títulos com recompra combinada. <b>LCI, LCA e letras financeiras:</b> dívidas emitidas pelo banco.</li>
+        <li><b>Títulos no exterior</b> e <b>empréstimos e repasses</b> (como BNDES). <b>Outros:</b> conta de pagamento pré-paga, outros depósitos e demais instrumentos de dívida.</li>
+        <li><b>Seletor:</b> R$ mostra o valor; % mostra a parte de cada fonte no total captado.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Passivo.</p>`,
+  },
+  banco_rent_roe: {
+    titulo: "ROE",
+    html: `<ul>
+        <li><b>Conta:</b> lucro líquido dos últimos 4 trimestres ÷ patrimônio líquido no fim do período. Mostra o retorno sobre o capital dos sócios.</li>
+        <li>O rating interno usa outra conta: lucro do trimestre × 4 ÷ patrimônio líquido.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo; para quem não está no IF.data, CVM (ITR/DFP). Conta feita pelo site.</p>`,
+  },
+  banco_rent_roa: {
+    titulo: "ROA",
+    html: `<ul>
+        <li><b>Conta:</b> lucro líquido dos últimos 4 trimestres ÷ ativo total no fim do período. Mostra o retorno sobre tudo o que o banco tem.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo; para quem não está no IF.data, CVM (ITR/DFP). Conta feita pelo site.</p>`,
+  },
+  banco_rent_resultado: {
+    titulo: "Do resultado da intermediação ao lucro",
+    html: `<ul>
+        <li><b>Resultado da intermediação:</b> receitas da intermediação menos o custo de captação, antes da perda esperada (PDD).</li>
+        <li><b>Serviços, tarifas e pagamentos:</b> receitas fora do crédito.</li>
+        <li><b>PDD:</b> despesa com perda esperada. <b>Pessoal e administrativas:</b> custo da operação.</li>
+        <li><b>Demais:</b> tributos, participações e outras receitas e despesas; é o que falta para fechar no lucro.</li>
+        <li><b>Linha:</b> lucro líquido do trimestre, a soma de todas as barras.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Demonstração de Resultado.</p>`,
+  },
+  banco_rent_margem: {
+    titulo: "Margem da intermediação e custo do crédito",
+    html: `<ul>
+        <li><b>Margem da intermediação:</b> resultado da intermediação antes da PDD, em 12 meses, ÷ ativo total.</li>
+        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD), em 12 meses, ÷ carteira de crédito total.</li>
+        <li>As bases são diferentes (ativo e carteira), então uma linha não pode ser subtraída da outra.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Demonstração de Resultado e carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_rent_eficiencia: {
+    titulo: "Índice de eficiência",
+    html: `<ul>
+        <li><b>Conta:</b> despesas de pessoal e administrativas ÷ (resultado da intermediação antes da PDD + serviços, tarifas e transações de pagamento), no trimestre.</li>
+        <li>Quanto menor, melhor. Cada banco divulga o seu com critério próprio, então o número pode diferir.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Demonstração de Resultado. Conta feita pelo site.</p>`,
+  },
+  banco_cart_qualidade: {
+    titulo: "Inadimplência, ativos problemáticos e perda esperada",
+    html: `<ul>
+        <li><b>Inadimplência</b> e <b>ativos problemáticos:</b> saldos divulgados pelo Banco Central ÷ carteira total.</li>
+        <li><b>Perda esperada:</b> saldo da provisão no balanço ÷ valor bruto de crédito, arrendamento e outras operações de crédito.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_cart_cobertura: {
+    titulo: "Cobertura pela perda esperada",
+    html: `<ul>
+        <li><b>÷ inadimplência</b> e <b>÷ ativos problemáticos:</b> saldo da provisão no balanço dividido por cada um.</li>
+        <li><b>Linha de 100%:</b> acima dela, a provisão é maior que o saldo com problema.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_cart_crescimento: {
+    titulo: "Crescimento da carteira",
+    html: `<ul>
+        <li><b>Conta:</b> carteira de crédito no trimestre ÷ carteira no mesmo trimestre do ano anterior − 1.</li>
+        <li>Em 2025, compara a carteira pelas regras novas (Resolução CMN 4.966) com a de 2024 pelas antigas.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo. Conta feita pelo site.</p>`,
+  },
+  banco_cart_pl: {
+    titulo: "Carteira de crédito ÷ PL",
+    html: `<ul>
+        <li><b>Conta:</b> carteira de crédito ÷ patrimônio líquido, no fim do trimestre. Quantas vezes o patrimônio está emprestado.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo. Conta feita pelo site.</p>`,
   },
   historico_banco: {
     titulo: "Histórico desde 2015",

@@ -6042,7 +6042,7 @@ function ratingBancoSemFaixas(bk, el) {
   const inad = (bk.carteiras["Inadimplência"] || [])[n] ?? null, tot = (bk.carteiras["Total Geral"] || [])[n] ?? null;
   const L = [["Alavancagem", "Basileia", 15, g("capital", "n")],
     ["Liquidez", "Liquidez corrente", 10], ["Liquidez", "Liquidez imediata", 5], ["Liquidez", "ALM", 20],
-    ["Rentabilidade", "NIM (ex-PDD), anualizada", 7, rec == null ? null : div((rec - (g("dre", "i") || 0) + (g("dre", "g") || 0)) * 4, s(g("ativo", "b"), g("ativo", "c"), g("ativo", "e"), g("ativo", "f"), g("ativo", "g")))],
+    ["Rentabilidade", "NIM (ex-PDD), anualizada", 7, rec == null ? null : div((rec - (g("dre", "i") || 0) + (g("dre", "g") || 0) + (g("dre", "h") || 0)) * 4, s(g("ativo", "b"), g("ativo", "c"), g("ativo", "e"), g("ativo", "f"), g("ativo", "g")))],
     ["Rentabilidade", "ROAE, anualizado", 8, lucro == null || plAnt == null ? null : div(lucro * 4, (g("passivo", "j") + plAnt) / 2)],
     ["Qualidade da carteira", "Carteira E-H", 10], ["Qualidade da carteira", "Vencido há mais de 90 dias (inadimplência do IF.data)", 10, div(inad, tot)],
     ["Qualidade da carteira", "Renegociado", 5], ["Qualidade da carteira", "RWA de crédito / ativos com risco de crédito", 5, div(g("capital", "f"), s(g("ativo", "e"), g("ativo", "f"), g("ativo", "g")))],
@@ -11087,38 +11087,83 @@ async function paginaBanco(id) {
     ${linhas.map((l) => { if (typeof l === "string") return `<tr><td colspan="${quais.length + 1}" style="color:var(--texto-forte);font-weight:700;padding-top:12px">${l}</td></tr>`;
       const [r, det, v, f] = l; return `<tr><td style="text-align:left">${r} <span class="sub">${det}</span></td>${quais.map((i) => `<td>${f(v[i])}</td>`).join("")}</tr>`; }).join("")}</table></div></div>`;
 
+  const bloco = (t) => `<div class="grupo-fnet"><h3>${t}</h3></div>`;
+  const tem = (v) => v.some((x) => x);
+  // tabelas em R$ milhões, sem "R$" em cada célula, para o trimestre mais recente caber na tela; bancos grandes sem casa decimal
+  const casasMi = Math.max(0, ...conta("ativo", "k").map((x) => x || 0)) >= 1e11 ? 0 : 1;
+  const mi = (v) => (v == null ? "—" : num((v / 1e6) || 0, casasMi));
+  // gráfico com seletor R$ | % (a escolha vale para os próximos bancos também); partes = [nome, valores, cor], base = o total do %
+  const modoGraf = (id) => ESCOLHA_GRAFICO[id] || "R$";
+  const painelRsPct = (id, titulo, info, dica) => `<div class="painel largo" data-info="${info}"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
+      <div class="seletor" data-rspct="${id}">${["R$", "%"].map((k) => `<button data-k="${k}" class="${k === modoGraf(id) ? "ativo" : ""}" title="${k === "%" ? dica : "Valor em reais"}">${k}</button>`).join("")}</div></div>
+      <div class="grafico alto" id="${id}"></div></div>`;
+  const ligarRsPct = (id, partes, base, limites = null) => {
+    const desenhar = () => {
+      const p = modoGraf(id) === "%";
+      grafInd(id, { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p && limites ? { limitesEsq: limites } : {}),
+        series: partes.map(([nome, v, cor]) => ({ nome, valores: p ? divS(v, base) : v, cor, pilha: id })) });
+    };
+    desenhar();
+    const sel = document.querySelector(`[data-rspct="${id}"]`);
+    sel.onclick = (ev) => {
+      const b = ev.target.closest("button[data-k]"); if (!b) return;
+      ESCOLHA_GRAFICO[id] = b.dataset.k;
+      sel.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+      const velho = echarts.getInstanceByDom(document.getElementById(id));
+      if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); desenhar(); }
+    };
+  };
+
   const ABAS = {
     rating: () => desenharRatingBanco(bk, area()),
     liquidez: () => {
-      const liq = somaS(conta("ativo", "a"), conta("ativo", "b"), conta("ativo", "c"));
-      const at = conta("ativo", "k"), fund = conta("passivo", "e"), dep = conta("passivo", "a");
-      const pAtivo = divS(liq, at), pFund = divS(liq, fund), pDep = divS(liq, dep), H = bk.historico;
-      const cc = H.datas.map((_, i) => (H.carteira && H.captacoes && H.carteira[i] != null && H.captacoes[i] > 0 ? H.carteira[i] / H.captacoes[i] : null));
+      const A = (k) => conta("ativo", k), PS = (k) => conta("passivo", k);
+      const caixa = somaS(A("a"), A("b")), emprestimos = somaS(A("e"), A("f"), A("g")), at = A("k"), fund = PS("e"), dep = PS("a");
+      const encaixe = divS(A("a"), PS("a1")), encaixe2 = divS(caixa, PS("a1")), liqDep = divS(caixa, dep), liqPas = divS(caixa, PS("i"));
+      const empDep = divS(emprestimos, dep), empFund = divS(emprestimos, fund), empAt = divS(emprestimos, at);
+      const LIQ = [["Disponibilidades", A("a"), COR.azul], ["Aplicações interfinanceiras", A("b"), COR.verde], ["Títulos e valores mobiliários", A("c"), COR.ambar]];
+      const liq = somaS(...LIQ.map(([, v]) => v));
       const FUND = [["Depósitos à vista", "a1"], ["Poupança", "a2"], ["Depósitos a prazo", "a4"], ["Depósitos interfinanceiros", "a3"], ["Compromissadas", "b"], ["LCI", "c1"], ["LCA", "c2"],
-        ["Letras financeiras", "c3"], ["Títulos no exterior", "c4"], ["Empréstimos e repasses", "d"]].map(([r, k]) => [r, conta("passivo", k)]);
-      FUND.push(["Outros", somaS(conta("passivo", "a5"), conta("passivo", "a6"), conta("passivo", "c5"))]);
+        ["Letras financeiras", "c3"], ["Títulos no exterior", "c4"], ["Empréstimos e repasses", "d"]].map(([r, k]) => [r, PS(k)])
+        .concat([["Outros", somaS(PS("a5"), PS("a6"), PS("c5"))]]).filter(([, v]) => tem(v)).map(([r, v], i) => [r, v, PALETA_GRAF[i % PALETA_GRAF.length]]);
+      const partes = (lista, total, base, nomeTotal, det) => [...lista.map(([r, v]) => [r, "", v, mi]), [nomeTotal, "", total, mi],
+        ...lista.map(([r, v]) => [r, det, divS(v, base), pct2])];
       area().innerHTML = `<div class="grade">
-          ${tabInd("Indicadores de liquidez", "liquidez_banco", [["Ativos líquidos", "caixa + interfinanceiras + TVM", liq, reais],
-            ["Ativos líquidos ÷ ativo total", "", pAtivo, pct], ["Ativos líquidos ÷ captações", "", pFund, pct], ["Ativos líquidos ÷ depósitos", "", pDep, pct],
-            ["Carteira de crédito ÷ captações", "", noT(cc), pct], ["Depósitos ÷ captações", "", divS(dep, fund), pct]])}
-          ${painelG("gl-comp", "Ativos líquidos (R$)", "liquidez_banco")}
-          ${painelG("gl-ind", "Ativos líquidos em relação ao ativo, às captações e aos depósitos", "liquidez_banco")}
-          ${painelG("gl-fund", "Composição das captações (% do total)", "liquidez_banco")}
-          ${painelG("gl-cc", "Carteira de crédito ÷ captações (desde 2015)", "liquidez_banco")}
+          ${bloco("Indicadores gerais")}
+          ${painelG("gl-enc", "Encaixe voluntário 1 e 2", "banco_liq_encaixe")}
+          ${painelG("gl-imed", "Liquidez imediata", "banco_liq_imediata")}
+          ${painelG("gl-emp", "Empréstimos ÷ depósitos e ÷ captações", "banco_liq_emprestimos")}
+          ${painelG("gl-part", "Participação dos empréstimos", "banco_liq_participacao")}
+          ${bloco("Ativos líquidos")}
+          ${painelRsPct("gl-comp", "Ativos líquidos por tipo", "banco_liq_ativos", "% do ativo total")}
+          ${bloco("Captações")}
+          ${painelRsPct("gl-fund", "Composição das captações", "banco_liq_captacoes", "% das captações")}
+          ${tabInd("Dados de liquidez", "liquidez_banco", [
+            "Indicadores gerais",
+            ["Encaixe voluntário 1", "disponibilidades ÷ depósitos à vista", encaixe, pct2],
+            ["Encaixe voluntário 2", "(disponibilidades + aplicações) ÷ depósitos à vista", encaixe2, vezes],
+            ["Liquidez imediata", "÷ depósitos", liqDep, pct2], ["Liquidez imediata", "÷ passivo exigível", liqPas, pct2],
+            ["Empréstimos ÷ depósitos", "", empDep, pct2], ["Empréstimos ÷ captações", "", empFund, pct2],
+            ["Participação dos empréstimos", "÷ ativo total", empAt, pct2],
+            "Ativos líquidos (R$ milhões e % do ativo total)",
+            ...partes(LIQ, liq, at, "Ativos líquidos", "% do ativo total"), ["Ativos líquidos", "% do ativo total", divS(liq, at), pct2],
+            "Captações (R$ milhões e % do total)",
+            ...partes(FUND, fund, fund, "Captações totais", "% das captações")], T.map((_, i) => i))}
         </div>
-        <div class="nota secao">Ativos líquidos = disponibilidades + aplicações interfinanceiras + títulos e valores mobiliários. O IF.data não separa os títulos dados em
-          garantia nem os de menor liquidez. Os índices regulatórios LCR e NSFR não estão no IF.data. Fonte: Banco Central — IF.data.</div>`;
-      grafInd("gl-comp", { rotulos: rotT, eixoEsq: "reais", series: [
-        { nome: "Disponibilidades", valores: conta("ativo", "a"), cor: COR.azul, pilha: "l" },
-        { nome: "Aplicações interfinanceiras", valores: conta("ativo", "b"), cor: COR.verde, pilha: "l" },
-        { nome: "Títulos e valores mobiliários", valores: conta("ativo", "c"), cor: COR.ambar, pilha: "l" }] });
-      grafInd("gl-ind", { rotulos: rotT, eixoEsq: "pct", series: [
-        { nome: "÷ ativo total", valores: pAtivo, tipo: "line", cor: COR.cinza },
-        { nome: "÷ captações", valores: pFund, tipo: "line", cor: COR.ambar },
-        { nome: "÷ depósitos", valores: pDep, tipo: "line", cor: COR.verde, tracejado: true }] });
-      grafInd("gl-fund", { rotulos: rotT, eixoEsq: "pct", series: FUND.filter(([, v]) => v.some((x) => x)).map(([nome, v], i) => ({
-        nome, valores: divS(v, fund), cor: PALETA_GRAF[i % PALETA_GRAF.length], pilha: "f" })) });
-      grafInd("gl-cc", { xTempo: true, eixoEsq: "pct", series: [{ nome: "Carteira ÷ captações", valores: P(cc, H.datas), tipo: "line", cor: COR.ambar }] });
+        <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data). Liquidez imediata = disponibilidades + aplicações interfinanceiras, sem os títulos; ativos líquidos
+          incluem os títulos e valores mobiliários. O IF.data não separa os títulos dados em garantia nem os de menor liquidez, e não traz os índices regulatórios LCR e NSFR.
+          Fonte: Banco Central — IF.data.</div>`;
+      // o 2 é muitas vezes maior que o 1 (poucos depósitos à vista): cada um no seu eixo, com o zero na mesma altura
+      grafInd("gl-enc", { rotulos: rotT, eixoEsq: "pct", eixoDir: "vezes", series: [
+        { nome: "Encaixe 1", valores: encaixe, tipo: "line", cor: COR.ambar },
+        { nome: "Encaixe 2 (eixo dir.)", valores: encaixe2, tipo: "line", cor: "#9D9D9D", eixo: "dir" }] });
+      grafInd("gl-imed", { rotulos: rotT, eixoEsq: "pct", series: [
+        { nome: "÷ depósitos", valores: liqDep, tipo: "line", cor: COR.ambar }, { nome: "÷ passivo exigível", valores: liqPas, tipo: "line", cor: "#9D9D9D" }] });
+      grafInd("gl-emp", { rotulos: rotT, eixoEsq: "pct", series: [
+        { nome: "÷ depósitos", valores: empDep, tipo: "line", cor: COR.ambar }, { nome: "÷ captações", valores: empFund, tipo: "line", cor: "#9D9D9D" }] });
+      grafInd("gl-part", { rotulos: rotT, eixoEsq: "pct", series: [{ nome: "Empréstimos ÷ ativo total", valores: empAt, tipo: "line", cor: COR.ambar }] });
+      ligarRsPct("gl-comp", LIQ, at);
+      ligarRsPct("gl-fund", FUND, fund, [0, 1]);
     },
     rentabilidade: () => {
       const H = bk.historico, l12 = ltmS(H.lucro_tri, H.datas), roe = divS(l12, H.pl), roa = divS(l12, H.ativo);
@@ -11128,16 +11173,16 @@ async function paginaBanco(id) {
       const efic = divS(negS(desp), receita);
       const margem = divS(ltmS(inter, T), conta("ativo", "k")), custo = divS(ltmS(negS(pdd), T), bk.carteiras["Total Geral"] || vazia);
       const demais = lucro.map((x, i) => (x == null ? null : x - (inter[i] || 0) - (pdd[i] || 0) - (serv[i] || 0) - (desp[i] || 0)));
-      const historicos = `${painelG("gn-roe", "ROE — lucro 12 meses ÷ PL (desde 2015)", "rentabilidade_banco")}${painelG("gn-roa", "ROA — lucro 12 meses ÷ ativo total (desde 2015)", "rentabilidade_banco")}`;
+      const historicos = `${painelG("gn-roe", "ROE — lucro 12 meses ÷ PL (desde 2015)", "banco_rent_roe")}${painelG("gn-roa", "ROA — lucro 12 meses ÷ ativo total (desde 2015)", "banco_rent_roa")}`;
       area().innerHTML = `<div class="grade">
           ${tabInd("Indicadores de rentabilidade", "rentabilidade_banco", [["ROE", "lucro 12m ÷ PL", noT(roe), pct], ["ROA", "lucro 12m ÷ ativo total", noT(roa), pct2],
             ["Lucro líquido 12 meses", "", noT(l12), reais],
             ...(soCvm ? [] : [["Margem da intermediação", "resultado 12m antes da PDD ÷ ativo", margem, pct2], ["Custo do crédito", "PDD 12m ÷ carteira", custo, pct2],
               ["Índice de eficiência", "no trimestre; quanto menor, melhor", efic, pct]])])}
           ${historicos}
-          ${soCvm ? "" : `${painelG("gn-comp", "Do resultado da intermediação ao lucro (R$, trimestre)", "rentabilidade_banco", "", "largo")}
-          ${painelG("gn-marg", "Margem da intermediação e custo do crédito (12 meses)", "rentabilidade_banco")}
-          ${painelG("gn-efic", "Índice de eficiência (trimestre)", "rentabilidade_banco")}`}
+          ${soCvm ? "" : `${painelG("gn-comp", "Do resultado da intermediação ao lucro (R$, trimestre)", "banco_rent_resultado", "", "largo")}
+          ${painelG("gn-marg", "Margem da intermediação e custo do crédito (12 meses)", "banco_rent_margem")}
+          ${painelG("gn-efic", "Índice de eficiência (trimestre)", "banco_rent_eficiencia")}`}
         </div>
         <div class="nota secao">PL, ativo e carteira são os saldos no fim do período, não a média. Eficiência = despesas de pessoal e administrativas ÷ (resultado da intermediação
           antes da PDD + serviços, tarifas e pagamentos); é cálculo do site, e cada banco divulga o seu com critério próprio. Indicadores de 12 meses da DRE começam em 4T25,
@@ -11169,10 +11214,10 @@ async function paginaBanco(id) {
           ${tabInd("Indicadores da carteira", "ind_carteira_banco", [["Inadimplência", "÷ carteira total", pInad, pct2], ["Ativos problemáticos", "÷ carteira total", pProb, pct2],
             ["Perda esperada", "saldo da provisão ÷ carteira bruta", pPerda, pct2], ["Cobertura", "perda esperada ÷ inadimplência", cobI, pct],
             ["Cobertura", "perda esperada ÷ ativos problemáticos", cobP, pct], ["Crescimento da carteira", "em 12 meses", noT(cresc), pct], ["Carteira ÷ PL", "", noT(alav), vezes]])}
-          ${painelG("gq-qual", "Inadimplência, ativos problemáticos e perda esperada (% da carteira)", "ind_carteira_banco")}
-          ${painelG("gq-cob", "Cobertura pela perda esperada", "ind_carteira_banco")}
-          ${painelG("gq-cresc", "Crescimento da carteira em 12 meses (desde 2016)", "ind_carteira_banco")}
-          ${painelG("gq-alav", "Carteira de crédito ÷ PL (desde 2015)", "ind_carteira_banco")}
+          ${painelG("gq-qual", "Inadimplência, ativos problemáticos e perda esperada (% da carteira)", "banco_cart_qualidade")}
+          ${painelG("gq-cob", "Cobertura pela perda esperada", "banco_cart_cobertura")}
+          ${painelG("gq-cresc", "Crescimento da carteira em 12 meses (desde 2016)", "banco_cart_crescimento")}
+          ${painelG("gq-alav", "Carteira de crédito ÷ PL (desde 2015)", "banco_cart_pl")}
         </div>
         <div class="nota secao">Perda esperada = provisão no balanço para crédito, arrendamento e outras operações com característica de crédito. Inadimplência e ativos problemáticos vêm do
           relatório de carteira do IF.data, que pode ter alcance diferente do balanço. O crescimento em 2025 compara a carteira pelas regras novas (Resolução CMN 4.966)
@@ -11227,27 +11272,19 @@ async function paginaBanco(id) {
     capital: () => {
       if (soCvm) { area().innerHTML = `<div class="painel"><h2>Capital</h2><p class="sub">Sem dados de capital (Basileia) para esta instituição: ela não está no IF.data.</p></div>`; return; }
       const C = (k) => conta("capital", k), A = (k) => conta("ativo", k);
-      const tem = (v) => v.some((x) => x);
       // linha de limite: tracejada no cinza padrão, com o valor escrito no fim da linha
       const limite = (nome, v, rotulo) => ({ nome, valores: T.map(() => v), tipo: "line", cor: "#9D9D9D", tracejado: true, fimRotulo: rotulo });
-      const bloco = (t) => `<div class="grupo-fnet"><h3>${t}</h3></div>`;
       const pl = conta("passivo", "j");
       const RWA = [["Risco de crédito", C("f"), COR.azul], ["Risco de mercado", C("g"), COR.ambar], ["Risco operacional", C("h"), COR.roxo],
         ...(tem(C("i")) ? [["RWAsp (serviços de pagamento)", C("i"), COR.ciano]] : [])];
-      // tabela em R$ milhões, sem "R$" em cada célula, para o trimestre mais recente caber na tela; bancos grandes sem casa decimal
-      const casas = Math.max(...C("j").map((x) => x || 0), ...pl.map((x) => x || 0)) >= 1e11 ? 0 : 1;
-      const mi = (v) => (v == null ? "—" : num(v / 1e6, casas));
-      const modoRwa = () => ESCOLHA_GRAFICO.rwa_banco || "R$";  // a escolha vale para os próximos bancos também
       area().innerHTML = `<div class="grade">
           ${bloco("Indicadores gerais")}
-          ${painelG("gk-ind", "Índices de capital", "capital_banco", "", "largo")}
-          ${painelG("gk-alav", "Razão de alavancagem", "capital_banco", "", "largo")}
+          ${painelG("gk-ind", "Índices de capital", "banco_cap_indices", "", "largo")}
+          ${painelG("gk-alav", "Razão de alavancagem", "banco_cap_alavancagem", "", "largo")}
           ${bloco("Contas patrimoniais")}
-          ${painelG("gk-pr", "Composição do Patrimônio de Referência (R$)", "capital_banco", "", "largo")}
+          ${painelG("gk-pr", "Composição do Patrimônio de Referência (R$)", "banco_cap_pr", "", "largo")}
           ${bloco("RWA")}
-          <div class="painel largo" data-info="capital_banco"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">RWA por tipo de risco</h2>
-            <div class="seletor" id="rwa-modo">${["R$", "%"].map((k) => `<button data-k="${k}" class="${k === modoRwa() ? "ativo" : ""}" title="${k === "%" ? "% do RWA total" : "Valor em reais"}">${k}</button>`).join("")}</div></div>
-            <div class="grafico alto" id="gk-rwa"></div></div>
+          ${painelRsPct("gk-rwa", "RWA por tipo de risco", "banco_cap_rwa", "% do RWA total")}
           ${tabInd("Dados de capital", "capital_banco", [
             "Indicadores gerais",
             ["Índice de Basileia", "Patrimônio de Referência ÷ RWA", C("n"), pct2], ["Índice de Nível I", "Nível I ÷ RWA", C("m"), pct2],
@@ -11279,19 +11316,7 @@ async function paginaBanco(id) {
         { nome: "Capital complementar", valores: C("b"), cor: COR.ciano, pilha: "pr" },
         { nome: "Nível II", valores: C("d"), cor: COR.roxo, pilha: "pr" },
         { nome: "Patrimônio de Referência", valores: C("e"), tipo: "line", cor: COR.ambar }] });
-      const desenharRwa = () => {
-        const p = modoRwa() === "%";
-        grafInd("gk-rwa", { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p ? { limitesEsq: [0, 1] } : {}),
-          series: RWA.map(([nome, v, cor]) => ({ nome, valores: p ? divS(v, C("j")) : v, cor, pilha: "rwa" })) });
-      };
-      desenharRwa();
-      document.getElementById("rwa-modo").onclick = (ev) => {
-        const b = ev.target.closest("button[data-k]"); if (!b) return;
-        ESCOLHA_GRAFICO.rwa_banco = b.dataset.k;
-        document.querySelectorAll("#rwa-modo button").forEach((x) => x.classList.toggle("ativo", x === b));
-        const velho = echarts.getInstanceByDom(document.getElementById("gk-rwa"));
-        if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); desenharRwa(); }
-      };
+      ligarRsPct("gk-rwa", RWA, C("j"), [0, 1]);
     },
     dfs: () => {
       const tipos = [["trimestre", "Trimestre"], ["semestre", "Semestre"], ["anual", "Anual"], ["ltm", "LTM"]];
