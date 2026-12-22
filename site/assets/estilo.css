@@ -476,6 +476,11 @@ details.subtopico > .grade { margin-top: 10px; }
 .info-criterio:hover, .info-criterio.ativo { background: #8CC63F; border-color: #8CC63F; color: #1A1A1A; }
 table.tabela-criterios td.nome-criterio { background: #9D9D9D; color: #FFFFFF; }
 table.tabela-criterios tr.total-rating td { background: var(--verde-marca); color: #FFFFFF; font-weight: 700; border-bottom: 0; }
+.rating-atual { display: flex; align-items: center; gap: 20px; padding: 8px 0 12px; }
+.rating-atual .nota-rating { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.rating-atual h2 { margin: 0 0 4px; font-size: 18px; }
+.rating-atual .pontos-rating { font-size: 15px; color: #9D9D9D; }
+.rating-atual .pontos-rating b { color: var(--texto-forte); }
 .caixa-criterio { position: absolute; z-index: 1000; width: 300px; max-width: calc(100vw - 16px); background: var(--painel); border: 1px solid var(--borda);
   border-radius: 8px; box-shadow: 0 8px 24px rgba(26,26,26,.18); padding: 12px 14px; font-size: 12px; color: var(--texto); }
 .caixa-criterio .caixa-titulo { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; margin-bottom: 6px; color: var(--texto-forte); }

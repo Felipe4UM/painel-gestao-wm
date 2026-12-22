@@ -5951,112 +5951,189 @@ function ligarCaixaCriterio(quadro, criterios, explica) {
 }
 
 // ---------- Rating interno dos bancos (aba Rating) ----------
-// Modelo da planilha "Rating Emissores Bancários" (aba RATING): S1 e S2, 5 critérios, sobre cada trimestre do IF.data.
-const faixasBanco = (cortes) => (x) => (x == null ? 0 : [25, 18, 12, 6][cortes.findIndex((c) => x >= c)] ?? 0);
-const CRITERIOS_RATING_BANCO = [
-  { k: "importancia", nome: "Importância sistêmica", faixas: "S1: 25 · S2: 10", pontos: (x) => ({ S1: 25, S2: 10 })[x] || 0 },
-  { k: "liquidez", nome: "Liquidez imediata", faixas: "≥ 20%: 25 · ≥ 15%: 18 · ≥ 10%: 12 · ≥ 5%: 6 · abaixo: 0", pontos: faixasBanco([0.2, 0.15, 0.1, 0.05]) },
-  { k: "rwa", nome: "RWA de crédito / RWA", faixas: "≥ 90%: 25 · ≥ 83%: 18 · ≥ 76%: 12 · ≥ 70%: 6 · abaixo: 0", pontos: faixasBanco([0.9, 0.83, 0.76, 0.7]) },
-  { k: "alavancagem", nome: "Razão de alavancagem", faixas: "≥ 9%: 25 · ≥ 7,5%: 18 · ≥ 6%: 12 · ≥ 4%: 6 · abaixo: 0", pontos: faixasBanco([0.09, 0.075, 0.06, 0.04]) },
-  { k: "roe", nome: "ROE", faixas: "≥ 15%: 25 · ≥ 10%: 18 · ≥ 8%: 12 · ≥ 3%: 6 · abaixo: 0", pontos: faixasBanco([0.15, 0.1, 0.08, 0.03]) },
-];
-const EXPLICA_RATING_BANCO = {
-  importancia: "Segmento prudencial do Banco Central: S1 (porte de 10% do PIB ou mais) e S2 (de 1% a 10%).",
-  liquidez: "(Disponibilidades + aplicações interfinanceiras de liquidez) ÷ passivo exigível, no fim do trimestre.",
-  rwa: "RWA para risco de crédito ÷ RWA total. RWA = ativos ponderados pelo risco.",
-  alavancagem: "Capital Nível I ÷ exposição total. Sem a exposição no IF.data, o critério recebe 0, como na planilha.",
-  roe: "Lucro líquido do trimestre × 4 ÷ patrimônio líquido no fim do trimestre, como na planilha. Difere do ROE de Indicadores › Rentabilidade, que usa o lucro dos últimos 12 meses.",
-};
-const classeRatingBanco = (p) => (p >= 80 ? "IFS.1" : p >= 60 ? "IFS.2" : p >= 50 ? "IFS.3" : p >= 40 ? "IFS.4" : "N/A");
-const CORES_RATING_BANCO = { "IFS.1": COR.verde, "IFS.2": COR.ambar, "IFS.3": COR.ciano, "IFS.4": COR.roxo, "N/A": COR.vermelho };
+// Política de Crédito 4UM 2025: importância sistêmica (S1 e S2, p. 12 a 16), não sistêmica (p. 5 a 11) e FGC (p. 16 a 21).
+// Tudo sai do IF.data, menos os campos de config/rating_bancos.csv (bk.manual), digitados a partir do balanço.
+const cortePct = (c) => `${num(c * 100, Number.isInteger(Math.round(c * 1e6) / 1e4) ? 0 : 1)}%`;
+// critério por faixas: dir "min" (quanto maior, melhor) ou "max" (quanto menor, melhor); cortes e pontos na ordem da Política
+const critBanco = (k, grupo, nome, dir, cortes, pts, explica, o = {}) => ({ k, grupo, nome, explica, maximo: pts[0], fmt: (x) => pct(x, 2), manual: false, ...o,
+  faixas: [...cortes.map((c, i) => `${dir === "min" ? "≥" : "≤"} ${(o.corte || cortePct)(c)}: ${pts[i]}`), ...(o.faixasExtra || [`${dir === "min" ? "abaixo" : "acima"}: 0`])].join(" · "),
+  pontos: o.pontos || ((x) => { if (x == null) return 0; const i = cortes.findIndex((c) => (dir === "min" ? x >= c : x <= c)); return i >= 0 ? pts[i] : o.punicao ? o.punicao(x) : 0; }) });
+const numero2 = (x) => num(x, 2);
 
-function calcularRatingBanco(bk) {
-  const g = (tab, k, i) => ((bk[tab].find((l) => l.k === k) || { v: [] }).v[i] ?? null);
-  const div = (a, b) => (a == null || !(b > 0) ? null : a / b);
-  return bk.trimestres.map((data, i) => {
-    const lucro = g("dre", "z", i), disp = g("ativo", "a", i), interf = g("ativo", "b", i);
-    const v = { importancia: bk.segmento, liquidez: disp == null && interf == null ? null : div((disp || 0) + (interf || 0), g("passivo", "i", i)),
-      rwa: div(g("capital", "f", i), g("capital", "j", i)), alavancagem: g("capital", "o", i), roe: lucro == null ? null : div(lucro * 4, g("passivo", "j", i)) };
-    const pts = Object.fromEntries(CRITERIOS_RATING_BANCO.map((c) => [c.k, c.pontos(v[c.k])]));
-    const total = Object.values(pts).reduce((a, b) => a + b, 0);
-    return { data, v, pts, total, classe: classeRatingBanco(total) };
-  }).filter((r) => r.v.liquidez != null || r.v.rwa != null || r.v.roe != null);
+// contas de um trimestre; meses = 3 (trimestre × 4) ou 6 (soma de dois trimestres × 2)
+function contasRatingBanco(bk, i, meses) {
+  const g = (tab, k, j = i) => ((bk[tab].find((l) => l.k === k) || { v: [] }).v[j] ?? null);
+  const div = (a, b) => (a == null || !(b > 0) ? null : a / b), s = (...x) => (x.every((y) => y == null) ? null : x.reduce((a, b) => a + (b || 0), 0));
+  const fluxo = (f) => { const js = meses === 6 ? [i - 1, i] : [i], v = js.map((j) => (j < 0 ? null : f(j))); return v.some((x) => x == null) ? null : v.reduce((a, b) => a + b, 0) * (12 / meses); };
+  const lucro = fluxo((j) => g("dre", "z", j)), pl = g("passivo", "j"), plAnt = i ? g("passivo", "j", i - 1) : null;
+  const margem = fluxo((j) => { const r = g("dre", "=receitas", j); return r == null ? null : r - (g("dre", "i", j) || 0) + (g("dre", "g", j) || 0) + (g("dre", "h", j) || 0); });
+  const rentaveis = s(...["b", "c", "e", "f", "g"].map((k) => g("ativo", k))), credito = s(...["e", "f", "g"].map((k) => g("ativo", k)));
+  const cart = (k) => (bk.carteiras[k] || [])[i] ?? null, tot = cart("Total Geral");
+  const vencidos = [bk.pf, bk.pj].flatMap((x) => Object.entries(x || {})).filter(([k]) => /\|Vencido a Partir de 15 Dias$/i.test(k)).reduce((a, [, v]) => a + (v[i] || 0), 0);
+  const caixa = s(g("ativo", "a"), g("ativo", "b")), curto = s(...["a1", "a2", "a3", "b"].map((k) => g("passivo", k)));
+  return { temDados: g("passivo", "i") != null, basileia: g("capital", "n"), alavancagem: g("capital", "o"), rwaCredito: div(g("capital", "f"), g("capital", "j")),
+    rwaAtivosCredito: div(g("capital", "f"), credito), rwaRentaveis: div(g("capital", "j"), rentaveis), roe: div(lucro, pl), roae: plAnt == null || lucro == null ? null : div(lucro, (pl + plAnt) / 2),
+    nim: div(margem, rentaveis), vencido15: tot > 0 ? vencidos / tot : null, inadimplencia: div(cart("Inadimplência"), tot), problematicos: div(cart("Ativos problemáticos"), tot),
+    liquidez: div(caixa, g("passivo", "i")), liquidezMedia: div(s(caixa, g("ativo", "c")), g("passivo", "i")), liquidezD0: caixa == null ? null : curto > 0 ? caixa / curto : Infinity };
+}
+
+// carteira E-H: extinta em 2025; vale 0 e a bolinha "i" mostra a sugestão com ativos problemáticos (decisão do usuário, 22/12/2026)
+const critEH = (pts, extra) => critBanco("eh", "Qualidade da carteira", "Carteira E-H", "max", [0.025, 0.05, 0.075, 0.1], pts, (r) => {
+  const x = r.contas.problematicos, i = [0.025, 0.05, 0.075, 0.1].findIndex((c) => x <= c);
+  return `Crédito com nota de risco de E a H ÷ carteira. A classificação acabou em 2025, com a Resolução CMN 4.966, e o critério está <b>zerado</b>.
+    <br><b>Sugestão:</b> usar ativos problemáticos ÷ carteira, com as mesmas faixas. ${x == null ? "Esta instituição não informa o dado." : `Hoje são ${pct(x, 2)}, o que daria ${i < 0 ? 0 : pts[i]} de ${pts[0]} pontos.`}
+    A troca muda o critério da Política e depende do Comitê.`; }, { pontos: () => 0, zerado: true, ...extra });
+
+const MODELOS_RATING_BANCO = {
+  sistemica: { sigla: "IFS", nome: "Importância sistêmica", pagina: "p. 12 a 16", criterios: [
+    { k: "importancia", grupo: "Importância sistêmica", nome: "Importância sistêmica", faixas: "S1: 25 · S2: 10", maximo: 25, fmt: (x) => esc(x), pontos: (x) => ({ S1: 25, S2: 10 })[x] || 0,
+      explica: "Segmento prudencial do Banco Central: S1 (porte de 10% do PIB ou mais) e S2 (de 1% a 10%)." },
+    critBanco("liquidez", "Liquidez", "Liquidez imediata", "min", [0.2, 0.15, 0.1, 0.05], [25, 18, 12, 6], "(Disponibilidades + aplicações interfinanceiras de liquidez) ÷ passivo exigível, no fim do trimestre."),
+    critBanco("rwaCredito", "Risco dos ativos", "RWA de crédito / RWA", "min", [0.9, 0.83, 0.76, 0.7], [25, 18, 12, 6], "RWA para risco de crédito ÷ RWA total. RWA = ativos ponderados pelo risco."),
+    critBanco("alavancagem", "Alavancagem", "Razão de alavancagem", "min", [0.09, 0.075, 0.06, 0.04], [25, 18, 12, 6], "Capital Nível I ÷ exposição total. Sem a exposição no IF.data, o critério recebe 0."),
+    critBanco("roe", "Rentabilidade", "ROE", "min", [0.15, 0.1, 0.08, 0.03], [25, 18, 12, 6], "Lucro líquido do trimestre × 4 ÷ patrimônio líquido no fim do trimestre. Difere do ROE de Indicadores › Rentabilidade, que usa o lucro dos últimos 12 meses."),
+  ] },
+  fgc: { sigla: "FGC", nome: "FGC", pagina: "p. 16 a 21", criterios: [
+    critEH([7, 5, 3, 3]),
+    critBanco("vencido15", "Qualidade da carteira", "Vencidos há mais de 15 dias", "max", [0.02, 0.04, 0.06, 0.08], [8, 6, 4, 2], "Valores vencidos há 15 dias ou mais, somados de todas as modalidades ÷ carteira total, no fim do semestre.",
+      { faixasExtra: ["entre 8% e 33%: 0", "≥ 33%: -1", "≥ 66%: -2"], punicao: (x) => (x >= 0.66 ? -2 : x >= 0.33 ? -1 : 0) }),
+    critBanco("rwaRentaveis", "Qualidade da carteira", "RWA / ativos rentáveis", "max", [0.75, 1, 1.2, 2], [5, 3, 2, 1], "RWA total ÷ ativos rentáveis (aplicações interfinanceiras, TVM, crédito, arrendamento e outras operações de crédito)."),
+    critBanco("liquidezMedia", "Liquidez", "Liquidez de médio prazo", "min", [0.45, 0.3, 0.15, 0.1], [20, 15, 10, 5], "(Disponibilidades + aplicações interfinanceiras de liquidez + TVM) ÷ passivo exigível (sem o patrimônio líquido)."),
+    critBanco("liquidezD0", "Liquidez", "Liquidez D+0", "min", [0.5, 0.33, 0.15, 0.1], [10, 8, 6, 4], "(Disponibilidades + aplicações interfinanceiras de liquidez) ÷ (depósitos à vista + poupança + depósitos interfinanceiros + compromissadas). Quem não tem nenhuma dessas obrigações recebe a nota máxima.",
+      { fmt: (x) => (x === Infinity ? "sem obrigações D+0" : pct(x, 2)) }),
+    critBanco("basileia", "Alavancagem", "Índice de Basileia", "min", [0.2, 0.17, 0.15, 0.13], [15, 11, 8, 4], "Patrimônio de Referência ÷ RWA, no fim do semestre."),
+    critBanco("alavancagem", "Alavancagem", "Razão de alavancagem", "min", [0.09, 0.075, 0.055, 0.04], [5, 4, 2, 1], "Capital Nível I ÷ exposição total. Sem a exposição no IF.data, o critério recebe 0."),
+    critBanco("nim", "Rentabilidade", "NIM ex-PDD", "min", [0.1, 0.06, 0.04, 0.02], [10, 8, 6, 4], "Margem financeira do semestre antes da PDD e sem derivativos × 2 ÷ ativos rentáveis no fim do semestre."),
+    critBanco("roe", "Rentabilidade", "ROE", "min", [0.15, 0.1, 0.08, 0.03], [20, 15, 10, 5], "Lucro líquido do semestre × 2 ÷ patrimônio líquido no fim do semestre.",
+      { faixasExtra: ["entre 0% e 3%: 0", "≤ 0%: -3", "≤ -10%: -6", "≤ -30%: -10"], punicao: (x) => (x <= -0.3 ? -10 : x <= -0.1 ? -6 : x <= 0 ? -3 : 0) }),
+  ] },
+  nao_sistemica: { sigla: "IF", nome: "Não sistêmica", pagina: "p. 5 a 11", criterios: [
+    critBanco("basileia", "Alavancagem", "Índice de Basileia", "min", [0.2, 0.17, 0.15, 0.13], [15, 11, 8, 4], "Patrimônio de Referência ÷ RWA, no fim do trimestre."),
+    critBanco("lc", "Liquidez", "Liquidez corrente", "min", [1.3, 1.2, 1.1, 1], [10, 8, 5, 3], "Ativo circulante ÷ passivo circulante, do balanço da instituição.", { manual: true, fmt: numero2, corte: numero2 }),
+    critBanco("li", "Liquidez", "Liquidez imediata", "min", [0.6, 0.4, 0.25, 0.1], [5, 4, 3, 1], "(Caixa e equivalentes + TVM com liquidez) ÷ passivo circulante, do balanço da instituição.", { manual: true, fmt: numero2, corte: numero2 }),
+    critBanco("alm", "Liquidez", "ALM", "min", [1.3, 1.15, 1, 0.9], [20, 15, 10, 5], "(Caixa + TVM com liquidez + crédito a vencer no prazo) ÷ (depósitos à vista + captações a vencer no prazo), das notas do balanço. Sem a informação, a Política dá 0.", { manual: true }),
+    critBanco("nim", "Rentabilidade", "NIM ex-PDD", "min", [0.12, 0.08, 0.05, 0.03], [7, 5, 4, 3], "Margem financeira do trimestre antes da PDD e sem derivativos × 4 ÷ ativos rentáveis no fim do trimestre."),
+    critBanco("roae", "Rentabilidade", "ROAE", "min", [0.15, 0.1, 0.08, 0.03], [8, 6, 4, 2], "Lucro líquido do trimestre × 4 ÷ média do patrimônio líquido no início e no fim do trimestre."),
+    critEH([10, 8, 5, 3]),
+    critBanco("inadimplencia", "Qualidade da carteira", "Vencidos há mais de 90 dias", "max", [0.01, 0.03, 0.05, 0.08], [10, 8, 5, 3], "Carteira inadimplente do IF.data ÷ carteira total. Conta o saldo inteiro das operações com atraso acima de 90 dias."),
+    critBanco("reneg", "Qualidade da carteira", "Renegociados", "max", [0.005, 0.015, 0.03, 0.05], [5, 4, 3, 1], "Carteira renegociada nos últimos 12 meses ÷ carteira total, das notas do balanço.", { manual: true }),
+    critBanco("rwaAtivosCredito", "Qualidade da carteira", "RWA de crédito / ativos com risco de crédito", "max", [0.75, 1, 1.2, 2], [5, 3, 2, 1], "RWA para risco de crédito ÷ (operações de crédito + arrendamento + outras operações com característica de crédito)."),
+    critBanco("dez", "Qualidade da carteira", "10 maiores devedores", "max", [0.05, 0.1, 0.2, 0.3], [5, 4, 2, 1], "Saldo dos 10 maiores devedores ÷ carteira total, das notas do balanço.", { manual: true }),
+    { k: "suporte", grupo: "Avaliação qualitativa", nome: "Suporte de grupo", opcional: true, maximo: 25, fmt: (x) => `${num(x, 0)} pontos`, pontos: (x) => x || 0,
+      faixas: "Grupo de importância sistêmica no Brasil: 15 · Grupo com rating máximo local: 10 · Caixa do grupo acima de 100% do passivo: 10 · Caixa do grupo de 50% do passivo ou mais: 5",
+      explica: "Só para grupo com 50% ou mais da instituição. Uma condição de cada par: importância ou rating, e caixa do grupo." },
+  ] },
+};
+const CRIT_ANALISTA = { k: "analista", grupo: "Avaliação qualitativa", nome: "Avaliação do analista", opcional: true, maximo: "±10", fmt: (x) => `${num(x, 0)} pontos`, pontos: (x) => x || 0,
+  faixas: "Aspectos positivos: até 10 · Neutro: 0 · Aspectos negativos: até -10", explica: "Nota do analista, com justificativa apresentada ao Comitê." };
+MODELOS_RATING_BANCO.sistemica.criterios.push(CRIT_ANALISTA);
+MODELOS_RATING_BANCO.nao_sistemica.criterios.push(CRIT_ANALISTA);
+
+const CORTES_RATING_BANCO = [80, 70, 60, 50, 40];
+const classeRatingBanco = (sigla, p) => { const i = CORTES_RATING_BANCO.findIndex((c) => p >= c); return i < 0 ? "N/A" : `${sigla}.${i + 1}`; };
+const corRatingBanco = (classe) => ({ 1: COR.verde, 2: COR.ambar, 3: "#EDEFE9", 4: COR.roxo })[classe.split(".")[1]] || (classe === "Incompleta" ? COR.roxo : COR.vermelho);
+const pontosBR = (p) => num(p, Number.isInteger(p) ? 0 : 1);
+let MODELO_RATING_BANCO = "fgc";
+
+function calcularRatingBanco(bk, chave) {
+  const M = MODELOS_RATING_BANCO[chave], T = bk.trimestres;
+  const ponto = (i, meses) => {
+    const contas = contasRatingBanco(bk, i, meses), v = { ...contas, importancia: bk.segmento, ...((bk.manual || {})[T[i]] || {}), eh: null };
+    return { contas, v, pts: Object.fromEntries(M.criterios.map((c) => [c.k, c.pontos(v[c.k])])) };
+  };
+  return T.map((data, i) => {
+    if (chave !== "fgc") {
+      const p = ponto(i, 3), total = Object.values(p.pts).reduce((a, b) => a + b, 0);
+      const faltam = M.criterios.filter((c) => c.manual && p.v[c.k] == null);
+      return p.contas.temDados ? { data, ...p, total, faltam, classe: faltam.length ? "Incompleta" : classeRatingBanco(M.sigla, total), manual: (bk.manual || {})[data] } : null;
+    }
+    // FGC: média da nota nos dois últimos semestres; o semestre anda com o trimestre, para usar o dado mais recente
+    // exige balanço e resultado nos quatro trimestres: com um faltando no IF.data, não há nota (em vez de contar o critério como 0)
+    if (i < 3 || [i - 3, i - 2, i - 1, i].some((j) => { const c = contasRatingBanco(bk, j, 3); return !c.temDados || c.roe == null; })) return null;
+    const novo = ponto(i, 6), ant = ponto(i - 2, 6);
+    const pts = Object.fromEntries(M.criterios.map((c) => [c.k, (novo.pts[c.k] + ant.pts[c.k]) / 2])), total = Object.values(pts).reduce((a, b) => a + b, 0);
+    return { data, contas: novo.contas, v: novo.v, pts, semestres: [[`${triIF(T[i - 3])} + ${triIF(T[i - 2])}`, ant], [`${triIF(T[i - 1])} + ${triIF(T[i])}`, novo]], total, faltam: [], classe: classeRatingBanco(M.sigla, total) };
+  }).filter(Boolean);
+}
+
+// filtros da Política (p. 16 e 17), os mesmos da busca (pipeline/rating_bancos.py); devolve o motivo de ficar fora
+function foraDoRatingBanco(bk) {
+  const ult = (tab, k) => ((bk[tab].find((l) => l.k === k) || { v: [] }).v || []).at(-1) ?? null, pl = ult("passivo", "j"), bas = ult("capital", "n");
+  if (["S1", "S2"].includes(bk.segmento)) return null;
+  if (!["B1", "B2", "B4", "N1"].includes(bk.tipo_cod)) return "cooperativas, instituições do mercado de capitais e instituições de pagamento ficam fora";
+  if (/FOMENTO/i.test(bk.nome)) return "agências de fomento ficam fora";
+  if (!(pl >= 40e6)) return "o patrimônio líquido é menor que R$ 40 milhões";
+  if (!(bas > 0.08)) return bas == null ? "não há índice de Basileia no IF.data" : "o índice de Basileia é de 8% ou menos";
+  return null;
 }
 
 function desenharRatingBanco(bk, el) {
-  if (bk.segmento !== "S1" && bk.segmento !== "S2") { ratingBancoSemFaixas(bk, el); return; }
-  const hist = calcularRatingBanco(bk), maximo = bk.segmento === "S1" ? 125 : 110;
-  if (!hist.length) { el.innerHTML = '<div class="painel"><p class="sub">Sem dados no IF.data para calcular o rating.</p></div>'; return; }
-  const fmt = (c, x) => (x == null ? "sem dado no IF.data" : c.k === "importancia" ? esc(x) : pct(x, 2));
-  const maxC = (c) => (c.k === "importancia" && bk.segmento === "S2" ? 10 : 25);
-  const sub = SUBABAS_RATING.some(([k]) => k === SUBABA_RATING) ? SUBABA_RATING : "rating";
-  const nota = `Modelo da planilha interna "Rating Emissores Bancários" para bancos S1 e S2. Soma máxima: ${maximo} pontos (${bk.segmento}).
-    ≥ 80 IFS.1 · ≥ 60 IFS.2 · ≥ 50 IFS.3 · ≥ 40 IFS.4 · abaixo de 40, N/A. Fonte dos dados: Banco Central — IF.data.`;
-  const abas = `<div class="seletor seletor-editoria" id="subabas-rating-banco" style="margin-bottom:12px">${SUBABAS_RATING.map(([k, n]) =>
-    `<button data-k="${k}" class="${k === sub ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
-  if (sub === "historico") {
-    el.innerHTML = `${abas}<div class="grade grade-empilhada">
+  const fora = foraDoRatingBanco(bk);
+  if (fora) { el.innerHTML = `<div class="painel"><p class="sub">Sem rating pelos filtros da Política de Crédito: ${fora}.</p></div>`; return; }
+  const sistemica = ["S1", "S2"].includes(bk.segmento), chave = sistemica ? "sistemica" : MODELO_RATING_BANCO, M = MODELOS_RATING_BANCO[chave], C = M.criterios;
+  const hist = calcularRatingBanco(bk, chave), sub = SUBABAS_RATING.some(([k]) => k === SUBABA_RATING) ? SUBABA_RATING : "rating";
+  const maxC = (c) => (c.k === "importancia" && bk.segmento === "S2" ? 10 : c.maximo), maximo = C.filter((c) => !c.opcional).reduce((a, c) => a + maxC(c), 0);
+  const fmt = (c, x) => (c.zerado ? "zerado" : x == null ? (c.opcional ? "—" : c.manual ? "a preencher" : "sem dado no IF.data") : c.fmt(x));
+  const nota = `Política de Crédito 4UM 2025, ${M.pagina}. ${CORTES_RATING_BANCO.map((c, i) => `≥ ${c} ${M.sigla}.${i + 1}`).join(" · ")} · abaixo de 40, N/A.
+    ${chave === "fgc" ? "Média da nota nos dois últimos semestres. Vale só para ativos cobertos pelo FGC, até o limite da garantia. O desconto por pioras seguidas ainda não entra: pede quatro semestres com os dados completos. " : ""}
+    Fonte dos dados: Banco Central — IF.data${C.some((c) => c.manual || c.opcional) ? "; balanço e avaliação do analista digitados na planilha do rating" : ""}.`;
+  const seletor = (id, ops, atual) => `<div class="seletor seletor-editoria" id="${id}">${ops.map(([k, n]) => `<button data-k="${k}" class="${k === atual ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
+  const atual = !hist.length || hist.at(-1).data === bk.trimestres.at(-1);
+  const semAtual = `Sem nota no ${triIF(bk.trimestres.at(-1))}: ${chave === "fgc" ? "o rating FGC pede balanço e resultado de quatro trimestres seguidos, e falta pelo menos um deles" : "falta o balanço da instituição"} no IF.data.`;
+  const topo = `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+    ${sistemica ? "" : seletor("modelo-rating-banco", [["fgc", "FGC"], ["nao_sistemica", "Não sistêmica"]], chave)}${seletor("subabas-rating-banco", SUBABAS_RATING, sub)}</div>`;
+  if (!hist.length) el.innerHTML = `${topo}<div class="painel"><p class="sub">${semAtual}</p></div>`;
+  else if (sub === "historico") {
+    el.innerHTML = `${topo}<div class="grade grade-empilhada">
       <div class="painel"><h2>Histórico da pontuação</h2><div class="grafico" id="rating-banco-hist"></div>
-        <div class="nota">Pontuação de cada trimestre desde 1T25. Linhas brancas tracejadas: limites de IFS.1 (80), IFS.2 (60), IFS.3 (50) e IFS.4 (40).</div></div>
-      <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Trimestre</th>
-        ${CRITERIOS_RATING_BANCO.map((c) => `<th>${c.nome}</th>`).join("")}<th>Total</th><th>Rating</th></tr>
+        <div class="nota">Pontuação ${chave === "fgc" ? "de cada trimestre: média dos dois últimos semestres" : "de cada trimestre desde 1T25"}. Linhas tracejadas: limites de cada nota.${hist.some((r) => r.faltam.length) ? " Nos trimestres incompletos, a pontuação só conta o que já tem dado." : ""}</div></div>
+      <div class="painel"><h2>Histórico por critério</h2><div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Trimestre</th><th>Rating</th><th>Total</th>
+        ${C.map((c) => `<th>${c.nome}</th>`).join("")}</tr>
         ${[...hist].reverse().map((r) => `<tr><td style="text-align:left">${triIF(r.data)}</td>
-          ${CRITERIOS_RATING_BANCO.map((c) => `<td title="${fmt(c, r.v[c.k])}">${r.pts[c.k]}</td>`).join("")}
-          <td><b>${r.total}</b></td><td style="color:${CORES_RATING_BANCO[r.classe]}"><b>${r.classe}</b></td></tr>`).join("")}</table></div>
-        <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador. ${nota}</div></div></div>`;
-    const g = grafico(document.getElementById("rating-banco-hist"), { rotulos: hist.map((r) => triIF(r.data)), eixoEsq: "qtd", limitesEsq: [0, 130, 10],
+          <td style="color:${corRatingBanco(r.classe)}"><b>${r.classe}</b></td><td><b>${pontosBR(r.total)}</b></td>
+          ${C.map((c) => `<td title="${fmt(c, r.v[c.k])}">${pontosBR(r.pts[c.k])}</td>`).join("")}</tr>`).join("")}</table></div>
+        <div class="nota">Pontos de cada critério; passe o mouse sobre o número para ver o indicador${chave === "fgc" ? " do semestre mais recente" : ""}. ${nota}</div></div></div>`;
+    const piso = Math.min(0, Math.floor(Math.min(...hist.map((r) => r.total)) / 10) * 10);
+    const g = grafico(document.getElementById("rating-banco-hist"), { rotulos: hist.map((r) => triIF(r.data)), eixoEsq: "qtd", limitesEsq: [piso, sistemica ? 130 : 100, 10],
       series: [{ nome: "Pontuação", valores: hist.map((r) => r.total), cor: COR.ambar }] });
-    g.setOption({ grid: { right: 60 }, series: [{ markLine: { symbol: "none", silent: true, lineStyle: { type: "dashed", color: "#FFFFFF", width: 1.5 },
-      label: { position: "end", distance: 8, color: "#FFFFFF", fontWeight: 700, fontSize: 11, formatter: (p) => ({ 80: "IFS.1", 60: "IFS.2", 50: "IFS.3", 40: "IFS.4" })[p.value] },
-      data: [80, 60, 50, 40].map((y) => ({ yAxis: y })) } }] });
+    g.setOption({ grid: { right: 60 }, series: [{ markLine: { symbol: "none", silent: true, lineStyle: { type: "dashed", color: "#9D9D9D", width: 1.5 },
+      label: { position: "end", distance: 8, color: "#EDEFE9", fontWeight: 700, fontSize: 11, formatter: (p) => `${M.sigla}.${CORTES_RATING_BANCO.indexOf(p.value) + 1}` },
+      data: CORTES_RATING_BANCO.map((y) => ({ yAxis: y })) } }] });
   } else {
-    el.innerHTML = `${abas}<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">Critérios</h2>
+    el.innerHTML = `${topo}<div class="painel"><div class="cabecalho" style="margin-bottom:6px"><div class="rating-atual"><span class="nota-rating" style="color:${corRatingBanco(hist.at(-1).classe)}">${hist.at(-1).classe}</span>
+            <div><h2>${atual ? "Rating atual" : "Última nota disponível"} — ${chave === "sistemica" ? "importância sistêmica" : chave === "fgc" ? "FGC" : "não sistêmica"}</h2><div class="pontos-rating"><b>${pontosBR(hist.at(-1).total)}</b> de ${maximo} pontos · ${triIF(hist.at(-1).data)}</div>${atual ? "" : `<div class="sub">${semAtual}</div>`}</div></div>
           <select class="filtro" id="rating-banco-periodo" style="width:auto">${[...hist].reverse().map((r, i) => `<option value="${hist.length - 1 - i}">${triIF(r.data)}</option>`).join("")}</select></div>
-        <div class="rolagem" id="rating-banco-quadro"></div><div class="nota">${nota}</div></div>`;
+        <div class="rolagem" id="rating-banco-quadro"></div><div id="rating-banco-falta"></div><div class="nota">${nota}</div></div>`;
+    const explica = {};
     const quadro = (i) => {
-      const r = hist[i], centro = 'style="text-align:center;padding:9px 14px"';
-      document.getElementById("rating-banco-quadro").innerHTML = `<table class="tabela tabela-criterios"><thead><tr><th ${centro}>Critério</th><th ${centro}>Indicador</th>
-        <th ${centro}>Pontos</th><th ${centro}>Máximo</th></tr></thead><tbody>
-        ${CRITERIOS_RATING_BANCO.map((c) => `<tr><td class="nome-criterio" ${centro}>${c.nome}
+      const r = hist[i], centro = 'style="text-align:center;padding:9px 14px"', sem = r.semestres;
+      C.forEach((c) => { explica[c.k] = typeof c.explica === "function" ? c.explica(r) : c.explica; });
+      const colunas = sem ? [...sem.flatMap(([n]) => [n, "Pontos"]), "Média"] : ["Indicador", "Pontos"];
+      const celulas = (c) => (sem ? sem.map(([, p]) => `<td ${centro}>${fmt(c, p.v[c.k])}</td><td ${centro}>${p.pts[c.k]}</td>`).join("") : `<td ${centro}>${fmt(c, r.v[c.k])}</td>`);
+      document.getElementById("rating-banco-quadro").innerHTML = `<table class="tabela tabela-criterios"><thead><tr><th ${centro}>Critério</th>${colunas.map((n) => `<th ${centro}>${n}</th>`).join("")}<th ${centro}>Máximo</th></tr></thead><tbody>
+        ${C.map((c, j) => `${!sistemica && (!j || C[j - 1].grupo !== c.grupo) ? `<tr><td colspan="${colunas.length + 2}" style="color:var(--texto-forte);font-weight:700;text-align:center;padding-top:12px">${c.grupo}</td></tr>` : ""}
+          <tr><td class="nome-criterio" ${centro}>${c.nome}
             <button type="button" class="info-criterio" data-k="${c.k}" title="Ver como é calculado" aria-label="Explicação do critério">i</button></td>
-            <td ${centro}>${fmt(c, r.v[c.k])}</td><td ${centro}><b>${r.pts[c.k]}</b></td><td class="sub" ${centro}>${maxC(c)}</td></tr>`).join("")}
-        <tr class="total-rating"><td ${centro}>Total</td><td ${centro}>${r.classe}</td><td ${centro}>${r.total}</td><td ${centro}>${maximo}</td></tr></tbody></table>`;
+            ${celulas(c)}<td ${centro}><b>${pontosBR(r.pts[c.k])}</b></td><td class="sub" ${centro}>${maxC(c)}</td></tr>`).join("")}
+        <tr class="total-rating">${sem ? `<td ${centro}>Total · ${r.classe}</td>${sem.map(([, p]) => `<td ${centro}></td><td ${centro}>${Object.values(p.pts).reduce((a, b) => a + b, 0)}</td>`).join("")}` : `<td ${centro}>Total</td><td ${centro}>${r.classe}</td>`}<td ${centro}>${pontosBR(r.total)}</td><td ${centro}>${maximo}</td></tr></tbody></table>`;
+      const pend = r.faltam.reduce((a, c) => a + c.maximo, 0), m = r.manual;
+      document.getElementById("rating-banco-falta").innerHTML = `${r.faltam.length ? `<div class="aviso" style="margin-top:12px"><b>Nota incompleta.</b> Faltam ${r.faltam.map((c) => c.nome.replace(/^[A-Z](?=[a-z])/, (x) => x.toLowerCase())).join(", ")} (${pend} dos ${maximo} pontos).
+        Esses dados vêm do balanço da instituição e são digitados na planilha do rating.</div>` : ""}${m ? `<div class="nota">Dados digitados: ${esc(m.fonte)}${m.obs ? ` · ${esc(m.obs)}` : ""}.</div>` : ""}`;
     };
-    ligarCaixaCriterio(document.getElementById("rating-banco-quadro"), CRITERIOS_RATING_BANCO, EXPLICA_RATING_BANCO);
+    ligarCaixaCriterio(document.getElementById("rating-banco-quadro"), C, explica);
     const sel = document.getElementById("rating-banco-periodo");
     sel.addEventListener("change", () => quadro(+sel.value));
     quadro(hist.length - 1);
   }
-  document.getElementById("subabas-rating-banco").addEventListener("click", (ev) => {
+  const ligar = (id, mudar) => document.getElementById(id)?.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
-    SUBABA_RATING = b.dataset.k;
-    limparGraficos();
-    desenharRatingBanco(bk, el);
+    mudar(b.dataset.k); limparGraficos(); desenharRatingBanco(bk, el);
   });
+  ligar("subabas-rating-banco", (k) => { SUBABA_RATING = k; });
+  ligar("modelo-rating-banco", (k) => { MODELO_RATING_BANCO = k; });
 }
 
-// S3 a S5: a planilha tem os indicadores e os pesos, mas ainda não as faixas de pontuação; mostra o que o IF.data já informa, sem nota
-function ratingBancoSemFaixas(bk, el) {
-  if (!["S3", "S4", "S5"].includes(bk.segmento)) { el.innerHTML = '<div class="painel"><p class="sub">Sem rating: o modelo interno depende do segmento prudencial (S1 a S5), que esta instituição não tem.</p></div>'; return; }
-  const n = bk.trimestres.length - 1, g = (tab, k, i = n) => ((bk[tab].find((l) => l.k === k) || { v: [] }).v[i] ?? null);
-  const div = (a, b) => (a == null || !(b > 0) ? null : a / b), s = (...x) => x.reduce((a, b) => a + (b || 0), 0);
-  const plAnt = n ? g("passivo", "j", n - 1) : null, lucro = g("dre", "z"), rec = g("dre", "=receitas");
-  const inad = (bk.carteiras["Inadimplência"] || [])[n] ?? null, tot = (bk.carteiras["Total Geral"] || [])[n] ?? null;
-  const L = [["Alavancagem", "Basileia", 15, g("capital", "n")],
-    ["Liquidez", "Liquidez corrente", 10], ["Liquidez", "Liquidez imediata", 5], ["Liquidez", "ALM", 20],
-    ["Rentabilidade", "NIM (ex-PDD), anualizada", 7, rec == null ? null : div((rec - (g("dre", "i") || 0) + (g("dre", "g") || 0) + (g("dre", "h") || 0)) * 4, s(g("ativo", "b"), g("ativo", "c"), g("ativo", "e"), g("ativo", "f"), g("ativo", "g")))],
-    ["Rentabilidade", "ROAE, anualizado", 8, lucro == null || plAnt == null ? null : div(lucro * 4, (g("passivo", "j") + plAnt) / 2)],
-    ["Qualidade da carteira", "Carteira E-H", 10], ["Qualidade da carteira", "Vencido há mais de 90 dias (inadimplência do IF.data)", 10, div(inad, tot)],
-    ["Qualidade da carteira", "Renegociado", 5], ["Qualidade da carteira", "RWA de crédito / ativos com risco de crédito", 5, div(g("capital", "f"), s(g("ativo", "e"), g("ativo", "f"), g("ativo", "g")))],
-    ["Qualidade da carteira", "Concentração nos 10 maiores devedores", 5]];
-  el.innerHTML = `<div class="painel"><h2>Rating interno — ${esc(bk.segmento)}: faixas de pontuação a definir</h2>
-    <div class="rolagem"><table class="tabela"><tr><th style="text-align:left">Grupo</th><th style="text-align:left">Indicador</th><th>${triIF(bk.trimestres[n])}</th><th>Peso</th><th>Nota</th></tr>
-      ${L.map((l) => `<tr><td style="text-align:left" class="sub">${l[0]}</td><td style="text-align:left">${l[1]}</td>
-        <td>${l.length === 3 ? '<span class="sub">não está no IF.data</span>' : l[3] == null ? "—" : pct(l[3], 2)}</td><td>${l[2]}</td><td class="sub">—</td></tr>`).join("")}
-      <tr><td colspan="3" style="text-align:left"><b>Total</b></td><td><b>${L.reduce((a, l) => a + l[2], 0)}</b></td><td class="sub">—</td></tr></table></div>
-    <div class="nota">Indicadores e pesos da planilha interna "Rating Emissores Bancários" para S3, S4 e S5. A planilha ainda não tem as faixas que transformam cada indicador em nota,
-      por isso não há rating. Fonte dos dados: Banco Central — IF.data.</div></div>`;
-}
+
 
 
 async function paginaInicio() {
@@ -10938,10 +11015,11 @@ async function abaFinanceiras(cab, abas) {
   if (!b) { app.innerHTML = `${cab}${abas}<p class="erro">Dados do IF.data indisponíveis.</p>`; return; }
   let tipo = "bancos", busca = "";
   app.innerHTML = `${cab}${abas}
-    <div class="cabecalho"><div class="sub">${b.instituicoes.length} instituições do IF.data · data-base ${dataBR(b.data_base)} · por segmento prudencial (S1 a S5)
+    <div class="cabecalho"><div class="sub">${b.instituicoes.length} instituições${b.total_ifdata ? ` das ${num(b.total_ifdata, 0)}` : ""} do IF.data · data-base ${dataBR(b.data_base)} · por segmento prudencial (S1 a S5)
       e, dentro de cada um, do maior para o menor ativo · clique para abrir</div>
       <div style="display:flex;gap:8px;align-items:center;flex:none;max-width:100%">
         <select class="filtro" id="tipo-if" aria-label="Tipo de instituição" style="width:auto">${[["todas", "Todos"], ["bancos", "Bancos"], ["cooperativas", "Cooperativas"], ["nao_bancarias", "Não bancário"], ["pagamento", "Pagamento"]]
+          .filter(([k]) => k === "todas" || b.instituicoes.some((i) => TIPOS_IF[k].includes(i.tipo_cod)))
           .map(([k, r]) => `<option value="${k}" ${k === tipo ? "selected" : ""}>${r} (${num(b.instituicoes.filter((i) => k === "todas" || TIPOS_IF[k].includes(i.tipo_cod)).length, 0)})</option>`).join("")}</select>
         <input class="filtro" id="busca-if" placeholder="buscar instituição ou ticker" style="width:280px;min-width:0"></div></div>
     <div class="painel aviso-4966" data-info="ifdata_4966" style="margin-bottom:10px"><h2>Mudança no IF.data em 2025 (Resolução CMN 4.966)</h2>
@@ -10949,7 +11027,8 @@ async function abaFinanceiras(cab, abas) {
         Clique em ⓘ para entender o que mudou.</p></div>
     <div class="painel" data-info="ifdata"><h2>Instituições financeiras</h2><div class="rolagem" id="tab-if"></div>
       <div class="nota">Fonte: Banco Central — IF.data (conglomerado prudencial ou instituição independente). ROE = lucro dos últimos 12 meses ÷ PL;
-        inadimplência = carteira inadimplente ÷ carteira total.</div></div>`;
+        inadimplência = carteira inadimplente ÷ carteira total. Filtros da Política de Crédito 4UM: ficam fora cooperativas, mercado de capitais, instituições de pagamento,
+        agências de fomento, PL abaixo de R$ 40 milhões e Basileia de 8% ou menos. S1 e S2 ficam sempre.</div></div>`;
   const desenhar = () => {
     const q = busca.trim().toUpperCase();
     const lista = b.instituicoes.filter((i) => (tipo === "todas" || TIPOS_IF[tipo].includes(i.tipo_cod))
@@ -11047,7 +11126,8 @@ async function paginaBanco(id) {
   const mk = mercado ? mercado.empresas.find((x) => x.id === tk) || {} : {};
   const cot = mk.papel_referencia && mk.cotacoes ? mk.cotacoes[mk.papel_referencia] : null;
   const soCvm = bk.fonte === "CVM";
-  const lista = await dados("dados/bancos.json").catch(() => null);
+  const [lista, digitados] = await Promise.all(["dados/bancos.json", "dados/rating_bancos.json"].map((u) => dados(u).catch(() => null)));
+  bk.manual = (digitados || {})[id] || {};  // campos do rating digitados em config/rating_bancos.csv
   const temExcel = Boolean(lista && (lista.instituicoes.find((i) => i.id === id) || {}).excel);
   if (!location.hash.includes(`/banco/${id}`)) return;  // já foi para outra página enquanto esta carregava
   const T = bk.trimestres, n = T.length - 1;

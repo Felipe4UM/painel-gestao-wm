@@ -24,7 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 import requests
 
 from config.config import RAW_DIR
-from pipeline import DIR_DADOS_SITE
+from pipeline import DIR_DADOS_SITE, rating_bancos
 
 API = "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/"
 DIR_CACHE = RAW_DIR / "ifdata"
@@ -569,11 +569,13 @@ def gerar():
 
     ordem_seg = {"S1": 1, "S2": 2, "S3": 3, "S4": 4, "S5": 5}
     lista.sort(key=lambda x: (ordem_seg.get(x["segmento"], 9), -(x["ativo"] or 0)))
+    # na busca do site, só quem passa nos filtros da Política de Crédito (S1 e S2 sempre)
+    visiveis = [i for i in lista if rating_bancos.no_painel(i)]
     (DIR_DADOS_SITE / "bancos.json").write_text(json.dumps({
         "gerado_em": datetime.now(FUSO_BR).isoformat(timespec="minutes"), "data_base": _iso(ultimo), "trimestres": [_iso(am) for am in novos],
-        "instituicoes": lista, "fonte": "Banco Central — IF.data (API Olinda), conglomerados prudenciais e instituições independentes"},
+        "instituicoes": visiveis, "total_ifdata": len(lista), "fonte": "Banco Central — IF.data (API Olinda), conglomerados prudenciais e instituições independentes"},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"✅ bancos: {len(lista)} instituições, data-base {_iso(ultimo)}; trimestres {novos[0]}–{novos[-1]}")
+    print(f"✅ bancos: {len(lista)} instituições ({len(visiveis)} na busca), data-base {_iso(ultimo)}; trimestres {novos[0]}–{novos[-1]}")
     # Excel só dos bancos mais relevantes (S1, S2 e S3) e dos listados na B3
     com_excel = [i for i in lista if i["tipo_cod"] in TIPOS_BANCO and (i["segmento"] in ("S1", "S2", "S3") or i["ticker"])]
     for i in lista:
@@ -583,7 +585,8 @@ def gerar():
         if x.stem not in {i["id"] for i in com_excel}:
             x.unlink()
     (DIR_DADOS_SITE / "bancos.json").write_text(json.dumps({**json.loads((DIR_DADOS_SITE / "bancos.json").read_text(encoding="utf-8")),
-                                                           "instituicoes": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+                                                           "instituicoes": visiveis}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    rating_bancos.gerar()
     return len(lista)
 
 
