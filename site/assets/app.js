@@ -11095,10 +11095,10 @@ async function paginaBanco(id) {
   // gráfico com seletor R$ | % (a escolha vale para os próximos bancos também); partes = [nome, valores, cor, "line" se for linha], base = o total do %
   const modoGraf = (id, padrao = "R$") => ESCOLHA_GRAFICO[id] || padrao;
   // opcoes = [[botão, dica]]
-  const painelSel = (id, titulo, info, opcoes, padrao) => `<div class="painel largo" data-info="${info}"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
+  const painelSel = (id, titulo, info, opcoes, padrao, extra = "") => `<div class="painel largo" data-info="${info}"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
       <div class="seletor" data-rspct="${id}">${opcoes.map(([k, dica]) => `<button data-k="${k}" class="${k === modoGraf(id, padrao) ? "ativo" : ""}" title="${dica}">${k}</button>`).join("")}</div></div>
-      <div class="grafico alto" id="${id}"></div></div>`;
-  const painelRsPct = (id, titulo, info, dica) => painelSel(id, titulo, info, [["R$", "Valor em reais"], ["%", dica]], "R$");
+      <div class="grafico alto" id="${id}"></div>${extra}</div>`;
+  const painelRsPct = (id, titulo, info, dica, extra = "") => painelSel(id, titulo, info, [["R$", "Valor em reais"], ["%", dica]], "R$", extra);
   const painelAnual = (id, titulo, info) => painelSel(id, titulo, info, [["Trimestre", "Resultado só do trimestre"], ["Anualizado", "Resultado do trimestre × 4"]], "Anualizado");
   const ligarSel = (id, desenhar) => {
     desenhar();
@@ -11253,7 +11253,12 @@ async function paginaBanco(id) {
           ${bloco("Cobertura")}
           ${painelG("gq-cob", "Cobertura pela perda esperada", "banco_cart_cobertura", "", "largo")}
           ${bloco("Classificação C1 a C5")}
-          ${painelRsPct("gq-classe", "Carteira por classe", "banco_cart_classes", "% da carteira total")}
+          ${painelRsPct("gq-classe", "Carteira por classe", "banco_cart_classes", "% da carteira total", `<div class="nota">
+            <b>C1:</b> garantia de imóvel (alienação fiduciária), da União ou de fundo garantidor federal.<br>
+            <b>C2:</b> garantia de bens móveis, como veículos, arrendamento e garantia de bancos, de depósitos ou de seguro de crédito.<br>
+            <b>C3:</b> desconto e garantia de recebíveis, e demais garantias.<br>
+            <b>C4:</b> crédito a empresas sem garantia (capital de giro, câmbio, debêntures) e rural de investimento sem garantia.<br>
+            <b>C5:</b> crédito pessoal, com ou sem consignado, crédito ao consumidor, rotativo e demais operações sem garantia.</div>`)}
           ${bloco("Tamanho")}
           ${painelG("gq-cresc", "Crescimento da carteira em 12 meses", "banco_cart_crescimento")}
           ${painelG("gq-alav", "Carteira de crédito ÷ PL", "banco_cart_pl")}

@@ -1146,7 +1146,7 @@ window.EXPLICATIVOS = {
         <li><b>Ativos problemáticos:</b> saldo divulgado pelo Banco Central ÷ carteira total.</li>
         <li><b>Perda esperada:</b> saldo da provisão no balanço ÷ valor bruto de crédito, arrendamento e outras operações de crédito.</li>
         <li><b>Cobertura:</b> saldo da provisão ÷ cada um dos três saldos. Acima de 100%, a provisão é maior que o saldo com atraso ou problema.</li>
-        <li><b>C1 a C5:</b> grupos da Resolução CMN 4.966, por tipo de operação e garantia: da C1 (garantias mais fortes) à C5.</li>
+        <li><b>C1 a C5:</b> classes por garantia e tipo de operação (Resolução BCB 352): C1 garantia de imóvel ou da União; C2 bens móveis, arrendamento e garantia de bancos; C3 recebíveis e demais garantias; C4 empresas sem garantia; C5 crédito pessoal, consumidor e demais sem garantia.</li>
         <li><b>Crescimento:</b> carteira do trimestre ÷ a do mesmo trimestre do ano anterior − 1. <b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa. Conta feita pelo site.</p>`,
@@ -1332,13 +1332,20 @@ window.EXPLICATIVOS = {
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e carteira de crédito ativa. Conta feita pelo site.</p>`,
   },
   banco_cart_classes: {
-    titulo: "Carteira por classe",
+    titulo: "Carteira por classe (C1 a C5)",
     html: `<ul>
-        <li><b>C1 a C5:</b> grupos da Resolução CMN 4.966, por tipo de operação e garantia: da C1 (garantias mais fortes) à C5.</li>
+        <li><b>O que são:</b> os cinco grupos em que o Banco Central separa o crédito, por garantia e tipo de operação, para definir a provisão mínima.</li>
+        <li><b>C1:</b> crédito garantido por alienação fiduciária de imóvel; com garantia da União, de governos centrais estrangeiros ou de organismos multilaterais; e, desde maio de 2026, garantido por fundo com participação majoritária da União.</li>
+        <li><b>C2:</b> arrendamento mercantil; garantia de bens móveis (como veículos), penhor ou hipoteca de primeiro grau de imóvel residencial; garantia de depósitos ou de instituição financeira; ativos emitidos por ente público federal ou por instituição financeira; e seguro de crédito.</li>
+        <li><b>C3:</b> desconto e compra de recebíveis; crédito garantido por recebíveis; e demais garantias que não entram em C1 ou C2.</li>
+        <li><b>C4:</b> crédito a empresas sem garantia: capital de giro, adiantamentos de câmbio, debêntures e outros títulos. Inclui crédito rural de investimento sem garantia.</li>
+        <li><b>C5:</b> crédito pessoal, com ou sem consignação; crédito direto ao consumidor; rotativo sem garantia; crédito rural fora de C4; e as demais operações sem garantia.</li>
+        <li><b>Provisão mínima logo que a operação fica inadimplente</b> (atraso acima de 90 dias, no primeiro mês): C1 5,5%; C2 30%; C3 45%; C4 35%; C5 50%. Sobe a cada mês de atraso.</li>
+        <li>Quando a operação tem mais de uma garantia, vale a classe de menor provisão.</li>
         <li><b>Não individualizada:</b> clientes com dívida total de até R$ 200. <b>Exterior:</b> crédito concedido fora do Brasil. <b>Sem classe informada:</b> operações sem classificação.</li>
         <li><b>Seletor:</b> R$ mostra o valor; % mostra a parte de cada classe na carteira total.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório de carteira de crédito ativa.</p>`,
+      <p class="sub">Fontes: Banco Central do Brasil — IF.data, relatório de carteira de crédito ativa (saldos); Resolução BCB nº 352/2023, art. 81 e Anexo I, com a redação da Resolução BCB nº 571/2026 (definições).</p>`,
   },
   banco_cart_crescimento: {
     titulo: "Crescimento da carteira",
@@ -1376,7 +1383,7 @@ window.EXPLICATIVOS = {
     titulo: "Carteira de crédito",
     html: `<ul>
         <li><b>Prazo:</b> soma das modalidades de PF e PJ por faixa (vencido há mais de 15 dias e a vencer por prazo).</li>
-        <li><b>C1 a C5:</b> classificação das carteiras na Resolução CMN 4.966 — da C1 (menor risco, com garantias mais fortes) à C5.</li>
+        <li><b>C1 a C5:</b> classes por garantia e tipo de operação (Resolução BCB 352): C1 garantia de imóvel ou da União; C2 bens móveis, arrendamento e garantia de bancos; C3 recebíveis e demais garantias; C4 empresas sem garantia; C5 crédito pessoal, consumidor e demais sem garantia.</li>
         <li><b>Inadimplência</b> e <b>ativos problemáticos</b> como divulgados pelo BC, em % da carteira total.</li>
         <li><b>Indexador, região, porte do tomador e modalidades</b> (consignado, veículos, habitação, cartão, rural, capital de giro, comércio exterior etc.).</li>
       </ul>
