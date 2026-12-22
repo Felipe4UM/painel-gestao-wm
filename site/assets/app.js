@@ -174,7 +174,7 @@ const escalaDoTitulo = (t) => {
 function eixoValor(tipo, posicao, escala = 1) {
   const fmt = {
     reais: (v) => compacto(v * escala),
-    pct: (v) => `${num(v * 100, 0)}%`,
+    pct: (v) => `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`,  // decimal só se a divisão pedir (2%; 2,5%), para não repetir rótulo
     pctPronto: (v) => `${num(v, 1)}%`,
     pp: (v) => `${num(v, 1)} p.p.`,
     vezes: (v) => `${num(v, 1)}x`,
