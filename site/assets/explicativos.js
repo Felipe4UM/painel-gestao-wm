@@ -1100,6 +1100,7 @@ window.EXPLICATIVOS = {
         <li><b>Índice de Basileia:</b> PR ÷ RWA. O mínimo exigido é 8% mais o adicional de conservação (2,5%), ou seja, 10,5%, além
           de adicionais para os bancos sistêmicos; o gráfico marca 10,5%.</li>
         <li><b>Índice de Capital Principal:</b> o capital de melhor qualidade ÷ RWA. <b>Razão de alavancagem:</b> Nível I ÷ exposição total, sem ponderar risco.</li>
+        <li><b>Imobilização do capital próprio:</b> ativo permanente ÷ PL. Não é o Índice de Imobilização publicado pelo Banco Central, que segue outro cálculo.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Informações de Capital.</p>`,
   },

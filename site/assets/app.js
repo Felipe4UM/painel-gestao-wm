@@ -324,7 +324,7 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
   g.setOption({
     backgroundColor: "transparent",
     textStyle: { fontFamily: "Montserrat" },
-    grid: { left: 64, right: eixoDir ? 64 : 24, top: 36, bottom: deslizante ? 70 : 48 },
+    grid: { left: 64, right: eixoDir ? 64 : series.some((s) => s.fimRotulo) ? 24 + 6 * Math.max(...series.map((s) => (s.fimRotulo || "").length)) : 24, top: 36, bottom: deslizante ? 70 : 48 },
     legend: { top: 0, type: "scroll", textStyle: { color: COR.texto, fontSize: 11 }, itemHeight: 8, itemGap: 14, pageTextStyle: { color: COR.eixo } },
     tooltip: {
       trigger: "axis", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 }, extraCssText: "box-shadow: 0 8px 24px rgba(0,0,0,.6); border-radius: 6px;",
@@ -362,9 +362,10 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
       : rotulos && rotulos.length > janela && !xNome ? [{ type: "inside", start: Math.max(0, 100 - (janela / rotulos.length) * 100), end: 100 }] : [],
     series: series.map((s) => ({
       name: s.nome, type: s.tipo || "bar", data: s.valores, yAxisIndex: s.eixo === "dir" ? 1 : 0,
-      itemStyle: { color: s.cor }, lineStyle: { color: s.cor, width: s.fina ? 1.5 : 2, type: s.pontilhado ? "dotted" : s.tracejado ? "dashed" : "solid" },
+      itemStyle: { color: s.cor }, lineStyle: { color: s.cor, width: s.largura || (s.fina ? 1.5 : 2), type: s.pontilhado ? "dotted" : s.tracejado ? "dashed" : "solid" },
       symbol: s.tipo === "line" && !xTempo && s.valores.length < 40 ? "circle" : "none", symbolSize: 4,
       connectNulls: true, barMaxWidth: 28, step: degrau && s.tipo === "line" ? "end" : false, smooth: false, stack: s.pilha,
+      ...(s.fimRotulo ? { symbol: "none", endLabel: { show: true, formatter: s.fimRotulo, color: s.cor, fontSize: 10, distance: 4 } } : {}),
       ...(s.area ? { areaStyle: { color: s.cor, opacity: 0.85 }, lineStyle: { width: 0 } } : {}),
     })),
   });
@@ -11224,54 +11225,47 @@ async function paginaBanco(id) {
     },
     capital: () => {
       if (soCvm) { area().innerHTML = `<div class="painel"><h2>Capital</h2><p class="sub">Sem dados de capital (Basileia) para esta instituição: ela não está no IF.data.</p></div>`; return; }
-      const rot = T.map(triIF);
-      const C = (k) => (bk.capital.find((l) => l.k === k) || { v: [] }).v;
-      const H = bk.historico;
-      // mínimos regulatórios (Res. CMN 4.958/2021): capital principal 4,5%, nível I 6%, PR 8%, mais o adicional de conservação de 2,5%
-      const linhaMin = (nome, v, datas) => ({ nome, valores: datas.map((d) => [d, v]), tipo: "line", cor: COR.vermelho, tracejado: true });
-      area().innerHTML = `<div class="grade-cartoes sem-cartoes">
-          ${cartao("Índice de Basileia", pct(C("n")[n]), triIF(T[n]))}
-          ${cartao("Índice de Nível I", pct(C("m")[n]), "")}
-          ${cartao("Índice de Capital Principal", pct(C("l")[n]), "")}
-          ${cartao("Razão de alavancagem", pct(C("o")[n]), "Nível I ÷ exposição total")}
-          ${cartao("Patrimônio de Referência", reais(C("e")[n]), "PR")}
-          ${cartao("RWA", reais(C("j")[n]), "ativos ponderados pelo risco")}
+      const C = (k) => conta("capital", k), A = (k) => conta("ativo", k);
+      const tem = (v) => v.some((x) => x);
+      // linha de limite: tracejada no cinza padrão, com o valor escrito no fim da linha
+      const limite = (nome, v, rotulo) => ({ nome, valores: T.map(() => v), tipo: "line", cor: "#9D9D9D", tracejado: true, fimRotulo: rotulo });
+      const bloco = (t) => `<div class="grupo-fnet"><h3>${t}</h3></div>`;
+      const pl = conta("passivo", "j");
+      area().innerHTML = `<div class="grade">
+          ${bloco("Indicadores gerais")}
+          ${painelG("gk-ind", "Índices de capital", "capital_banco", "", "largo")}
+          ${painelG("gk-alav", "Razão de alavancagem", "capital_banco", "", "largo")}
+          ${bloco("Contas patrimoniais")}
+          ${painelG("gk-pr", "Composição do Patrimônio de Referência (R$)", "capital_banco", "", "largo")}
+          ${bloco("RWA")}
+          ${painelG("gk-rwa", "RWA por tipo de risco (R$)", "capital_banco", "", "largo")}
+          ${tabInd("Imobilização do capital próprio", "capital_banco", [
+            ["Ativo permanente", "", A("j"), reais], ["Patrimônio líquido", "", pl, reais],
+            ["Imobilização do capital próprio", "ativo permanente ÷ PL", divS(A("j"), pl), pct2]])}
         </div>
-        <div class="grade">
-          ${painelG("gk-pr", "Composição do Patrimônio de Referência (R$)", "capital_banco")}
-          ${painelG("gk-ind", "Índices de capital", "capital_banco")}
-          ${painelG("gk-rwa", "RWA por tipo de risco (R$)", "capital_banco")}
-          ${painelG("gk-alav", "Razão de alavancagem", "capital_banco")}
-          ${painelG("gk-hist", "Índice de Basileia e Patrimônio de Referência (desde 2015)", "capital_banco", "", "largo")}
-        </div>
-        <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data); o gráfico de baixo usa o histórico do resumo do IF.data desde 2015.
+        <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data).
           Linhas tracejadas: mínimos regulatórios com o adicional de conservação de capital (2,5%) — capital principal 7%, nível I 8,5% e PR 10,5%
           (sem os adicionais contracíclico e sistêmico, que variam por banco). Alavancagem mínima de 3% (S1 e S2).</div>`;
-      grafico(document.getElementById("gk-pr"), { rotulos: rot, eixoEsq: "reais", series: [
+      // mínimos regulatórios (Res. CMN 4.958/2021): capital principal 4,5%, nível I 6%, PR 8%, mais o adicional de conservação de 2,5%
+      grafInd("gk-ind", { rotulos: rotT, eixoEsq: "pct", series: [
+        { nome: "Basileia", valores: C("n"), tipo: "line", cor: COR.ambar, largura: 5 },  // mais grossa: sem Nível II, fica igual ao Nível I
+        { nome: "Nível I", valores: C("m"), tipo: "line", cor: "#9D9D9D" },
+        { nome: "Capital principal", valores: C("l"), tipo: "line", cor: COR.cinza },
+        ...(tem(C("n")) ? [limite("Mín. Basileia", 0.105, "Basileia 10,5%"), limite("Mín. nível I", 0.085, "Nível I 8,5%"),
+          limite("Mín. capital principal", 0.07, "Principal 7%")] : [])] });
+      grafInd("gk-alav", { rotulos: rotT, eixoEsq: "pct", series: [
+        { nome: "Razão de alavancagem", valores: C("o"), tipo: "line", cor: COR.ambar },
+        ...(tem(C("o")) ? [limite("Mínimo", 0.03, "3%")] : [])] });
+      grafInd("gk-pr", { rotulos: rotT, eixoEsq: "reais", series: [
         { nome: "Capital principal", valores: C("a"), cor: COR.azul, pilha: "pr" },
         { nome: "Capital complementar", valores: C("b"), cor: COR.ciano, pilha: "pr" },
         { nome: "Nível II", valores: C("d"), cor: COR.roxo, pilha: "pr" },
         { nome: "Patrimônio de Referência", valores: C("e"), tipo: "line", cor: COR.ambar }] });
-      const minimo = (v) => rot.map(() => v);
-      grafico(document.getElementById("gk-ind"), { rotulos: rot, eixoEsq: "pct", series: [
-        { nome: "Basileia", valores: C("n"), tipo: "line", cor: COR.ambar },
-        { nome: "Nível I", valores: C("m"), tipo: "line", cor: COR.azul },
-        { nome: "Capital principal", valores: C("l"), tipo: "line", cor: COR.verde },
-        { nome: "Mín. PR (10,5%)", valores: minimo(0.105), tipo: "line", cor: COR.ambar, tracejado: true },
-        { nome: "Mín. nível I (8,5%)", valores: minimo(0.085), tipo: "line", cor: COR.azul, tracejado: true },
-        { nome: "Mín. capital principal (7%)", valores: minimo(0.07), tipo: "line", cor: COR.verde, tracejado: true }] });
-      grafico(document.getElementById("gk-rwa"), { rotulos: rot, eixoEsq: "reais", series: [
+      grafInd("gk-rwa", { rotulos: rotT, eixoEsq: "reais", series: [
         { nome: "Risco de crédito", valores: C("f"), cor: COR.azul, pilha: "rwa" },
         { nome: "Risco de mercado", valores: C("g"), cor: COR.ambar, pilha: "rwa" },
         { nome: "Risco operacional", valores: C("h"), cor: COR.roxo, pilha: "rwa" },
-        ...(C("i").some((x) => x) ? [{ nome: "RWAsp (serviços de pagamento)", valores: C("i"), cor: COR.ciano, pilha: "rwa" }] : [])] });
-      grafico(document.getElementById("gk-alav"), { rotulos: rot, eixoEsq: "pct", series: [
-        { nome: "Razão de alavancagem", valores: C("o"), tipo: "line", cor: COR.ambar },
-        { nome: "Mínimo (3%)", valores: minimo(0.03), tipo: "line", cor: COR.vermelho, tracejado: true }] });
-      grafico(document.getElementById("gk-hist"), { xTempo: true, eixoEsq: "pct", eixoDir: "reais", series: [
-        { nome: "Índice de Basileia", valores: P(H.basileia, H.datas), tipo: "line", cor: COR.ambar },
-        linhaMin("Mínimo com adicional de conservação (10,5%)", 0.105, H.datas),
-        ...(H.pr ? [{ nome: "Patrimônio de Referência", valores: P(H.pr, H.datas), cor: COR.azul, eixo: "dir" }] : [])] });
+        ...(tem(C("i")) ? [{ nome: "RWAsp (serviços de pagamento)", valores: C("i"), cor: COR.ciano, pilha: "rwa" }] : [])] });
     },
     dfs: () => {
       const tipos = [["trimestre", "Trimestre"], ["semestre", "Semestre"], ["anual", "Anual"], ["ltm", "LTM"]];
