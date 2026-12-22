@@ -11561,10 +11561,9 @@ async function paginaBanco(id) {
       // prazo consolidado = soma das modalidades PF e PJ por faixa
       const porFaixa = PRAZOS_IF.map((f) => T.map((_, j) => [bk.pf, bk.pj].reduce((s, g) => s + Object.entries(g)
         .filter(([k]) => k.split("|")[1].toLowerCase() === f.toLowerCase()).reduce((a, [, v]) => a + (v[j] || 0), 0), 0)));
-      const totalFaixas = T.map((_, j) => porFaixa.reduce((a, s) => a + s[j], 0));
       const C = bk.carteiras, tot = C["Total Geral"] || T.map(() => null);
       area().innerHTML = `<div class="grade">
-        ${painelG("gr-prazo", "Carteira por prazo (% do total)", "carteira_banco")}
+        ${painelG("gr-prazo", "Carteira por prazo (% do total)", "carteira_banco_prazo")}
         ${painelG("gr-c", "Carteira por classificação C1 a C5 (% do total)", "carteira_banco")}
         ${painelG("gr-inad", "Inadimplência e ativos problemáticos (% da carteira)", "carteira_banco")}
         ${painelG("gr-tam", "Carteira total, clientes e operações", "carteira_banco")}
@@ -11572,8 +11571,9 @@ async function paginaBanco(id) {
         ${painelG("gr-reg", "Carteira por região (% do total)", "carteira_banco")}
         ${painelG("gr-porte", "Carteira PJ por porte do tomador (% da carteira PJ)", "carteira_banco", "", "largo")}
       </div><div class="nota secao">Concentração nos maiores devedores: não é divulgada no IF.data desde 2025.</div>`;
-      grafico(document.getElementById("gr-prazo"), { rotulos: rot, eixoEsq: "pct", series: PRAZOS_IF.map((f, i) => ({ nome: f.replace("A Vencer ", "").replace("Entre ", ""),
-        valores: porFaixa[i].map((x, j) => (totalFaixas[j] ? x / totalFaixas[j] : null)), cor: PALETA_GRAF[i], pilha: "a" })) });
+      // faixas + exterior = carteira total; o "não individualizado" já está dentro das faixas
+      const prazos = { ...Object.fromEntries(PRAZOS_IF.map((f, i) => [f.replace("A Vencer ", "").replace("Entre ", ""), porFaixa[i]])), "Total Exterior": C["Total Exterior"] };
+      grafico(document.getElementById("gr-prazo"), { rotulos: rot, eixoEsq: "pct", series: empilhado(prazos, Object.keys(prazos), tot) });
       grafico(document.getElementById("gr-c"), { rotulos: rot, eixoEsq: "pct", series: empilhado(C, ["C1", "C2", "C3", "C4", "C5", "Carteira não Informada ou não se Aplica", "Total não Individualizado", "Total Exterior"], tot) });
       grafico(document.getElementById("gr-inad"), { rotulos: rot, eixoEsq: "pct", series: [
         { nome: "Inadimplência", valores: (C["Inadimplência"] || []).map((x, j) => (x == null || !tot[j] ? null : x / tot[j])), tipo: "line", cor: COR.vermelho },

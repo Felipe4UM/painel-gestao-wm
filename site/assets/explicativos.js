@@ -1403,6 +1403,15 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios de carteira de crédito ativa.</p>`,
   },
+  carteira_banco_prazo: {
+    titulo: "Carteira por prazo",
+    html: `<ul>
+        <li><b>Prazo:</b> soma das modalidades de pessoa física e jurídica em cada faixa, em % da carteira total. As parcelas a vencer entram na faixa do seu vencimento.</li>
+        <li><b>Vencido a partir de 15 dias:</b> só as parcelas em atraso, não o saldo inteiro da operação.</li>
+        <li><b>Total Exterior:</b> crédito concedido no exterior, que o Banco Central não abre por prazo.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, carteira de crédito ativa por modalidade e prazo. Soma feita pelo site.</p>`,
+  },
   carteira_banco_idx: {
     titulo: "Carteira por indexador",
     html: `<ul>
