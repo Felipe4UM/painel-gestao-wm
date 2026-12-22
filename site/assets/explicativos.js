@@ -1133,6 +1133,7 @@ window.EXPLICATIVOS = {
         <li><b>Retorno do crédito:</b> rendas de crédito, arrendamento e outras operações de crédito ÷ empréstimos.</li>
         <li><b>Custo de captação:</b> despesas de captação ÷ (captações + dívida elegível a capital). <b>Spread:</b> retorno − custo.</li>
         <li><b>Margem bruta:</b> receitas da intermediação menos despesas de captação ÷ receitas. <b>Margem líquida:</b> a mesma conta depois da perda esperada (PDD).</li>
+        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD) do trimestre ÷ carteira bruta no fim do trimestre; o anualizado multiplica por 4.</li>
         <li><b>Resultado:</b> as partes do gráfico em R$ milhões e em % das receitas da intermediação, com derivativos.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
@@ -1260,12 +1261,23 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
+  banco_rent_custo: {
+    titulo: "Custo do crédito",
+    html: `<ul>
+        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD) do trimestre, no total do IF.data. Inclui títulos e outros ativos, além dos empréstimos.</li>
+        <li><b>% da carteira:</b> custo ÷ carteira bruta (crédito, arrendamento e outras operações de crédito) no fim do trimestre.</li>
+        <li><b>Seletor:</b> muda só a linha. Trimestre usa o custo daquele trimestre; Anualizado multiplica por 4. As barras são sempre do trimestre.</li>
+        <li><b>Não é igual ao número divulgado pelos bancos:</b> cada um tem critério próprio. O Banco do Brasil, por exemplo, soma descontos concedidos e subtrai recuperações de crédito, que o IF.data não mostra em separado. Alguns, como o Bradesco, dividem pela carteira expandida, que é maior.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo e Demonstração de Resultado. Conta feita pelo site.</p>`,
+  },
   banco_rent_resultado: {
     titulo: "Do resultado da intermediação ao lucro",
     html: `<ul>
         <li><b>Resultado da intermediação:</b> receitas da intermediação menos o custo de captação, antes da perda esperada (PDD).</li>
+        <li><b>PDD:</b> despesa com perda esperada.</li>
         <li><b>Serviços, tarifas e pagamentos:</b> receitas fora do crédito.</li>
-        <li><b>PDD:</b> despesa com perda esperada. <b>Pessoal e administrativas:</b> custo da operação.</li>
+        <li><b>Pessoal e administrativas:</b> custo da operação.</li>
         <li><b>Demais:</b> tributos, participações e outras receitas e despesas; é o que falta para fechar no lucro.</li>
         <li><b>Linha:</b> lucro líquido do trimestre, a soma de todas as barras.</li>
         <li><b>Seletor:</b> R$ mostra o valor do trimestre; % divide cada parte pelas receitas da intermediação (com derivativos).</li>

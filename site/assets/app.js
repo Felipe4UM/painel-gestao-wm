@@ -258,7 +258,7 @@ function grafico(el, opcoes) {
   return graficoBase(el, opcoes);
 }
 function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTempo = false, xNome = null, degrau = false,
-  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, limitesDir = null, crescimento = null, escala = null }) {
+  janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, limitesDir = null, crescimento = null, escala = null, ordemFixa = false }) {
   // crescimento: períodos por ano (4 trimestral, 2 semestral, 1 anual); as barras mostram na dica a variação a/a e contra o período anterior
   const variacao = (s, i, passo) => {
     const ltmAnt = crescimento === 1 && i === s.valores.length - 1 && "ltmAnoAnterior" in s.valores;  // LTM no fim da visão anual
@@ -331,9 +331,9 @@ function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, x
       valueFormatter: undefined,
       formatter: (itens) => {
         const cab = datasBarra ? dataBR(itens[0].axisValue) : xTempo ? dataBR(new Date(itens[0].axisValue).toISOString().slice(0, 10)) : itens[0].axisValueLabel;
-        // do maior para o menor valor; sem valor no ponto, no fim
+        // do maior para o menor valor; sem valor no ponto, no fim (ordemFixa: na ordem das séries)
         const valorDe = (i) => { const v = Array.isArray(i.value) ? i.value[1] : i.value; return v == null || !isFinite(v) ? -Infinity : Number(v); };
-        itens = [...itens].sort((a, b) => valorDe(b) - valorDe(a));
+        itens = [...itens].sort((a, b) => (ordemFixa ? a.seriesIndex - b.seriesIndex : valorDe(b) - valorDe(a)));
         return [cab, ...itens.map((i) => {
           const s = series[i.seriesIndex];
           const v = Array.isArray(i.value) ? i.value[1] : i.value;
@@ -11111,10 +11111,10 @@ async function paginaBanco(id) {
       if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); desenhar(); }
     };
   };
-  const ligarRsPct = (id, partes, base, limites = null) => {
+  const ligarRsPct = (id, partes, base, limites = null, ordemFixa = false) => {
     ligarSel(id, () => {
       const p = modoGraf(id) === "%";
-      grafInd(id, { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p && limites ? { limitesEsq: limites } : {}),
+      grafInd(id, { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ordemFixa, ...(p && limites ? { limitesEsq: limites } : {}),
         series: partes.map(([nome, v, cor, tipo]) => ({ nome, valores: p ? divS(v, base) : v, cor, ...(tipo ? { tipo } : { pilha: id }) })) });
     });
   };
@@ -11183,9 +11183,10 @@ async function paginaBanco(id) {
       const nimExT = divS(bruto, rentaveis), nimT = divS(liquido, rentaveis), nimEx = x4(nimExT), nim = x4(nimT);
       const retorno = divS(somaS(D("c"), D("d"), D("e")), emprestimos), custo = divS(negS(captacao), somaS(conta("passivo", "e"), conta("passivo", "h")));
       const mBruta = divS(bruto, semDeriv), mLiq = divS(liquido, semDeriv), menos = (a, b) => a.map((x, i) => (x == null || b[i] == null ? null : x - b[i]));
+      const custoCred = negS(D("f")), carteiraBruta = somaS(A("e1"), A("f1"), A("g1")), pCustoT = divS(custoCred, carteiraBruta), pCusto = x4(pCustoT);
       const inter = D("=antes_pdd"), pdd = D("f"), serv = somaS(D("l"), D("m"), D("n")), desp = somaS(D("o"), D("p"));
       const demais = lucro.map((x, i) => (x == null ? null : x - (inter[i] || 0) - (pdd[i] || 0) - (serv[i] || 0) - (desp[i] || 0)));
-      const RESULT = [["Resultado da intermediação", inter, COR.verde], ["Serviços, tarifas e pagamentos", serv, "#C3E29B"], ["PDD", pdd, COR.vermelho],
+      const RESULT = [["Resultado da intermediação", inter, COR.verde], ["PDD", pdd, COR.vermelho], ["Serviços, tarifas e pagamentos", serv, "#C3E29B"],
         ["Pessoal e administrativas", desp, "#9D9D9D"], ["Demais (tributos, participações e outras)", demais, "#6E7268"], ["Lucro líquido", lucro, "#EDEFE9", "line"]];
       area().innerHTML = `<div class="grade">
           ${bloco("Indicadores gerais")}
@@ -11194,6 +11195,8 @@ async function paginaBanco(id) {
           ${bloco("Spread")}
           ${painelG("gn-ret", "Retorno do crédito e custo de captação", "banco_rent_retorno")}
           ${painelG("gn-marg", "Margem financeira bruta e líquida", "banco_rent_margem")}
+          ${bloco("Custo do crédito")}
+          ${painelAnual("gn-custo", "Custo do crédito (PDD) em R$ e em % da carteira", "banco_rent_custo")}
           ${bloco("Resultado")}
           ${painelRsPct("gn-comp", "Do resultado da intermediação ao lucro", "banco_rent_resultado", "% das receitas da intermediação")}`}
           ${tabInd("Dados de rentabilidade", "rentabilidade_banco", [
@@ -11208,6 +11211,9 @@ async function paginaBanco(id) {
               ["Spread", "retorno − custo", menos(retorno, custo), pct2],
               ["Margem financeira bruta", "antes da PDD ÷ receitas", mBruta, pct2], ["Margem financeira líquida", "após PDD ÷ receitas", mLiq, pct2],
               ["PDD", "margem bruta − líquida", menos(mBruta, mLiq), pct2],
+              "Custo do crédito",
+              ["Custo do crédito", "PDD do trimestre, R$ milhões", custoCred, mi], ["Carteira bruta", "R$ milhões", carteiraBruta, mi],
+              ["Custo do crédito, no trimestre", "÷ carteira bruta", pCustoT, pct2], ["Custo do crédito, anualizado", "× 4 ÷ carteira bruta", pCusto, pct2],
               "Resultado (R$ milhões e % das receitas da intermediação)",
               ["Receitas da intermediação", "", receitas, mi], ...RESULT.map(([nome, v]) => [nome, "", v, mi]),
               ...RESULT.map(([nome, v]) => [nome, "% das receitas", divS(v, receitas), pct2])])], T.map((_, i) => i))}
@@ -11223,7 +11229,10 @@ async function paginaBanco(id) {
       ligarAnual("gn-nim", [["NIM", nimT, nim, COR.ambar], ["NIM ex-PDD", nimExT, nimEx, "#9D9D9D"]]);
       grafInd("gn-ret", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Retorno do crédito", retorno, COR.ambar), linha("Custo de captação", custo, "#9D9D9D")] });
       grafInd("gn-marg", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Margem bruta", mBruta, COR.ambar), linha("Margem líquida", mLiq, "#9D9D9D")] });
-      ligarRsPct("gn-comp", RESULT, receitas);
+      ligarSel("gn-custo", () => { const tri = modoGraf("gn-custo", "Anualizado") === "Trimestre";
+        grafInd("gn-custo", { rotulos: rotT, eixoEsq: "reais", eixoDir: "pctPronto", series: [{ nome: "Custo do trimestre (R$)", valores: custoCred, cor: COR.vermelho },
+          { ...linha(`% da carteira${tri ? "" : ", anualizado"} (eixo dir.)`, tri ? pCustoT : pCusto, "#EDEFE9"), eixo: "dir" }] }); });
+      ligarRsPct("gn-comp", RESULT, receitas, null, true);  // caixa na ordem da DRE
     },
     ind_carteira: () => {
       const C = bk.carteiras, tot = C["Total Geral"] || vazia, inadS = C["Inadimplência"] || vazia, prob = C["Ativos problemáticos"] || vazia, H = bk.historico;
