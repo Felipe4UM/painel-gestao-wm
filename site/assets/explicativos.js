@@ -1123,13 +1123,19 @@ window.EXPLICATIVOS = {
   rentabilidade_banco: {
     titulo: "Rentabilidade",
     html: `<ul>
-        <li><b>ROE:</b> lucro líquido dos últimos 4 trimestres ÷ patrimônio líquido no fim do período. <b>ROA:</b> o mesmo lucro ÷ ativo total.</li>
-        <li><b>Margem da intermediação:</b> resultado da intermediação antes da PDD, em 12 meses, ÷ ativo total.</li>
-        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD), em 12 meses, ÷ carteira total.</li>
-        <li><b>Índice de eficiência:</b> despesas de pessoal e administrativas ÷ (resultado da intermediação antes da PDD + serviços, tarifas e
-          transações de pagamento). Quanto menor, melhor. Cada banco divulga o seu com critério próprio, então o número pode diferir.</li>
+        <li><b>ROE:</b> lucro líquido do trimestre × 4 ÷ patrimônio líquido (PL) no fim do trimestre. É a conta usada no rating interno de S1 e S2.</li>
+        <li><b>ROAE:</b> o mesmo lucro ÷ PL médio (fim do trimestre atual e do anterior). O primeiro trimestre da série fica vazio.</li>
+        <li><b>ROE 12 meses:</b> lucro líquido dos últimos 4 trimestres ÷ PL no fim do período.</li>
+        <li><b>NIM ex-PDD:</b> resultado da intermediação antes da perda esperada (PDD) × 4 ÷ ativos rentáveis.</li>
+        <li><b>NIM:</b> a mesma conta depois da PDD. A distância entre as duas linhas é o peso da perda esperada.</li>
+        <li><b>Ativos rentáveis:</b> aplicações interfinanceiras + títulos e valores mobiliários + empréstimos. O resultado com derivativos não entra.</li>
+        <li><b>No trimestre:</b> as mesmas contas de ROE, ROAE e NIM sem multiplicar por 4.</li>
+        <li><b>Retorno do crédito:</b> rendas de crédito, arrendamento e outras operações de crédito ÷ empréstimos.</li>
+        <li><b>Custo de captação:</b> despesas de captação ÷ (captações + dívida elegível a capital). <b>Spread:</b> retorno − custo.</li>
+        <li><b>Margem bruta:</b> receitas da intermediação menos despesas de captação ÷ receitas. <b>Margem líquida:</b> a mesma conta depois da perda esperada (PDD).</li>
+        <li><b>Resultado:</b> as partes do gráfico em R$ milhões e em % das receitas da intermediação, com derivativos.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e Demonstração de Resultado; indicadores calculados pelo site.</p>`,
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
   ind_carteira_banco: {
     titulo: "Indicadores da carteira",
@@ -1236,19 +1242,23 @@ window.EXPLICATIVOS = {
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Passivo.</p>`,
   },
   banco_rent_roe: {
-    titulo: "ROE",
+    titulo: "ROE e ROAE",
     html: `<ul>
-        <li><b>Conta:</b> lucro líquido dos últimos 4 trimestres ÷ patrimônio líquido no fim do período. Mostra o retorno sobre o capital dos sócios.</li>
-        <li>O rating interno usa outra conta: lucro do trimestre × 4 ÷ patrimônio líquido.</li>
+        <li><b>ROE:</b> lucro líquido do trimestre × 4 ÷ patrimônio líquido (PL) no fim do trimestre. É a conta usada no rating interno de S1 e S2.</li>
+        <li><b>ROAE:</b> o mesmo lucro ÷ PL médio (fim do trimestre atual e do anterior). O primeiro trimestre da série fica vazio.</li>
+        <li><b>Seletor:</b> Trimestre mostra o resultado só daquele trimestre; Anualizado multiplica por 4, como na planilha de rating. Lucro fora do comum no trimestre aparece aumentado no anualizado.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo; para quem não está no IF.data, CVM (ITR/DFP). Conta feita pelo site.</p>`,
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Passivo e Demonstração de Resultado; para quem não está no IF.data, CVM (ITR/DFP). Conta feita pelo site.</p>`,
   },
-  banco_rent_roa: {
-    titulo: "ROA",
+  banco_rent_nim: {
+    titulo: "NIM e NIM ex-PDD",
     html: `<ul>
-        <li><b>Conta:</b> lucro líquido dos últimos 4 trimestres ÷ ativo total no fim do período. Mostra o retorno sobre tudo o que o banco tem.</li>
+        <li><b>NIM ex-PDD:</b> resultado da intermediação antes da perda esperada (PDD) × 4 ÷ ativos rentáveis.</li>
+        <li><b>NIM:</b> a mesma conta depois da PDD. A distância entre as duas linhas é o peso da perda esperada.</li>
+        <li><b>Ativos rentáveis:</b> aplicações interfinanceiras + títulos e valores mobiliários + empréstimos. O resultado com derivativos não entra.</li>
+        <li><b>Seletor:</b> Trimestre mostra o resultado só daquele trimestre; Anualizado multiplica por 4, como na planilha de rating.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo; para quem não está no IF.data, CVM (ITR/DFP). Conta feita pelo site.</p>`,
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
   banco_rent_resultado: {
     titulo: "Do resultado da intermediação ao lucro",
@@ -1258,25 +1268,27 @@ window.EXPLICATIVOS = {
         <li><b>PDD:</b> despesa com perda esperada. <b>Pessoal e administrativas:</b> custo da operação.</li>
         <li><b>Demais:</b> tributos, participações e outras receitas e despesas; é o que falta para fechar no lucro.</li>
         <li><b>Linha:</b> lucro líquido do trimestre, a soma de todas as barras.</li>
+        <li><b>Seletor:</b> R$ mostra o valor do trimestre; % divide cada parte pelas receitas da intermediação (com derivativos).</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Demonstração de Resultado.</p>`,
   },
   banco_rent_margem: {
-    titulo: "Margem da intermediação e custo do crédito",
+    titulo: "Margem financeira bruta e líquida",
     html: `<ul>
-        <li><b>Margem da intermediação:</b> resultado da intermediação antes da PDD, em 12 meses, ÷ ativo total.</li>
-        <li><b>Custo do crédito:</b> despesa com perda esperada (PDD), em 12 meses, ÷ carteira de crédito total.</li>
-        <li>As bases são diferentes (ativo e carteira), então uma linha não pode ser subtraída da outra.</li>
-      </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Demonstração de Resultado e carteira de crédito ativa. Conta feita pelo site.</p>`,
-  },
-  banco_rent_eficiencia: {
-    titulo: "Índice de eficiência",
-    html: `<ul>
-        <li><b>Conta:</b> despesas de pessoal e administrativas ÷ (resultado da intermediação antes da PDD + serviços, tarifas e transações de pagamento), no trimestre.</li>
-        <li>Quanto menor, melhor. Cada banco divulga o seu com critério próprio, então o número pode diferir.</li>
+        <li><b>Margem bruta:</b> receitas da intermediação menos despesas de captação ÷ receitas.</li>
+        <li><b>Margem líquida:</b> a mesma conta depois da perda esperada (PDD).</li>
+        <li>As receitas não incluem o resultado com derivativos.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Demonstração de Resultado. Conta feita pelo site.</p>`,
+  },
+  banco_rent_retorno: {
+    titulo: "Retorno do crédito e custo de captação",
+    html: `<ul>
+        <li><b>Retorno do crédito:</b> rendas de crédito, arrendamento e outras operações de crédito ÷ empréstimos.</li>
+        <li><b>Custo de captação:</b> despesas de captação ÷ (captações + dívida elegível a capital).</li>
+        <li>A distância entre as linhas é o spread. São taxas do trimestre, não do ano.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Ativo, Passivo e Demonstração de Resultado. Conta feita pelo site.</p>`,
   },
   banco_cart_qualidade: {
     titulo: "Inadimplência, ativos problemáticos e perda esperada",

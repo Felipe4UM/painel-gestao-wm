@@ -11092,17 +11092,15 @@ async function paginaBanco(id) {
   // tabelas em R$ milhões, sem "R$" em cada célula, para o trimestre mais recente caber na tela; bancos grandes sem casa decimal
   const casasMi = Math.max(0, ...conta("ativo", "k").map((x) => x || 0)) >= 1e11 ? 0 : 1;
   const mi = (v) => (v == null ? "—" : num((v / 1e6) || 0, casasMi));
-  // gráfico com seletor R$ | % (a escolha vale para os próximos bancos também); partes = [nome, valores, cor], base = o total do %
-  const modoGraf = (id) => ESCOLHA_GRAFICO[id] || "R$";
-  const painelRsPct = (id, titulo, info, dica) => `<div class="painel largo" data-info="${info}"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
-      <div class="seletor" data-rspct="${id}">${["R$", "%"].map((k) => `<button data-k="${k}" class="${k === modoGraf(id) ? "ativo" : ""}" title="${k === "%" ? dica : "Valor em reais"}">${k}</button>`).join("")}</div></div>
+  // gráfico com seletor R$ | % (a escolha vale para os próximos bancos também); partes = [nome, valores, cor, "line" se for linha], base = o total do %
+  const modoGraf = (id, padrao = "R$") => ESCOLHA_GRAFICO[id] || padrao;
+  // opcoes = [[botão, dica]]
+  const painelSel = (id, titulo, info, opcoes, padrao) => `<div class="painel largo" data-info="${info}"><div class="cabecalho" style="margin-bottom:6px"><h2 style="margin:0">${titulo}</h2>
+      <div class="seletor" data-rspct="${id}">${opcoes.map(([k, dica]) => `<button data-k="${k}" class="${k === modoGraf(id, padrao) ? "ativo" : ""}" title="${dica}">${k}</button>`).join("")}</div></div>
       <div class="grafico alto" id="${id}"></div></div>`;
-  const ligarRsPct = (id, partes, base, limites = null) => {
-    const desenhar = () => {
-      const p = modoGraf(id) === "%";
-      grafInd(id, { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p && limites ? { limitesEsq: limites } : {}),
-        series: partes.map(([nome, v, cor]) => ({ nome, valores: p ? divS(v, base) : v, cor, pilha: id })) });
-    };
+  const painelRsPct = (id, titulo, info, dica) => painelSel(id, titulo, info, [["R$", "Valor em reais"], ["%", dica]], "R$");
+  const painelAnual = (id, titulo, info) => painelSel(id, titulo, info, [["Trimestre", "Resultado só do trimestre"], ["Anualizado", "Resultado do trimestre × 4"]], "Anualizado");
+  const ligarSel = (id, desenhar) => {
     desenhar();
     const sel = document.querySelector(`[data-rspct="${id}"]`);
     sel.onclick = (ev) => {
@@ -11112,6 +11110,13 @@ async function paginaBanco(id) {
       const velho = echarts.getInstanceByDom(document.getElementById(id));
       if (velho) { graficos.splice(graficos.indexOf(velho), 1); velho.dispose(); desenhar(); }
     };
+  };
+  const ligarRsPct = (id, partes, base, limites = null) => {
+    ligarSel(id, () => {
+      const p = modoGraf(id) === "%";
+      grafInd(id, { rotulos: rotT, eixoEsq: p ? "pct" : "reais", ...(p && limites ? { limitesEsq: limites } : {}),
+        series: partes.map(([nome, v, cor, tipo]) => ({ nome, valores: p ? divS(v, base) : v, cor, ...(tipo ? { tipo } : { pilha: id }) })) });
+    });
   };
 
   const ABAS = {
@@ -11166,42 +11171,59 @@ async function paginaBanco(id) {
       ligarRsPct("gl-fund", FUND, fund, [0, 1]);
     },
     rentabilidade: () => {
-      const H = bk.historico, l12 = ltmS(H.lucro_tri, H.datas), roe = divS(l12, H.pl), roa = divS(l12, H.ativo);
-      const inter = soCvm ? vazia : conta("dre", "=antes_pdd"), pdd = soCvm ? vazia : conta("dre", "f"), lucro = soCvm ? vazia : conta("dre", "z");
-      const serv = somaS(conta("dre", "l"), conta("dre", "m"), conta("dre", "n")), desp = somaS(conta("dre", "o"), conta("dre", "p"));
-      const receita = somaS(inter, serv);
-      const efic = divS(negS(desp), receita);
-      const margem = divS(ltmS(inter, T), conta("ativo", "k")), custo = divS(ltmS(negS(pdd), T), bk.carteiras["Total Geral"] || vazia);
+      // contas da planilha de rating de emissores bancários; quem só tem CVM fica com ROE e ROAE
+      const H = bk.historico, A = (k) => conta("ativo", k), D = (k) => (soCvm ? vazia : conta("dre", k));
+      const lucro = soCvm ? noT(H.lucro_tri) : D("z"), pl = soCvm ? noT(H.pl) : conta("passivo", "j");
+      const x4 = (v) => v.map((x) => (x == null ? null : x * 4));
+      const plMedio = pl.map((x, i) => (i && x != null && pl[i - 1] != null ? (x + pl[i - 1]) / 2 : null));
+      const roeT = divS(lucro, pl), roaeT = divS(lucro, plMedio), roe = x4(roeT), roae = x4(roaeT), roe12 = noT(divS(ltmS(H.lucro_tri, H.datas), H.pl));
+      const receitas = D("=receitas"), semDeriv = somaS(receitas, negS(D("i"))), captacao = somaS(D("g"), D("h"));  // despesa: negativa
+      const bruto = somaS(semDeriv, captacao), liquido = somaS(bruto, D("f"));
+      const emprestimos = somaS(A("e"), A("f"), A("g")), rentaveis = somaS(A("b"), A("c"), emprestimos);
+      const nimExT = divS(bruto, rentaveis), nimT = divS(liquido, rentaveis), nimEx = x4(nimExT), nim = x4(nimT);
+      const retorno = divS(somaS(D("c"), D("d"), D("e")), emprestimos), custo = divS(negS(captacao), somaS(conta("passivo", "e"), conta("passivo", "h")));
+      const mBruta = divS(bruto, semDeriv), mLiq = divS(liquido, semDeriv), menos = (a, b) => a.map((x, i) => (x == null || b[i] == null ? null : x - b[i]));
+      const inter = D("=antes_pdd"), pdd = D("f"), serv = somaS(D("l"), D("m"), D("n")), desp = somaS(D("o"), D("p"));
       const demais = lucro.map((x, i) => (x == null ? null : x - (inter[i] || 0) - (pdd[i] || 0) - (serv[i] || 0) - (desp[i] || 0)));
-      const historicos = `${painelG("gn-roe", "ROE — lucro 12 meses ÷ PL (desde 2015)", "banco_rent_roe")}${painelG("gn-roa", "ROA — lucro 12 meses ÷ ativo total (desde 2015)", "banco_rent_roa")}`;
+      const RESULT = [["Resultado da intermediação", inter, COR.verde], ["Serviços, tarifas e pagamentos", serv, "#C3E29B"], ["PDD", pdd, COR.vermelho],
+        ["Pessoal e administrativas", desp, "#9D9D9D"], ["Demais (tributos, participações e outras)", demais, "#6E7268"], ["Lucro líquido", lucro, "#EDEFE9", "line"]];
       area().innerHTML = `<div class="grade">
-          ${tabInd("Indicadores de rentabilidade", "rentabilidade_banco", [["ROE", "lucro 12m ÷ PL", noT(roe), pct], ["ROA", "lucro 12m ÷ ativo total", noT(roa), pct2],
-            ["Lucro líquido 12 meses", "", noT(l12), reais],
-            ...(soCvm ? [] : [["Margem da intermediação", "resultado 12m antes da PDD ÷ ativo", margem, pct2], ["Custo do crédito", "PDD 12m ÷ carteira", custo, pct2],
-              ["Índice de eficiência", "no trimestre; quanto menor, melhor", efic, pct]])])}
-          ${historicos}
-          ${soCvm ? "" : `${painelG("gn-comp", "Do resultado da intermediação ao lucro (R$, trimestre)", "banco_rent_resultado", "", "largo")}
-          ${painelG("gn-marg", "Margem da intermediação e custo do crédito (12 meses)", "banco_rent_margem")}
-          ${painelG("gn-efic", "Índice de eficiência (trimestre)", "banco_rent_eficiencia")}`}
+          ${bloco("Indicadores gerais")}
+          ${painelAnual("gn-roe", "ROE e ROAE", "banco_rent_roe")}
+          ${soCvm ? "" : `${painelAnual("gn-nim", "NIM e NIM ex-PDD", "banco_rent_nim")}
+          ${bloco("Spread")}
+          ${painelG("gn-ret", "Retorno do crédito e custo de captação", "banco_rent_retorno")}
+          ${painelG("gn-marg", "Margem financeira bruta e líquida", "banco_rent_margem")}
+          ${bloco("Resultado")}
+          ${painelRsPct("gn-comp", "Do resultado da intermediação ao lucro", "banco_rent_resultado", "% das receitas da intermediação")}`}
+          ${tabInd("Dados de rentabilidade", "rentabilidade_banco", [
+            "Indicadores gerais, anualizados",
+            ["ROE", "lucro do trimestre × 4 ÷ PL", roe, pct2], ["ROAE", "lucro do trimestre × 4 ÷ PL médio", roae, pct2], ["ROE 12 meses", "lucro de 4 trimestres ÷ PL", roe12, pct2],
+            ...(soCvm ? [] : [["NIM", "após PDD, × 4 ÷ ativos rentáveis", nim, pct2], ["NIM ex-PDD", "antes da PDD, × 4 ÷ ativos rentáveis", nimEx, pct2]]),
+            "Indicadores gerais, no trimestre",
+            ["ROE", "lucro do trimestre ÷ PL", roeT, pct2], ["ROAE", "lucro do trimestre ÷ PL médio", roaeT, pct2],
+            ...(soCvm ? [] : [["NIM", "após PDD ÷ ativos rentáveis", nimT, pct2], ["NIM ex-PDD", "antes da PDD ÷ ativos rentáveis", nimExT, pct2],
+              "Spread (no trimestre)",
+              ["Retorno do crédito", "rendas de crédito ÷ empréstimos", retorno, pct2], ["Custo de captação", "despesas ÷ captações e dívida elegível", custo, pct2],
+              ["Spread", "retorno − custo", menos(retorno, custo), pct2],
+              ["Margem financeira bruta", "antes da PDD ÷ receitas", mBruta, pct2], ["Margem financeira líquida", "após PDD ÷ receitas", mLiq, pct2],
+              ["PDD", "margem bruta − líquida", menos(mBruta, mLiq), pct2],
+              "Resultado (R$ milhões e % das receitas da intermediação)",
+              ["Receitas da intermediação", "", receitas, mi], ...RESULT.map(([nome, v]) => [nome, "", v, mi]),
+              ...RESULT.map(([nome, v]) => [nome, "% das receitas", divS(v, receitas), pct2])])], T.map((_, i) => i))}
         </div>
-        <div class="nota secao">PL, ativo e carteira são os saldos no fim do período, não a média. Eficiência = despesas de pessoal e administrativas ÷ (resultado da intermediação
-          antes da PDD + serviços, tarifas e pagamentos); é cálculo do site, e cada banco divulga o seu com critério próprio. Indicadores de 12 meses da DRE começam em 4T25,
-          porque o layout atual do IF.data começa em 1T25. Fonte: ${soCvm ? "CVM (ITR/DFP)" : "Banco Central — IF.data"}.</div>`;
-      grafInd("gn-roe", { xTempo: true, eixoEsq: "pct", series: [{ nome: "ROE", valores: P(roe, H.datas), tipo: "line", cor: COR.ambar }] });
-      grafInd("gn-roa", { xTempo: true, eixoEsq: "pctPronto", series: [{ nome: "ROA", valores: x100(P(roa, H.datas)), tipo: "line", cor: COR.verde }] });
+        <div class="nota secao">${soCvm ? "Fonte: CVM (ITR/DFP)." : `Trimestres desde 1T25 (layout novo do IF.data). Contas da planilha interna de rating de emissores bancários: PL e ativos são os saldos no fim do trimestre, e
+          "× 4" anualiza o trimestre. NIM, margens e spread não incluem o resultado com derivativos; o bloco Resultado inclui. Fonte: Banco Central — IF.data.`}</div>`;
+      const linha = (nome, valores, cor) => ({ nome, valores: x100(valores), tipo: "line", cor });
+      // [nome, no trimestre, anualizado, cor]
+      const ligarAnual = (id, linhas) => ligarSel(id, () => grafInd(id, { rotulos: rotT, eixoEsq: "pctPronto",
+        series: linhas.map(([nome, tri, ano, cor]) => linha(nome, modoGraf(id, "Anualizado") === "Trimestre" ? tri : ano, cor)) }));
+      ligarAnual("gn-roe", [["ROE", roeT, roe, COR.ambar], ["ROAE", roaeT, roae, "#9D9D9D"]]);
       if (soCvm) return;
-      grafInd("gn-comp", { rotulos: rotT, eixoEsq: "reais", series: [
-        { nome: "Resultado da intermediação", valores: inter, cor: COR.verde, pilha: "r" },
-        { nome: "Serviços, tarifas e pagamentos", valores: serv, cor: "#C3E29B", pilha: "r" },
-        { nome: "PDD", valores: pdd, cor: COR.vermelho, pilha: "r" },
-        { nome: "Pessoal e administrativas", valores: desp, cor: "#9D9D9D", pilha: "r" },
-        { nome: "Demais (tributos, participações e outras)", valores: demais, cor: "#6E7268", pilha: "r" },
-        { nome: "Lucro líquido", valores: lucro, tipo: "line", cor: "#EDEFE9" }] });
-      const ini12 = Math.max(0, margem.findIndex((x) => x != null));
-      grafInd("gn-marg", { rotulos: rotT.slice(ini12), eixoEsq: "pctPronto", series: [
-        { nome: "Margem da intermediação ÷ ativo", valores: x100(margem.slice(ini12)), tipo: "line", cor: COR.verde },
-        { nome: "Custo do crédito ÷ carteira", valores: x100(custo.slice(ini12)), tipo: "line", cor: COR.vermelho }] });
-      grafInd("gn-efic", { rotulos: rotT, eixoEsq: "pct", series: [{ nome: "Índice de eficiência", valores: efic, tipo: "line", cor: COR.ambar }] });
+      ligarAnual("gn-nim", [["NIM", nimT, nim, COR.ambar], ["NIM ex-PDD", nimExT, nimEx, "#9D9D9D"]]);
+      grafInd("gn-ret", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Retorno do crédito", retorno, COR.ambar), linha("Custo de captação", custo, "#9D9D9D")] });
+      grafInd("gn-marg", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Margem bruta", mBruta, COR.ambar), linha("Margem líquida", mLiq, "#9D9D9D")] });
+      ligarRsPct("gn-comp", RESULT, receitas);
     },
     ind_carteira: () => {
       const C = bk.carteiras, tot = C["Total Geral"] || vazia, inadS = C["Inadimplência"] || vazia, prob = C["Ativos problemáticos"] || vazia, H = bk.historico;
