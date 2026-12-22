@@ -10796,10 +10796,10 @@ async function abaFinanceiras(cab, abas) {
   app.innerHTML = `${cab}${abas}
     <div class="cabecalho"><div class="sub">${b.instituicoes.length} instituições do IF.data · data-base ${dataBR(b.data_base)} · por segmento prudencial (S1 a S5)
       e, dentro de cada um, do maior para o menor ativo · clique para abrir</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <div class="seletor" id="tipo-if">${[["bancos", "Bancos"], ["cooperativas", "Cooperativas"], ["nao_bancarias", "Não bancárias"], ["pagamento", "Pagamento"], ["todas", "Todas"]]
-          .map(([k, r]) => `<button data-k="${k}" class="${k === tipo ? "ativo" : ""}">${r}</button>`).join("")}</div>
-        <input class="filtro" id="busca-if" placeholder="buscar instituição ou ticker" style="max-width:240px"></div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex:none;max-width:100%">
+        <select class="filtro" id="tipo-if" aria-label="Tipo de instituição" style="width:auto">${[["todas", "Todos"], ["bancos", "Bancos"], ["cooperativas", "Cooperativas"], ["nao_bancarias", "Não bancário"], ["pagamento", "Pagamento"]]
+          .map(([k, r]) => `<option value="${k}" ${k === tipo ? "selected" : ""}>${r} (${num(b.instituicoes.filter((i) => k === "todas" || TIPOS_IF[k].includes(i.tipo_cod)).length, 0)})</option>`).join("")}</select>
+        <input class="filtro" id="busca-if" placeholder="buscar instituição ou ticker" style="width:280px;min-width:0"></div></div>
     <div class="painel aviso-4966" data-info="ifdata_4966" style="margin-bottom:10px"><h2>Mudança no IF.data em 2025 (Resolução CMN 4.966)</h2>
       <p class="sub" style="margin:0">O detalhe das demonstrações e das carteiras começa no 1º tri de 2025, quando entraram as novas regras contábeis dos bancos.
         Clique em ⓘ para entender o que mudou.</p></div>
@@ -10823,12 +10823,7 @@ async function abaFinanceiras(cab, abas) {
       <th>UF</th><th>Ativo total</th><th>Carteira</th><th>PL</th><th>Lucro 12m</th><th>ROE</th><th>Basileia</th><th>Inadimplência</th></tr></thead>
       <tbody>${linhas || `<tr><td colspan="11" class="sub">Nenhuma instituição.</td></tr>`}</tbody></table>`;
   };
-  document.getElementById("tipo-if").addEventListener("click", (ev) => {
-    const x = ev.target.closest("button"); if (!x) return;
-    tipo = x.dataset.k;
-    document.querySelectorAll("#tipo-if button").forEach((y) => y.classList.toggle("ativo", y === x));
-    desenhar();
-  });
+  document.getElementById("tipo-if").addEventListener("change", (ev) => { tipo = ev.target.value; desenhar(); });
   document.getElementById("busca-if").addEventListener("input", (ev) => { busca = ev.target.value; desenhar(); });
   desenhar();
 }
