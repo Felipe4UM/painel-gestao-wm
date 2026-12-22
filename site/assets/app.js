@@ -260,7 +260,9 @@ function grafico(el, opcoes) {
 function graficoBase(el, { rotulos, series, eixoEsq = "reais", eixoDir = null, xTempo = false, xNome = null, degrau = false,
   janela = 24, inicioTempo = null, deslizante = false, limitesEsq = null, limitesDir = null, crescimento = null, escala = null, ordemFixa = false }) {
   // crescimento: períodos por ano (4 trimestral, 2 semestral, 1 anual); as barras mostram na dica a variação a/a e contra o período anterior
+  // série com "bases" { aa, tt }: valores de comparação já prontos por ponto (quando o período anterior está fora do gráfico)
   const variacao = (s, i, passo) => {
+    if (s.bases) { const x = s.valores[i], b0 = s.bases[passo === 1 ? "tt" : "aa"][i]; return x == null || !(b0 > 0) ? null : x / b0 - 1; }
     const ltmAnt = crescimento === 1 && i === s.valores.length - 1 && "ltmAnoAnterior" in s.valores;  // LTM no fim da visão anual
     const a = s.valores[i], b = ltmAnt ? s.valores.ltmAnoAnterior : i - passo >= 0 ? s.valores[i - passo] : null;
     return a == null || b == null || b === 0 ? null : (a - b) / Math.abs(b);
@@ -10881,6 +10883,33 @@ async function mapaEleicoes(painel, turnos, [a, b], corDe) {
   desenhar();
 }
 
+// Mapa do Brasil dividido nas cinco regiões (malha do IBGE); valores = { região: { valor, parte } }
+let MAPA_REGIOES = null;
+async function mapaRegioes(el, valores) {
+  if (!MAPA_REGIOES) {
+    MAPA_REGIOES = fetch("assets/mapa-regioes.json").then((r) => { if (!r.ok) throw new Error(`mapa: HTTP ${r.status}`); return r.json(); })
+      .then((geo) => { echarts.registerMap("regioes", geo); });
+    MAPA_REGIOES.catch(() => { MAPA_REGIOES = null; });
+  }
+  try { await MAPA_REGIOES; } catch (_) { el.innerHTML = `<p class="sub">Mapa indisponível.</p>`; return; }
+  if (!el.isConnected) return;  // trocou de aba enquanto o mapa carregava
+  const nome = (n) => (n === "Centro-oeste" ? "Centro-Oeste" : n);
+  const g = echarts.init(el, null, { renderer: "canvas" });
+  graficos.push(g);
+  g.setOption({
+    backgroundColor: "transparent", textStyle: { fontFamily: "Montserrat" },
+    tooltip: { trigger: "item", backgroundColor: "#1E211B", borderColor: COR.borda, textStyle: { color: "#EDEFE9", fontSize: 12 },
+      formatter: (p) => { const v = valores[p.name]; return `<b>${nome(p.name)}</b><br>${v ? `${reais(v.valor)} · <b>${pct(v.parte, 1)}</b> da carteira` : "—"}`; } },
+    visualMap: { show: false, type: "continuous", min: 0, max: Math.max(...Object.values(valores).map((v) => v.parte), 0.01), inRange: { color: ["#2A2D28", "#5E9021", "#8CC63F"] } },
+    series: [{ type: "map", map: "regioes", roam: false, top: 8, bottom: 8, nameProperty: "name",
+      itemStyle: { areaColor: "#24271F", borderColor: "#111310", borderWidth: 1.5 },
+      label: { show: true, fontSize: 12, fontWeight: 600, lineHeight: 16, color: "#EDEFE9", textBorderColor: "rgba(17,19,16,.85)", textBorderWidth: 3,
+        formatter: (p) => `${nome(p.name)}\n${valores[p.name] ? pct(valores[p.name].parte, 1) : "—"}` },
+      emphasis: { label: { show: true, color: "#EDEFE9" }, itemStyle: { areaColor: "#9D9D9D" } }, select: { disabled: true },
+      data: Object.entries(valores).map(([name, v]) => ({ name, value: v.parte })) }],
+  });
+}
+
 /* ============ Calendário de resultados (Empresas · Informações) ============ */
 function tabelaCalendario(cal, maximo = 400) {
   if (!cal || !cal.empresas) return `<p class="sub">Calendário indisponível.</p>`;
@@ -11242,10 +11271,21 @@ async function paginaBanco(id) {
       const bruto = somaS(conta("ativo", "e1"), conta("ativo", "f1"), conta("ativo", "g1"));
       const pVenc = divS(vencidos, tot), pInad = divS(inadS, tot), pProb = divS(prob, tot), pPerda = divS(perda, bruto);
       const cobV = divS(perda, vencidos), cobI = divS(perda, inadS), cobP = divS(perda, prob);
-      const cresc = noT(H.datas.map((d, i) => { const a = H.carteira ? H.datas.indexOf(`${Number(d.slice(0, 4)) - 1}${d.slice(4)}`) : -1; return a < 0 || H.carteira[i] == null || !(H.carteira[a] > 0) ? null : H.carteira[i] / H.carteira[a] - 1; }));
+      // carteira e PL do relatório Resumo, com a base de 12 meses e a do trimestre anterior (o histórico começa antes do 1T25)
+      const meses = (d, n) => { const m = Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1 - n; return `${Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, "0")}`; };
+      const comBases = (serie) => { const em = (ym) => { const k = H.datas.findIndex((d) => d.slice(0, 7) === ym); return k < 0 || !serie ? null : serie[k]; };
+        const valores = T.map((d) => em(d.slice(0, 7))), bases = { aa: T.map((d) => em(meses(d, 12))), tt: T.map((d) => em(meses(d, 3))) };
+        const cr = (b) => valores.map((x, k) => (x == null || !(b[k] > 0) ? null : x / b[k] - 1));
+        return { valores, bases, aa: cr(bases.aa), tt: cr(bases.tt) }; };
+      const cart = comBases(H.carteira), patr = comBases(H.pl);
       const alav = noT(H.datas.map((_, i) => (H.carteira && H.carteira[i] != null && H.pl[i] > 0 ? H.carteira[i] / H.pl[i] : null)));
       const CLASSES = [["C1", "C1"], ["C2", "C2"], ["C3", "C3"], ["C4", "C4"], ["C5", "C5"], ["Sem classe informada", "Carteira não Informada ou não se Aplica"],
         ["Não individualizada", "Total não Individualizado"], ["Exterior", "Total Exterior"]].map(([r, k]) => [r, S(k)]).filter(([, v]) => tem(v)).map(([r, v], i) => [r, v, PALETA_GRAF[i % PALETA_GRAF.length]]);
+      const pf = (bk.pf || {})["|Total da Carteira de Pessoa Física"] || vazia, pj = (bk.pj || {})["|Total da Carteira de Pessoa Jurídica"] || vazia, pfpj = somaS(pf, pj);
+      const RG = bk.regiao || {}, totReg = RG["Total Geral"] || vazia, nT = T.length - 1;
+      const regioes = [["Sudeste", "Sudeste"], ["Sul", "Sul"], ["Nordeste", "Nordeste"], ["Centro-Oeste", "Centro-oeste"], ["Norte", "Norte"], ["Exterior", "Total Exterior"], ["Região não informada", "Região não Informada"]]
+        .map(([r, k]) => [r, k, RG[k] || vazia]).filter(([, , v]) => tem(v));
+      const foraMapa = regioes.filter(([, k]) => /^(Total Exterior|Região não Informada)$/.test(k)).map(([r, , v]) => `${r}: ${pct(divS(v, totReg)[nT], 1)}`);
       area().innerHTML = `<div class="grade">
           ${bloco("Qualidade")}
           ${painelG("gq-atraso", "Vencidos há mais de 15 dias e inadimplência (% da carteira)", "banco_cart_atraso")}
@@ -11259,9 +11299,11 @@ async function paginaBanco(id) {
             <b>C3:</b> desconto e garantia de recebíveis, e demais garantias.<br>
             <b>C4:</b> crédito a empresas sem garantia (capital de giro, câmbio, debêntures) e rural de investimento sem garantia.<br>
             <b>C5:</b> crédito pessoal, com ou sem consignado, crédito ao consumidor, rotativo e demais operações sem garantia.</div>`)}
+          ${bloco("Composição")}
+          ${painelG("gq-pfpj", "Pessoa física x pessoa jurídica (% da carteira)", "banco_cart_pfpj")}
+          ${painelG("gq-mapa", `Carteira por região — ${triIF(T[nT])} (% da carteira)`, "banco_cart_regiao", foraMapa.length ? `<div class="nota">Fora do mapa — ${foraMapa.join(" · ")}.</div>` : "")}
           ${bloco("Tamanho")}
-          ${painelG("gq-cresc", "Crescimento da carteira em 12 meses", "banco_cart_crescimento")}
-          ${painelG("gq-alav", "Carteira de crédito ÷ PL", "banco_cart_pl")}
+          ${painelG("gq-alav", "Carteira de crédito e patrimônio líquido", "banco_cart_pl", "", "largo")}
           ${tabInd("Dados da carteira", "ind_carteira_banco", [
             "Qualidade (% da carteira)",
             ["Vencidos há mais de 15 dias", "÷ carteira total", pVenc, pct2], ["Inadimplência", "÷ carteira total", pInad, pct2],
@@ -11270,12 +11312,16 @@ async function paginaBanco(id) {
             ["Vencidos há mais de 15 dias", "", cobV, pct], ["Inadimplência", "", cobI, pct], ["Ativos problemáticos", "", cobP, pct],
             "Classificação (R$ milhões e % da carteira)",
             ["Carteira total", "", tot, mi], ...CLASSES.map(([r, v]) => [r, "", v, mi]), ...CLASSES.map(([r, v]) => [r, "% da carteira", divS(v, tot), pct2]),
-            "Tamanho",
-            ["Crescimento da carteira", "em 12 meses", cresc, pct], ["Carteira ÷ PL", "", alav, vezes]], T.map((_, i) => i))}
+            "Composição (% da carteira)",
+            ["Pessoa física", "", divS(pf, pfpj), pct2], ["Pessoa jurídica", "", divS(pj, pfpj), pct2], ...regioes.map(([r, , v]) => [r, "", divS(v, totReg), pct2]),
+            "Tamanho (R$ milhões e crescimento)",
+            ["Carteira de crédito", "relatório Resumo", cart.valores, mi], ["Crescimento da carteira", "em 12 meses", cart.aa, pct], ["Crescimento da carteira", "no trimestre", cart.tt, pct],
+            ["Patrimônio líquido", "", patr.valores, mi], ["Crescimento do PL", "em 12 meses", patr.aa, pct], ["Crescimento do PL", "no trimestre", patr.tt, pct],
+            ["Carteira ÷ PL", "", alav, vezes]], T.map((_, i) => i))}
         </div>
         <div class="nota secao">Trimestres desde 1T25 (layout novo do IF.data). Perda esperada = provisão no balanço para crédito, arrendamento e outras operações com característica de crédito.
-          Vencidos, inadimplência, ativos problemáticos e classes vêm dos relatórios de carteira do IF.data, que podem ter alcance diferente do balanço. O crescimento em 2025 compara a
-          carteira pelas regras novas (Resolução CMN 4.966) com a de 2024 pelas antigas. Fonte: Banco Central — IF.data.</div>`;
+          Vencidos, inadimplência, ativos problemáticos e classes vêm dos relatórios de carteira do IF.data, que podem ter alcance diferente do balanço. O tamanho da carteira e o PL vêm do
+          relatório Resumo. O crescimento em 12 meses de 2025 e o do 1T25 no trimestre comparam as regras novas (Resolução CMN 4.966) com as antigas, de 2024. Fonte: Banco Central — IF.data.</div>`;
       const linha = (nome, valores, cor) => ({ nome, valores: x100(valores), tipo: "line", cor });
       grafInd("gq-atraso", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Vencidos há mais de 15 dias", pVenc, "#9D9D9D"), linha("Inadimplência", pInad, COR.ambar)] });
       grafInd("gq-prob", { rotulos: rotT, eixoEsq: "pctPronto", series: [linha("Ativos problemáticos", pProb, COR.ambar), linha("Perda esperada", pPerda, "#9D9D9D")] });
@@ -11283,8 +11329,14 @@ async function paginaBanco(id) {
       grafInd("gq-cob", { rotulos: rotT, eixoEsq: "pct", series: [...cob.map(([nome, valores, cor]) => ({ nome, valores, tipo: "line", cor })),
         ...(cob.some(([, v]) => tem(v)) ? [{ nome: "100%", valores: T.map(() => 1), tipo: "line", cor: "#9D9D9D", tracejado: true, fimRotulo: "100%" }] : [])] });
       ligarRsPct("gq-classe", CLASSES, tot, [0, 1], true);
-      grafInd("gq-cresc", { rotulos: rotT, eixoEsq: "pct", series: [{ nome: "Crescimento em 12 meses", valores: cresc, cor: COR.verde }] });
-      grafInd("gq-alav", { rotulos: rotT, eixoEsq: "vezes", series: [{ nome: "Carteira ÷ PL", valores: alav, tipo: "line", cor: COR.ambar }] });
+      grafInd("gq-pfpj", { rotulos: rotT, eixoEsq: "pct", limitesEsq: [0, 1], ordemFixa: true, series: [
+        { nome: "Pessoa física", valores: divS(pf, pfpj), cor: COR.ambar, pilha: "a" }, { nome: "Pessoa jurídica", valores: divS(pj, pfpj), cor: "#9D9D9D", pilha: "a" }] });
+      const noMapa = regioes.filter(([, k]) => !/^(Total Exterior|Região não Informada)$/.test(k));
+      if (totReg[nT] > 0 && noMapa.length) mapaRegioes(document.getElementById("gq-mapa"), Object.fromEntries(noMapa.map(([, k, v]) => [k, { valor: v[nT] || 0, parte: (v[nT] || 0) / totReg[nT] }])));
+      else grafInd("gq-mapa", { series: [] });
+      grafInd("gq-alav", { rotulos: rotT, eixoEsq: "reais", eixoDir: "vezes", crescimento: 4, ordemFixa: true, series: [
+        { nome: "Carteira de crédito", valores: cart.valores, bases: cart.bases, cor: COR.ambar }, { nome: "Patrimônio líquido", valores: patr.valores, bases: patr.bases, cor: "#9D9D9D" },
+        { nome: "Carteira ÷ PL (eixo dir.)", valores: alav, tipo: "line", eixo: "dir", cor: "#EDEFE9" }] });
     },
     perfil: () => {
       const tabelaInfo = (titulo, linhas, fmt) => `<table class="tabela"><tr><th style="text-align:left">${titulo}</th>${ultimos5.map((i) => `<th>${triIF(T[i])}</th>`).join("")}<th>∆P (%)</th></tr>

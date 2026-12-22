@@ -1147,7 +1147,8 @@ window.EXPLICATIVOS = {
         <li><b>Perda esperada:</b> saldo da provisão no balanço ÷ valor bruto de crédito, arrendamento e outras operações de crédito.</li>
         <li><b>Cobertura:</b> saldo da provisão ÷ cada um dos três saldos. Acima de 100%, a provisão é maior que o saldo com atraso ou problema.</li>
         <li><b>C1 a C5:</b> classes por garantia e tipo de operação (Resolução BCB 352): C1 garantia de imóvel ou da União; C2 bens móveis, arrendamento e garantia de bancos; C3 recebíveis e demais garantias; C4 empresas sem garantia; C5 crédito pessoal, consumidor e demais sem garantia.</li>
-        <li><b>Crescimento:</b> carteira do trimestre ÷ a do mesmo trimestre do ano anterior − 1. <b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
+        <li><b>Composição:</b> parte de pessoa física, de pessoa jurídica e de cada região na carteira. A região é a do endereço do tomador.</li>
+        <li><b>Tamanho:</b> carteira de crédito e patrimônio líquido do relatório Resumo; crescimento em 12 meses (contra o mesmo trimestre do ano anterior) e no trimestre (contra o trimestre anterior). <b>Carteira ÷ PL:</b> quantas vezes o patrimônio está emprestado.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios Resumo, Ativo e de carteira de crédito ativa. Conta feita pelo site.</p>`,
   },
@@ -1347,18 +1348,31 @@ window.EXPLICATIVOS = {
       </ul>
       <p class="sub">Fontes: Banco Central do Brasil — IF.data, relatório de carteira de crédito ativa (saldos); Resolução BCB nº 352/2023, art. 81 e Anexo I, com a redação da Resolução BCB nº 571/2026 (definições).</p>`,
   },
-  banco_cart_crescimento: {
-    titulo: "Crescimento da carteira",
+  banco_cart_pfpj: {
+    titulo: "Pessoa física x pessoa jurídica",
     html: `<ul>
-        <li><b>Conta:</b> carteira de crédito no trimestre ÷ carteira no mesmo trimestre do ano anterior − 1.</li>
-        <li>Em 2025, compara a carteira pelas regras novas (Resolução CMN 4.966) com a de 2024 pelas antigas.</li>
+        <li><b>Conta:</b> carteira de pessoa física e de pessoa jurídica ÷ soma das duas, no fim do trimestre.</li>
+        <li>Os valores em R$ e por modalidade estão na seção Carteira › Total.</li>
       </ul>
-      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo. Conta feita pelo site.</p>`,
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios de carteira de crédito ativa. Conta feita pelo site.</p>`,
+  },
+  banco_cart_regiao: {
+    titulo: "Carteira por região",
+    html: `<ul>
+        <li><b>Conta:</b> carteira de crédito de cada região ÷ carteira total, no trimestre mais recente. A região é a do endereço do tomador.</li>
+        <li><b>Cor:</b> quanto mais clara, maior a parte da região na carteira do banco.</li>
+        <li><b>Fora do mapa:</b> crédito concedido no exterior e operações sem região informada (endereço inválido ou no exterior e empréstimos não individualizados). Entram no total.</li>
+        <li>A evolução por trimestre está na tabela do fim da página.</li>
+      </ul>
+      <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatórios de carteira de crédito ativa por região geográfica (conta feita pelo site); IBGE, malha das grandes regiões (mapa).</p>`,
   },
   banco_cart_pl: {
-    titulo: "Carteira de crédito ÷ PL",
+    titulo: "Carteira de crédito e patrimônio líquido",
     html: `<ul>
-        <li><b>Conta:</b> carteira de crédito ÷ patrimônio líquido, no fim do trimestre. Quantas vezes o patrimônio está emprestado.</li>
+        <li><b>Barras:</b> saldo da carteira de crédito e patrimônio líquido no fim do trimestre, em R$, pelo relatório Resumo. A carteira pode diferir do total dos relatórios de carteira, usado na classificação e na composição.</li>
+        <li><b>Crescimento (na caixinha, ao passar o mouse):</b> <b>a/a</b> compara com o mesmo trimestre do ano anterior; <b>t/t</b>, com o trimestre anterior.</li>
+        <li><b>Linha (eixo direito):</b> carteira de crédito ÷ patrimônio líquido. Quantas vezes o patrimônio está emprestado.</li>
+        <li>O a/a de 2025 e o t/t do 1T25 comparam a carteira pelas regras novas (Resolução CMN 4.966) com a de 2024 pelas antigas.</li>
       </ul>
       <p class="sub">Fonte: Banco Central do Brasil — IF.data, relatório Resumo. Conta feita pelo site.</p>`,
   },
