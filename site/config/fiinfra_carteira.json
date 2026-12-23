@@ -196,7 +196,7 @@
   },
   "55432303000175": {
    "ticker": "BCDI11",
-   "sem_taxa": "sem relatório gerencial publicado na B3 nem no Fundos.NET"
+   "sem_taxa": "o relatório traz só a taxa de compra dos ativos e a taxa líquida de custos (CDI + 1,22% em out/26), não a taxa a mercado da carteira"
   },
   "55518017000127": {
    "ticker": "BRZD11",

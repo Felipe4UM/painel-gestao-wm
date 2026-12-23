@@ -11,12 +11,13 @@ Formatos (testados nos relatórios de set e out/2026):
 - Kinea (KDIF11): linha "Total IPCA + x% duration".
 - BTG (BDIF11): linha "Total Ativos" com a taxa a mercado IPCA+ e a duration.
 - BTG (BIDB11): ativos com peso, indexador, duration e spread sobre a NTN-B.
-- BTG (BINC11): ativos com spread em bps sobre o CDI, duration e % do PL.
+- BTG (BINC11): linha "Carteira ... 100,0%" (spread em bps sobre o CDI e duration); sem ela, a média dos ativos.
 - Capitânia (CPTI11): ativos com % do PL, indexador, taxa MTM, spread e duration.
 - Iridium (IRIF11): ativos com taxa MTM (IPCA + x / CDI + x), duration e % do PL.
 - Suno (SNID11): ativos com spread, duration e % do PL.
 - Exes (EXIF11): ativos com indexador, taxa, duration e % do portfólio.
 - Bocaina (BODB11, BODI11): texto quebrado palavra a palavra; ativos com % da carteira, indexador, taxa, spread e duration.
+- SulAmérica (SUIN11): quadro "Carrego Bruto da carteira" (CDI + x) e duration; % do PL na linha "Total de Crédito".
 - Sparta (JURO11, CDII11, ...): já lida por pipeline.fiinfra_carrego (spread, duration e % do PL).
 
 Uso: py -m pipeline.fiinfra_leitor --gravar   (teste com dumps de texto: py -m pipeline.fiinfra_leitor data/relatorios/_txt)
@@ -54,6 +55,35 @@ def _resumo(linhas, modelo, pagina, **extra):
             out["taxa"] = _media(linhas, "taxa")
     if any("spread" in x for x in linhas):
         out["spread"] = _media(linhas, "spread")
+    return out
+
+
+RATING = r"(?:AAA|AA|A|BBB|BB|B|CCC|CC|C|D)[+-]?"
+
+
+def normalizar(pags):
+    """Página de tabela que o PDF entrega quase uma palavra por linha (BDIF11 e CPTI11 desde out/2026): volta a uma linha por ativo."""
+    out = []
+    for t in pags:
+        ls = [x for x in t.splitlines() if x.strip()]
+        j = re.sub(r"\s+", " ", t)
+        btg, cap = "Taxa Mercado" in j, "Spread Over B" in j and "% PL" in j
+        if not (btg or cap) or len(ls) < 40 or sum(len(x.split()) for x in ls) / len(ls) > 3:
+            out.append(t)
+            continue
+        j = re.sub(r"(\d) ?, ?(\d)", r"\1,\2", j)
+        j = re.sub(r"(,\d+) %", r"\1%", j)
+        if btg:
+            j = re.sub(rf"({N}% {N} {RATING}) -(?= )", r"\1-", j)               # rating "AA -" → "AA-"
+            j = re.sub(rf"({N}% {N}% {N} (?:{RATING}|-))(?= |$)", r"\1\n", j)
+            j = re.sub(r" (?=Total Crédito |Total Ativos )", "\n", j)
+            j = re.sub(rf"(Total Ativos [\d.,]+ 100% {N}% {N})", r"\1\n", j)
+            j = re.sub(r"(Rating \(R\$ mi, %\) \( ?anos ?\))", r"\1\n", j)
+        else:
+            j = re.sub(rf"( {RATING}) - (?=(?:IPCA|CDI) )", r"\1- ", j)
+            j = re.sub(rf"((?:IPCA|CDI) \+ {N}% {N}% {N})(?= |$)", r"\1\n", j)
+            j = re.sub(r"(Duration \(Anos\))", r"\1\n", j)
+        out.append("\n".join(x.strip() for x in j.split("\n")))
     return out
 
 
@@ -115,6 +145,11 @@ def btg_bps(pags):
     for i, ln in _linhas(pags):
         if "Spread (bps.)" not in pags[i - 1]:
             continue
+        m = re.match(rf"^Carteira (-?\d+) ({N}) [\d.,]+ 100,0%$", ln)
+        if m:   # linha de total do gestor: não entra na média dos ativos
+            sp = int(m.group(1)) / 100
+            return {"modelo": "BTG (spread em bps sobre CDI)", "origem": "total do gestor", "indexador": "CDI", "taxa": sp, "spread": sp,
+                    "duration": f_(m.group(2)), "cobertura": 100.0, "pagina": i, "referencia": "CDI", "obs": "spread e duration do total da carteira"}
         m = re.search(rf" (-?\d+) ({N}) [\d.,]+ ({N})%$", ln)
         if m and ln not in vist:
             vist.add(ln)
@@ -191,6 +226,19 @@ def bocaina(pags):
     return r if r and r["cobertura"] > 30 else None
 
 
+def sulamerica(pags):
+    for i, t in enumerate(pags, 1):
+        j = re.sub(r"\s+", " ", t)
+        m = re.search(rf"(IPCA|CDI) ?\+ ?({N}) ?%? a\.a\. Carrego Bruto da carteira", j)
+        if m and "Duration da carteira" in j:
+            d = re.search(rf"Duration da carteira ({N}) anos", j)
+            c = re.search(rf"Total de Crédito [\d.,]+ ({N})%", re.sub(r"\s+", " ", " ".join(pags)))
+            return {"modelo": "SulAmérica", "origem": "total do gestor", "indexador": m.group(1), "taxa": f_(m.group(2)),
+                    "duration": f_(d.group(1)) if d else None, "cobertura": f_(c.group(1)) if c else 100.0, "pagina": i,
+                    "obs": "carrego bruto e duration da carteira informados pelo gestor"}
+    return None
+
+
 def sparta(pags):
     L, pg = [], None
     for i, ln in _linhas(pags):
@@ -203,7 +251,7 @@ def sparta(pags):
 
 
 # ordem: primeiro quem traz o total do gestor; depois os de ativo a ativo
-LEITORES = [itau, kinea, btg_total, btg_spread_ntnb, btg_bps, capitania, iridium, exes, bocaina, suno, sparta]
+LEITORES = [itau, kinea, btg_total, btg_spread_ntnb, btg_bps, capitania, iridium, exes, bocaina, suno, sulamerica, sparta]
 
 
 # carrego da carteira que o próprio gestor escreve no relatório (para conferir a conta do leitor)
@@ -218,6 +266,7 @@ DIVULGADO = [
     (r"R\$ ?[\d.,]+ ?(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?\d+ Emissores", "carteira"),                         # BTG (BIDB, quadro de resumo)
     (r"(IPCA|CDI) ?\+ ?(\d+,\d+) ?% ?Retorno médio dos Ativos", "carteira"),                              # Exes (quadro de resumo)
 ]
+DIVULGADO_PRE = r"(?<!\+ )(?<![\d,])(\d+,\d+) ?% ?Carrego da [Cc]arteira"   # Sparta prefixado (PREE11): taxa sem indexador
 
 
 SPREAD_DIV = [
@@ -248,6 +297,11 @@ def divulgado(pags):
         m = re.search(rx, t)
         if m:
             return {"indexador": m.group(1), "taxa": f_(m.group(2)), "base": base, "trecho": t[max(0, m.start() - 40):m.end() + 30]}
+    m = re.search(DIVULGADO_PRE, t) if "IDkA Pré" in t else None
+    if m:
+        r = {"indexador": "PRE", "taxa": f_(m.group(1)), "base": "carteira", "trecho": t[max(0, m.start() - 40):m.end() + 30]}
+        d = re.search(r"(\d+,\d+) anos Duration do Risco de Mercado", t)
+        return {**r, "duration_mercado": f_(d.group(1))} if d else r
     return None
 
 
@@ -312,7 +366,7 @@ def gravar():
         m = re.search(r"id=(\d+)", u["url"])
         did = m.group(1) if m else re.sub(r"\W", "", u["url"].rsplit("/", 1)[-1])[:60]
         try:
-            pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, u["cnpj"], {"id": did, "url": None if m else u["url"]}))).pages]
+            pags = normalizar([p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, u["cnpj"], {"id": did, "url": None if m else u["url"]}))).pages])
         except Exception as e:   # noqa: BLE001 - PDF que não abre fica sem leitura
             print(tk, "não abriu:", e.__class__.__name__)
             continue
@@ -327,7 +381,7 @@ def gravar():
 
 POR_MODELO = {"Itaú": "itau", "Kinea": "kinea", "BTG (taxa a mercado)": "btg_total", "BTG (spread sobre NTN-B)": "btg_spread_ntnb",
               "BTG (spread em bps sobre CDI)": "btg_bps", "Capitânia": "capitania", "Iridium": "iridium", "Exes": "exes", "Bocaina": "bocaina",
-              "Suno": "suno", "Sparta": "sparta"}
+              "Suno": "suno", "SulAmérica": "sulamerica", "Sparta": "sparta"}
 MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
 HIST = Path(__file__).resolve().parent.parent / "site" / "config" / "fiinfra_carteira_hist.json"
 # ativos de cada mês (FI-Infra do Monitoramento, últimos 13 meses) para Carteira › Alterações (entradas e saídas mês a mês)
@@ -376,6 +430,7 @@ def historico(meses=24):
     k = hoje.year * 12 + hoje.month - 1 - 13
     corte_at = f"{k // 12}-{k % 12 + 1:02d}"   # 13 meses de relatório: o mais antigo só serve de base para o 1º mês
     ativos_out = {}
+    auto = {**auto, **{c: {"ticker": f["ticker"]} for c, f in fi.items() if c not in auto}}   # fundo que começou a publicar relatório
     for cnpj, a in auto.items():
         f = fi.get(cnpj) or {}
         por_mes = {}
@@ -387,6 +442,8 @@ def historico(meses=24):
             if not m or m < corte:
                 continue
             quando = datetime.strptime(x["data"][:10], "%d/%m/%Y") if x.get("data") else datetime(1900, 1, 1)
+            # relatório ou carta do gestor antes da "Carta aos Cotistas" avulsa (convite, aviso); no mesmo tipo, o último entregue
+            quando = (bool(re.search(r"(?i)relat[óo]rio (gerencial|mensal)|carta do gestor|carta mensal", nome)), quando)
             if m not in por_mes or quando > por_mes[m][0]:
                 por_mes[m] = (quando, x)
         velho = (antigo.get(cnpj) or {}).get("meses", {})
@@ -400,11 +457,11 @@ def historico(meses=24):
                 continue
             did = re.sub(r"\W", "", x.get("id") or x["link"].rsplit("/", 1)[-1])[:60]
             try:
-                pags = [p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, cnpj, {"id": did, "url": x["link"]}))).pages]
+                pags = normalizar([p.extract_text() or "" for p in pypdf.PdfReader(str(fn._baixar(s, cnpj, {"id": did, "url": x["link"]}))).pages])
             except Exception as e:  # noqa: BLE001
                 print(a["ticker"], m, "não abriu:", e.__class__.__name__)
                 continue
-            fx = next((f for f in LEITORES if f.__name__ == POR_MODELO.get(a["modelo"])), None)
+            fx = next((f for f in LEITORES if f.__name__ == POR_MODELO.get(a.get("modelo"))), None)
             try:
                 r = fx(pags) if fx else ler(pags)
             except (ValueError, AttributeError):
@@ -414,14 +471,16 @@ def historico(meses=24):
                                   if r.get("origem") == "total do gestor" else divulgado(pags))
                 r["divulgado_spread"] = ({"spread": r["spread"], "trecho": "total da tabela de carteira"}
                                          if r.get("origem") == "total do gestor" and r.get("spread") is not None else spread_divulgado(pags, r["divulgado"]))
-            if r and (r.get("cobertura") or 0) >= 70:
+            # com muito caixa a tabela de ativos cobre menos do PL; vale quando a taxa é a que o gestor escreve para a carteira toda (prefixado)
+            if r and ((r.get("cobertura") or 0) >= 70 or (r.get("divulgado") or {}).get("indexador") == "PRE"):
                 lidos[m] = {**r, "url": x["link"], "relatorio": x.get("especie") or x.get("tipo")}
             if acomp and m >= corte_at:
                 at = AL._ativos(pags, a["modelo"])
                 if at:
                     lista[m] = {"url": x["link"], "pagina": r.get("pagina") if r else None,
                                 "ativos": [[z.get("codigo"), (z.get("descricao") or "").strip(), z.get("peso"), z.get("rating")] for z in at]}
-        out[cnpj] = {"ticker": a["ticker"], "meses": lidos}
+        if lidos or a.get("url"):
+            out[cnpj] = {"ticker": a["ticker"], "meses": lidos}
         if acomp and lista:
             ativos_out[cnpj] = {"ticker": a["ticker"], "meses": dict(sorted(lista.items()))}
         print(a["ticker"], len(por_mes), "relatórios,", len(lidos), "lidos:", ", ".join(f"{m}:{(v.get('taxa') if v.get('taxa') is not None else v.get('spread'))}" for m, v in lidos.items()))
@@ -433,12 +492,13 @@ def historico(meses=24):
     # no histórico: assim o carrego acompanha sozinho cada carta nova, sem depender da lista fixa fiinfra_ultimos.json
     novos = 0
     for cnpj, h in out.items():
-        if not h["meses"] or cnpj not in auto:
+        if not h["meses"]:
             continue
         m = max(h["meses"])
         if (auto[cnpj].get("mes") or "") < m:
             auto[cnpj] = {"ticker": h["ticker"], "modelo": auto[cnpj].get("modelo"), "mes": m, **h["meses"][m]}
             novos += 1
+    auto = {c: v for c, v in auto.items() if v.get("url")}   # fundo sem relatório legível não entra
     d = json.loads(SAIDA.read_text(encoding="utf-8"))
     d.update(fundos=auto, lido_em=date.today().isoformat())
     SAIDA.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")

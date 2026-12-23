@@ -174,6 +174,10 @@ def _do_leitor(r, b, ntnb_hoje):
         if r.get("modelo") == "Bocaina" and dv.get("indexador") in ("CDI", "IPCA") and dv.get("taxa") is not None:
             # carteira mista (IPCA e CDI): a Bocaina converte tudo para o indexador do fundo; a média da tabela misturaria referências
             idx, taxa = dv["indexador"], dv["taxa"]
+        elif simples == "PRE":   # prefixado (Sparta): a taxa que o gestor escreve no relatório
+            if dv.get("indexador") != "PRE":
+                return None
+            idx, taxa = "PRE", dv["taxa"]
         elif ref == "CDI":
             idx, taxa = "CDI", r["spread"]
         elif dv.get("indexador") == "IPCA" and dv.get("taxa") is not None:
@@ -281,7 +285,7 @@ def gerar():
             ref, ref_data = _ref_ntnb(ntnb[max(ntnb)], dur or 5.0), ntnb_data
         else:
             c = sorted((y["anos"], y["taxa"]) for y in pre)
-            alvo = dur or 2.0
+            alvo = (x.get("divulgado") or {}).get("duration_mercado") or dur or 2.0   # prazo de juros do fundo, não o de crédito
             ref = next((v0 + (v1 - v0) * (alvo - a0) / (a1 - a0) for (a0, v0), (a1, v1) in zip(c, c[1:]) if a0 <= alvo <= a1), c[0][1] if c else None)
             ref_data = ntnb_data
         h = {"ref": round(ref, 2) if ref else None, "ref_data": ref_data, **hoje, "relatorio": x.get("mes"), "duration": dur, "duration_estimada": dur is None}
