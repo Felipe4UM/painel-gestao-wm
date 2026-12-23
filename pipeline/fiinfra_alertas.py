@@ -52,12 +52,17 @@ def _ativos(pags, modelo):
         vist = set()
         for t in pags:
             j = re.sub(r"\s+", " ", t)
-            for m in re.finditer(rf"\b([A-Z0-9]{{6}}) ([^%]{{1,40}}?) ({N})% (IPCA|CDI|-) ({N})% (-?{N})% {N} (.{{1,25}}?) ({RAT})(?= [A-Z0-9]{{6}} |\s*$| \d)", j):
-                if m.group(1) in vist:
+            if "Spread atual" not in j and "Spread Atual" not in j:
+                continue
+            j = re.sub(rf"(?<= )({L.RATING}) -(?= )", r"\1-", j)   # o PDF separa o sinal: "AA -" é AA-, não "sem rating"
+            for m in re.finditer(rf"([^%]{{1,60}}?) ({N})% (IPCA|CDI|-) ({N})% (-?{N})% {N} (.{{1,25}}?) ({RAT})(?= [A-Z0-9]|\s*$)", j):
+                c = re.search(r"\b(?=[A-Z]*\d)([A-Z0-9]{6}) (.+)$", m.group(1))   # CRI e cota de FIDC vêm sem código: fica o nome
+                cod, desc = c.groups() if c else (m.group(1).strip(), m.group(1).strip())
+                if cod in vist:
                     continue
-                vist.add(m.group(1))
-                out.append({"codigo": m.group(1), "descricao": m.group(2), "peso": f_(m.group(3)), "idx": m.group(4), "taxa": f_(m.group(5)),
-                            "spread": f_(m.group(6)), "rating": m.group(8)})
+                vist.add(cod)
+                out.append({"codigo": cod, "descricao": desc, "peso": f_(m.group(2)), "idx": m.group(3), "taxa": f_(m.group(4)),
+                            "spread": f_(m.group(5)), "rating": m.group(7)})
         return out
     vist = set()
     for _, ln in L._linhas(pags):

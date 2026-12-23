@@ -2,7 +2,7 @@
 Monitor de crédito (skill IAgo): fundos de crédito do Monitoramento olhados por rating e por grupo controlador.
 
 Para cada FI-Infra com tabela de carteira legível (os do Monitoramento, config/monitoramento.csv, ficam marcados), lê a tabela de carteira do último relatório
-(data/relatorios/{cnpj}/AAAA-MM.txt, extrator pipeline.relatorios_gerenciais) com o leitor da gestora
+(o mesmo PDF e o mesmo mês usados no carrego: site/config/fiinfra_carteira_auto.json) com o leitor da gestora
 (pipeline.fiinfra_alertas.PADROES) e calcula:
   - % do PL em cada rating (S/R primeiro, do pior ao melhor);
   - os ativos abaixo de A (BBB+ ou pior) e os sem rating, ligados ao grupo controlador pelo cadastro
@@ -24,8 +24,17 @@ import re
 from datetime import date
 from pathlib import Path
 
+import pypdf
+
 from pipeline import fiinfra_alertas as A
 from pipeline import fiinfra_leitor as L
+from pipeline import fundosnet as fn
+
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "site" / "config" / "monitor_credito.json"
@@ -37,6 +46,13 @@ ABAIXO = set(ORDEM[:ORDEM.index("BBB+") + 1])
 def rating(r):
     r = re.sub(r"(?i)^(moody's|fitch|s&p):\s*", "", (r or "").strip())
     return {"-": "S/R", "Sem rating": "S/R", "SEM RATING": "S/R", "NR": "S/R", "S/R": "S/R", "": "S/R"}.get(r, r)
+
+
+def _paginas(s, cnpj, url):
+    m = re.search(r"id=(\d+)", url)
+    did = m.group(1) if m else re.sub(r"\W", "", url.rsplit("/", 1)[-1])[:60]
+    arq = fn._baixar(s, cnpj, {"id": did, "url": None if m else url})
+    return L.normalizar([p.extract_text() or "" for p in pypdf.PdfReader(str(arq)).pages])
 
 
 def _pl(cnpj):
@@ -108,22 +124,16 @@ def gerar():
         for t in x.get("tickers") or [x.get("id")]:
             emp.setdefault(t[:4], x)
     fundos, grupos = {}, {}
+    s = fn._sessao()
     for cnpj, r in auto.items():
         if r.get("modelo") not in A.PADROES and r.get("modelo") != "Bocaina":
             continue
-        # texto do último relatório: o do extrator (fundos acompanhados) ou o do leitor de carteira (demais FI-Infra)
-        pasta = RAIZ / "data" / "relatorios" / cnpj
-        txts = sorted(pasta.glob("20??-??.txt")) if pasta.exists() else []
-        if txts:
-            mes = txts[-1].stem
-            pags = re.split(r"\[p\. \d+\]", txts[-1].read_text(encoding="utf-8"))[1:]
-        else:
-            alt = RAIZ / "data" / "relatorios" / "_txt" / f"{r['ticker']}.txt"
-            if not alt.exists():
-                continue
-            pags = L.paginas_txt(alt)
-            mm = re.search(r"(?i)(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*[/\-]?\s*(\d{4}|\d{2})", r.get("relatorio") or "")
-            mes = L._mes_ref(r.get("relatorio"), None) if mm else None
+        # último relatório lido pelo leitor de carteira: PDF e mês saem do mesmo registro, para o rótulo nunca divergir dos dados
+        mes = r.get("mes") or L._mes_ref(r.get("relatorio"), None)
+        try:
+            pags = _paginas(s, cnpj, r["url"])
+        except Exception as e:  # noqa: BLE001 - sem o PDF, melhor parar do que publicar o monitor sem um dos fundos
+            raise RuntimeError(f"{r['ticker']}: relatório de {mes} não abriu ({e.__class__.__name__}); monitor anterior mantido") from e
         ativos = A._ativos(pags, r["modelo"])
         pl = _pl(cnpj)
         dist = {}

@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-07",
+ "gerado_em": "2026-12-23",
  "ordem_ratings": [
   "S/R",
   "D",
@@ -28,223 +28,247 @@
  "fundos": {
   "40502607000194": {
    "ticker": "BDIF11",
-   "mes": "2026-09",
-   "pl": 1368807296.0,
+   "mes": "2026-11",
+   "pl": 1378866176.0,
    "monitorado": false,
-   "ativos": 68,
-   "lido": 92.8,
+   "ativos": 73,
+   "lido": 94.9,
    "dist": [
     [
      "S/R",
-     20.26
+     20.2
     ],
     [
      "CCC-",
-     2.0
+     2.1
     ],
     [
      "B-",
-     2.52
+     2.4
     ],
     [
      "A-",
-     1.26
+     1.3
     ],
     [
      "A",
-     8.83
+     8.2
     ],
     [
      "A+",
-     4.71
+     4.5
     ],
     [
      "AA-",
-     5.8
+     7.4
     ],
     [
      "AA",
-     14.06
+     17.7
     ],
     [
      "AA+",
-     6.8
+     7.0
     ],
     [
      "AAA",
-     26.55
+     24.1
     ]
    ],
-   "abaixo_de_a": 4.52,
-   "sem_rating": 20.26
+   "abaixo_de_a": 4.5,
+   "sem_rating": 20.2
   },
   "42294971000131": {
    "ticker": "BIDB11",
-   "mes": "2026-10",
-   "pl": 188732112.0,
+   "mes": "2026-11",
+   "pl": 188936416.0,
    "monitorado": false,
-   "ativos": 62,
-   "lido": 93.5,
+   "ativos": 64,
+   "lido": 93.2,
    "dist": [
     [
-     "BB",
-     0.42
+     "CCC",
+     0.44
     ],
     [
      "A+",
-     5.08
+     5.11
     ],
     [
      "AA-",
-     11.61
+     7.86
     ],
     [
      "AA",
-     14.76
+     18.07
     ],
     [
      "AA+",
-     13.88
+     18.64
     ],
     [
      "AAA",
-     47.74
+     43.03
     ]
    ],
-   "abaixo_de_a": 0.42,
+   "abaixo_de_a": 0.44,
    "sem_rating": 0
   },
   "55239865000105": {
    "ticker": "BINC11",
    "mes": "2026-10",
-   "pl": 1149534592.0,
+   "pl": 1149668224.0,
    "monitorado": false,
-   "ativos": 67,
-   "lido": 80.3,
+   "ativos": 80,
+   "lido": 88.3,
    "dist": [
     [
      "S/R",
-     17.6
+     17.4
     ],
     [
      "A",
-     1.1
+     0.2
     ],
     [
      "A+",
-     3.3
+     2.1
     ],
     [
      "AA-",
-     6.2
+     6.7
     ],
     [
      "AA",
-     19.0
+     16.2
     ],
     [
      "AA+",
-     5.0
+     6.7
     ],
     [
      "AAA",
-     28.1
+     39.0
     ]
    ],
    "abaixo_de_a": 0,
-   "sem_rating": 17.6
+   "sem_rating": 17.4
   },
   "41771670000199": {
    "ticker": "BODB11",
-   "mes": "2026-10",
-   "pl": 498269952.0,
+   "mes": "2026-11",
+   "pl": 498510304.0,
    "monitorado": false,
-   "ativos": 41,
-   "lido": 91.4,
+   "ativos": 45,
+   "lido": 80.2,
    "dist": [
     [
      "S/R",
-     29.7
+     2.1
+    ],
+    [
+     "CCC-",
+     1.1
     ],
     [
      "BBB+",
-     1.4
+     1.1
+    ],
+    [
+     "A-",
+     5.5
     ],
     [
      "A",
-     13.8
+     14.9
     ],
     [
      "A+",
-     8.9
+     6.9
+    ],
+    [
+     "AA-",
+     14.9
     ],
     [
      "AA",
-     20.2
+     16.9
     ],
     [
      "AA+",
-     3.0
+     2.9
     ],
     [
      "AAA",
-     14.4
+     13.9
     ]
    ],
-   "abaixo_de_a": 1.4,
-   "sem_rating": 29.7
+   "abaixo_de_a": 2.2,
+   "sem_rating": 2.1
   },
   "64026723000142": {
    "ticker": "BODI11",
-   "mes": "2026-10",
-   "pl": 253291680.0,
+   "mes": "2026-11",
+   "pl": 245948128.0,
    "monitorado": false,
-   "ativos": 42,
-   "lido": 92.2,
+   "ativos": 45,
+   "lido": 81.5,
    "dist": [
     [
      "S/R",
-     19.1
+     1.0
     ],
     [
      "BBB",
-     4.6
+     2.0
+    ],
+    [
+     "BBB+",
+     3.4
+    ],
+    [
+     "A-",
+     1.5
     ],
     [
      "A",
-     17.9
+     16.3
     ],
     [
      "A+",
-     9.0
+     7.4
+    ],
+    [
+     "AA-",
+     11.3
     ],
     [
      "AA",
-     23.1
+     19.9
     ],
     [
      "AA+",
-     0.8
+     1.3
     ],
     [
      "AAA",
-     17.7
+     17.4
     ]
    ],
-   "abaixo_de_a": 4.6,
-   "sem_rating": 19.1
+   "abaixo_de_a": 5.4,
+   "sem_rating": 1.0
   },
   "48973783000116": {
    "ticker": "CDII11",
-   "mes": "2026-10",
-   "pl": 2696876288.0,
+   "mes": "2026-11",
+   "pl": 2701525504.0,
    "monitorado": false,
-   "ativos": 387,
-   "lido": 92.4,
+   "ativos": 402,
+   "lido": 100.7,
    "dist": [
     [
      "S/R",
-     6.2
+     4.7
     ],
     [
      "C",
@@ -256,15 +280,15 @@
     ],
     [
      "BBB",
-     0.6
+     1.2
     ],
     [
      "A",
-     1.3
+     2.6
     ],
     [
      "A+",
-     4.9
+     3.9
     ],
     [
      "AA-",
@@ -272,42 +296,42 @@
     ],
     [
      "AA",
-     4.8
+     6.9
     ],
     [
      "AA+",
-     8.2
+     8.0
     ],
     [
      "AAA",
-     59.9
+     66.9
     ]
    ],
-   "abaixo_de_a": 1.8,
-   "sem_rating": 6.2
+   "abaixo_de_a": 2.4,
+   "sem_rating": 4.7
   },
   "38065012000177": {
    "ticker": "CPTI11",
-   "mes": "2026-09",
-   "pl": 1139465600.0,
+   "mes": "2026-11",
+   "pl": 1140819200.0,
    "monitorado": false,
-   "ativos": 104,
-   "lido": 100.1,
+   "ativos": 108,
+   "lido": 98.4,
    "dist": [
     [
      "S/R",
-     24.4
+     23.6
+    ],
+    [
+     "CCC",
+     2.4
     ],
     [
      "CCC+",
-     3.2
+     2.8
     ],
     [
      "B-",
-     2.3
-    ],
-    [
-     "BB",
      2.3
     ],
     [
@@ -316,51 +340,51 @@
     ],
     [
      "BBB+",
-     0.8
+     1.0
     ],
     [
      "A-",
-     5.1
+     5.2
     ],
     [
      "A",
-     7.8
+     6.5
     ],
     [
      "A+",
-     7.1
+     7.4
     ],
     [
      "AA-",
-     14.7
+     13.3
     ],
     [
      "AA",
-     7.5
+     7.6
     ],
     [
      "AA+",
-     14.2
+     12.5
     ],
     [
      "AAA",
-     10.4
+     13.5
     ]
    ],
-   "abaixo_de_a": 8.9,
-   "sem_rating": 24.4
+   "abaixo_de_a": 8.8,
+   "sem_rating": 23.6
   },
   "58390457000130": {
    "ticker": "DIVS11",
    "mes": "2026-11",
-   "pl": 965211584.0,
+   "pl": 985010752.0,
    "monitorado": false,
-   "ativos": 353,
-   "lido": 86.8,
+   "ativos": 440,
+   "lido": 96.1,
    "dist": [
     [
      "S/R",
-     3.2
+     1.9
     ],
     [
      "CCC+",
@@ -368,15 +392,15 @@
     ],
     [
      "BBB",
-     0.2
+     0.7
     ],
     [
      "A",
-     0.4
+     0.8
     ],
     [
      "A+",
-     1.0
+     0.7
     ],
     [
      "AA-",
@@ -384,179 +408,183 @@
     ],
     [
      "AA",
-     2.3
+     4.8
     ],
     [
      "AA+",
-     6.8
+     7.1
     ],
     [
      "AAA",
-     69.8
+     77.0
     ]
    ],
-   "abaixo_de_a": 0.9,
-   "sem_rating": 3.2
+   "abaixo_de_a": 1.4,
+   "sem_rating": 1.9
   },
   "34633510000118": {
    "ticker": "IFRA11",
-   "mes": "2026-10",
-   "pl": 1374677632.0,
+   "mes": "2026-11",
+   "pl": 1362350464.0,
    "monitorado": true,
    "ativos": 91,
-   "lido": 99.5,
+   "lido": 101.1,
    "dist": [
     [
      "S/R",
-     19.49
+     17.05
+    ],
+    [
+     "CCC",
+     2.07
     ],
     [
      "CCC+",
-     0.9
-    ],
-    [
-     "BB",
-     2.01
+     0.92
     ],
     [
      "BBB",
-     1.0
+     0.99
     ],
     [
      "A-",
-     2.06
+     2.02
     ],
     [
      "A",
-     9.69
+     10.0
     ],
     [
      "A+",
-     4.88
+     4.94
     ],
     [
      "AA-",
-     13.2
+     13.4
     ],
     [
      "AA",
-     19.02
+     19.38
     ],
     [
      "AA+",
-     12.3
+     15.03
     ],
     [
      "AAA",
-     14.97
+     15.34
     ]
    ],
-   "abaixo_de_a": 3.91,
-   "sem_rating": 19.49
+   "abaixo_de_a": 3.98,
+   "sem_rating": 17.05
   },
   "53556099000179": {
    "ticker": "IFRI11",
-   "mes": "2026-10",
-   "pl": 1470695296.0,
+   "mes": "2026-11",
+   "pl": 1431045632.0,
    "monitorado": false,
-   "ativos": 122,
-   "lido": 93.8,
+   "ativos": 118,
+   "lido": 95.4,
    "dist": [
     [
      "S/R",
-     18.1
+     16.44
     ],
     [
      "CCC+",
-     0.82
+     0.84
+    ],
+    [
+     "BBB",
+     0.64
     ],
     [
      "A-",
-     1.35
+     1.28
     ],
     [
      "A",
-     7.03
+     8.86
     ],
     [
      "A+",
-     4.44
+     4.34
     ],
     [
      "AA-",
-     14.72
+     12.47
     ],
     [
      "AA",
-     14.02
+     15.19
     ],
     [
      "AA+",
-     10.9
+     15.71
     ],
     [
      "AAA",
-     22.4
+     19.64
     ]
    ],
-   "abaixo_de_a": 0.82,
-   "sem_rating": 18.1
+   "abaixo_de_a": 1.48,
+   "sem_rating": 16.44
   },
   "55940336000126": {
    "ticker": "IRIF11",
-   "mes": "2026-10",
-   "pl": 44460320.0,
+   "mes": "2026-11",
+   "pl": 44764132.0,
    "monitorado": false,
-   "ativos": 33,
-   "lido": 76.7,
+   "ativos": 29,
+   "lido": 77.9,
    "dist": [
     [
      "B-",
-     3.36
+     3.52
     ],
     [
      "BBB+",
-     2.6
+     2.52
     ],
     [
      "A-",
-     8.11
+     7.99
     ],
     [
      "A",
-     7.87
+     7.77
     ],
     [
      "A+",
-     3.74
+     3.51
     ],
     [
      "AA-",
-     4.81
+     4.74
     ],
     [
      "AA",
-     8.66
+     8.59
     ],
     [
      "AA+",
-     10.44
+     10.41
     ],
     [
      "AAA",
-     27.11
+     28.83
     ]
    ],
-   "abaixo_de_a": 5.96,
+   "abaixo_de_a": 6.04,
    "sem_rating": 0
   },
   "42730834000100": {
    "ticker": "JURO11",
    "mes": "2026-11",
-   "pl": 2040662272.0,
+   "pl": 2079964416.0,
    "monitorado": true,
-   "ativos": 424,
-   "lido": 104.6,
+   "ativos": 425,
+   "lido": 105.5,
    "dist": [
     [
      "S/R",
@@ -584,7 +612,7 @@
     ],
     [
      "AA-",
-     6.9
+     7.8
     ],
     [
      "AA",
@@ -605,9 +633,9 @@
   "26324298000189": {
    "ticker": "KDIF11",
    "mes": "2026-11",
-   "pl": 2677259520.0,
+   "pl": 2700140544.0,
    "monitorado": true,
-   "ativos": 81,
+   "ativos": 82,
    "lido": 92.0,
    "dist": [
     [
@@ -658,10 +686,54 @@
    "abaixo_de_a": 13.3,
    "sem_rating": 5.4
   },
+  "65654838000144": {
+   "ticker": "PREE11",
+   "mes": "2026-11",
+   "pl": 403257536.0,
+   "monitorado": false,
+   "ativos": 265,
+   "lido": 60.4,
+   "dist": [
+    [
+     "S/R",
+     1.4
+    ],
+    [
+     "BBB",
+     0.2
+    ],
+    [
+     "A",
+     0.9
+    ],
+    [
+     "A+",
+     0.1
+    ],
+    [
+     "AA-",
+     0.7
+    ],
+    [
+     "AA",
+     1.6
+    ],
+    [
+     "AA+",
+     5.3
+    ],
+    [
+     "AAA",
+     50.2
+    ]
+   ],
+   "abaixo_de_a": 0.2,
+   "sem_rating": 1.4
+  },
   "48969881000180": {
    "ticker": "SNID11",
    "mes": "2026-09",
-   "pl": 66398476.0,
+   "pl": 66159256.0,
    "monitorado": false,
    "ativos": 49,
    "lido": 96.8,
@@ -724,10 +796,10 @@
    "fonte": "https://maisretorno.com/debentures/btcl12",
    "detalhe": "Torres de telecomunicações; controlador não encontrado nas fontes públicas.",
    "exposicao": {
-    "BDIF11": 3.87,
-    "CPTI11": 1.8,
-    "IFRA11": 2.26,
-    "IFRI11": 1.37
+    "BDIF11": 3.8,
+    "CPTI11": 2.0,
+    "IFRA11": 2.34,
+    "IFRI11": 1.47
    },
    "series": [
     {
@@ -735,52 +807,50 @@
      "codigo": "BTCL12",
      "emissor": "Telecomunicações Telecomunicações BTC",
      "rating": "S/R",
-     "peso": 3.87,
-     "taxa": 10.18,
+     "peso": 3.8,
+     "taxa": 10.15,
      "spread": null,
      "idx": null,
-     "valor": 52972842
+     "valor": 52396915
     },
     {
      "fundo": "CPTI11",
      "codigo": "BTCL12",
      "emissor": "Debênture BTC 1S 2E",
      "rating": "S/R",
-     "peso": 1.8,
-     "taxa": 12.05,
-     "spread": 4.38,
+     "peso": 2.0,
+     "taxa": 10.1,
+     "spread": 2.55,
      "idx": "IPCA",
-     "valor": 20510381
+     "valor": 22816384
     },
     {
      "fundo": "IFRA11",
      "codigo": "BTCL12",
      "emissor": "BTC Telecomunicações",
      "rating": "S/R",
-     "peso": 2.26,
-     "taxa": 10.41,
-     "spread": 2.32,
+     "peso": 2.34,
+     "taxa": 10.15,
+     "spread": 2.5,
      "idx": null,
-     "valor": 31067714
+     "valor": 31879001
     },
     {
      "fundo": "IFRI11",
      "codigo": "BTCL12",
      "emissor": "BTC Telecomunicações",
      "rating": "S/R",
-     "peso": 1.37,
-     "taxa": 2.39,
+     "peso": 1.47,
+     "taxa": 2.5,
      "spread": null,
      "idx": null,
-     "valor": 20148526
+     "valor": 21036371
     }
    ],
-   "valor": 124699463,
+   "valor": 128128671,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": [
-    "spread de até 4,4%"
-   ]
+   "sinais": []
   },
   {
    "grupo": "FIDC Itaú Pirineus (Itaú Asset)",
@@ -790,8 +860,8 @@
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Cotas subordinadas de FIDC de infraestrutura geridos pela própria Itaú.",
    "exposicao": {
-    "IFRA11": 3.93,
-    "IFRI11": 2.7
+    "IFRA11": 2.41,
+    "IFRI11": 3.62
    },
    "series": [
     {
@@ -799,58 +869,80 @@
      "codigo": "ITAÚ",
      "emissor": "PIRINEUS FIDC Pirineus I Sub FIDC de Infraestrutura",
      "rating": "S/R",
-     "peso": 2.73,
+     "peso": 1.94,
      "taxa": null,
      "spread": null,
      "idx": null,
-     "valor": 37528699
+     "valor": 26429599
     },
     {
      "fundo": "IFRA11",
      "codigo": "ITAÚ",
      "emissor": "PIRINEUS II FIDC Pirineus II Sub FIDC de Infraestrutura",
      "rating": "S/R",
-     "peso": 1.2,
+     "peso": 0.47,
      "taxa": null,
      "spread": null,
      "idx": null,
-     "valor": 16496132
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "ITAÚ",
-     "emissor": "PIRINEUS II Mz Não FIDC Pirineus II Mez FIDC de Infraestrutura",
-     "rating": "S/R",
-     "peso": 0.78,
-     "taxa": null,
-     "spread": null,
-     "idx": null,
-     "valor": 11471423
+     "valor": 6403047
     },
     {
      "fundo": "IFRI11",
      "codigo": "ITAÚ",
      "emissor": "PIRINEUS II Não FIDC Pirineus II Sub FIDC de Infraestrutura",
      "rating": "S/R",
-     "peso": 0.06,
+     "peso": 0.02,
      "taxa": null,
      "spread": null,
      "idx": null,
-     "valor": 882417
+     "valor": 286209
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "ITAÚ",
+     "emissor": "PIRINEUS II Mz Não FIDC Pirineus II Mez FIDC de Infraestrutura",
+     "rating": "S/R",
+     "peso": 0.71,
+     "taxa": null,
+     "spread": null,
+     "idx": null,
+     "valor": 10160424
     },
     {
      "fundo": "IFRI11",
      "codigo": "ITAÚ",
      "emissor": "PIRINEUS III Não FIDC Pirineus III Sub FIDC de Infraestrutura",
      "rating": "S/R",
-     "peso": 1.86,
+     "peso": 0.6,
      "taxa": null,
      "spread": null,
      "idx": null,
-     "valor": 27354933
+     "valor": 8586274
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "ITAÚ",
+     "emissor": "PIRINEUS IV Mz Não FIDC Pirineus IV Mez FIDC de Infraestrutura",
+     "rating": "S/R",
+     "peso": 0.98,
+     "taxa": null,
+     "spread": null,
+     "idx": null,
+     "valor": 14024247
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "ITAÚ",
+     "emissor": "PIRINEUS IV Não FIDC Pirineus IV Sub FIDC de Infraestrutura",
+     "rating": "S/R",
+     "peso": 1.31,
+     "taxa": null,
+     "spread": null,
+     "idx": null,
+     "valor": 18746698
     }
    ],
-   "valor": 93733604,
+   "valor": 84636498,
    "pior": "S/R",
    "situacao": "normal",
    "sinais": []
@@ -876,9 +968,9 @@
      "rating": "S/R",
      "peso": 1.1,
      "taxa": null,
-     "spread": 0.8,
+     "spread": 1.2,
      "idx": null,
-     "valor": 29665639
+     "valor": 29716781
     },
     {
      "fundo": "CPTI11",
@@ -886,10 +978,10 @@
      "emissor": "Debênture Ecourbis 1S 1E",
      "rating": "S/R",
      "peso": 1.0,
-     "taxa": 8.32,
-     "spread": 0.68,
+     "taxa": 8.69,
+     "spread": 1.17,
      "idx": "IPCA",
-     "valor": 11394656
+     "valor": 11408192
     },
     {
      "fundo": "DIVS11",
@@ -898,9 +990,9 @@
      "rating": "S/R",
      "peso": 0.5,
      "taxa": null,
-     "spread": 0.8,
+     "spread": 1.2,
      "idx": null,
-     "valor": 4826058
+     "valor": 4925054
     },
     {
      "fundo": "JURO11",
@@ -911,10 +1003,10 @@
      "taxa": null,
      "spread": 1.2,
      "idx": null,
-     "valor": 36731921
+     "valor": 37439359
     }
    ],
-   "valor": 82618274,
+   "valor": 83489386,
    "pior": "S/R",
    "balanco": "ORVR3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,5x",
    "situacao": "normal",
@@ -930,8 +1022,8 @@
    "exposicao": {
     "CDII11": 0.9,
     "DIVS11": 0.1,
-    "IFRA11": 0.81,
-    "IFRI11": 0.51,
+    "IFRA11": 0.84,
+    "IFRI11": 0.53,
     "JURO11": 1.7
    },
    "series": [
@@ -944,7 +1036,7 @@
      "taxa": null,
      "spread": 0.6,
      "idx": null,
-     "valor": 24271887
+     "valor": 24313730
     },
     {
      "fundo": "DIVS11",
@@ -955,29 +1047,29 @@
      "taxa": null,
      "spread": 0.6,
      "idx": null,
-     "valor": 965212
+     "valor": 985011
     },
     {
      "fundo": "IFRA11",
      "codigo": "PEAG12",
      "emissor": "Usina da Pedra Agronegócio",
      "rating": "S/R",
-     "peso": 0.81,
-     "taxa": 9.33,
+     "peso": 0.84,
+     "taxa": 8.7,
      "spread": 1.37,
      "idx": null,
-     "valor": 11134889
+     "valor": 11443744
     },
     {
      "fundo": "IFRI11",
      "codigo": "PEAG12",
      "emissor": "Usina da Pedra Agronegócio",
      "rating": "S/R",
-     "peso": 0.51,
-     "taxa": 0.66,
+     "peso": 0.53,
+     "taxa": 1.37,
      "spread": null,
      "idx": null,
-     "valor": 7500546
+     "valor": 7584542
     },
     {
      "fundo": "JURO11",
@@ -988,10 +1080,10 @@
      "taxa": null,
      "spread": 0.6,
      "idx": null,
-     "valor": 34691259
+     "valor": 35359395
     }
    ],
-   "valor": 78563793,
+   "valor": 79686422,
    "pior": "S/R",
    "situacao": "normal",
    "sinais": []
@@ -1004,9 +1096,9 @@
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
-    "BINC11": 5.1,
-    "IFRA11": 0.83,
-    "IFRI11": 0.54
+    "BINC11": 5.0,
+    "IFRA11": 0.86,
+    "IFRI11": 0.57
    },
    "series": [
     {
@@ -1014,112 +1106,36 @@
      "codigo": "INEE11",
      "emissor": "Mendes (Energia - Geração e Transmissão)",
      "rating": "S/R",
-     "peso": 5.1,
+     "peso": 5.0,
      "taxa": null,
      "spread": 1.26,
      "idx": "CDI",
-     "valor": 58626264
+     "valor": 57483411
     },
     {
      "fundo": "IFRA11",
      "codigo": "INEE11",
      "emissor": "Ineer Geração Solar",
      "rating": "S/R",
-     "peso": 0.83,
-     "taxa": 9.99,
-     "spread": 1.9,
+     "peso": 0.86,
+     "taxa": 9.49,
+     "spread": 1.94,
      "idx": null,
-     "valor": 11409824
+     "valor": 11716214
     },
     {
      "fundo": "IFRI11",
      "codigo": "INEE11",
      "emissor": "Ineer Geração Solar",
      "rating": "S/R",
-     "peso": 0.54,
-     "taxa": 1.26,
+     "peso": 0.57,
+     "taxa": 1.94,
      "spread": null,
      "idx": null,
-     "valor": 7941755
+     "valor": 8156960
     }
    ],
-   "valor": 77977843,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "Urbia",
-   "empresa": null,
-   "emissor": "Urbia Cataratas (parques)",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
-   "exposicao": {
-    "CDII11": 0.4,
-    "CPTI11": 1.1,
-    "DIVS11": 0.4,
-    "IFRA11": 1.42,
-    "IFRI11": 1.58
-   },
-   "series": [
-    {
-     "fundo": "CDII11",
-     "codigo": "URBI13",
-     "emissor": "Urbia Cataratas Parques",
-     "rating": "S/R",
-     "peso": 0.4,
-     "taxa": null,
-     "spread": 0.6,
-     "idx": null,
-     "valor": 10787505
-    },
-    {
-     "fundo": "CPTI11",
-     "codigo": "URBI13",
-     "emissor": "Debênture Urbia Cataratas 1S 3E",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": 8.67,
-     "spread": 1.06,
-     "idx": "IPCA",
-     "valor": 12534122
-    },
-    {
-     "fundo": "DIVS11",
-     "codigo": "URBI13",
-     "emissor": "Urbia Cataratas Parques",
-     "rating": "S/R",
-     "peso": 0.4,
-     "taxa": null,
-     "spread": 0.6,
-     "idx": null,
-     "valor": 3860846
-    },
-    {
-     "fundo": "IFRA11",
-     "codigo": "URBI13",
-     "emissor": "Urbia Cataratas Parques",
-     "rating": "S/R",
-     "peso": 1.42,
-     "taxa": 8.57,
-     "spread": 0.58,
-     "idx": null,
-     "valor": 19520422
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "URBI13",
-     "emissor": "Urbia Cataratas Parques",
-     "rating": "S/R",
-     "peso": 1.58,
-     "taxa": 0.64,
-     "spread": null,
-     "idx": null,
-     "valor": 23236986
-    }
-   ],
-   "valor": 69939881,
+   "valor": 77356585,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1134,8 +1150,8 @@
    "exposicao": {
     "CDII11": 0.6,
     "DIVS11": 0.3,
-    "IFRA11": 0.98,
-    "IFRI11": 0.87,
+    "IFRA11": 1.01,
+    "IFRI11": 0.91,
     "JURO11": 1.1
    },
    "series": [
@@ -1148,7 +1164,7 @@
      "taxa": null,
      "spread": 1.3,
      "idx": null,
-     "valor": 16181258
+     "valor": 16209153
     },
     {
      "fundo": "DIVS11",
@@ -1157,42 +1173,42 @@
      "rating": "S/R",
      "peso": 0.3,
      "taxa": null,
-     "spread": 0.1,
+     "spread": 1.3,
      "idx": null,
-     "valor": 2895635
+     "valor": 2955032
     },
     {
      "fundo": "IFRA11",
      "codigo": "HLXS12",
      "emissor": "Helexia Geração Solar",
      "rating": "S/R",
-     "peso": 0.8,
-     "taxa": 9.43,
-     "spread": 1.37,
+     "peso": 0.84,
+     "taxa": 8.98,
+     "spread": 1.41,
      "idx": null,
-     "valor": 10997421
+     "valor": 11443744
     },
     {
      "fundo": "IFRA11",
      "codigo": "HSBH11",
      "emissor": "Helexia Geração Solar",
      "rating": "S/R",
-     "peso": 0.18,
-     "taxa": 8.11,
-     "spread": 0.15,
+     "peso": 0.17,
+     "taxa": 8.87,
+     "spread": 1.32,
      "idx": null,
-     "valor": 2474420
+     "valor": 2315996
     },
     {
      "fundo": "IFRI11",
      "codigo": "HLXS12",
      "emissor": "Helexia Geração Solar",
      "rating": "S/R",
-     "peso": 0.73,
-     "taxa": 1.19,
+     "peso": 0.77,
+     "taxa": 1.41,
      "spread": null,
      "idx": null,
-     "valor": 10736076
+     "valor": 11019051
     },
     {
      "fundo": "IFRI11",
@@ -1200,10 +1216,10 @@
      "emissor": "Helexia Geração Solar",
      "rating": "S/R",
      "peso": 0.14,
-     "taxa": 1.31,
+     "taxa": 1.32,
      "spread": null,
      "idx": null,
-     "valor": 2058973
+     "valor": 2003464
     },
     {
      "fundo": "JURO11",
@@ -1214,10 +1230,86 @@
      "taxa": null,
      "spread": 1.3,
      "idx": null,
-     "valor": 22447285
+     "valor": 22879609
     }
    ],
-   "valor": 67791068,
+   "valor": 68826049,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "Aegea (exposição indireta, via Águas Guariroba)",
+   "empresa": null,
+   "emissor": "IFIN Participações S.A.",
+   "ligacao": "a confirmar",
+   "fonte": "https://lexlatin.com/noticias/ifin-participacoes--accionista-minoritario-subsidiaria-aegea",
+   "detalhe": "Veículo criado para emitir debêntures; comprou 32,08% da Águas Guariroba (controlada da Aegea) por cerca de R$ 550 milhões. O controlador da IFIN não aparece nas fontes públicas encontradas.",
+   "exposicao": {
+    "BDIF11": 1.6,
+    "CDII11": 0.4,
+    "CPTI11": 1.6,
+    "DIVS11": 0.1,
+    "JURO11": 0.5
+   },
+   "series": [
+    {
+     "fundo": "BDIF11",
+     "codigo": "IFPT11",
+     "emissor": "Saneamento Água e Esgoto IFIN",
+     "rating": "S/R",
+     "peso": 1.6,
+     "taxa": 9.39,
+     "spread": null,
+     "idx": null,
+     "valor": 22061859
+    },
+    {
+     "fundo": "CDII11",
+     "codigo": "IFPT11",
+     "emissor": "IFINParticipações Saneamento",
+     "rating": "S/R",
+     "peso": 0.4,
+     "taxa": null,
+     "spread": -0.1,
+     "idx": null,
+     "valor": 10806102
+    },
+    {
+     "fundo": "CPTI11",
+     "codigo": "IFPT11",
+     "emissor": "Debênture IFIN Participações 1S 1E",
+     "rating": "S/R",
+     "peso": 1.6,
+     "taxa": 7.83,
+     "spread": 0.29,
+     "idx": "IPCA",
+     "valor": 18253107
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "IFPT11",
+     "emissor": "IFINParticipações Saneamento",
+     "rating": "S/R",
+     "peso": 0.1,
+     "taxa": null,
+     "spread": 1.0,
+     "idx": null,
+     "valor": 985011
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "IFPT11",
+     "emissor": "IFINParticipações Saneamento",
+     "rating": "S/R",
+     "peso": 0.5,
+     "taxa": null,
+     "spread": -0.1,
+     "idx": null,
+     "valor": 10399822
+    }
+   ],
+   "valor": 62505901,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1231,8 +1323,8 @@
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
     "BINC11": 3.0,
-    "IFRA11": 1.05,
-    "IFRI11": 0.86
+    "IFRA11": 1.09,
+    "IFRI11": 0.9
    },
    "series": [
     {
@@ -1242,9 +1334,9 @@
      "rating": "S/R",
      "peso": 2.2,
      "taxa": null,
-     "spread": 0.73,
+     "spread": 0.7,
      "idx": "CDI",
-     "valor": 25289761
+     "valor": 25292701
     },
     {
      "fundo": "BINC11",
@@ -1253,172 +1345,56 @@
      "rating": "S/R",
      "peso": 0.8,
      "taxa": null,
-     "spread": 0.88,
+     "spread": 0.84,
      "idx": "CDI",
-     "valor": 9196277
+     "valor": 9197346
     },
     {
      "fundo": "IFRA11",
      "codigo": "AGVL13",
      "emissor": "Agrovale Agronegócio",
      "rating": "S/R",
-     "peso": 0.56,
-     "taxa": 9.64,
-     "spread": 1.66,
+     "peso": 0.58,
+     "taxa": 9.02,
+     "spread": 1.67,
      "idx": null,
-     "valor": 7698195
+     "valor": 7901633
     },
     {
      "fundo": "IFRA11",
      "codigo": "AGVL15",
      "emissor": "Agrovale Agronegócio",
      "rating": "S/R",
-     "peso": 0.49,
-     "taxa": 9.73,
-     "spread": 1.7,
+     "peso": 0.51,
+     "taxa": 9.21,
+     "spread": 1.69,
      "idx": null,
-     "valor": 6735920
+     "valor": 6947987
     },
     {
      "fundo": "IFRI11",
      "codigo": "AGVL13",
      "emissor": "Agrovale Agronegócio",
      "rating": "S/R",
-     "peso": 0.46,
-     "taxa": 0.89,
+     "peso": 0.48,
+     "taxa": 1.67,
      "spread": null,
      "idx": null,
-     "valor": 6765198
+     "valor": 6869019
     },
     {
      "fundo": "IFRI11",
      "codigo": "AGVL15",
      "emissor": "Agrovale Agronegócio",
      "rating": "S/R",
-     "peso": 0.4,
-     "taxa": 1.01,
+     "peso": 0.42,
+     "taxa": 1.69,
      "spread": null,
      "idx": null,
-     "valor": 5882781
+     "valor": 6010392
     }
    ],
-   "valor": 61568132,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "Aegea (exposição indireta, via Águas Guariroba)",
-   "empresa": null,
-   "emissor": "IFIN Participações S.A.",
-   "ligacao": "a confirmar",
-   "fonte": "https://lexlatin.com/noticias/ifin-participacoes--accionista-minoritario-subsidiaria-aegea",
-   "detalhe": "Veículo criado para emitir debêntures; comprou 32,08% da Águas Guariroba (controlada da Aegea) por cerca de R$ 550 milhões. O controlador da IFIN não aparece nas fontes públicas encontradas.",
-   "exposicao": {
-    "BDIF11": 1.5,
-    "CDII11": 0.4,
-    "CPTI11": 1.5,
-    "DIVS11": 0.1,
-    "JURO11": 0.5
-   },
-   "series": [
-    {
-     "fundo": "BDIF11",
-     "codigo": "IFPT11",
-     "emissor": "Saneamento Água e Esgoto IFIN",
-     "rating": "S/R",
-     "peso": 1.5,
-     "taxa": 9.52,
-     "spread": null,
-     "idx": null,
-     "valor": 20532109
-    },
-    {
-     "fundo": "CDII11",
-     "codigo": "IFPT11",
-     "emissor": "IFINParticipações Saneamento",
-     "rating": "S/R",
-     "peso": 0.4,
-     "taxa": null,
-     "spread": 0.1,
-     "idx": null,
-     "valor": 10787505
-    },
-    {
-     "fundo": "CPTI11",
-     "codigo": "IFPT11",
-     "emissor": "Debênture IFIN Participações 1S 1E",
-     "rating": "S/R",
-     "peso": 1.5,
-     "taxa": 7.89,
-     "spread": 0.29,
-     "idx": "IPCA",
-     "valor": 17091984
-    },
-    {
-     "fundo": "DIVS11",
-     "codigo": "IFPT11",
-     "emissor": "IFINParticipações Saneamento",
-     "rating": "S/R",
-     "peso": 0.1,
-     "taxa": null,
-     "spread": 1.5,
-     "idx": null,
-     "valor": 965212
-    },
-    {
-     "fundo": "JURO11",
-     "codigo": "IFPT11",
-     "emissor": "IFINParticipações Saneamento",
-     "rating": "S/R",
-     "peso": 0.5,
-     "taxa": null,
-     "spread": -0.1,
-     "idx": null,
-     "valor": 10203311
-    }
-   ],
-   "valor": 59580121,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Hidro Forte)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 6.2,
-    "BODI11": 8.1
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "HFTE14",
-     "emissor": "Hidro Forte",
-     "rating": "S/R",
-     "peso": 6.2,
-     "taxa": 8.45,
-     "spread": 0.85,
-     "idx": "IPCA",
-     "valor": 30892737
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "HFTE14",
-     "emissor": "Hidro Forte",
-     "rating": "S/R",
-     "peso": 8.1,
-     "taxa": 8.45,
-     "spread": 0.85,
-     "idx": "IPCA",
-     "valor": 20516626
-    }
-   ],
-   "valor": 51409363,
+   "valor": 62219078,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1443,10 +1419,10 @@
      "taxa": 8.82,
      "spread": null,
      "idx": "IPCA",
-     "valor": 50867931
+     "valor": 51302670
     }
    ],
-   "valor": 50867931,
+   "valor": 51302670,
    "pior": "S/R",
    "situacao": "normal",
    "sinais": []
@@ -1471,65 +1447,12 @@
      "taxa": 7.1,
      "spread": null,
      "idx": "IPCA",
-     "valor": 50867931
+     "valor": 51302670
     }
    ],
-   "valor": 50867931,
+   "valor": 51302670,
    "pior": "S/R",
    "balanco": "ECOR3, balanço de 2026-09-30: dívida líquida/EBITDA de 4,5x",
-   "situacao": "normal",
-   "sinais": []
-  },
-  {
-   "grupo": "Eneva",
-   "empresa": "ENEV3",
-   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do JURO11",
-   "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
-   "exposicao": {
-    "CDII11": 0.9,
-    "DIVS11": 1.1,
-    "JURO11": 0.6
-   },
-   "series": [
-    {
-     "fundo": "CDII11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 0.9,
-     "taxa": null,
-     "spread": -1.1,
-     "idx": null,
-     "valor": 24271887
-    },
-    {
-     "fundo": "DIVS11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": null,
-     "spread": 0.5,
-     "idx": null,
-     "valor": 10617327
-    },
-    {
-     "fundo": "JURO11",
-     "codigo": "CESE11",
-     "emissor": "Eneva Geração de Energia",
-     "rating": "S/R",
-     "peso": 0.6,
-     "taxa": null,
-     "spread": 0.8,
-     "idx": null,
-     "valor": 12243974
-    }
-   ],
-   "valor": 47133188,
-   "pior": "S/R",
-   "balanco": "ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x",
    "situacao": "normal",
    "sinais": []
   },
@@ -1541,8 +1464,8 @@
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
-    "IFRA11": 1.31,
-    "IFRI11": 1.59
+    "IFRA11": 1.37,
+    "IFRI11": 1.71
    },
    "series": [
     {
@@ -1550,159 +1473,108 @@
      "codigo": "MEZU12",
      "emissor": "Mez 1 Energia Transmissão de Energia",
      "rating": "S/R",
-     "peso": 1.31,
-     "taxa": 9.8,
-     "spread": 1.71,
+     "peso": 1.37,
+     "taxa": 9.35,
+     "spread": 1.76,
      "idx": null,
-     "valor": 18008277
+     "valor": 18664201
     },
     {
      "fundo": "IFRI11",
      "codigo": "MEZU12",
      "emissor": "Mez 1 Energia Transmissão de Energia",
      "rating": "S/R",
-     "peso": 1.59,
-     "taxa": 1.78,
+     "peso": 1.71,
+     "taxa": 1.76,
      "spread": null,
      "idx": null,
-     "valor": 23384055
+     "valor": 24470880
     }
    ],
-   "valor": 41392332,
+   "valor": 43135081,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "Coruripe",
-   "empresa": null,
-   "emissor": "S.A. Usina Coruripe Açúcar e Álcool",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do JURO11",
-   "detalhe": "A Sparta identifica o emissor como Coruripe | ACR Energia.",
-   "exposicao": {
-    "BODB11": 0.6,
-    "BODI11": 2.6,
-    "CDII11": 0.6,
-    "DIVS11": 0.5,
-    "JURO11": 0.5
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "SAUC16",
-     "emissor": "Coruripe",
-     "rating": "S/R",
-     "peso": 0.6,
-     "taxa": 12.08,
-     "spread": 4.16,
-     "idx": "IPCA",
-     "valor": 2989620
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "SAUC16",
-     "emissor": "Coruripe",
-     "rating": "S/R",
-     "peso": 2.6,
-     "taxa": 12.08,
-     "spread": 4.16,
-     "idx": "IPCA",
-     "valor": 6585584
-    },
-    {
-     "fundo": "CDII11",
-     "codigo": "SAUC16",
-     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
-     "rating": "S/R",
-     "peso": 0.6,
-     "taxa": null,
-     "spread": 4.0,
-     "idx": null,
-     "valor": 16181258
-    },
-    {
-     "fundo": "DIVS11",
-     "codigo": "SAUC16",
-     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
-     "rating": "S/R",
-     "peso": 0.5,
-     "taxa": null,
-     "spread": 4.0,
-     "idx": null,
-     "valor": 4826058
-    },
-    {
-     "fundo": "JURO11",
-     "codigo": "SAUC16",
-     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
-     "rating": "BBB",
-     "peso": 0.5,
-     "taxa": null,
-     "spread": 5.2,
-     "idx": null,
-     "valor": 10203311
-    }
-   ],
-   "valor": 40785831,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 5,2%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (Highline)",
+   "grupo": "a confirmar (Crédito Líquido 1.132 81,4% 10,63% 5,2 O)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BODB11": 7.0,
-    "BODI11": 2.1
+    "BDIF11": 2.9
    },
    "series": [
     {
-     "fundo": "BODB11",
-     "codigo": "HGLB13",
-     "emissor": "Highline",
+     "fundo": "BDIF11",
+     "codigo": "CATE11",
+     "emissor": "Crédito Líquido 1.132 81,4% 10,63% 5,2 Outros Outros BTG Strix FIDC STRIX FIDC 53 3,8% - - - - Saneamento Resíduos Sólidos Orizon Ecoparque Sergipe",
      "rating": "S/R",
-     "peso": 4.0,
-     "taxa": 2.82,
-     "spread": 2.82,
-     "idx": "CDI",
-     "valor": 19930798
-    },
-    {
-     "fundo": "BODB11",
-     "codigo": "HGLB23",
-     "emissor": "Highline",
-     "rating": "S/R",
-     "peso": 3.0,
-     "taxa": 12.03,
-     "spread": 4.13,
-     "idx": "IPCA",
-     "valor": 14948099
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "HGLB23",
-     "emissor": "Highline",
-     "rating": "S/R",
-     "peso": 2.1,
-     "taxa": 12.03,
-     "spread": 4.13,
-     "idx": "IPCA",
-     "valor": 5319125
+     "peso": 2.9,
+     "taxa": 4.95,
+     "spread": null,
+     "idx": null,
+     "valor": 39987119
     }
    ],
-   "valor": 40198022,
+   "valor": 39987119,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": [
-    "spread de até 4,1%"
-   ]
+   "sinais": []
+  },
+  {
+   "grupo": "Usina São Domingos",
+   "empresa": null,
+   "emissor": "Usina São Domingos",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "CPTI11": 0.3,
+    "IFRA11": 1.57,
+    "IFRI11": 1.03
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "SDOM12",
+     "emissor": "Debênture São Domingos 1S 2E",
+     "rating": "S/R",
+     "peso": 0.3,
+     "taxa": 8.61,
+     "spread": 1.1,
+     "idx": "IPCA",
+     "valor": 3422458
+    },
+    {
+     "fundo": "IFRA11",
+     "codigo": "SDOM11",
+     "emissor": "Usina São Domingos Agronegócio",
+     "rating": "S/R",
+     "peso": 1.57,
+     "taxa": 8.51,
+     "spread": 1.2,
+     "idx": null,
+     "valor": 21388902
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "SDOM11",
+     "emissor": "Usina São Domingos Agronegócio",
+     "rating": "S/R",
+     "peso": 1.03,
+     "taxa": 1.2,
+     "spread": null,
+     "idx": null,
+     "valor": 14739770
+    }
+   ],
+   "valor": 39551130,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
   },
   {
    "grupo": "a confirmar (Facta (Estruturados))",
@@ -1724,93 +1596,92 @@
      "taxa": null,
      "spread": 1.1,
      "idx": "CDI",
-     "valor": 39084176
+     "valor": 39088720
     }
    ],
-   "valor": 39084176,
+   "valor": 39088720,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "Usina São Domingos",
-   "empresa": null,
-   "emissor": "Usina São Domingos",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "grupo": "Eneva",
+   "empresa": "ENEV3",
+   "emissor": "Centrais Elétricas de Sergipe (CELSE)",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do JURO11",
+   "detalhe": "A própria Sparta identifica o emissor como Eneva Geração de Energia.",
    "exposicao": {
-    "CPTI11": 0.3,
-    "IFRA11": 1.53,
-    "IFRI11": 0.97
+    "CDII11": 0.5,
+    "DIVS11": 0.7,
+    "JURO11": 0.6,
+    "PREE11": 1.4
    },
    "series": [
     {
-     "fundo": "CPTI11",
-     "codigo": "SDOM12",
-     "emissor": "Debênture São Domingos 1S 2E",
+     "fundo": "CDII11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
      "rating": "S/R",
-     "peso": 0.3,
-     "taxa": 8.72,
-     "spread": 1.08,
-     "idx": "IPCA",
-     "valor": 3418397
+     "peso": 0.5,
+     "taxa": null,
+     "spread": 0.8,
+     "idx": null,
+     "valor": 13507628
     },
     {
-     "fundo": "IFRA11",
-     "codigo": "SDOM11",
-     "emissor": "Usina São Domingos Agronegócio",
+     "fundo": "DIVS11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
      "rating": "S/R",
-     "peso": 1.53,
-     "taxa": 8.88,
-     "spread": 0.96,
+     "peso": 0.7,
+     "taxa": null,
+     "spread": 0.8,
      "idx": null,
-     "valor": 21032568
+     "valor": 6895075
     },
     {
-     "fundo": "IFRI11",
-     "codigo": "SDOM11",
-     "emissor": "Usina São Domingos Agronegócio",
+     "fundo": "JURO11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
      "rating": "S/R",
-     "peso": 0.97,
-     "taxa": 0.73,
-     "spread": null,
+     "peso": 0.6,
+     "taxa": null,
+     "spread": 0.8,
      "idx": null,
-     "valor": 14265744
-    }
-   ],
-   "valor": 38716709,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Saneamento Resíduos Sólidos Orizon Ecopa)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BDIF11": 2.8
-   },
-   "series": [
+     "valor": 12479786
+    },
     {
-     "fundo": "BDIF11",
-     "codigo": "CATE11",
-     "emissor": "Saneamento Resíduos Sólidos Orizon Ecoparque Sergipe",
+     "fundo": "PREE11",
+     "codigo": "CESE11",
+     "emissor": "Eneva Geração de Energia",
      "rating": "S/R",
-     "peso": 2.8,
-     "taxa": 7.08,
-     "spread": null,
+     "peso": 1.4,
+     "taxa": null,
+     "spread": 0.8,
      "idx": null,
-     "valor": 38326604
+     "valor": 5645606
     }
    ],
-   "valor": 38326604,
+   "valor": 38528095,
    "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
+   "balanco": "ENEV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,0x",
+   "eventos": [
+    {
+     "data": "2026-09-25",
+     "t": "Alteração de determinados termos e condições das Debêntures||Autorização para que a Companhia e o Agente Fiduciário possam praticar todos os atos necessários à realização, formalização, implementação e aperfeiçoamento das deliberações||Não declaração do vencimento antecipado das Debêntures",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571763"
+    },
+    {
+     "data": "2026-08-12",
+     "t": "Aprovação da alienação de até 240 mil debêntures da 12ª emissão da Eneva, com autorização para negociação dos termos da operação e eventual repactuação das condições da emissão.||Aprovação da cessão onerosa de até R$ 3,0 bilhões em direitos creditórios decorrentes dos CCEARs de Porto de Sergipe I para seis FIDCs.||Aprovação das informações financeiras trimestrais referentes ao 2º trimestre de 2026, com parecer favorável do Comitê de Auditoria Estatutário.||Aprovação do aumento de capital mediante o exercício dos bônus de subscrição vinculados à recontratação de Tevisa e Povoação, com a emissão de 7.341.755 novas ações ordinárias em favor do BTG Pactual.||Aprovação do pagamento de até R$ 77,9 milhões ao BTG, previsto no SPA de aquisição de Linhares, em razão da recontratação da UTE Luiz Oscar Rodrigues de Melo no LRCAP 2026.||Autorização para que a diretoria e representantes legais pratiquem todos os atos necessários à implementação das deliberações aprovadas e ratificação dos atos já praticados.||Homologação do aumento de capital.||Ratificação e renovação da fiança corporativa prestada pela Eneva em favor da Sparta 300, relacionada a financiamento de longo prazo junto ao Banco da Amazônia no valor de até R$ 1,0 bilhão.",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1556539"
+    }
+   ],
+   "situacao": "alerta",
+   "sinais": [
+    "fato relevante de dificuldade"
+   ]
   },
   {
    "grupo": "a confirmar (Iluminação Iluminação Conecta)",
@@ -1820,7 +1691,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 2.8
+    "BDIF11": 2.4
    },
    "series": [
     {
@@ -1828,55 +1699,25 @@
      "codigo": "ARAJ11",
      "emissor": "Iluminação Iluminação Conecta",
      "rating": "S/R",
-     "peso": 1.4,
-     "taxa": 35.54,
+     "peso": 1.2,
+     "taxa": 8.01,
      "spread": null,
      "idx": null,
-     "valor": 19163302
+     "valor": 16546394
     },
     {
      "fundo": "BDIF11",
      "codigo": "TANA11",
      "emissor": "Iluminação Iluminação Conecta",
      "rating": "S/R",
-     "peso": 1.4,
-     "taxa": 35.54,
+     "peso": 1.2,
+     "taxa": 8.01,
      "spread": null,
      "idx": null,
-     "valor": 19163302
+     "valor": 16546394
     }
    ],
-   "valor": 38326604,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "taxa de até IPCA + 35,5%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (Saneamento Água e Esgoto Verde Ambiental)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BDIF11": 2.37
-   },
-   "series": [
-    {
-     "fundo": "BDIF11",
-     "codigo": "VAAL14",
-     "emissor": "Saneamento Água e Esgoto Verde Ambiental",
-     "rating": "S/R",
-     "peso": 2.37,
-     "taxa": 8.41,
-     "spread": null,
-     "idx": null,
-     "valor": 32440733
-    }
-   ],
-   "valor": 32440733,
+   "valor": 33092788,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1889,7 +1730,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 2.2
+    "BDIF11": 2.3
    },
    "series": [
     {
@@ -1897,14 +1738,42 @@
      "codigo": "IGXI11",
      "emissor": "Energia Geração GVS Cluster XI",
      "rating": "S/R",
-     "peso": 2.2,
-     "taxa": 9.89,
+     "peso": 2.3,
+     "taxa": 9.72,
      "spread": null,
      "idx": null,
-     "valor": 30113761
+     "valor": 31713922
     }
    ],
-   "valor": 30113761,
+   "valor": 31713922,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (Saneamento Água e Esgoto Verde Ambiental)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "BDIF11": 2.3
+   },
+   "series": [
+    {
+     "fundo": "BDIF11",
+     "codigo": "VAAL14",
+     "emissor": "Saneamento Água e Esgoto Verde Ambiental",
+     "rating": "S/R",
+     "peso": 2.3,
+     "taxa": 8.26,
+     "spread": null,
+     "idx": null,
+     "valor": 31713922
+    }
+   ],
+   "valor": 31713922,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1917,7 +1786,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "IFRI11": 2.04
+    "IFRI11": 2.17
    },
    "series": [
     {
@@ -1925,42 +1794,53 @@
      "codigo": "RENTH7",
      "emissor": "Localiza Locação",
      "rating": "S/R",
-     "peso": 2.04,
-     "taxa": 1.25,
+     "peso": 2.17,
+     "taxa": 1.33,
      "spread": null,
      "idx": null,
-     "valor": 30002184
+     "valor": 31053690
     }
    ],
-   "valor": 30002184,
+   "valor": 31053690,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (Debênture UTE William Arjona 1S 1E)",
+   "grupo": "a confirmar (Zilor (Agronegócio))",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 2.6
+    "BINC11": 2.7
    },
    "series": [
     {
-     "fundo": "CPTI11",
-     "codigo": "DGDE11",
-     "emissor": "Debênture UTE William Arjona 1S 1E",
+     "fundo": "BINC11",
+     "codigo": "CRA02500A15",
+     "emissor": "Zilor (Agronegócio)",
      "rating": "S/R",
-     "peso": 2.6,
-     "taxa": 8.71,
-     "spread": 1.03,
-     "idx": "IPCA",
-     "valor": 29626106
+     "peso": 1.9,
+     "taxa": null,
+     "spread": -1.05,
+     "idx": "CDI",
+     "valor": 21843696
+    },
+    {
+     "fundo": "BINC11",
+     "codigo": "QUAT13",
+     "emissor": "Zilor (Agronegócio)",
+     "rating": "S/R",
+     "peso": 0.8,
+     "taxa": null,
+     "spread": 1.05,
+     "idx": "CDI",
+     "valor": 9197346
     }
    ],
-   "valor": 29626106,
+   "valor": 31041042,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -1985,10 +1865,10 @@
      "taxa": 10.42,
      "spread": null,
      "idx": "IPCA",
-     "valor": 29449855
+     "valor": 29701546
     }
    ],
-   "valor": 29449855,
+   "valor": 29701546,
    "pior": "S/R",
    "situacao": "normal",
    "sinais": []
@@ -2001,7 +1881,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 2.5
+    "CPTI11": 2.6
    },
    "series": [
     {
@@ -2009,61 +1889,47 @@
      "codigo": "24F1342290",
      "emissor": "CRI Axis Solar X 1S 1E",
      "rating": "S/R",
-     "peso": 2.5,
-     "taxa": 12.2,
-     "spread": 4.52,
+     "peso": 2.6,
+     "taxa": 12.42,
+     "spread": 4.8,
      "idx": "IPCA",
-     "valor": 28486640
+     "valor": 29661299
     }
    ],
-   "valor": 28486640,
+   "valor": 29661299,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
-    "spread de até 4,5%"
+    "spread de até 4,8%"
    ]
   },
   {
-   "grupo": "a confirmar (Alares)",
+   "grupo": "a confirmar (Debênture UTE William Arjona 1S 1E)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BODB11": 4.4,
-    "BODI11": 1.4
+    "CPTI11": 2.5
    },
    "series": [
     {
-     "fundo": "BODB11",
-     "codigo": "CONX12",
-     "emissor": "Alares",
+     "fundo": "CPTI11",
+     "codigo": "DGDE11",
+     "emissor": "Debênture UTE William Arjona 1S 1E",
      "rating": "S/R",
-     "peso": 4.4,
-     "taxa": 14.15,
-     "spread": 6.32,
+     "peso": 2.5,
+     "taxa": 8.62,
+     "spread": 1.0,
      "idx": "IPCA",
-     "valor": 21923878
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "CONX12",
-     "emissor": "Alares",
-     "rating": "S/R",
-     "peso": 1.4,
-     "taxa": 14.15,
-     "spread": 6.32,
-     "idx": "IPCA",
-     "valor": 3546084
+     "valor": 28520480
     }
    ],
-   "valor": 25469962,
+   "valor": 28520480,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": [
-    "spread de até 6,3%"
-   ]
+   "sinais": []
   },
   {
    "grupo": "a confirmar (Saneamento Água e Esgoto DAC)",
@@ -2073,7 +1939,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 1.86
+    "BDIF11": 1.9
    },
    "series": [
     {
@@ -2081,14 +1947,14 @@
      "codigo": "DACM12",
      "emissor": "Saneamento Água e Esgoto DAC",
      "rating": "S/R",
-     "peso": 1.86,
-     "taxa": 9.11,
+     "peso": 1.9,
+     "taxa": 8.98,
      "spread": null,
      "idx": null,
-     "valor": 25459816
+     "valor": 26198457
     }
    ],
-   "valor": 25459816,
+   "valor": 26198457,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -2113,9 +1979,9 @@
      "rating": "S/R",
      "peso": 0.2,
      "taxa": null,
-     "spread": 5.2,
+     "spread": 5.6,
      "idx": null,
-     "valor": 5393753
+     "valor": 5403051
     },
     {
      "fundo": "CDII11",
@@ -2124,9 +1990,9 @@
      "rating": "S/R",
      "peso": 0.2,
      "taxa": null,
-     "spread": 7.7,
+     "spread": 8.1,
      "idx": null,
-     "valor": 5393753
+     "valor": 5403051
     },
     {
      "fundo": "DIVS11",
@@ -2135,7 +2001,18 @@
      "rating": "S/R",
      "peso": 0.0,
      "taxa": null,
-     "spread": 5.8,
+     "spread": 6.3,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "UBRO11",
+     "emissor": "UTE Bromélia Geração de Energia",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 8.1,
      "idx": null,
      "valor": 0
     },
@@ -2148,7 +2025,7 @@
      "taxa": null,
      "spread": 5.6,
      "idx": null,
-     "valor": 8162649
+     "valor": 8319858
     },
     {
      "fundo": "JURO11",
@@ -2159,10 +2036,10 @@
      "taxa": null,
      "spread": 8.1,
      "idx": null,
-     "valor": 6121987
+     "valor": 6239893
     }
    ],
-   "valor": 25072142,
+   "valor": 25365853,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
@@ -2170,29 +2047,29 @@
    ]
   },
   {
-   "grupo": "a confirmar (J&F (Papel e Celulose))",
+   "grupo": "a confirmar (Saneamento Água e Esgoto Projeto Lake)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BINC11": 2.0
+    "BDIF11": 1.7
    },
    "series": [
     {
-     "fundo": "BINC11",
-     "codigo": "ELDC15",
-     "emissor": "J&F (Papel e Celulose)",
+     "fundo": "BDIF11",
+     "codigo": "PRLK11",
+     "emissor": "Saneamento Água e Esgoto Projeto Lake",
      "rating": "S/R",
-     "peso": 2.0,
-     "taxa": null,
-     "spread": 1.18,
-     "idx": "CDI",
-     "valor": 22990692
+     "peso": 1.7,
+     "taxa": 10.04,
+     "spread": null,
+     "idx": null,
+     "valor": 23440725
     }
    ],
-   "valor": 22990692,
+   "valor": 23440725,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -2215,104 +2092,12 @@
      "rating": "S/R",
      "peso": 2.0,
      "taxa": null,
-     "spread": 0.41,
+     "spread": 0.37,
      "idx": "CDI",
-     "valor": 22990692
+     "valor": 22993364
     }
    ],
-   "valor": 22990692,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Saneamento Água e Esgoto Projeto Lake)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BDIF11": 1.6
-   },
-   "series": [
-    {
-     "fundo": "BDIF11",
-     "codigo": "PRLK11",
-     "emissor": "Saneamento Água e Esgoto Projeto Lake",
-     "rating": "S/R",
-     "peso": 1.6,
-     "taxa": 10.2,
-     "spread": null,
-     "idx": null,
-     "valor": 21900917
-    }
-   ],
-   "valor": 21900917,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "Bevap",
-   "empresa": null,
-   "emissor": "Bevap",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
-   "exposicao": {
-    "BODB11": 1.4,
-    "CPTI11": 0.5,
-    "IFRA11": 0.33,
-    "IFRI11": 0.31
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "BION16",
-     "emissor": "Bevap",
-     "rating": "BBB+",
-     "peso": 1.4,
-     "taxa": 9.13,
-     "spread": 1.65,
-     "idx": "IPCA",
-     "valor": 6975779
-    },
-    {
-     "fundo": "CPTI11",
-     "codigo": "BION16",
-     "emissor": "Debênture BEVAP 1S 6E",
-     "rating": "S/R",
-     "peso": 0.5,
-     "taxa": 9.12,
-     "spread": 1.59,
-     "idx": "IPCA",
-     "valor": 5697328
-    },
-    {
-     "fundo": "IFRA11",
-     "codigo": "BION17",
-     "emissor": "Bevap Agronegócio",
-     "rating": "S/R",
-     "peso": 0.33,
-     "taxa": 10.3,
-     "spread": 2.2,
-     "idx": null,
-     "valor": 4536436
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "BION17",
-     "emissor": "Bevap Agronegócio",
-     "rating": "S/R",
-     "peso": 0.31,
-     "taxa": 2.76,
-     "spread": null,
-     "idx": null,
-     "valor": 4559155
-    }
-   ],
-   "valor": 21768698,
+   "valor": 22993364,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -2325,7 +2110,7 @@
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
-    "IFRA11": 1.57
+    "IFRA11": 1.64
    },
    "series": [
     {
@@ -2333,14 +2118,14 @@
      "codigo": "AXS911",
      "emissor": "AXS 9 Geração Solar",
      "rating": "S/R",
-     "peso": 1.57,
-     "taxa": 11.77,
-     "spread": 3.55,
+     "peso": 1.64,
+     "taxa": 11.28,
+     "spread": 3.53,
      "idx": null,
-     "valor": 21582439
+     "valor": 22342548
     }
    ],
-   "valor": 21582439,
+   "valor": 22342548,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
@@ -2348,7 +2133,111 @@
    ]
   },
   {
-   "grupo": "a confirmar (Debênture Casan 2S 3E)",
+   "grupo": "Via Campo",
+   "empresa": null,
+   "emissor": "Via Campo Rodovias",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "IFRA11": 0.91,
+    "IFRI11": 0.57
+   },
+   "series": [
+    {
+     "fundo": "IFRA11",
+     "codigo": "VERTC4",
+     "emissor": "Via Campo Rodovias",
+     "rating": "S/R",
+     "peso": 0.91,
+     "taxa": 9.59,
+     "spread": 2.22,
+     "idx": null,
+     "valor": 12397389
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "VERTC4",
+     "emissor": "Via Campo Rodovias",
+     "rating": "S/R",
+     "peso": 0.57,
+     "taxa": 2.22,
+     "spread": null,
+     "idx": null,
+     "valor": 8156960
+    }
+   ],
+   "valor": 20554349,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "Bevap",
+   "empresa": null,
+   "emissor": "Bevap",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "BODB11": 1.1,
+    "CPTI11": 0.5,
+    "IFRA11": 0.34,
+    "IFRI11": 0.33
+   },
+   "series": [
+    {
+     "fundo": "BODB11",
+     "codigo": "BION16",
+     "emissor": "Bevap",
+     "rating": "BBB+",
+     "peso": 1.1,
+     "taxa": 8.73,
+     "spread": 1.5,
+     "idx": "IPCA",
+     "valor": 5483613
+    },
+    {
+     "fundo": "CPTI11",
+     "codigo": "BION16",
+     "emissor": "Debênture AES Brasil Operações 1S 11E AESOA1 Debênture 0,6% AA IPCA + 7,31% - 0,25% 5,24 Debênture BEVAP 1S 6E",
+     "rating": "S/R",
+     "peso": 0.5,
+     "taxa": 8.8,
+     "spread": 1.43,
+     "idx": "IPCA",
+     "valor": 5704096
+    },
+    {
+     "fundo": "IFRA11",
+     "codigo": "BION17",
+     "emissor": "Bevap Agronegócio",
+     "rating": "S/R",
+     "peso": 0.34,
+     "taxa": 9.88,
+     "spread": 2.33,
+     "idx": null,
+     "valor": 4631992
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "BION17",
+     "emissor": "Bevap Agronegócio",
+     "rating": "S/R",
+     "peso": 0.33,
+     "taxa": 2.33,
+     "spread": null,
+     "idx": null,
+     "valor": 4722451
+    }
+   ],
+   "valor": 20542152,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (INFRA CDI FIC FIRF - IE INFRA CDI FIC FI)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
@@ -2360,63 +2249,25 @@
    "series": [
     {
      "fundo": "CPTI11",
-     "codigo": "CASN23",
-     "emissor": "Debênture Casan 2S 3E",
+     "codigo": "-",
+     "emissor": "INFRA CDI FIC FIRF - IE INFRA CDI FIC FIRF - IE FI",
      "rating": "S/R",
      "peso": 1.8,
-     "taxa": 8.23,
-     "spread": 0.84,
-     "idx": "IPCA",
-     "valor": 20510381
+     "taxa": null,
+     "spread": 3.1,
+     "idx": "CDI",
+     "valor": 20534746
     }
    ],
-   "valor": 20510381,
+   "valor": 20534746,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": []
+   "sinais": [
+    "spread de até 3,1%"
+   ]
   },
   {
-   "grupo": "Via Campo",
-   "empresa": null,
-   "emissor": "Via Campo Rodovias",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
-   "exposicao": {
-    "IFRA11": 0.88,
-    "IFRI11": 0.53
-   },
-   "series": [
-    {
-     "fundo": "IFRA11",
-     "codigo": "VERTC4",
-     "emissor": "Via Campo Rodovias",
-     "rating": "S/R",
-     "peso": 0.88,
-     "taxa": 10.22,
-     "spread": 2.22,
-     "idx": null,
-     "valor": 12097163
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "VERTC4",
-     "emissor": "Via Campo Rodovias",
-     "rating": "S/R",
-     "peso": 0.53,
-     "taxa": 2.23,
-     "spread": null,
-     "idx": null,
-     "valor": 7794685
-    }
-   ],
-   "valor": 19891848,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (INFRA CDI FIC FIRF-IE INFRA CDI FIC)",
+   "grupo": "a confirmar (Debênture Casan 2S 3E)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
@@ -2428,57 +2279,215 @@
    "series": [
     {
      "fundo": "CPTI11",
-     "codigo": "FIRF-IE",
-     "emissor": "INFRA CDI FIC FIRF-IE INFRA CDI FIC",
+     "codigo": "CASN23",
+     "emissor": "Debênture Casan 2S 3E",
      "rating": "S/R",
      "peso": 1.7,
-     "taxa": null,
-     "spread": 2.82,
-     "idx": "CDI",
-     "valor": 19370915
+     "taxa": 9.45,
+     "spread": 1.93,
+     "idx": "IPCA",
+     "valor": 19393926
     }
    ],
-   "valor": 19370915,
+   "valor": 19393926,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (QMC)",
+   "grupo": "a confirmar (Infra Adv Geral I Infra Adv Geral I FI)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BODB11": 3.0,
-    "BODI11": 1.0
+    "CPTI11": 1.6
    },
    "series": [
     {
-     "fundo": "BODB11",
-     "codigo": "QMCT14",
-     "emissor": "QMC",
+     "fundo": "CPTI11",
+     "codigo": "-",
+     "emissor": "Infra Adv Geral I Infra Adv Geral I FI",
      "rating": "S/R",
-     "peso": 3.0,
-     "taxa": 8.57,
-     "spread": 0.89,
-     "idx": "IPCA",
-     "valor": 14948099
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "QMCT14",
-     "emissor": "QMC",
-     "rating": "S/R",
-     "peso": 1.0,
-     "taxa": 8.57,
-     "spread": 0.89,
-     "idx": "IPCA",
-     "valor": 2532917
+     "peso": 1.6,
+     "taxa": null,
+     "spread": 2.8,
+     "idx": "CDI",
+     "valor": 18253107
     }
    ],
-   "valor": 17481016,
+   "valor": 18253107,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (Infra Adv I Infra Adv I FI)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 1.5
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "-",
+     "emissor": "Infra Adv I Infra Adv I FI",
+     "rating": "S/R",
+     "peso": 1.5,
+     "taxa": null,
+     "spread": 3.08,
+     "idx": "CDI",
+     "valor": 17112288
+    }
+   ],
+   "valor": 17112288,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 3,1%"
+   ]
+  },
+  {
+   "grupo": "Usina Pitangueiras",
+   "empresa": null,
+   "emissor": "Usina Pitangueiras",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "IFRA11": 0.7,
+    "IFRI11": 0.45
+   },
+   "series": [
+    {
+     "fundo": "IFRA11",
+     "codigo": "5EUGN111",
+     "emissor": "Usina Pitangueiras Agronegócio",
+     "rating": "S/R",
+     "peso": 0.7,
+     "taxa": 8.77,
+     "spread": 1.2,
+     "idx": null,
+     "valor": 9536453
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "5EUGN111",
+     "emissor": "Usina Pitangueiras Agronegócio",
+     "rating": "S/R",
+     "peso": 0.45,
+     "taxa": 1.2,
+     "spread": null,
+     "idx": null,
+     "valor": 6439705
+    }
+   ],
+   "valor": 15976158,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "Órigo Energia",
+   "empresa": null,
+   "emissor": "Órigo Villas Boas (geração solar)",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "IFRA11": 0.87,
+    "IFRI11": 0.25
+   },
+   "series": [
+    {
+     "fundo": "IFRA11",
+     "codigo": "VILB11",
+     "emissor": "Órigo Villas Boas Geração Solar",
+     "rating": "S/R",
+     "peso": 0.87,
+     "taxa": 10.75,
+     "spread": 3.06,
+     "idx": null,
+     "valor": 11852449
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "VILB11",
+     "emissor": "Órigo Villas Boas Geração Solar",
+     "rating": "S/R",
+     "peso": 0.25,
+     "taxa": 3.06,
+     "spread": null,
+     "idx": null,
+     "valor": 3577614
+    }
+   ],
+   "valor": 15430063,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 3,1%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (Debênture New Sun 1S 1E)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 1.2
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "SOLY11",
+     "emissor": "Debênture New Sun 1S 1E",
+     "rating": "S/R",
+     "peso": 1.2,
+     "taxa": 15.09,
+     "spread": 7.46,
+     "idx": "IPCA",
+     "valor": 13689830
+    }
+   ],
+   "valor": 13689830,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 7,5%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (CRI Norsk Solar Brasil 1S 1E)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 1.2
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "23A1225575",
+     "emissor": "CRI Norsk Solar Brasil 1S 1E",
+     "rating": "S/R",
+     "peso": 1.2,
+     "taxa": 10.49,
+     "spread": 2.97,
+     "idx": "IPCA",
+     "valor": 13689830
+    }
+   ],
+   "valor": 13689830,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -2491,7 +2500,8 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CDII11": 0.6,
+    "CDII11": 0.5,
+    "DIVS11": 0,
     "JURO11": 0
    },
    "series": [
@@ -2500,11 +2510,22 @@
      "codigo": "EDPT11",
      "emissor": "Horizon ES Transmissão de Energia",
      "rating": "S/R",
-     "peso": 0.6,
+     "peso": 0.5,
      "taxa": null,
-     "spread": 0.0,
+     "spread": 0.5,
      "idx": null,
-     "valor": 16181258
+     "valor": 13507628
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "EDPT11",
+     "emissor": "Horizon ES Transmissão de Energia",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 0.5,
+     "idx": null,
+     "valor": 0
     },
     {
      "fundo": "JURO11",
@@ -2518,330 +2539,103 @@
      "valor": 0
     }
    ],
-   "valor": 16181258,
+   "valor": 13507628,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (Infra Adv Geral I Infra Adv Geral)",
+   "grupo": "Urbia",
+   "empresa": null,
+   "emissor": "Urbia Cataratas (parques)",
+   "ligacao": "a confirmar",
+   "fonte": "tabela de carteira do IFRA11",
+   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
+   "exposicao": {
+    "CPTI11": 1.1
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "URBI13",
+     "emissor": "Debênture Urbia Cataratas 1S 3E",
+     "rating": "S/R",
+     "peso": 1.1,
+     "taxa": 8.65,
+     "spread": 1.09,
+     "idx": "IPCA",
+     "valor": 12549011
+    }
+   ],
+   "valor": 12549011,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (Infra Adv II Infra Adv II FI)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 1.4
+    "CPTI11": 1.0
    },
    "series": [
     {
      "fundo": "CPTI11",
-     "codigo": "I",
-     "emissor": "Infra Adv Geral I Infra Adv Geral",
+     "codigo": "-",
+     "emissor": "Infra Adv II Infra Adv II FI",
      "rating": "S/R",
-     "peso": 1.4,
+     "peso": 1.0,
      "taxa": null,
-     "spread": 2.48,
+     "spread": 2.85,
      "idx": "CDI",
-     "valor": 15952518
+     "valor": 11408192
     }
    ],
-   "valor": 15952518,
+   "valor": 11408192,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "Usina Pitangueiras",
+   "grupo": "Usina Ferrari",
    "empresa": null,
-   "emissor": "Usina Pitangueiras",
+   "emissor": "Usina Ferrari",
    "ligacao": "a confirmar",
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
-    "IFRA11": 0.68,
-    "IFRI11": 0.42
+    "IFRA11": 0.48,
+    "IFRI11": 0.31
    },
    "series": [
     {
      "fundo": "IFRA11",
-     "codigo": "5EUGN111",
-     "emissor": "Usina Pitangueiras Agronegócio",
-     "rating": "S/R",
-     "peso": 0.68,
-     "taxa": 8.77,
-     "spread": 0.77,
-     "idx": null,
-     "valor": 9347808
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "5EUGN111",
-     "emissor": "Usina Pitangueiras Agronegócio",
-     "rating": "S/R",
-     "peso": 0.42,
-     "taxa": 1.07,
-     "spread": null,
-     "idx": null,
-     "valor": 6176920
-    }
-   ],
-   "valor": 15524728,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Tupi Energia)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 3.1
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "TUPW11",
-     "emissor": "Tupi Energia",
-     "rating": "S/R",
-     "peso": 3.1,
-     "taxa": 6.86,
-     "spread": 6.86,
-     "idx": "CDI",
-     "valor": 15446369
-    }
-   ],
-   "valor": 15446369,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 6,9%"
-   ]
-  },
-  {
-   "grupo": "Órigo Energia",
-   "empresa": null,
-   "emissor": "Órigo Villas Boas (geração solar)",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
-   "exposicao": {
-    "IFRA11": 0.84,
-    "IFRI11": 0.24
-   },
-   "series": [
-    {
-     "fundo": "IFRA11",
-     "codigo": "VILB11",
-     "emissor": "Órigo Villas Boas Geração Solar",
-     "rating": "S/R",
-     "peso": 0.84,
-     "taxa": 11.21,
-     "spread": 3.05,
-     "idx": null,
-     "valor": 11547292
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "VILB11",
-     "emissor": "Órigo Villas Boas Geração Solar",
-     "rating": "S/R",
-     "peso": 0.24,
-     "taxa": 2.72,
-     "spread": null,
-     "idx": null,
-     "valor": 3529669
-    }
-   ],
-   "valor": 15076961,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 3,0%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (Debênture New Sun 1S 1E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 1.3
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "SOLY11",
-     "emissor": "Debênture New Sun 1S 1E",
-     "rating": "S/R",
-     "peso": 1.3,
-     "taxa": 13.44,
-     "spread": 5.76,
-     "idx": "IPCA",
-     "valor": 14813053
-    }
-   ],
-   "valor": 14813053,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 5,8%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (FIDC Crédito Energia)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 1.3
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "6504025UN1",
-     "emissor": "FIDC Crédito Energia",
-     "rating": "S/R",
-     "peso": 1.3,
-     "taxa": 0.0,
-     "spread": 0.0,
-     "idx": "IPCA",
-     "valor": 14813053
-    }
-   ],
-   "valor": 14813053,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (PetroReconcavo Óleo e Gás)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "IFRI11": 0.95
-   },
-   "series": [
-    {
-     "fundo": "IFRI11",
-     "codigo": "RECV21",
-     "emissor": "PetroReconcavo Óleo e Gás",
+     "codigo": "FRAG15",
+     "emissor": "Usina Ferrari Agronegócio",
      "rating": "S/R",
      "peso": 0.48,
-     "taxa": 0.04,
-     "spread": null,
+     "taxa": 8.17,
+     "spread": 0.88,
      "idx": null,
-     "valor": 7059337
+     "valor": 6539282
     },
     {
      "fundo": "IFRI11",
-     "codigo": "RECV11",
-     "emissor": "PetroReconcavo Óleo e Gás",
+     "codigo": "FRAG15",
+     "emissor": "Usina Ferrari Agronegócio",
      "rating": "S/R",
-     "peso": 0.47,
-     "taxa": 0.23,
+     "peso": 0.31,
+     "taxa": 0.88,
      "spread": null,
      "idx": null,
-     "valor": 6912268
+     "valor": 4436241
     }
    ],
-   "valor": 13971605,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Infra Adv I Infra Adv)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 1.2
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "I",
-     "emissor": "Infra Adv I Infra Adv",
-     "rating": "S/R",
-     "peso": 1.2,
-     "taxa": null,
-     "spread": 2.59,
-     "idx": "CDI",
-     "valor": 13673587
-    }
-   ],
-   "valor": 13673587,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (CRI Norsk Solar Brasil 1S 1E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 1.1
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "23A1225575",
-     "emissor": "CRI Norsk Solar Brasil 1S 1E",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": 10.71,
-     "spread": 3.07,
-     "idx": "IPCA",
-     "valor": 12534122
-    }
-   ],
-   "valor": 12534122,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 3,1%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (CRI DELTA ENERGIA 2S 1 E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 1.1
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "24E1462380",
-     "emissor": "CRI DELTA ENERGIA 2S 1 E",
-     "rating": "S/R",
-     "peso": 1.1,
-     "taxa": 10.18,
-     "spread": 2.8,
-     "idx": "IPCA",
-     "valor": 12534122
-    }
-   ],
-   "valor": 12534122,
+   "valor": 10975523,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -2866,53 +2660,24 @@
      "taxa": 3.75,
      "spread": null,
      "idx": "CDI",
-     "valor": 10709038
+     "valor": 10800562
+    },
+    {
+     "fundo": "KDIF11",
+     "codigo": "CTOL18",
+     "emissor": "Concessionária Via Rio S.A. Motiva",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": 1.9,
+     "spread": null,
+     "idx": "CDI",
+     "valor": 0
     }
    ],
-   "valor": 10709038,
+   "valor": 10800562,
    "pior": "S/R",
    "balanco": "MOTV3, balanço de 2026-09-30: dívida líquida/EBITDA de 3,2x",
    "situacao": "normal",
-   "sinais": []
-  },
-  {
-   "grupo": "Usina Ferrari",
-   "empresa": null,
-   "emissor": "Usina Ferrari",
-   "ligacao": "a confirmar",
-   "fonte": "tabela de carteira do IFRA11",
-   "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
-   "exposicao": {
-    "IFRA11": 0.46,
-    "IFRI11": 0.29
-   },
-   "series": [
-    {
-     "fundo": "IFRA11",
-     "codigo": "FRAG15",
-     "emissor": "Usina Ferrari Agronegócio",
-     "rating": "S/R",
-     "peso": 0.46,
-     "taxa": 8.79,
-     "spread": 0.87,
-     "idx": null,
-     "valor": 6323517
-    },
-    {
-     "fundo": "IFRI11",
-     "codigo": "FRAG15",
-     "emissor": "Usina Ferrari Agronegócio",
-     "rating": "S/R",
-     "peso": 0.29,
-     "taxa": 0.81,
-     "spread": null,
-     "idx": null,
-     "valor": 4265016
-    }
-   ],
-   "valor": 10588533,
-   "pior": "S/R",
-   "situacao": "atenção",
    "sinais": []
   },
   {
@@ -2935,84 +2700,14 @@
      "taxa": null,
      "spread": 3.0,
      "idx": "CDI",
-     "valor": 10345811
+     "valor": 10347014
     }
    ],
-   "valor": 10345811,
+   "valor": 10347014,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
     "spread de até 3,0%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (Via Araucária Rodovias)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "IFRI11": 0.68
-   },
-   "series": [
-    {
-     "fundo": "IFRI11",
-     "codigo": "VACR11",
-     "emissor": "Via Araucária Rodovias",
-     "rating": "S/R",
-     "peso": 0.68,
-     "taxa": 2.0,
-     "spread": null,
-     "idx": null,
-     "valor": 10000728
-    }
-   ],
-   "valor": 10000728,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Trivia)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 1.0,
-    "BODI11": 1.9
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "TRRR11",
-     "emissor": "Trivia",
-     "rating": "S/R",
-     "peso": 1.0,
-     "taxa": 3.3,
-     "spread": 3.3,
-     "idx": "CDI",
-     "valor": 4982700
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "TRRR11",
-     "emissor": "Trivia",
-     "rating": "S/R",
-     "peso": 1.9,
-     "taxa": 3.3,
-     "spread": 3.3,
-     "idx": "CDI",
-     "valor": 4812542
-    }
-   ],
-   "valor": 9795242,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 3,3%"
    ]
   },
   {
@@ -3023,7 +2718,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 0.69
+    "BDIF11": 0.7
    },
    "series": [
     {
@@ -3031,59 +2726,31 @@
      "codigo": "AXSA11",
      "emissor": "Energia Geração AXS Energia SPE 01",
      "rating": "S/R",
-     "peso": 0.37,
-     "taxa": 9.01,
+     "peso": 0.4,
+     "taxa": 8.84,
      "spread": null,
      "idx": null,
-     "valor": 5064587
+     "valor": 5515465
     },
     {
      "fundo": "BDIF11",
      "codigo": "AXSA21",
      "emissor": "Energia Geração AXS Energia SPE 01",
      "rating": "S/R",
-     "peso": 0.32,
-     "taxa": 10.5,
+     "peso": 0.3,
+     "taxa": 10.32,
      "spread": null,
      "idx": null,
-     "valor": 4380183
+     "valor": 4136599
     }
    ],
-   "valor": 9444770,
+   "valor": 9652064,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (Zilor (Agronegócio))",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BINC11": 0.8
-   },
-   "series": [
-    {
-     "fundo": "BINC11",
-     "codigo": "QUAT13",
-     "emissor": "Zilor (Agronegócio)",
-     "rating": "S/R",
-     "peso": 0.8,
-     "taxa": null,
-     "spread": 1.0,
-     "idx": "CDI",
-     "valor": 9196277
-    }
-   ],
-   "valor": 9196277,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Infra Adv II Infra Adv)",
+   "grupo": "a confirmar (CRI DELTA ENERGIA 2S 1 E)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
@@ -3095,17 +2762,17 @@
    "series": [
     {
      "fundo": "CPTI11",
-     "codigo": "II",
-     "emissor": "Infra Adv II Infra Adv",
+     "codigo": "24E1462380",
+     "emissor": "CRI DELTA ENERGIA 2S 1 E",
      "rating": "S/R",
      "peso": 0.8,
-     "taxa": null,
-     "spread": 2.49,
-     "idx": "CDI",
-     "valor": 9115725
+     "taxa": 10.12,
+     "spread": 2.73,
+     "idx": "IPCA",
+     "valor": 9126554
     }
    ],
-   "valor": 9115725,
+   "valor": 9126554,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3132,7 +2799,7 @@
      "taxa": null,
      "spread": -0.2,
      "idx": null,
-     "valor": 8090629
+     "valor": 8104577
     },
     {
      "fundo": "DIVS11",
@@ -3143,7 +2810,7 @@
      "taxa": null,
      "spread": -0.1,
      "idx": null,
-     "valor": 965212
+     "valor": 985011
     },
     {
      "fundo": "JURO11",
@@ -3157,7 +2824,35 @@
      "valor": 0
     }
    ],
-   "valor": 9055841,
+   "valor": 9089588,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (Via Araucária Rodovias)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "IFRI11": 0.62
+   },
+   "series": [
+    {
+     "fundo": "IFRI11",
+     "codigo": "VACR11",
+     "emissor": "Via Araucária Rodovias",
+     "rating": "S/R",
+     "peso": 0.62,
+     "taxa": 1.92,
+     "spread": null,
+     "idx": null,
+     "valor": 8872483
+    }
+   ],
+   "valor": 8872483,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3170,7 +2865,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 0.57
+    "BDIF11": 0.6
    },
    "series": [
     {
@@ -3178,65 +2873,25 @@
      "codigo": "AXSC22",
      "emissor": "Energia Geração AXS Energia SPE 05",
      "rating": "S/R",
-     "peso": 0.31,
-     "taxa": 10.34,
+     "peso": 0.3,
+     "taxa": 10.19,
      "spread": null,
      "idx": null,
-     "valor": 4243303
+     "valor": 4136599
     },
     {
      "fundo": "BDIF11",
      "codigo": "AXSC12",
      "emissor": "Energia Geração AXS Energia SPE 05",
      "rating": "S/R",
-     "peso": 0.26,
-     "taxa": 9.09,
+     "peso": 0.3,
+     "taxa": 8.92,
      "spread": null,
      "idx": null,
-     "valor": 3558899
+     "valor": 4136599
     }
    ],
-   "valor": 7802202,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (BRK Ambiental)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 0.8,
-    "BODI11": 1.3
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "RMSA12",
-     "emissor": "BRK Ambiental",
-     "rating": "S/R",
-     "peso": 0.8,
-     "taxa": 10.19,
-     "spread": 2.44,
-     "idx": "IPCA",
-     "valor": 3986160
-    },
-    {
-     "fundo": "BODI11",
-     "codigo": "RMSA12",
-     "emissor": "BRK Ambiental",
-     "rating": "S/R",
-     "peso": 1.3,
-     "taxa": 10.19,
-     "spread": 2.44,
-     "idx": "IPCA",
-     "valor": 3292792
-    }
-   ],
-   "valor": 7278952,
+   "valor": 8273198,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3249,7 +2904,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "IFRI11": 0.49
+    "IFRI11": 0.53
    },
    "series": [
     {
@@ -3257,47 +2912,17 @@
      "codigo": "IBIP11",
      "emissor": "Nicnet Telecomunicações",
      "rating": "S/R",
-     "peso": 0.49,
-     "taxa": 6.06,
+     "peso": 0.53,
+     "taxa": 5.95,
      "spread": null,
      "idx": null,
-     "valor": 7206407
+     "valor": 7584542
     }
    ],
-   "valor": 7206407,
+   "valor": 7584542,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Ligga Telecom)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 1.4
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "CPTM15",
-     "emissor": "Ligga Telecom",
-     "rating": "S/R",
-     "peso": 1.4,
-     "taxa": 28.4,
-     "spread": 19.6,
-     "idx": "IPCA",
-     "valor": 6975779
-    }
-   ],
-   "valor": 6975779,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 19,6%"
-   ]
   },
   {
    "grupo": "Usina São José",
@@ -3307,7 +2932,7 @@
    "fonte": "tabela de carteira do IFRA11",
    "detalhe": "Grupo pelo nome do emissor na tabela do gestor; controlador ainda não pesquisado.",
    "exposicao": {
-    "IFRA11": 0.3,
+    "IFRA11": 0.31,
     "IFRI11": 0.19
    },
    "series": [
@@ -3316,11 +2941,11 @@
      "codigo": "SAJO12",
      "emissor": "Usina São José Agronegócio",
      "rating": "S/R",
-     "peso": 0.3,
-     "taxa": 9.49,
-     "spread": 1.48,
+     "peso": 0.31,
+     "taxa": 9.65,
+     "spread": 2.09,
      "idx": null,
-     "valor": 4124033
+     "valor": 4223286
     },
     {
      "fundo": "IFRI11",
@@ -3328,19 +2953,49 @@
      "emissor": "Usina São José Agronegócio",
      "rating": "S/R",
      "peso": 0.19,
-     "taxa": 1.34,
+     "taxa": 2.09,
      "spread": null,
      "idx": null,
-     "valor": 2794321
+     "valor": 2718987
     }
    ],
-   "valor": 6918354,
+   "valor": 6942273,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (Águas de Teresina)",
+   "grupo": "a confirmar (CRI OPEA / Órigo)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "BODB11": 1.3
+   },
+   "series": [
+    {
+     "fundo": "BODB11",
+     "codigo": "CRI OPEA / Órigo",
+     "emissor": "CRI OPEA / Órigo",
+     "rating": "S/R",
+     "peso": 1.3,
+     "taxa": 10.75,
+     "spread": 3.28,
+     "idx": "IPCA",
+     "valor": 6480634
+    }
+   ],
+   "valor": 6480634,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 3,3%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (Norte FIDC Norte Saneamento)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
@@ -3348,92 +3003,68 @@
    "detalhe": null,
    "exposicao": {
     "BODB11": 0.8,
-    "BODI11": 0.7
+    "BODI11": 1.0
    },
    "series": [
     {
      "fundo": "BODB11",
-     "codigo": "GSTS14",
-     "emissor": "Águas de Teresina",
+     "codigo": "Norte FIDC Norte Saneamento",
+     "emissor": "Norte FIDC Norte Saneamento",
      "rating": "S/R",
      "peso": 0.8,
-     "taxa": 10.31,
-     "spread": 2.53,
-     "idx": "IPCA",
-     "valor": 3986160
+     "taxa": 7.45,
+     "spread": 7.45,
+     "idx": "CDI",
+     "valor": 3988082
     },
     {
      "fundo": "BODI11",
-     "codigo": "GSTS14",
-     "emissor": "Águas de Teresina",
+     "codigo": "Norte FIDC Norte Saneamento",
+     "emissor": "Norte FIDC Norte Saneamento",
      "rating": "S/R",
-     "peso": 0.7,
-     "taxa": 10.31,
-     "spread": 2.53,
+     "peso": 1.0,
+     "taxa": 7.45,
+     "spread": 7.45,
+     "idx": "CDI",
+     "valor": 2459481
+    }
+   ],
+   "valor": 6447563,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 7,5%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (Debênture Ibipar Nicnet 1S 1E)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 0.5
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "IBIP11",
+     "emissor": "Debênture Ibipar Nicnet 1S 1E",
+     "rating": "S/R",
+     "peso": 0.5,
+     "taxa": 12.56,
+     "spread": 5.05,
      "idx": "IPCA",
-     "valor": 1773042
+     "valor": 5704096
     }
    ],
-   "valor": 5759202,
+   "valor": 5704096,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Equatorial CEEE-D Distribuição de Energi)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "IFRI11": 0.35
-   },
-   "series": [
-    {
-     "fundo": "IFRI11",
-     "codigo": "CEEDA1",
-     "emissor": "Equatorial CEEE-D Distribuição de Energia",
-     "rating": "S/R",
-     "peso": 0.35,
-     "taxa": 0.81,
-     "spread": null,
-     "idx": null,
-     "valor": 5147434
-    }
-   ],
-   "valor": 5147434,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Equatorial Goiás Distribuição de Energia)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "IFRI11": 0.33
-   },
-   "series": [
-    {
-     "fundo": "IFRI11",
-     "codigo": "CGOSA2",
-     "emissor": "Equatorial Goiás Distribuição de Energia",
-     "rating": "S/R",
-     "peso": 0.33,
-     "taxa": 0.78,
-     "spread": null,
-     "idx": null,
-     "valor": 4853294
-    }
-   ],
-   "valor": 4853294,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
+   "sinais": [
+    "spread de até 5,0%"
+   ]
   },
   {
    "grupo": "a confirmar (J&F (Varejo))",
@@ -3453,15 +3084,17 @@
      "rating": "S/R",
      "peso": 0.4,
      "taxa": null,
-     "spread": 2.42,
+     "spread": 3.41,
      "idx": "CDI",
-     "valor": 4598138
+     "valor": 4598673
     }
    ],
-   "valor": 4598138,
+   "valor": 4598673,
    "pior": "S/R",
    "situacao": "atenção",
-   "sinais": []
+   "sinais": [
+    "spread de até 3,4%"
+   ]
   },
   {
    "grupo": "a confirmar (FIDC Athon Energia 1S)",
@@ -3483,101 +3116,15 @@
      "taxa": null,
      "spread": 5.25,
      "idx": "CDI",
-     "valor": 4557862
+     "valor": 4563277
     }
    ],
-   "valor": 4557862,
+   "valor": 4563277,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
     "spread de até 5,2%"
    ]
-  },
-  {
-   "grupo": "a confirmar (Debênture Ibipar Nicnet 1S 1E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 0.4
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "IBIP11",
-     "emissor": "Debênture Ibipar Nicnet 1S 1E",
-     "rating": "S/R",
-     "peso": 0.4,
-     "taxa": 12.76,
-     "spread": 5.13,
-     "idx": "IPCA",
-     "valor": 4557862
-    }
-   ],
-   "valor": 4557862,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 5,1%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (Debênture Alcoeste 1S 2E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 0.4
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "ABFR12",
-     "emissor": "Debênture Alcoeste 1S 2E",
-     "rating": "S/R",
-     "peso": 0.4,
-     "taxa": 7.8,
-     "spread": 0.27,
-     "idx": "IPCA",
-     "valor": 4557862
-    }
-   ],
-   "valor": 4557862,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (Órigo Geração Solar)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "IFRI11": 0.29
-   },
-   "series": [
-    {
-     "fundo": "IFRI11",
-     "codigo": "NC00250079B",
-     "emissor": "Órigo Geração Solar",
-     "rating": "S/R",
-     "peso": 0.29,
-     "taxa": 3.35,
-     "spread": null,
-     "idx": null,
-     "valor": 4265016
-    }
-   ],
-   "valor": 4265016,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
   },
   {
    "grupo": "Evoltz",
@@ -3596,69 +3143,41 @@
      "emissor": "EVOLTZ Transmissão de Energia",
      "rating": "S/R",
      "peso": 0.31,
-     "taxa": 6.07,
-     "spread": 1.34,
+     "taxa": 5.16,
+     "spread": 1.6,
      "idx": null,
-     "valor": 4261501
+     "valor": 4223286
     }
    ],
-   "valor": 4261501,
+   "valor": 4223286,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
   },
   {
-   "grupo": "a confirmar (Rumo Malha Paulista)",
+   "grupo": "a confirmar (Órigo Geração Solar)",
    "empresa": null,
    "emissor": null,
    "ligacao": "a confirmar",
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BODB11": 0.8
+    "IFRI11": 0.28
    },
    "series": [
     {
-     "fundo": "BODB11",
-     "codigo": "GASC28",
-     "emissor": "Rumo Malha Paulista",
+     "fundo": "IFRI11",
+     "codigo": "NC00250079B",
+     "emissor": "Órigo Geração Solar",
      "rating": "S/R",
-     "peso": 0.8,
-     "taxa": 8.97,
-     "spread": 1.33,
-     "idx": "IPCA",
-     "valor": 3986160
+     "peso": 0.28,
+     "taxa": 2.98,
+     "spread": null,
+     "idx": null,
+     "valor": 4006928
     }
    ],
-   "valor": 3986160,
-   "pior": "S/R",
-   "situacao": "atenção",
-   "sinais": []
-  },
-  {
-   "grupo": "a confirmar (TESC)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "BODB11": 0.6
-   },
-   "series": [
-    {
-     "fundo": "BODB11",
-     "codigo": "CJEN13",
-     "emissor": "TESC",
-     "rating": "S/R",
-     "peso": 0.6,
-     "taxa": 7.78,
-     "spread": 0.18,
-     "idx": "IPCA",
-     "valor": 2989620
-    }
-   ],
-   "valor": 2989620,
+   "valor": 4006928,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3683,10 +3202,10 @@
      "taxa": 7.71,
      "spread": null,
      "idx": "IPCA",
-     "valor": 2677260
+     "valor": 2700141
     }
    ],
-   "valor": 2677260,
+   "valor": 2700141,
    "pior": "S/R",
    "balanco": "CPFE3, balanço de 2026-09-30: dívida líquida/EBITDA de 1,9x",
    "situacao": "normal",
@@ -3712,10 +3231,10 @@
      "taxa": null,
      "spread": 3.5,
      "idx": "CDI",
-     "valor": 2523142
+     "valor": 2514052
     }
    ],
-   "valor": 2523142,
+   "valor": 2514052,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": [
@@ -3740,12 +3259,42 @@
      "rating": "S/R",
      "peso": 0.2,
      "taxa": null,
-     "spread": 2.21,
+     "spread": 3.49,
      "idx": "CDI",
-     "valor": 2278931
+     "valor": 2281638
     }
    ],
-   "valor": 2278931,
+   "valor": 2281638,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 3,5%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (FIDC CRÉDITO ENERGIA)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 0.1
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "6504025UN1",
+     "emissor": "FIDC CRÉDITO ENERGIA",
+     "rating": "S/R",
+     "peso": 0.1,
+     "taxa": 0.0,
+     "spread": 0.0,
+     "idx": "IPCA",
+     "valor": 1140819
+    }
+   ],
+   "valor": 1140819,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3770,7 +3319,7 @@
      "rating": "S/R",
      "peso": 0.0,
      "taxa": null,
-     "spread": 1.3,
+     "spread": 1.2,
      "idx": null,
      "valor": 0
     },
@@ -3783,7 +3332,7 @@
      "taxa": null,
      "spread": 1.2,
      "idx": null,
-     "valor": 965212
+     "valor": 985011
     },
     {
      "fundo": "JURO11",
@@ -3797,7 +3346,35 @@
      "valor": 0
     }
    ],
-   "valor": 965212,
+   "valor": 985011,
+   "pior": "S/R",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (Sarfaty Sn (Estruturados))",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "BINC11": 0
+   },
+   "series": [
+    {
+     "fundo": "BINC11",
+     "codigo": "5861625SN1",
+     "emissor": "Sarfaty Sn (Estruturados)",
+     "rating": "S/R",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 2.23,
+     "idx": "CDI",
+     "valor": 0
+    }
+   ],
+   "valor": null,
    "pior": "S/R",
    "situacao": "atenção",
    "sinais": []
@@ -3848,25 +3425,25 @@
    "series": [
     {
      "fundo": "CDII11",
-     "codigo": "BRKMA6",
-     "emissor": "Braskem Indústria Petroquímica",
-     "rating": "C",
-     "peso": 0.1,
-     "taxa": null,
-     "spread": 50.7,
-     "idx": null,
-     "valor": 2696876
-    },
-    {
-     "fundo": "CDII11",
      "codigo": "BRKMA8",
      "emissor": "Braskem Indústria Petroquímica",
      "rating": "C",
      "peso": 0.1,
      "taxa": null,
-     "spread": 45.5,
+     "spread": 39.0,
      "idx": null,
-     "valor": 2696876
+     "valor": 2701526
+    },
+    {
+     "fundo": "CDII11",
+     "codigo": "BRKMA6",
+     "emissor": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "peso": 0.1,
+     "taxa": null,
+     "spread": 45.8,
+     "idx": null,
+     "valor": 2701526
     },
     {
      "fundo": "CDII11",
@@ -3875,9 +3452,9 @@
      "rating": "C",
      "peso": 0.1,
      "taxa": null,
-     "spread": 32.4,
+     "spread": 28.7,
      "idx": null,
-     "valor": 2696876
+     "valor": 2701526
     },
     {
      "fundo": "CDII11",
@@ -3886,7 +3463,7 @@
      "rating": "C",
      "peso": 0.0,
      "taxa": null,
-     "spread": 34.0,
+     "spread": 30.1,
      "idx": null,
      "valor": 0
     },
@@ -3897,7 +3474,40 @@
      "rating": "C",
      "peso": 0.0,
      "taxa": null,
-     "spread": 32.4,
+     "spread": 29.1,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "BRKMA8",
+     "emissor": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 39.0,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "BRKMA6",
+     "emissor": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 45.8,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "BRKMB6",
+     "emissor": "Braskem Indústria Petroquímica",
+     "rating": "C",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 30.1,
      "idx": null,
      "valor": 0
     },
@@ -3910,7 +3520,7 @@
      "taxa": null,
      "spread": 45.8,
      "idx": null,
-     "valor": 8162649
+     "valor": 8319858
     },
     {
      "fundo": "JURO11",
@@ -3921,7 +3531,7 @@
      "taxa": null,
      "spread": 39.0,
      "idx": null,
-     "valor": 6121987
+     "valor": 6239893
     },
     {
      "fundo": "JURO11",
@@ -3954,33 +3564,33 @@
      "taxa": null,
      "spread": 3.8,
      "idx": "CDI",
-     "valor": 464789
+     "valor": 463115
     }
    ],
-   "valor": 22840053,
+   "valor": 23127444,
    "pior": "C",
    "balanco": "BRKM3, balanço de 2026-09-30: patrimônio líquido negativo, prejuízo de R$ 7,7 bi em 12 meses, dívida líquida/EBITDA de 6,3x",
    "eventos": [
     {
-     "data": "2026-09-25",
-     "t": "Braskem comunica que foi informada de decisão proferida no âmbito da Recuperação Extrajudicial da Braskem e de determinadas controladas",
-     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1571421"
+     "data": "2026-12-18",
+     "t": "Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1602402"
     },
     {
-     "data": "2026-08-28",
-     "t": "Braskem comunica sobre deferimento do processamento da recuperação extrajudicial",
-     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1562270"
+     "data": "2026-11-25",
+     "t": "Braskem comunica sobre decisão proferida no âmbito da Recuperação Extrajudicial",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1593283"
     },
     {
-     "data": "2026-08-24",
-     "t": "Braskem comunica sobre informações compartilhadas com investidores no contexto do plano de Recuperação Extrajudicial",
-     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1560756"
+     "data": "2026-11-24",
+     "t": "Braskem comunica sobre acordo principiológico no âmbito da Recuperação Extrajudicial",
+     "url": "https://www.rad.cvm.gov.br/ENET/frmExibirArquivoIPEExterno.aspx?NumeroProtocoloEntrega=1592839"
     }
    ],
    "situacao": "alerta",
    "sinais": [
     "rating C",
-    "spread de até 50,7%",
+    "spread de até 45,8%",
     "balanço fraco",
     "fato relevante de dificuldade",
     "recuperação judicial/extrajudicial"
@@ -4006,7 +3616,7 @@
      "taxa": 9.68,
      "spread": null,
      "idx": "IPCA",
-     "valor": 45513412
+     "valor": 45902389
     },
     {
      "fundo": "KDIF11",
@@ -4017,7 +3627,7 @@
      "taxa": 10.69,
      "spread": null,
      "idx": "IPCA",
-     "valor": 18740817
+     "valor": 18900984
     },
     {
      "fundo": "KDIF11",
@@ -4028,10 +3638,10 @@
      "taxa": 10.78,
      "spread": null,
      "idx": "IPCA",
-     "valor": 10709038
+     "valor": 10800562
     }
    ],
-   "valor": 74963267,
+   "valor": 75603935,
    "pior": "CC",
    "situacao": "alerta",
    "sinais": [
@@ -4047,7 +3657,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BDIF11": 2.0
+    "BDIF11": 2.1
    },
    "series": [
     {
@@ -4055,18 +3665,140 @@
      "codigo": "CPTM15",
      "emissor": "Telecomunicações Telecomunicações Ligga",
      "rating": "CCC-",
-     "peso": 2.0,
-     "taxa": 8.6,
+     "peso": 2.1,
+     "taxa": 29.72,
      "spread": null,
      "idx": null,
-     "valor": 27376146
+     "valor": 28956190
     }
    ],
-   "valor": 27376146,
+   "valor": 28956190,
    "pior": "CCC-",
    "situacao": "alerta",
    "sinais": [
-    "rating CCC-"
+    "rating CCC-",
+    "taxa de até IPCA + 29,7%"
+   ]
+  },
+  {
+   "grupo": "a confirmar (Ligga Telecom)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "BODB11": 1.1
+   },
+   "series": [
+    {
+     "fundo": "BODB11",
+     "codigo": "CPTM15",
+     "emissor": "Ligga Telecom",
+     "rating": "CCC-",
+     "peso": 1.1,
+     "taxa": 29.72,
+     "spread": 21.1,
+     "idx": "IPCA",
+     "valor": 5483613
+    }
+   ],
+   "valor": 5483613,
+   "pior": "CCC-",
+   "situacao": "alerta",
+   "sinais": [
+    "rating CCC-",
+    "spread de até 21,1%"
+   ]
+  },
+  {
+   "grupo": "Conasa",
+   "empresa": null,
+   "emissor": "Águas do Sertão S.A.",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
+   "detalhe": "",
+   "exposicao": {
+    "BDIF11": 2.4,
+    "BIDB11": 0.44,
+    "CPTI11": 4.7,
+    "IFRA11": 2.07,
+    "KDIF11": 3.8
+   },
+   "series": [
+    {
+     "fundo": "BDIF11",
+     "codigo": "ASER12",
+     "emissor": "Saneamento Água e Esgoto Águas do Sertão",
+     "rating": "B-",
+     "peso": 2.4,
+     "taxa": 12.2,
+     "spread": null,
+     "idx": null,
+     "valor": 33092788
+    },
+    {
+     "fundo": "BIDB11",
+     "codigo": "VIMT13",
+     "emissor": "MT 320 Rodovias",
+     "rating": "CCC",
+     "peso": 0.44,
+     "taxa": null,
+     "spread": 2.1,
+     "idx": "IPCA",
+     "valor": 831320
+    },
+    {
+     "fundo": "CPTI11",
+     "codigo": "VIMT13",
+     "emissor": "Debênture MT 320 1S 3E",
+     "rating": "CCC",
+     "peso": 2.4,
+     "taxa": 9.78,
+     "spread": 2.16,
+     "idx": "IPCA",
+     "valor": 27379661
+    },
+    {
+     "fundo": "CPTI11",
+     "codigo": "ASER12",
+     "emissor": "Debênture Águas do Sertão 1S 2E",
+     "rating": "B-",
+     "peso": 2.3,
+     "taxa": 12.33,
+     "spread": 4.98,
+     "idx": "IPCA",
+     "valor": 26238842
+    },
+    {
+     "fundo": "IFRA11",
+     "codigo": "VIMT13",
+     "emissor": "Via Brasil MT-320 Rodovias",
+     "rating": "CCC",
+     "peso": 2.07,
+     "taxa": 12.19,
+     "spread": 4.46,
+     "idx": null,
+     "valor": 28200655
+    },
+    {
+     "fundo": "KDIF11",
+     "codigo": "ASER12",
+     "emissor": "Águas do Sertão S.A. Conasa",
+     "rating": "B-",
+     "peso": 3.8,
+     "taxa": 8.41,
+     "spread": null,
+     "idx": "IPCA",
+     "valor": 102605341
+    }
+   ],
+   "valor": 218348607,
+   "pior": "CCC",
+   "situacao": "alerta",
+   "sinais": [
+    "rating CCC",
+    "spread de até 5,0%"
    ]
   },
   {
@@ -4089,10 +3821,10 @@
      "taxa": null,
      "spread": 6.0,
      "idx": "CDI",
-     "valor": 265594
+     "valor": 264637
     }
    ],
-   "valor": 265594,
+   "valor": 264637,
    "pior": "CCC",
    "situacao": "alerta",
    "sinais": [
@@ -4110,9 +3842,10 @@
    "exposicao": {
     "CDII11": 1.5,
     "DIVS11": 0.9,
-    "IFRA11": 0.9,
-    "IFRI11": 0.82,
+    "IFRA11": 0.92,
+    "IFRI11": 0.84,
     "JURO11": 2.0,
+    "PREE11": 0.2,
     "SNID11": 1.4
    },
    "series": [
@@ -4123,9 +3856,9 @@
      "rating": "CCC+",
      "peso": 0.9,
      "taxa": null,
-     "spread": 7.9,
+     "spread": 8.3,
      "idx": null,
-     "valor": 24271887
+     "valor": 24313730
     },
     {
      "fundo": "CDII11",
@@ -4134,9 +3867,9 @@
      "rating": "BBB",
      "peso": 0.4,
      "taxa": null,
-     "spread": 6.7,
+     "spread": 6.5,
      "idx": null,
-     "valor": 10787505
+     "valor": 10806102
     },
     {
      "fundo": "CDII11",
@@ -4145,20 +3878,9 @@
      "rating": "BBB",
      "peso": 0.2,
      "taxa": null,
-     "spread": 6.6,
+     "spread": 6.9,
      "idx": null,
-     "valor": 5393753
-    },
-    {
-     "fundo": "CDII11",
-     "codigo": "CMIN21",
-     "emissor": "CSN Mineração Mineração",
-     "rating": "BBB",
-     "peso": 0.0,
-     "taxa": null,
-     "spread": 6.8,
-     "idx": null,
-     "valor": 0
+     "valor": 5403051
     },
     {
      "fundo": "CDII11",
@@ -4167,7 +3889,18 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.8,
+     "spread": 6.9,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "CDII11",
+     "codigo": "CMIN21",
+     "emissor": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 6.9,
      "idx": null,
      "valor": 0
     },
@@ -4178,7 +3911,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 26.7,
+     "spread": 24.6,
      "idx": null,
      "valor": 0
     },
@@ -4189,9 +3922,9 @@
      "rating": "CCC+",
      "peso": 0.4,
      "taxa": null,
-     "spread": 7.9,
+     "spread": 8.3,
      "idx": null,
-     "valor": 3860846
+     "valor": 3940043
     },
     {
      "fundo": "DIVS11",
@@ -4200,9 +3933,9 @@
      "rating": "CCC+",
      "peso": 0.3,
      "taxa": null,
-     "spread": 5.2,
+     "spread": 5.3,
      "idx": null,
-     "valor": 2895635
+     "valor": 2955032
     },
     {
      "fundo": "DIVS11",
@@ -4211,9 +3944,9 @@
      "rating": "BBB",
      "peso": 0.1,
      "taxa": null,
-     "spread": 6.7,
+     "spread": 6.5,
      "idx": null,
-     "valor": 965212
+     "valor": 985011
     },
     {
      "fundo": "DIVS11",
@@ -4222,9 +3955,9 @@
      "rating": "BBB",
      "peso": 0.1,
      "taxa": null,
-     "spread": 6.8,
+     "spread": 6.9,
      "idx": null,
-     "valor": 965212
+     "valor": 985011
     },
     {
      "fundo": "DIVS11",
@@ -4233,7 +3966,7 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.6,
+     "spread": 6.9,
      "idx": null,
      "valor": 0
     },
@@ -4244,7 +3977,18 @@
      "rating": "BBB",
      "peso": 0.0,
      "taxa": null,
-     "spread": 6.8,
+     "spread": 6.9,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "CSNAA4",
+     "emissor": "CSN Holdings",
+     "rating": "BBB",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 24.6,
      "idx": null,
      "valor": 0
     },
@@ -4253,33 +3997,33 @@
      "codigo": "CGEE23",
      "emissor": "CEEE G Geração hidrelétrica",
      "rating": "CCC+",
-     "peso": 0.9,
-     "taxa": 16.47,
-     "spread": 7.93,
+     "peso": 0.92,
+     "taxa": 16.43,
+     "spread": 8.32,
      "idx": null,
-     "valor": 12372099
+     "valor": 12533624
     },
     {
      "fundo": "IFRI11",
      "codigo": "CGEE23",
      "emissor": "CEEE G Geração hidrelétrica",
      "rating": "CCC+",
-     "peso": 0.61,
-     "taxa": 6.41,
+     "peso": 0.6,
+     "taxa": 8.32,
      "spread": null,
      "idx": null,
-     "valor": 8971241
+     "valor": 8586274
     },
     {
      "fundo": "IFRI11",
      "codigo": "CGEE13",
      "emissor": "CEEE G Geração hidrelétrica",
      "rating": "CCC+",
-     "peso": 0.21,
-     "taxa": 6.23,
+     "peso": 0.24,
+     "taxa": 5.42,
      "spread": null,
      "idx": null,
-     "valor": 3088460
+     "valor": 3434510
     },
     {
      "fundo": "JURO11",
@@ -4290,7 +4034,7 @@
      "taxa": null,
      "spread": 8.3,
      "idx": null,
-     "valor": 34691259
+     "valor": 35359395
     },
     {
      "fundo": "JURO11",
@@ -4301,7 +4045,7 @@
      "taxa": null,
      "spread": 6.5,
      "idx": null,
-     "valor": 6121987
+     "valor": 6239893
     },
     {
      "fundo": "JURO11",
@@ -4348,6 +4092,61 @@
      "valor": 0
     },
     {
+     "fundo": "PREE11",
+     "codigo": "CMIN11",
+     "emissor": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "peso": 0.1,
+     "taxa": null,
+     "spread": 6.5,
+     "idx": null,
+     "valor": 403258
+    },
+    {
+     "fundo": "PREE11",
+     "codigo": "CMIN21",
+     "emissor": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "peso": 0.1,
+     "taxa": null,
+     "spread": 6.9,
+     "idx": null,
+     "valor": 403258
+    },
+    {
+     "fundo": "PREE11",
+     "codigo": "CGEE23",
+     "emissor": "CEEE Geração de Energia",
+     "rating": "CCC+",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 8.3,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "PREE11",
+     "codigo": "CMIN12",
+     "emissor": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 6.9,
+     "idx": null,
+     "valor": 0
+    },
+    {
+     "fundo": "PREE11",
+     "codigo": "CMIN22",
+     "emissor": "CSN Mineração Mineração",
+     "rating": "BBB",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 6.9,
+     "idx": null,
+     "valor": 0
+    },
+    {
      "fundo": "SNID11",
      "codigo": "CSNAA2",
      "emissor": "CSN Mat. Básicos",
@@ -4356,16 +4155,16 @@
      "taxa": null,
      "spread": 3.5,
      "idx": "CDI",
-     "valor": 929579
+     "valor": 926230
     }
    ],
-   "valor": 115314675,
+   "valor": 117274422,
    "pior": "CCC+",
    "balanco": "CSNA3, balanço de 2026-09-30: prejuízo de R$ 3,3 bi em 12 meses, dívida líquida/EBITDA de 7,6x",
    "situacao": "alerta",
    "sinais": [
     "rating CCC+",
-    "spread de até 26,7%",
+    "spread de até 24,6%",
     "balanço fraco"
    ]
   },
@@ -4377,7 +4176,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 0.8
+    "CPTI11": 0.7
    },
    "series": [
     {
@@ -4385,14 +4184,14 @@
      "codigo": "BGCE12",
      "emissor": "Debênture Bonfim 2E 1S",
      "rating": "CCC+",
-     "peso": 0.8,
-     "taxa": 8.08,
+     "peso": 0.7,
+     "taxa": 7.18,
      "spread": 0.0,
      "idx": "IPCA",
-     "valor": 9115725
+     "valor": 7985734
     }
    ],
-   "valor": 9115725,
+   "valor": 7985734,
    "pior": "CCC+",
    "situacao": "alerta",
    "sinais": [
@@ -4407,7 +4206,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 0.8
+    "CPTI11": 0.7
    },
    "series": [
     {
@@ -4415,14 +4214,14 @@
      "codigo": "SLZG12",
      "emissor": "Debênture Santa Luz 2E 1S",
      "rating": "CCC+",
-     "peso": 0.8,
-     "taxa": 8.08,
+     "peso": 0.7,
+     "taxa": 7.23,
      "spread": 0.0,
      "idx": "IPCA",
-     "valor": 9115725
+     "valor": 7985734
     }
    ],
-   "valor": 9115725,
+   "valor": 7985734,
    "pior": "CCC+",
    "situacao": "alerta",
    "sinais": [
@@ -4437,7 +4236,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 0.8
+    "CPTI11": 0.7
    },
    "series": [
     {
@@ -4445,14 +4244,14 @@
      "codigo": "RAIN12",
      "emissor": "Debênture Pau Rainha 2E 1S",
      "rating": "CCC+",
-     "peso": 0.8,
-     "taxa": 8.08,
+     "peso": 0.7,
+     "taxa": 7.23,
      "spread": 0.0,
      "idx": "IPCA",
-     "valor": 9115725
+     "valor": 7985734
     }
    ],
-   "valor": 9115725,
+   "valor": 7985734,
    "pior": "CCC+",
    "situacao": "alerta",
    "sinais": [
@@ -4467,7 +4266,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 0.8
+    "CPTI11": 0.7
    },
    "series": [
     {
@@ -4475,108 +4274,18 @@
      "codigo": "CGCE12",
      "emissor": "Debênture Canta 2E 1S",
      "rating": "CCC+",
-     "peso": 0.8,
-     "taxa": 8.08,
+     "peso": 0.7,
+     "taxa": 7.23,
      "spread": 0.0,
      "idx": "IPCA",
-     "valor": 9115725
+     "valor": 7985734
     }
    ],
-   "valor": 9115725,
+   "valor": 7985734,
    "pior": "CCC+",
    "situacao": "alerta",
    "sinais": [
     "rating CCC+"
-   ]
-  },
-  {
-   "grupo": "Conasa",
-   "empresa": null,
-   "emissor": "Águas do Sertão S.A.",
-   "ligacao": "confirmado",
-   "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
-   "detalhe": "",
-   "exposicao": {
-    "BDIF11": 2.52,
-    "BIDB11": 0.42,
-    "CPTI11": 4.6,
-    "IFRA11": 2.01,
-    "KDIF11": 3.8
-   },
-   "series": [
-    {
-     "fundo": "BDIF11",
-     "codigo": "ASER12",
-     "emissor": "Saneamento Água e Esgoto Águas do Sertão",
-     "rating": "B-",
-     "peso": 2.52,
-     "taxa": 12.29,
-     "spread": null,
-     "idx": null,
-     "valor": 34493944
-    },
-    {
-     "fundo": "BIDB11",
-     "codigo": "VIMT13",
-     "emissor": "MT 320 Rodovias",
-     "rating": "BB",
-     "peso": 0.42,
-     "taxa": null,
-     "spread": 1.8,
-     "idx": "IPCA",
-     "valor": 792675
-    },
-    {
-     "fundo": "CPTI11",
-     "codigo": "VIMT13",
-     "emissor": "Debênture MT 320 1S 3E",
-     "rating": "BB",
-     "peso": 2.3,
-     "taxa": 9.5,
-     "spread": 1.82,
-     "idx": "IPCA",
-     "valor": 26207709
-    },
-    {
-     "fundo": "CPTI11",
-     "codigo": "ASER12",
-     "emissor": "Debênture Águas do Sertão 1S 2E",
-     "rating": "B-",
-     "peso": 2.3,
-     "taxa": 12.28,
-     "spread": 4.68,
-     "idx": "IPCA",
-     "valor": 26207709
-    },
-    {
-     "fundo": "IFRA11",
-     "codigo": "VIMT13",
-     "emissor": "Via Brasil MT-320 Rodovias",
-     "rating": "BB",
-     "peso": 2.01,
-     "taxa": 12.25,
-     "spread": 4.04,
-     "idx": null,
-     "valor": 27631020
-    },
-    {
-     "fundo": "KDIF11",
-     "codigo": "ASER12",
-     "emissor": "Águas do Sertão S.A. Conasa",
-     "rating": "B-",
-     "peso": 3.8,
-     "taxa": 8.41,
-     "spread": null,
-     "idx": "IPCA",
-     "valor": 101735862
-    }
-   ],
-   "valor": 217068919,
-   "pior": "B-",
-   "situacao": "atenção",
-   "sinais": [
-    "rating B-",
-    "spread de até 4,7%"
    ]
   },
   {
@@ -4587,7 +4296,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "IRIF11": 3.36
+    "IRIF11": 3.52
    },
    "series": [
     {
@@ -4595,19 +4304,19 @@
      "codigo": "CHPA11",
      "emissor": "Chapada do Piauí 1 Utilities Geração Eólica",
      "rating": "B-",
-     "peso": 3.36,
-     "taxa": 15.63,
+     "peso": 3.52,
+     "taxa": 15.02,
      "spread": null,
      "idx": "IPCA",
-     "valor": 1493867
+     "valor": 1575697
     }
    ],
-   "valor": 1493867,
+   "valor": 1575697,
    "pior": "B-",
    "situacao": "atenção",
    "sinais": [
     "rating B-",
-    "taxa de até IPCA + 15,6%"
+    "taxa de até IPCA + 15,0%"
    ]
   },
   {
@@ -4630,10 +4339,10 @@
      "taxa": 8.72,
      "spread": null,
      "idx": "IPCA",
-     "valor": 109767640
+     "valor": 110705762
     }
    ],
-   "valor": 109767640,
+   "valor": 110705762,
    "pior": "BBB-",
    "situacao": "normal",
    "sinais": []
@@ -4658,13 +4367,91 @@
      "taxa": 9.58,
      "spread": null,
      "idx": "IPCA",
-     "valor": 69608748
+     "valor": 70203654
     }
    ],
-   "valor": 69608748,
+   "valor": 70203654,
    "pior": "BBB-",
    "situacao": "normal",
    "sinais": []
+  },
+  {
+   "grupo": "Coruripe",
+   "empresa": null,
+   "emissor": "S.A. Usina Coruripe Açúcar e Álcool",
+   "ligacao": "confirmado",
+   "fonte": "tabela de carteira do JURO11",
+   "detalhe": "A Sparta identifica o emissor como Coruripe | ACR Energia.",
+   "exposicao": {
+    "BODI11": 2.0,
+    "CDII11": 0.6,
+    "DIVS11": 0.5,
+    "JURO11": 0.5,
+    "PREE11": 0
+   },
+   "series": [
+    {
+     "fundo": "BODI11",
+     "codigo": "SAUC16",
+     "emissor": "Coruripe",
+     "rating": "BBB",
+     "peso": 2.0,
+     "taxa": 13.0,
+     "spread": 5.24,
+     "idx": "IPCA",
+     "valor": 4918963
+    },
+    {
+     "fundo": "CDII11",
+     "codigo": "SAUC16",
+     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
+     "rating": "BBB",
+     "peso": 0.6,
+     "taxa": null,
+     "spread": 5.2,
+     "idx": null,
+     "valor": 16209153
+    },
+    {
+     "fundo": "DIVS11",
+     "codigo": "SAUC16",
+     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
+     "rating": "BBB",
+     "peso": 0.5,
+     "taxa": null,
+     "spread": 5.2,
+     "idx": null,
+     "valor": 4925054
+    },
+    {
+     "fundo": "JURO11",
+     "codigo": "SAUC16",
+     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
+     "rating": "BBB",
+     "peso": 0.5,
+     "taxa": null,
+     "spread": 5.2,
+     "idx": null,
+     "valor": 10399822
+    },
+    {
+     "fundo": "PREE11",
+     "codigo": "SAUC16",
+     "emissor": "Coruripe | ACREnergia Açúcar e Etanol",
+     "rating": "BBB",
+     "peso": 0.0,
+     "taxa": null,
+     "spread": 5.2,
+     "idx": null,
+     "valor": 0
+    }
+   ],
+   "valor": 36452992,
+   "pior": "BBB",
+   "situacao": "atenção",
+   "sinais": [
+    "spread de até 5,2%"
+   ]
   },
   {
    "grupo": "GDSun",
@@ -4674,7 +4461,8 @@
    "fonte": "tabela de carteira do KDIF11 (coluna Grupo Controlador da Kinea)",
    "detalhe": "A Kinea indica GDSun como grupo das GDPAR SN/SR.",
    "exposicao": {
-    "IFRA11": 1.0
+    "IFRA11": 0.99,
+    "IFRI11": 0.64
    },
    "series": [
     {
@@ -4682,14 +4470,53 @@
      "codigo": "GDSS11",
      "emissor": "GD Sun Geração Solar",
      "rating": "BBB",
-     "peso": 1.0,
-     "taxa": 9.67,
-     "spread": 1.6,
+     "peso": 0.99,
+     "taxa": 10.18,
+     "spread": 2.53,
      "idx": null,
-     "valor": 13746776
+     "valor": 13487270
+    },
+    {
+     "fundo": "IFRI11",
+     "codigo": "GDSS11",
+     "emissor": "GD Sun Geração Solar",
+     "rating": "BBB",
+     "peso": 0.64,
+     "taxa": 2.53,
+     "spread": null,
+     "idx": null,
+     "valor": 9158692
     }
    ],
-   "valor": 13746776,
+   "valor": 22645962,
+   "pior": "BBB",
+   "situacao": "atenção",
+   "sinais": []
+  },
+  {
+   "grupo": "a confirmar (FIDC EXT Turbi I - MEZ A 1S 1E)",
+   "empresa": null,
+   "emissor": null,
+   "ligacao": "a confirmar",
+   "fonte": null,
+   "detalhe": null,
+   "exposicao": {
+    "CPTI11": 0.3
+   },
+   "series": [
+    {
+     "fundo": "CPTI11",
+     "codigo": "4975126MZA",
+     "emissor": "FIDC EXT Turbi I - MEZ A 1S 1E",
+     "rating": "BBB",
+     "peso": 0.3,
+     "taxa": null,
+     "spread": 0.85,
+     "idx": "CDI",
+     "valor": 3422458
+    }
+   ],
+   "valor": 3422458,
    "pior": "BBB",
    "situacao": "atenção",
    "sinais": []
@@ -4702,56 +4529,26 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "BODI11": 4.6
+    "BODI11": 3.4
    },
    "series": [
     {
      "fundo": "BODI11",
      "codigo": "AEGE17",
      "emissor": "Equipav",
-     "rating": "BBB",
-     "peso": 4.6,
-     "taxa": 5.92,
-     "spread": 5.92,
+     "rating": "BBB+",
+     "peso": 3.4,
+     "taxa": 10.29,
+     "spread": 10.29,
      "idx": "CDI",
-     "valor": 11651417
+     "valor": 8362236
     }
    ],
-   "valor": 11651417,
-   "pior": "BBB",
+   "valor": 8362236,
+   "pior": "BBB+",
    "situacao": "atenção",
    "sinais": [
-    "spread de até 5,9%"
-   ]
-  },
-  {
-   "grupo": "a confirmar (FIDC EXT Turbi I - SENIOR 1S 5E)",
-   "empresa": null,
-   "emissor": null,
-   "ligacao": "a confirmar",
-   "fonte": null,
-   "detalhe": null,
-   "exposicao": {
-    "CPTI11": 0.3
-   },
-   "series": [
-    {
-     "fundo": "CPTI11",
-     "codigo": "4975124SN5",
-     "emissor": "FIDC EXT Turbi I - SENIOR 1S 5E",
-     "rating": "BBB",
-     "peso": 0.3,
-     "taxa": null,
-     "spread": 5.0,
-     "idx": "CDI",
-     "valor": 3418397
-    }
-   ],
-   "valor": 3418397,
-   "pior": "BBB",
-   "situacao": "atenção",
-   "sinais": [
-    "spread de até 5,0%"
+    "spread de até 10,3%"
    ]
   },
   {
@@ -4762,7 +4559,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "CPTI11": 0.4
+    "CPTI11": 0.6
    },
    "series": [
     {
@@ -4770,14 +4567,14 @@
      "codigo": "HFCK11",
      "emissor": "Debênture PCH Buriti SPE 1S 1E",
      "rating": "BBB+",
-     "peso": 0.4,
-     "taxa": 9.22,
-     "spread": 1.59,
+     "peso": 0.6,
+     "taxa": 9.07,
+     "spread": 1.55,
      "idx": "IPCA",
-     "valor": 4557862
+     "valor": 6844915
     }
    ],
-   "valor": 4557862,
+   "valor": 6844915,
    "pior": "BBB+",
    "situacao": "atenção",
    "sinais": []
@@ -4799,17 +4596,17 @@
      "emissor": "Debênture Giga Mais Telecom 1S 9E",
      "rating": "BBB+",
      "peso": 0.4,
-     "taxa": 14.38,
-     "spread": 6.74,
+     "taxa": 16.08,
+     "spread": 8.56,
      "idx": "IPCA",
-     "valor": 4557862
+     "valor": 4563277
     }
    ],
-   "valor": 4557862,
+   "valor": 4563277,
    "pior": "BBB+",
    "situacao": "atenção",
    "sinais": [
-    "spread de até 6,7%"
+    "spread de até 8,6%"
    ]
   },
   {
@@ -4820,7 +4617,7 @@
    "fonte": null,
    "detalhe": null,
    "exposicao": {
-    "IRIF11": 2.6
+    "IRIF11": 2.52
    },
    "series": [
     {
@@ -4828,14 +4625,14 @@
      "codigo": "CASN34",
      "emissor": "Casan Utilities Saneamento",
      "rating": "BBB+",
-     "peso": 2.6,
-     "taxa": 9.05,
+     "peso": 2.52,
+     "taxa": 9.47,
      "spread": null,
      "idx": "IPCA",
-     "valor": 1155968
+     "valor": 1128056
     }
    ],
-   "valor": 1155968,
+   "valor": 1128056,
    "pior": "BBB+",
    "situacao": "atenção",
    "sinais": []
