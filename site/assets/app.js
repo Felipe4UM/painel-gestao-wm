@@ -11008,6 +11008,8 @@ const SEGMENTOS = {
 const TIPOS_IF = { bancos: ["B1", "B2", "B4"], cooperativas: ["B3S", "B3C"], nao_bancarias: ["N1", "N2"], pagamento: ["N4"] };
 const TIPO_CURTO = { B1: "Banco comercial/múltiplo", B2: "Banco múltiplo/investimento", B4: "Banco de desenvolvimento",
   N1: "Não bancária de crédito", N2: "Mercado de capitais", N4: "Instituição de pagamento", B3S: "Cooperativa de crédito", B3C: "Central de cooperativas" };
+// sigla de quem é mais conhecido por ela do que pelo nome do cadastro do Banco Central (vale na lista, na busca e na página)
+const SIGLA_BANCO = { c0081847: "BNDES" };
 const triIF = (iso) => `${Math.ceil(Number(iso.slice(5, 7)) / 3)}T${iso.slice(2, 4)}`;
 
 async function abaFinanceiras(cab, abas) {
@@ -11032,12 +11034,12 @@ async function abaFinanceiras(cab, abas) {
   const desenhar = () => {
     const q = busca.trim().toUpperCase();
     const lista = b.instituicoes.filter((i) => (tipo === "todas" || TIPOS_IF[tipo].includes(i.tipo_cod))
-      && (!q || i.nome.toUpperCase().includes(q) || (i.ticker || "").includes(q)));
+      && (!q || i.nome.toUpperCase().includes(q) || (i.ticker || "").includes(q) || (SIGLA_BANCO[i.id] || "").includes(q)));
     let seg = null;
     const linhas = lista.map((i) => {
       const cab = i.segmento !== seg ? `<tr><th colspan="11" style="text-align:left;color:var(--ambar);padding-top:12px">${esc(SEGMENTOS[(seg = i.segmento) || ""] || i.segmento)}</th></tr>` : "";
       return `${cab}<tr class="clicavel" onclick="location.hash='#/on/banco/${esc(i.id)}'">
-        <td>${esc(i.nome.replace(/ - PRUDENCIAL$/, ""))}${i.ticker ? `<span class="etiqueta">${esc(i.ticker)}</span>` : ""}${i.fonte === "CVM" ? `<span class="etiqueta" title="Fora do IF.data: dados da CVM">CVM</span>` : ""}</td>
+        <td>${esc(i.nome.replace(/ - PRUDENCIAL$/, ""))}${SIGLA_BANCO[i.id] ? `<span class="etiqueta">${esc(SIGLA_BANCO[i.id])}</span>` : ""}${i.ticker ? `<span class="etiqueta">${esc(i.ticker)}</span>` : ""}${i.fonte === "CVM" ? `<span class="etiqueta" title="Fora do IF.data: dados da CVM">CVM</span>` : ""}</td>
         <td class="sub">${esc(TIPO_CURTO[i.tipo_cod] || i.tipo_cod || "")}${i.segmento_calculado ? ' <span class="etiqueta" title="Segmento em branco no cadastro do BC: calculado pelo site pela regra da Res. 4.553">seg. calculado</span>' : ""}</td><td class="sub">${esc(i.controle || "")}</td><td class="sub">${esc(i.uf || "")}</td>
         <td>${reais(i.ativo)}</td><td>${reais(i.carteira)}</td><td>${reais(i.pl)}</td><td class="${classeSinal(i.lucro_12m)}">${reais(i.lucro_12m)}</td>
         <td>${pct(i.roe)}</td><td>${pct(i.basileia)}</td><td>${pct(i.inadimplencia, 2)}</td></tr>`;
@@ -11141,7 +11143,7 @@ async function paginaBanco(id) {
   if (!abasBanco.some(([k]) => k === ABA_BANCO)) ABA_BANCO = "perfil";
   const tg = (bk.carteiras["Total Geral"] || [])[n], inad = (bk.carteiras["Inadimplência"] || [])[n];
   app.innerHTML = `
-    <div class="cabecalho"><div><h1>${esc(bk.nome.replace(/ - PRUDENCIAL$/, ""))}${bk.ticker ? ` · ${esc(bk.ticker)}` : ""}</h1>
+    <div class="cabecalho"><div><h1>${esc(bk.nome.replace(/ - PRUDENCIAL$/, ""))}${SIGLA_BANCO[bk.id] ? ` · ${esc(SIGLA_BANCO[bk.id])}` : ""}${bk.ticker ? ` · ${esc(bk.ticker)}` : ""}</h1>
       <div class="sub">${esc(bk.tipo || "")} · ${esc(SEGMENTOS[bk.segmento || ""] || "")}${bk.segmento_calculado ? " (calculado pelo site: em branco no cadastro do BC)" : ""} · ${esc(bk.controle || "")} · ${esc(bk.municipio || "")}/${esc(bk.uf || "")}
         · data-base ${dataBR(T[n])} · fonte: ${soCvm ? "CVM (ITR/DFP)" : "Banco Central (IF.data)"}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${temExcel ? `<a class="botao" href="downloads/bancos/${esc(bk.id)}.xlsx" download>Baixar Excel (DFs)</a>` : ""}
