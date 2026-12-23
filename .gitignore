@@ -36,6 +36,9 @@ key.env
 # contatos das gestoras (dado pessoal): só neste computador
 config/contatos.local.json
 
+# CRM: atividades da equipe, que citam clientes (só na pasta do OneDrive)
+data/crm/
+
 # textos limpos dos relatórios dos gestores (refeitos por pipeline.relatorios_gerenciais)
 data/relatorios/
 

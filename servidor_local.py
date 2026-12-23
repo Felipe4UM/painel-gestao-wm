@@ -147,8 +147,45 @@ class Pagina(http.server.SimpleHTTPRequestHandler):
             return self._responder_json({"erro": str(e)}, 500)
         return self._responder_json({"erro": "rota desconhecida"}, 404)
 
+    def _api_crm(self, rota, corpo=None):
+        """CRM (pipeline/crm.py). Só atende este computador: o servidor escuta em toda a rede e as atividades citam clientes."""
+        origem = self.headers.get("Origin")
+        if (self.client_address[0] != "127.0.0.1" or urlparse(f"//{self.headers.get('Host', '')}").hostname not in ("localhost", "127.0.0.1")
+                or (origem and urlparse(origem).netloc != self.headers.get("Host"))):
+            return self._responder_json({"erro": "o CRM só abre no próprio computador"}, 403)
+        from pipeline import crm
+        try:
+            if corpo is None:
+                return self._responder_json(crm.listar()) if rota == "/api/crm" else self._responder_json({"erro": "rota desconhecida"}, 404)
+            acao = {"/api/crm/atividade": crm.salvar, "/api/crm/excluir": crm.excluir, "/api/crm/cadastro": crm.editar_cadastro}.get(rota)
+            if not acao:
+                return self._responder_json({"erro": "rota desconhecida"}, 404)
+            acao(corpo)
+            return self._responder_json({"ok": True})
+        except crm.Invalido as e:
+            return self._responder_json({"erro": str(e)}, 400)
+        except crm.Conflito as e:
+            return self._responder_json({"erro": str(e)}, 409)
+        except Exception as e:
+            return self._responder_json({"erro": f"não foi possível ler ou gravar em data/crm: {e}"}, 500)
+
+    def do_POST(self):
+        rota = urlparse(self.path).path
+        if not rota.startswith("/api/crm/"):
+            return self._responder_json({"erro": "rota desconhecida"}, 404)
+        try:
+            tamanho = int(self.headers.get("Content-Length") or 0)
+            corpo = json.loads(self.rfile.read(tamanho)) if 0 < tamanho <= 100_000 else None
+        except ValueError:
+            corpo = None
+        if not isinstance(corpo, dict) or "application/json" not in self.headers.get("Content-Type", ""):
+            return self._responder_json({"erro": "pedido inválido"}, 400)
+        return self._api_crm(rota, corpo)
+
     def do_GET(self):
         rota = urlparse(self.path).path
+        if rota == "/api/crm":
+            return self._api_crm(rota)
         if rota.startswith("/api/carteiras/"):
             return self._api_carteiras(rota, parse_qs(urlparse(self.path).query))
         if self.path.split("?")[0] == "/atualizacao.json":

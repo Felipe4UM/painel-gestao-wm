@@ -77,7 +77,7 @@ button { font-family: var(--fonte); }
 .marca:hover .marca-seta, .marca[aria-expanded="true"] .marca-seta { background: var(--verde-100); color: var(--verde-texto); }
 .marca-modulo { align-self: center; font-size: 12px; font-weight: 600; color: var(--texto-fraco); white-space: nowrap; padding-left: 14px; border-left: 1px solid var(--borda-forte); }
 
-/* abas do módulo (Gestão, Produtos), como Utilities / Óleo e gás / Agro no Intel */
+/* abas do módulo (Macro, Addepar, CRM, Produtos), como Utilities / Óleo e gás / Agro no Intel */
 .abas-topo { display: flex; align-items: stretch; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .abas-topo::-webkit-scrollbar { display: none; }
 .abas-topo a {
@@ -689,3 +689,85 @@ table.mod-verde tr.mod-rodape td { border-top: 1px solid var(--borda-forte); }
 
 /* Addepar: os 7 cartões numa fileira só (como as páginas do Painel) */
 @media (min-width: 1100px) { .grade-cartoes.cart-cartoes { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; } .cart-cartoes .cartao .valor { font-size: 18px; white-space: nowrap; } }
+
+/* ---- CRM: quadro de atividades ---- */
+.crm-filtros { margin-bottom: 14px; }
+.crm-filtros input.filtro { flex: 1 1 240px; }
+.crm-quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; overflow-x: auto; align-items: stretch; padding-bottom: 6px; }
+.crm-coluna { background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 14px 12px; min-height: 260px; }
+.crm-coluna.alvo { border-color: var(--verde-marca); background: var(--verde-100); }
+.crm-coluna h2 { display: flex; justify-content: space-between; gap: 8px; }
+.crm-vazio { color: var(--texto-fraco); font-size: 12px; }
+.crm-cartao { background: var(--painel-3); border: 1px solid var(--borda-forte); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; cursor: grab; }
+.crm-cartao:hover { border-color: var(--verde-marca); }
+.crm-abrir { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--texto-forte); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.crm-abrir:hover { color: var(--verde-texto); }
+.crm-det { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.crm-det:empty { display: none; }
+.crm-det .etiqueta { margin-left: 0; }
+.crm-pe { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--texto-fraco); }
+.crm-pe span:last-child { text-align: right; }
+.crm-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 16px; }
+.crm-form label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--texto-fraco); min-width: 0; }
+.crm-form input, .crm-form select, .crm-form textarea {
+  font: inherit; font-size: 13px; font-weight: 500; width: 100%; min-width: 0; padding: 8px 10px; color: var(--texto-forte);
+  background: var(--fundo); border: 1px solid var(--borda-forte); border-radius: var(--raio-controle);
+}
+.crm-form textarea { resize: vertical; }
+.crm-form .erro { padding: 0; margin: 0; }
+.crm-form .crm-largo { grid-column: 1 / -1; }
+.crm-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 720px) {
+  .crm-quadro { grid-auto-flow: row; grid-auto-columns: auto; }
+  .crm-coluna { min-height: 0; }
+  .crm-form { grid-template-columns: 1fr; }
+}
+
+/* tela estreita: as quatro áreas (Macro, Addepar, CRM, Produtos) ficam numa linha própria, sempre visíveis */
+@media (max-width: 1000px) {
+  .topo { flex-wrap: wrap; height: auto; padding: 0 12px; gap: 0 12px; }
+  .marca { height: 52px; }
+  .comando { margin-left: auto; flex: 0 0 200px; }
+  .abas-topo { order: 3; flex: 1 0 100%; border-top: 1px solid var(--borda); }
+  .abas-topo a { flex: 1 1 0; justify-content: center; height: 42px; padding: 0 6px; }
+}
+@media (max-width: 720px) { .comando { flex-basis: 40px; } }
+
+/* CRM: visão por cliente */
+.crm-cliente { margin-bottom: 14px; }
+.crm-mais { margin-top: 10px; }
+.crm-filtros select.filtro { flex: 0 1 auto; }
+.crm-cliente table.tabela { table-layout: fixed; min-width: 760px; }  /* mesmas colunas em todos os clientes */
+.crm-cliente table.tabela th:first-child { width: 34%; }
+
+/* CRM: responsáveis e checklist no formulário, e a tela Cadastros */
+.crm-form fieldset { border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); padding: 8px 12px 12px; margin: 0; min-width: 0; }
+.crm-form legend { font-size: 12px; font-weight: 600; color: var(--texto-fraco); padding: 0 4px; }
+.crm-pessoas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.crm-pessoas .marcar { display: flex; color: var(--texto); font-weight: 500; }
+.crm-form input[type="checkbox"] { width: auto; flex: 0 0 auto; }
+.crm-pessoas > input { grid-column: 1 / -1; }
+.crm-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.crm-item input[type="text"] { flex: 1; }
+.crm-cad { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.crm-cad .filtro { flex: 1; max-width: none; min-width: 0; }
+.crm-cad .sub { font-size: 11px; white-space: nowrap; }
+.crm-cad-novo { margin-top: 14px; }
+@media (max-width: 720px) { .crm-pessoas { grid-template-columns: 1fr; } .crm-cad { flex-wrap: wrap; } .crm-cad .filtro { flex-basis: 100%; } }
+.crm-form { align-items: start; }
+
+/* CRM: resumo com indicadores e barras */
+.crm-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.crm-barra { display: grid; grid-template-columns: minmax(0, 11em) minmax(40px, 1fr) 6.5em; align-items: center; gap: 10px; width: 100%; padding: 5px 0; background: none; border: 0; font: inherit; font-size: 12px; color: var(--texto); text-align: left; cursor: pointer; }
+.crm-barra:hover .crm-barra-nome { color: var(--verde-texto); }
+.crm-barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-trilho { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--painel-3); }
+.crm-trilho i { background: var(--verde-marca); }
+.crm-trilho i.crm-barra-atr { background: var(--vermelho); }
+.crm-barra-n { white-space: nowrap; font-size: 11px; }
+@media (max-width: 900px) { .crm-kpis { grid-template-columns: 1fr 1fr; } }
+.crm-kpis .valor.neg { color: var(--vermelho); }
+.crm-pilha { display: flex; flex-direction: column; gap: 16px; }
+.crm-pilha .painel { flex: 1 0 auto; }
+.painel.largo > .crm-barra { grid-template-columns: minmax(0, 20em) minmax(40px, 1fr) 6.5em; }
+@media (max-width: 720px) { .painel.largo > .crm-barra { grid-template-columns: minmax(0, 11em) minmax(40px, 1fr) 6.5em; } }

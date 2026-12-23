@@ -854,7 +854,7 @@ function desenharSeletorLado(lado, secao) {
 function lembrar(chave, valor) { try { localStorage.setItem(chave, valor); } catch { /* sem armazenamento */ } }
 function lembrado(chave) { try { return localStorage.getItem(chave); } catch { return null; } }
 
-/* ============ menu lateral: Gestão (Consolidado, Brasil e Mundo, com as seções de cada um) e Produtos ============ */
+/* ============ menu lateral: as páginas da área aberta (Macro, Addepar, CRM ou Produtos) ============ */
 // Empresas (Brasil e Mundo) ficam em Produtos no menu; os endereços continuam #/on/empresas e #/off/empresas
 const SECOES_GESTAO = SECOES.filter(([k]) => !["empresas", "", "downloads"].includes(k));  // notícias: Consolidado; empresas: Produtos; downloads: fim do menu
 const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOES_GESTAO], ["off", "Mundo", SECOES_GESTAO]];
@@ -862,23 +862,24 @@ const LADOS_MENU = [["cons", "Consolidado", SECOES_CONS], ["on", "Brasil", SECOE
 function desenharMenuLateral(lado, secao) {
   const atual = secao === "noticias" ? "" : secao;
   const emEmpresas = atual === "empresas";
-  // Gestão: o Painel (Brasil | Mundo, Macro, Juros, Gráficos e Downloads escolhidos na barra do próprio Painel)
-  const noPainel = emPainel(lado, atual);
-  const grupos = `<div class="lateral-grupo"><a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="lateral-lado ${noPainel ? "ativo" : ""}">Painel</a></div>
-    <div class="lateral-grupo"><a href="#/modelos" class="lateral-lado ${lado === "modelos" ? "ativo" : ""}">Modelos WM</a></div>
-    <div class="lateral-grupo"><a href="#/addepar/rentabilidade" class="lateral-lado ${lado === "addepar" ? "ativo" : ""}">Addepar</a>
-      ${CART_SECOES.map(([id, nome]) => `<a href="#/addepar/${id}" class="lateral-item ${lado === "addepar" && secao === id ? "ativo" : ""}">${nome}</a>`).join("")}</div>`;
-  // como no Intel: as abas do topo escolhem a área (Gestão ou Produtos) e a navegação à esquerda mostra só as páginas dela
-  const emProdutos = lado === "produtos" || emEmpresas || secao === "empresa";
+  // Quatro áreas no topo (Macro, Addepar, CRM e Produtos); a navegação à esquerda mostra só as páginas da área aberta
+  const macro = lembrado("painel:ultimo") || "#/on/macro/atividade";
+  const area = lado === "addepar" || lado === "crm" ? lado : lado === "produtos" || emEmpresas || secao === "empresa" ? "produtos" : "macro";
   const abasTopo = document.getElementById("abas-topo");
-  if (abasTopo) abasTopo.innerHTML = `<a href="${lembrado("painel:ultimo") || "#/on/macro/atividade"}" class="${emProdutos ? "" : "ativo"}">Gestão</a>`
-    + `<a href="#/produtos" class="${emProdutos ? "ativo" : ""}">Produtos</a>`;
-  const navGestao = `<nav class="lateral-secao"><h3>Gestão</h3>${grupos}</nav>`;
+  if (abasTopo) abasTopo.innerHTML = [["macro", "Macro", macro], ["addepar", "Addepar", "#/addepar/rentabilidade"], ["crm", "CRM", "#/crm"], ["produtos", "Produtos", "#/produtos"]]
+    .map(([k, nome, href]) => `<a href="${href}" class="${k === area ? "ativo" : ""}">${nome}</a>`).join("");
+  const itens = (lista) => lista.map(([href, nome, ativo]) => `<div class="lateral-grupo"><a href="${href}" class="lateral-lado ${ativo ? "ativo" : ""}">${nome}</a></div>`).join("");
+  const secoes = (lista) => itens(lista.map(([id, nome]) => [`#/${area}/${id}`, nome, secao === id]));
+  const [tituloArea, navArea] = {
+    macro: () => ["Macro", itens([[macro, "Macro", emPainel(lado, atual)], ["#/modelos", "Modelos WM", lado === "modelos"]])],
+    addepar: () => ["Addepar", secoes(CART_SECOES)],
+    crm: () => ["CRM", secoes(CRM_SECOES)],
+    produtos: () => ["Produtos", menuProdutos(lado, secao, emEmpresas)],
+  }[area]();
   document.getElementById("menu-lateral").innerHTML = `
     <div class="lateral-topo"><span class="marca-texto"><b>4UM</b> INTELLIGENCE</span>
       <button type="button" data-fechar-menu aria-label="Fechar o menu">✕</button></div>
-    ${emProdutos ? "" : navGestao}
-    <nav class="lateral-secao" ${emProdutos ? "" : "hidden"}><h3>Produtos</h3>${menuProdutos(lado, secao, emEmpresas)}</nav>
+    <nav class="lateral-secao"><h3>${tituloArea}</h3>${navArea}</nav>
     <nav class="lateral-rodape">
       <a href="#/status" class="${location.hash.startsWith("#/status") ? "ativo" : ""}">status dos dados</a>
       <a href="#/on/downloads" class="${lado === "on" && secao === "downloads" ? "ativo" : ""}">downloads · brasil</a>
@@ -5238,6 +5239,10 @@ async function rotear() {
     const sec = CART_SECOES.some(([id]) => id === partes[1]) ? partes[1] : "rentabilidade";
     desenharNav("addepar", sec); return executar(paginaCarteiras, sec);
   }
+  if (partes[0] === "crm") {
+    const sec = CRM_SECOES.some(([id]) => id === partes[1]) ? partes[1] : "resumo";
+    desenharNav("crm", sec); return executar(paginaCrm, sec);
+  }
   if (partes[0] === "produtos") {
     const [, secao = "", parametro] = partes;
     desenharNav("produtos", secao);
@@ -5270,7 +5275,10 @@ async function rotear() {
   await executar(ROTAS[lado][secao] || ROTAS[lado][""], parametro ? decodeURIComponent(parametro) : undefined);
 }
 
+// número da tela aberta: a resposta que chega depois que a pessoa já trocou de tela não pode escrever por cima da nova
+let NAVEGACAO = 0;
 async function executar(pagina, parametro) {
+  const minha = ++NAVEGACAO;
   app.innerHTML = `<p class="carregando">Carregando…</p>`;
   window.scrollTo(0, 0);
   try {
@@ -5278,6 +5286,7 @@ async function executar(pagina, parametro) {
     decorarPaineis();
   } catch (e) {
     console.error(e);
+    if (minha !== NAVEGACAO) return;
     app.innerHTML = `<p class="erro">Não foi possível carregar esta página (${esc(e.message)}).</p>`;
   }
 }
@@ -5291,6 +5300,7 @@ async function acompanharAtualizacao() {
   const aviso = document.createElement("div");
   aviso.id = "atualizando"; aviso.hidden = true; document.body.appendChild(aviso);
   const redesenhar = async () => {
+    if (/^#\/crm/.test(location.hash)) return;  // o CRM não vem do pipeline; redesenhar fecharia o formulário em preenchimento
     const y = window.scrollY;
     await rotear();
     window.scrollTo(0, y);
@@ -11406,11 +11416,11 @@ async function paginaCarteiras(secao = "rentabilidade") {
       CART_CACHE[chave] = d;
       if (d.data) CART_CACHE[`${CART_CODIGO}|${d.data}`] = d;
     } catch (e) {
-      if (meu === seq) area().innerHTML = `<div class="painel"><p class="erro">Não foi possível carregar a carteira (${esc(e.message)}).</p>
+      if (meu === seq && minha === NAVEGACAO) area().innerHTML = `<div class="painel"><p class="erro">Não foi possível carregar a carteira (${esc(e.message)}).</p>
         <p class="sub">A Addepar exige a rede da empresa (VPN). Ligue a VPN e tente de novo.</p></div>`;
       return;
     }
-    if (meu !== seq) return;
+    if (meu !== seq || minha !== NAVEGACAO) return;
     const campo = document.getElementById("cart-data");
     if (campo && d.data) { campo.value = d.data; CART_DATA = d.data; }
     painelAtual = d;
@@ -11484,10 +11494,13 @@ function secRentabilidade(alvo, s) {
       <div class="painel largo"><h2>Retorno acumulado em 12 meses</h2><div class="grafico" id="cg-acum"></div></div>`, "1 gráfico") +
     cartBloco("Retorno por classe 4UM", `
       <div class="painel largo"><h2>Tabela de retorno — classes 4UM e benchmarks</h2>
+  const minha = NAVEGACAO;
         ${cartTabela(["Classe 4UM", "Saldo final", "Mês", "Ano", "12 meses"], [...linhasClasse, ...linhasBench])}</div>`, "1 tabela") +
     cartBloco("Outros gráficos", `
       <div class="painel"><h2>Retorno mensal x ${moeda === "USD" ? "S&amp;P 500" : "CDI"}</h2><div class="grafico" id="cg-mensal"></div></div>
+    if (minha !== NAVEGACAO) return;
       <div class="painel"><h2>Evolução do patrimônio</h2><div class="grafico" id="cg-pl"></div></div>
+    if (minha !== NAVEGACAO) return;
       <div class="painel"><h2>Alocação por classe 4UM</h2><div class="grafico" id="cg-pz-classe"></div></div>
       <div class="painel"><h2>Alocação por instituição</h2><div class="grafico" id="cg-pz-inst"></div></div>`, "4 gráficos");
 

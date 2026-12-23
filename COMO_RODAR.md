@@ -139,6 +139,17 @@ o VIX Brasil e o prêmio de risco vêm do banco `DB_Wealth`, lido com o **login 
 site publicado receber os dados, faça commit e push desse arquivo. Sem o arquivo, o painel volta para as fontes
 abertas (Tesouro Direto no lugar da ETTJ, Yahoo no lugar do Ibovespa da B3).
 
+## CRM: atividades da equipe
+
+A área CRM só funciona no app local. As atividades ficam em `data/crm/` (um arquivo por atividade), fora do Git e do
+site publicado, porque citam clientes. Para duas pessoas verem a mesma lista, as duas precisam abrir o painel a partir
+da mesma pasta compartilhada do OneDrive; a mudança de uma aparece para a outra depois da sincronização, ao reabrir a tela.
+
+Pessoas e tipos de demanda são incluídos, renomeados e removidos na tela **Cadastros** (ou escritos direto no formulário
+da atividade). As tarefas do Planner ("CRM - WM" e "CRM - WM 2") entram a partir de um arquivo exportado, por cópia só de ida:
+`py -m pipeline.crm_planner <arquivo.json>` mostra o que seria trazido e `--gravar` traz. Rodar de novo não duplica nem
+desfaz o que mudou no painel, desde que a tarefa mantenha o plano, o título e os responsáveis no Planner.
+
 ## Estrutura do projeto (referência rápida)
 
 ```
